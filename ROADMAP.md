@@ -6,32 +6,89 @@ Build a stable foundation before advanced PDF editing. Work phase by
 phase. Do not promise a release date until estimates are based on tested
 prototypes and dependency feasibility.
 
-## Phase 0 --- Feasibility and Licensing
+Phase gates are mandatory:
 
--   Confirm Tauri 2 integration.
--   Prototype PDF.js viewing.
--   Evaluate PDFium bindings and packaging on Windows/macOS.
--   Evaluate pdf-lib operation coverage.
--   Evaluate Tesseract installation and language data distribution.
--   Evaluate office conversion options.
--   Audit direct and transitive dependency licenses.
--   Record architecture decisions.
+-   No application code, spike code, or functional prototype before the
+    project owner explicitly approves the complete UI/UX design
+    (Phase 0.5).
+-   No phase starts without the owner's explicit approval of the
+    previous phase.
+-   Decisions are recorded in `docs/decisions/`.
 
-**Exit criteria:** supported engine choices, packaging risks, and
-licensing are documented.
+## Phase 0 --- Feasibility and Licensing (complete)
 
-## Phase 1 --- Foundation
+Desk research only, no code.
 
--   Initialize repository and MIT license.
--   Configure React, JavaScript, Tauri, Rust, and Tailwind.
+-   Repository and documentation review.
+-   Technology stack evaluation (Tauri 2, React/JavaScript, Rust, PDF.js,
+    PDFium, qpdf, Tesseract, SQLite).
+-   Candidate licence audit of direct dependencies.
+-   PDF editing, PDFium integration, and platform/signing research.
+-   Feasibility report: `docs/phase-0/FEASIBILITY_REPORT.md`.
+-   Decision record: `docs/decisions/0000-phase-0-decision-record.md`.
+
+**Exit criteria (met 2026-12-21):** engine choices, packaging risks,
+and licensing documented; owner decisions D1--D16 recorded. Remaining
+open items are listed in the decision record.
+
+Items that originally required prototypes in Phase 0 (PDF.js viewing,
+PDFium packaging, Tesseract builds) were moved to Phase 1A because no
+code is allowed before design approval (decision D1).
+
+## Phase 0.5 --- Complete UI/UX Design (current)
+
+No application code. Documentation and non-functional visual mockups
+only.
+
+-   Complete screen and workflow inventory.
+-   At least three genuinely different design alternatives for every
+    major screen (different layout, interaction patterns, navigation,
+    and information architecture, not just colours).
+-   Visual mockups for each alternative in light and dark themes and at
+    the supported window sizes.
+-   Design system: colours, typography (Latin and Bengali), spacing,
+    icons, controls, forms, dialogs, menus, notifications, panels, PDF
+    workspace, and component specifications.
+-   Evaluation of Radix UI vs React Aria (decision D14).
+-   Accessibility target and keyboard model.
+-   Owner feedback, revisions, and final selection.
+-   Documentation of the approved design in `docs/design/`.
+
+Plan: `docs/phase-0.5/UI_UX_DESIGN_PLAN.md`.
+
+**Exit criteria:** the owner explicitly approves the complete design
+system and every major screen. Approval of one screen does not approve
+the others.
+
+## Phase 1 --- Technical Validation and Foundation
+
+Starts only after Phase 0.5 approval.
+
+### Phase 1A --- Technical validation
+
+-   Validate Tauri 2 on Windows 11 x64 and macOS; set the minimum
+    Windows 11 build and the minimum macOS version (open items O2, O3).
+-   Validate PDF.js rendering in WebView2 and WKWebView.
+-   Validate the PDFium helper process, packaging, and signing.
+-   Validate qpdf and Tesseract helper packaging.
+-   Validate macOS ad-hoc signing, first launch, and in-app updates
+    (ADR 0001).
+-   Record results as ADRs.
+
+### Phase 1B --- Foundation
+
+-   Confirm MIT `LICENSE` copyright holder name (open item O1).
+-   Configure React, JavaScript (JSDoc + `checkJs`), Tauri, Rust, and
+    Tailwind.
 -   Establish linting, formatting, and tests.
--   Create application shell and navigation.
+-   Create the application shell and navigation from the approved
+    design.
 -   Add theme and settings foundation.
 -   Add SQLite migrations and repository layer.
 -   Add logging and structured errors.
 -   Add documentation templates.
 
-**Exit criteria:** app launches on Windows and macOS development
+**Exit criteria:** app launches on Windows 11 and macOS development
 environments; CI passes.
 
 ## Phase 2 --- Reader MVP
@@ -41,7 +98,6 @@ environments; CI passes.
 -   Page navigation, zoom, scrolling, and layout modes.
 -   Thumbnails, outline, and search.
 -   Multiple tabs and recent files.
--   Print workflow.
 -   Large-document performance tests.
 
 **Exit criteria:** reader compatibility suite passes for the defined MVP
@@ -49,12 +105,11 @@ corpus.
 
 ## Phase 3 --- Safe Editing Foundation
 
--   Working-copy model.
+-   Working-copy model and mandatory operation log (undo/redo by replay).
 -   Save As and atomic save workflow.
 -   Capability detection.
--   Insert text and images.
--   Annotation creation and editing.
--   Undo/redo for supported operations.
+-   Insert text (with Bengali shaping), images, and shapes.
+-   Annotation creation and editing (saved PDF is the source of truth).
 -   Reopen and validate saved output.
 
 **Exit criteria:** no source-file loss in failure-injection tests.
@@ -63,54 +118,62 @@ corpus.
 
 -   Merge, split, extract, insert, reorder.
 -   Rotate, crop, delete, duplicate.
--   Page numbering and watermarks.
+-   Page numbering, headers/footers, and watermarks.
 -   Batch operations.
 
 **Exit criteria:** page order and content validated by automated tests.
 
-## Phase 5 --- OCR and Conversion
+## Phase 5 --- Printing
 
--   Tesseract integration.
+-   Native print module for Windows and macOS.
+-   Print preview, scaling, page ranges, annotations on/off.
+
+**Exit criteria:** print output verified on physical and PDF printers on
+both platforms.
+
+## Phase 6 --- OCR and Conversion
+
+-   Tesseract helper integration.
 -   English and Bengali language packs.
 -   Searchable PDF generation.
 -   Image export and text extraction.
--   Evaluate office conversion engine.
--   Document conversion fidelity tests.
+-   Detection of an installed LibreOffice for office conversion.
+-   Conversion fidelity tests.
 
 **Exit criteria:** offline OCR and conversion limitations documented.
 
-## Phase 6 --- Advanced Features
+## Phase 7 --- Advanced Features (security review gate)
 
--   Forms.
--   Encryption and permissions.
--   Signature workflows.
--   True redaction.
--   Comparison.
--   Compression.
+-   Form filling.
+-   Encryption and permissions (qpdf).
+-   Signature verification and visual signature annotations.
+-   True redaction (scoped; independently tested).
+-   Basic optimisation (qpdf).
 -   Attachment and metadata inspection.
 
 **Exit criteria:** security review and feature-specific tests pass.
 
-## Phase 7 --- Productivity and Recovery
+## Phase 8 --- Productivity and Recovery
 
--   Collections, favorites, tags.
 -   Reading progress.
--   Editing snapshots.
--   Crash recovery.
+-   Crash recovery and autosave.
 -   Batch queue management.
 -   Settings completion.
 
-## Phase 8 --- Release Engineering
+## Phase 9 --- Release Engineering
 
--   GitHub Actions build matrix.
--   Windows and macOS packaging.
--   Code signing and notarization planning.
--   Tauri updater signing.
--   Release metadata and changelog.
+-   GitHub Actions build matrix (Windows 11 x64, macOS).
+-   Windows packaging (NSIS per-user installer) and code signing via
+    SignPath Foundation if accepted (paid certificate only with owner
+    approval).
+-   macOS ad-hoc signed DMG/ZIP with documented manual installation
+    (ADR 0001).
+-   Tauri updater signing; first-launch update-check consent.
+-   Release metadata, checksums, and changelog.
 -   Dependency/SBOM audit.
 -   Installation and update testing.
 
-## Phase 9 --- Stable Release
+## Phase 10 --- Stable Release
 
 -   Complete compatibility test suite.
 -   Security audit.
@@ -119,8 +182,29 @@ corpus.
 -   Known limitations published.
 -   Release Ph Reader 1.0.0 only when acceptance criteria pass.
 
+## 1.0 Scope (proposed, pending owner confirmation --- open item O10)
+
+In 1.0: reader (tabs, view modes, thumbnails, outline, search, links,
+attachment list, properties, print), annotations, page management,
+merge/split, add text/images/shapes, form filling, password open and
+encrypt/decrypt, OCR (English and Bengali) with searchable output,
+image/text export, scoped redaction, signature verification and visual
+signature annotations, light/dark themes, English and Bengali UI,
+installers and signed updates.
+
 ## Post-1.0
 
-Prioritize user feedback, compatibility improvements, performance,
-additional languages, and advanced editing based on feasibility and
-maintenance cost.
+-   Editing existing text objects (decision D8).
+-   Digital signature creation (decision D8).
+-   Form field designer.
+-   Office conversion improvements; bundled converter only if approved.
+-   Document comparison.
+-   Advanced compression and image downsampling.
+-   Collections, favorites, and tags.
+-   Version snapshots and restore.
+-   XFA forms (currently shown as unsupported).
+-   Windows ARM64 (evaluated separately).
+-   Additional OCR languages and UI languages.
+
+Prioritize user feedback, compatibility improvements, performance, and
+advanced editing based on feasibility and maintenance cost.

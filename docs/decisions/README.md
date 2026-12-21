@@ -1,0 +1,9 @@
+# Architecture Decision Records
+
+Each major decision is recorded as `NNNN-title.md` with context, decision, alternatives, consequences and date (see `ARCHITECTURE.md` §10).
+
+| ADR | Title | Status |
+|---|---|---|
+| [0000](0000-phase-0-decision-record.md) | Phase 0 decision record (D1–D16) | Accepted, with open items |
+| [0001](0001-macos-signing-and-distribution.md) | macOS signing and distribution without the Apple Developer Program | Accepted |
+| [0002](0002-individual-copyright-ownership.md) | Individual copyright ownership | Accepted (legal name pending) |

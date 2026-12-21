@@ -57,7 +57,7 @@ performance, accessibility, and security.
 Create synthetic or legally distributable fixtures for: - Small and
 large documents. - 1,000+ page stress document. - Scanned pages. -
 Searchable scans. - Password protection. - Digital signatures. -
-AcroForms and XFA samples. - Embedded files. - Embedded fonts. - Tables
+AcroForms, and XFA samples (expected: reported as unsupported). - Embedded files. - Embedded fonts. - Tables
 and complex layouts. - Unusual page dimensions and rotations. -
 Annotations. - Bengali, English, and mixed Unicode. - Corrupted and
 malformed documents.
@@ -84,6 +84,8 @@ interrupted writes and low-disk-space behavior.
 -   Redaction extraction tests.
 -   Update signature failure.
 -   Permission boundary tests.
+-   Helper-process crash and restart (PDFium, qpdf, Tesseract) without
+    UI loss or source-file damage.
 
 ## 6. Performance Tests
 
@@ -97,10 +99,12 @@ arbitrary performance promises.
 
 ## 7. Platform Matrix
 
-Test on supported Windows and macOS versions, CPU architectures, clean
-installs, upgrades, and uninstall/reinstall scenarios. Verify macOS
-signing/notarization and Windows signing requirements for public
-distribution.
+Test on Windows 11 x64 and the supported macOS versions and
+architectures (set in Phase 1A), clean installs, upgrades, and
+uninstall/reinstall scenarios. Verify the macOS ad-hoc signature,
+first-launch Gatekeeper flow, and in-app update behaviour; verify
+Windows signing status. Test PDF.js rendering in both WebView2 and
+WKWebView.
 
 ## 8. Definition of Test Completion
 

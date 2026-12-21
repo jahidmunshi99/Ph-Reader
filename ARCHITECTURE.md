@@ -14,22 +14,56 @@ development, and testability.
     validation.
 3.  **PDF domain layer:** document model, page model, edit operations,
     annotations, capability detection.
-4.  **Engine adapters:** PDF.js, PDFium, pdf-lib, OCR, and optional
-    conversion tools.
-5.  **Native services:** Rust filesystem access, process management,
-    printing integration, update integration.
+4.  **Engine adapters:** PDF.js (display), PDFium (content), qpdf
+    (structure/encryption), rustybuzz (text shaping), Tesseract (OCR),
+    and optional external LibreOffice (conversion).
+5.  **Native services:** Rust filesystem access, helper-process
+    management, printing integration, update integration.
 6.  **Persistence layer:** SQLite metadata, preferences, history, and
     job records.
 7.  **Platform layer:** Windows/macOS integration, installer, signing,
     permissions.
+
+## 2a. Engine Roles and Process Model
+
+  Component    Role                                       Process
+  ------------ ------------------------------------------ ---------------------------
+  PDF.js       Display, text layer, search, links         Webview (sandboxed config)
+  PDFium       Authoritative content edits, rendering     Separate helper process
+               for native tasks, forms, annotations
+  qpdf         Merge/split structure, encryption,         Separate helper process
+               repair, structural validation
+  rustybuzz    Shaping inserted complex-script text       Main Rust process (pure Rust)
+  Tesseract    OCR                                        Separate helper process (CLI)
+  LibreOffice  Office conversion, only if user-installed  External process
+  SQLite       Metadata, preferences, drafts, indexes     Main Rust process
+
+Rules:
+
+-   PDF.js never saves documents. Its built-in editor is not used as a
+    save path.
+-   All edits are applied by the native engines to a working copy.
+-   Helper processes use a versioned request/response protocol, a
+    priority queue (visible page > thumbnails > batch), timeouts, and
+    automatic restart on crash.
+-   PDFium is not thread-safe; it is accessed only from its helper.
+-   pdf-lib is not used (decision D3).
+
+## 2b. Edit Operation Model
+
+Every edit is a serialisable operation applied to a working copy. Undo
+and redo replay operations from a snapshot. Saving applies the operation
+log, writes to a temporary file, reopens and validates the output, then
+commits it. This model is mandatory, not optional.
 
 ## 3. Architecture Rules
 
 -   React components must not directly manipulate arbitrary local files.
 -   Frontend-to-native calls must use narrow, validated Tauri commands.
 -   Keep engine-specific APIs behind adapters.
--   Use a canonical internal document-operation model where practical.
--   Do not assume PDF.js, PDFium, and pdf-lib support identical
+-   Use the canonical document-operation model (section 2b) for every
+    edit.
+-   Do not assume PDF.js, PDFium, and qpdf support identical
     features.
 -   Expensive operations must run off the UI thread.
 -   Long tasks need cancellation, progress, and error reporting where
@@ -109,15 +143,31 @@ src-tauri/src/
 
 ## 7. State Management
 
-Use Zustand or another approved state solution for UI state. Keep
+UI state management library (Zustand is the candidate) is confirmed in
+Phase 1 after design approval. Code is JavaScript only, with JSDoc
+types checked by `checkJs`. Keep
 document state, transient UI state, and persisted preferences distinct.
 Avoid placing large binary PDF data in global UI state.
 
 ## 8. IPC and Errors
 
-Define narrow command contracts. Validate all inputs. Return structured
+Define narrow command contracts. Describe every contract with JSDoc on
+the JavaScript side and typed structs on the Rust side, and validate it
+at runtime with a schema on both sides. Validate all inputs. Return structured
 success/error results. Do not expose unrestricted shell execution or
 arbitrary filesystem APIs to the webview.
+
+## 8a. Annotation Source of Truth
+
+The saved PDF is the source of truth for saved annotations. SQLite may
+hold unsaved drafts, search indexes, and metadata only (decision D13).
+
+## 8b. Platform Targets
+
+Windows 11 x64 first; Windows ARM64 evaluated separately. macOS with
+ad-hoc signing (ADR 0001); minimum version and Intel support set in
+Phase 1A. WebView2 (Chromium) and WKWebView (WebKit) differ; PDF.js 6.x
+requires Safari 18 / WebKit 18 or later on macOS.
 
 ## 9. Performance
 
@@ -131,4 +181,5 @@ arbitrary filesystem APIs to the webview.
 ## 10. Architecture Decision Records
 
 For major decisions, create `docs/decisions/NNNN-title.md` describing
-context, decision, alternatives, consequences, and date.
+context, decision, alternatives, consequences, and date. Index:
+`docs/decisions/README.md`.

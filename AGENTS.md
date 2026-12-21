@@ -10,7 +10,8 @@ writer.
 
 -   Name: Ph Reader
 -   Type: desktop PDF reader and editor
--   Platforms: Windows and macOS
+-   Platforms: Windows 11 x64 (Windows 10 not promised; ARM64 to be
+    evaluated separately) and macOS (ad-hoc signed, not notarized)
 -   Project license: MIT, subject to third-party license compliance
 -   Default privacy model: local-first, offline-capable
 
@@ -18,19 +19,43 @@ writer.
 
 -   Tauri 2
 -   React
--   JavaScript (ES2022+), not TypeScript
+-   JavaScript (ES2022+) only. Never introduce TypeScript (`.ts`/`.tsx`
+    files). Use JSDoc types, `checkJs` type-checking, and runtime
+    schema validation for every IPC contract.
 -   Rust
 -   Tailwind CSS
--   PDF.js
--   PDFium, after integration and license review
--   pdf-lib, for supported operations
+-   PDF.js for display, text layer, search, and links only
+-   PDFium (non-XFA build, via `pdfium-render`) in a separate helper
+    process; the authoritative engine for content edits and saves
+-   qpdf for structure, encryption, repair, and validation
+-   rustybuzz for complex-script (Bengali) text shaping
 -   SQLite
--   Tesseract OCR
+-   Tesseract OCR command-line tool as a helper process
+-   External, user-installed LibreOffice for office conversion (never
+    bundled in 1.0)
 -   Vitest, Playwright, and Rust tests
 -   GitHub Actions
 
+pdf-lib is not part of the approved stack. Decisions are recorded in
+`docs/decisions/`.
+
 Do not silently replace core technologies. Propose alternatives with
 trade-offs and wait for approval before major changes.
+
+## Phase Gates (mandatory)
+
+-   Phase 0 (feasibility) is complete. Phase 0.5 (UI/UX design) is
+    current.
+-   No application source code, spike code, functional prototype,
+    package installation, or application initialization is allowed
+    until the project owner explicitly approves the complete UI/UX
+    design (all major screens and the design system).
+-   Documentation, desk research, architecture analysis, and
+    non-functional visual mockups are allowed before approval.
+-   Never proceed to the next phase without the owner's explicit
+    approval.
+-   Never purchase or commit to paid services (certificates, developer
+    programs) without a confirmed quotation and explicit owner approval.
 
 ## Mandatory Workflow
 
@@ -87,6 +112,9 @@ unresolved critical failures.
 -   Preserve the original if processing or verification fails.
 -   Detect encryption, signatures, forms, attachments, and unsupported
     features when possible.
+-   The saved PDF is the source of truth for annotations; SQLite holds
+    only drafts, indexes, and metadata.
+-   Never claim macOS builds are notarized or verified by Apple.
 -   Warn before operations that invalidate digital signatures or may
     discard unsupported content.
 -   Do not execute embedded PDF JavaScript.
@@ -115,6 +143,8 @@ unresolved critical failures.
 -   Do not add AGPL or other incompatible/undesired dependencies without
     explicit project-owner approval.
 -   Never copy proprietary Adobe code, assets, or branding.
+-   Never invent or assume the copyright holder's legal name; use the
+    placeholder `[LEGAL NAME TO BE CONFIRMED]` until confirmed.
 
 ## Git Rules
 

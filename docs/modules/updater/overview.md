@@ -9,6 +9,13 @@ Check for and install official Ph Reader releases.
 GitHub Releases is the planned public distribution channel. Use the
 Tauri updater where appropriate.
 
+## Platform notes
+
+-   macOS builds are ad-hoc signed and not notarized (ADR 0001).
+    Behaviour of in-app updates (quarantine, re-approval, permission
+    persistence) must be verified in Phase 1A and documented.
+-   Windows: Windows 11 x64 only at first.
+
 ## Security
 
 -   Update artifacts must be signed.
@@ -22,7 +29,10 @@ Tauri updater where appropriate.
 
 ## User Controls
 
--   Manual update check.
+-   First-launch prompt asking whether to enable automatic update
+    checks, disclosing the network destination (GitHub Releases) and
+    what is sent (decision D12).
+-   Manual update check (always available).
 -   Automatic check toggle.
 -   Stable channel by default.
 -   Optional beta channel only when explicitly enabled.
