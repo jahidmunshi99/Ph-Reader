@@ -11,7 +11,10 @@ operating-system prerequisites.
 
 ## 2. Local Development
 
-Typical workflow, subject to the generated project configuration:
+Not applicable yet: no application code may exist until the complete
+UI/UX design is approved (see `ROADMAP.md`, Phase 0.5). After approval,
+the typical workflow, subject to the generated project configuration,
+will be:
 
 ``` bash
 pnpm install
@@ -28,10 +31,20 @@ the resulting artifacts on a clean test machine before release.
 
 ## 4. Release Platforms
 
-Planned distribution: - Windows x64 installer - Windows ARM64 installer,
-if supported and tested - macOS Apple Silicon installer - macOS Intel
-installer, if supported - macOS universal installer, if practical and
-tested
+Planned distribution:
+
+-   Windows 11 x64: NSIS per-user installer (no administrator rights
+    required). MSI optional for managed environments. Windows 10 is not
+    promised.
+-   Windows 11 ARM64: evaluated separately; decision documented before
+    implementation.
+-   macOS: ad-hoc signed DMG and/or ZIP, direct download from GitHub
+    Releases. Apple Silicon first; Intel Macs are not permanently
+    excluded. The minimum macOS version and Intel support are
+    researched in Phase 1A and presented to the owner for approval.
+-   Not planned: Mac App Store (requires the Apple Developer Program),
+    Homebrew Cask (Homebrew disables casks that fail Gatekeeper
+    checks), Microsoft Store (not evaluated).
 
 ## 5. GitHub Actions
 
@@ -45,19 +58,62 @@ Use protected release permissions and pinned actions where practical.
 
 ### Windows
 
-Plan for code signing of public installers. Protect signing credentials
-in repository or organization secrets and restrict workflow access.
+-   Route: apply to **SignPath Foundation** (free code signing for
+    qualifying open-source projects). Requirements include OSI-licensed
+    components only, reproducible CI builds, MFA for all team members,
+    manual approval of each release, an already-released version, and a
+    published code-signing policy.
+-   Fallback: a paid OV certificate on a cloud HSM. **Do not purchase or
+    commit to any paid service without a confirmed quotation and
+    explicit project-owner approval.**
+-   Since 1 March 2026 public code-signing certificates are valid for at
+    most 460 days; plan renewals accordingly.
+-   Azure Artifact Signing is currently available only to organisations
+    in the US/Canada; it is not an option for this project today.
+-   Early **Preview/Beta** releases may be published unsigned if that
+    is required to become eligible for SignPath (SignPath signs only
+    projects with an existing release). They must be labelled
+    Preview/Beta, and the SmartScreen warning must be documented.
+-   Goal: Windows code signing in place **before the stable 1.0
+    release**.
 
-### macOS
+### macOS --- current distribution (ad-hoc, not notarized)
 
-Plan for Developer ID signing and notarization for public distribution.
-Test Gatekeeper behavior on a clean Mac.
+This is the only macOS distribution method currently approved (decision
+D11, ADR 0001).
+
+-   No Apple Developer Program enrolment and no payment.
+-   Ad-hoc sign the app bundle and every bundled binary
+    (`"signingIdentity": "-"` in Tauri). Apple Silicon requires at least
+    an ad-hoc signature for downloaded apps to run.
+-   macOS builds are **not notarized and not verified by Apple**. Never
+    state otherwise in release notes, the website, or the app.
+-   Publish SHA-256 checksums for every asset.
+-   Publish manual installation steps: open the DMG, copy to
+    Applications, launch, see the Gatekeeper warning, then open
+    **System Settings → Privacy & Security → Open Anyway** (macOS 15+
+    no longer allows Control-click → Open).
+-   Never instruct users to disable Gatekeeper or SIP globally.
+-   Test first launch and in-app update behaviour on a clean Mac
+    (Phase 1A).
+
+### macOS --- possible future notarized distribution (not planned)
+
+Developer ID signing and Apple notarization would remove the Gatekeeper
+warning but require the Apple Developer Program. This is **not
+planned**. It may only be pursued after a new, explicit owner decision
+recorded as a new ADR superseding ADR 0001. Until then, no build
+configuration, workflow, or document may assume notarization.
 
 ### Application updater
 
-Tauri updater artifacts require signing. Keep the private updater key
-outside GitHub source code. Store only required secrets in protected CI
-secrets. Verify signatures before installation.
+Tauri updater artifacts require signing (minisign), independently of OS
+code signing. Keep the private updater key outside GitHub source code,
+with an offline backup; losing it prevents all future automatic updates
+for existing installs. Store only required secrets in protected CI
+environments with required reviewers. Verify signatures before
+installation and fail closed. Automatic update checks are enabled only
+if the user agrees on first launch (decision D12).
 
 ## 7. GitHub Releases
 
@@ -72,13 +128,17 @@ backward-compatible functionality - PATCH: backward-compatible fixes
 
 ## 9. Release Checklist
 
+-   [ ] `LICENSE`/`NOTICE` copyright placeholder replaced with the
+    confirmed legal name
+-   [ ] macOS release notes state builds are not notarized
 -   [ ] CI passes
 -   [ ] Tests pass
 -   [ ] Dependency audit passes
 -   [ ] License inventory updated
 -   [ ] Windows installer tested
 -   [ ] macOS installer tested
--   [ ] Signing verified
+-   [ ] Windows signing verified (or unsigned status disclosed)
+-   [ ] macOS ad-hoc signature and Gatekeeper flow verified
 -   [ ] Updater metadata verified
 -   [ ] Upgrade and recovery tested
 -   [ ] Changelog prepared

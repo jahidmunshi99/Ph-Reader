@@ -33,7 +33,8 @@ changes
 
 ## Code Standards
 
--   Use JavaScript for React code.
+-   Use JavaScript (ES2022+) for React code. TypeScript is not
+    accepted. Add JSDoc types for public functions and IPC contracts.
 -   Use Rust for native operations.
 -   Follow existing formatting and naming conventions.
 -   Document source files and public APIs.
@@ -45,4 +46,9 @@ changes
 
 By contributing, you agree that your contribution is submitted under the
 repository's MIT license, subject to the project's contribution terms.
+Proposed contribution terms: a Developer Certificate of Origin (DCO)
+sign-off on every commit (`git commit -s`), with contributions accepted
+under the MIT License. See `docs/decisions/0003-contribution-policy-dco.md`.
+This policy is **proposed and not yet in effect**; outside contributions
+are not accepted until the project owner approves it.
 Do not submit code or assets you do not have permission to contribute.

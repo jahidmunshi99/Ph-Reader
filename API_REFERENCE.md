@@ -9,6 +9,9 @@ implemented. Do not treat proposed examples as implemented APIs.
 ## 2. Command Design Rules
 
 -   Commands must have one clear responsibility.
+-   Describe inputs and outputs with JSDoc on the JavaScript side
+    (JavaScript only, no TypeScript) and validate them at runtime with
+    a schema before sending.
 -   Validate every argument in Rust.
 -   Return structured results.
 -   Use stable error codes.
@@ -58,8 +61,14 @@ implemented. Do not treat proposed examples as implemented APIs.
 -   Manage favorites
 -   Manage collections
 
+### Helper processes
+
+-   PDFium, qpdf, and Tesseract helpers use a versioned
+    request/response protocol, documented here once defined.
+
 ### Updates
 
+-   Read and change automatic update-check consent
 -   Check for updates
 -   Retrieve release information
 -   Install verified update

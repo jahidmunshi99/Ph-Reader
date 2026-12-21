@@ -3,7 +3,12 @@
 ## 1. Purpose
 
 SQLite stores application metadata and preferences. PDF binary content
-remains in user-selected filesystem locations by default.
+remains in user-selected filesystem locations by default. SQLite is
+accessed only from Rust, never directly from the webview.
+
+Annotation rule (decision D13): the saved PDF is the source of truth for
+saved annotations. The `annotations` table holds only unsaved drafts and
+search-index data, never the authoritative copy.
 
 ## 2. Core Tables
 
@@ -158,7 +163,9 @@ ON documents(file_path);
 -   Validate JSON payloads at application boundaries.
 -   Avoid storing passwords or private signing keys.
 -   Avoid storing full PDFs in SQLite.
--   Handle moved, renamed, and deleted source files.
+-   Handle moved, renamed, and deleted source files. Prefer content-hash
+    identity with a path history over identity by path alone (to be
+    designed in Phase 1).
 -   Define retention and cleanup for snapshots and OCR caches.
 -   Back up the database before destructive migrations.
 -   Do not store sensitive document text in logs.

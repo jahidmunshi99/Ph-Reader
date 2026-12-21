@@ -5,50 +5,67 @@
 No single library should be assumed to provide every PDF capability. Use
 engine adapters and publish a capability matrix based on actual tests.
 
-## 2. Candidate Engines
+## 2. Approved Engines
+
+Approved in Phase 0 (decisions D3--D7). Exact versions are subject to
+Phase 1A validation and licence review.
 
 ### PDF.js
 
-Primary planned role: - PDF rendering in the reader. - Text-layer
+Role: display only. - PDF rendering in the reader. - Text-layer
 selection and search. - Page display and navigation support. - Outline
 and link interaction where supported.
 
-PDF.js is not, by itself, a complete Acrobat-style existing-content
-editor.
+PDF.js never saves documents; its built-in editor is not used as a save
+path.
 
 ### PDFium
 
-Candidate native engine: - PDF parsing and rendering. - Text extraction
-and page operations supported by the selected binding. - Native
-processing where validated.
+Role: authoritative content engine (non-XFA build, via
+`pdfium-render`, in a separate helper process). - PDF parsing and
+rendering for native tasks. - Text extraction. - Adding text, image,
+and path objects. - Annotations and form filling. - Page operations
+supported by the binding.
 
-Before adoption, verify binding maturity, platform builds, memory
-ownership, thread safety, distribution terms, and all bundled
-dependencies.
+Phase 1A must verify platform builds, packaging and signing, memory
+ownership, thread safety (helper-process isolation), and all bundled
+third-party notices.
 
-### pdf-lib
+### qpdf
 
-Candidate role: - Create PDFs. - Add pages. - Copy pages. - Add text and
-images. - Set metadata and supported document properties. - Perform
-supported form and page operations.
+Role: - Merge and split structure. - Linearization. - Encryption and
+decryption (AES-256), permissions. - Repair of damaged files. -
+Structural validation of saved output.
 
-Do not assume it can faithfully edit arbitrary existing text objects or
-preserve every advanced PDF feature.
+Runs as a helper process. Build without the LGPL GnuTLS crypto
+provider.
+
+### rustybuzz
+
+Role: shaping of inserted complex-script text (Bengali and others)
+before glyphs are placed through PDFium. Neither PDFium nor PDF.js
+shapes Bengali text for insertion.
 
 ### Tesseract
 
-Candidate role: - Offline OCR. - Language-specific text recognition. -
-Text extraction from rendered page images.
+Role: offline OCR through the Tesseract command-line tool run as a
+helper process. - Language-specific text recognition (English and
+Bengali first). - Text extraction from rendered page images.
 
 Package language data with license notices and allow users to manage
 language packs.
 
-### Office Conversion
+### Office conversion (LibreOffice, external)
 
-Evaluate LibreOffice headless or another suitable tool for office-to-PDF
-and PDF-to-office workflows. It may require separate installation or
-bundled distribution review. Conversion fidelity varies; provide
-warnings and quality tests.
+Use an externally installed LibreOffice (headless) only when it is
+detected on the user's system. Do not bundle it in 1.0. Conversion
+fidelity varies; provide warnings and quality tests.
+
+### Not supported in 1.0
+
+-   Editing existing text objects (post-1.0).
+-   Digital signature creation (post-1.0); verification is in scope.
+-   XFA forms (detected and reported as unsupported).
 
 ## 3. Capability Detection
 
@@ -75,11 +92,11 @@ Maintain a tested matrix:
   Text search    PDF.js           Extractable    Scanned pages  Planned
                                   text           need OCR       
 
-  Add page       pdf-lib/PDFium   To be verified Feature        Planned
+  Add page       PDFium/qpdf      To be verified Feature        Planned
                                                  preservation   
 
-  Existing text  Specialized      To be          Fonts/layout   Planned
-  edit           implementation   evaluated      are difficult  
+  Existing text  PDFium           Post-1.0       Fonts/layout   Not planned
+  edit                                           are difficult  for 1.0
 
   OCR            Tesseract        Image-based    Recognition    Planned
                                   pages          errors         
@@ -121,5 +138,6 @@ files
 
 Use official upstream documentation and repositories: -
 https://github.com/mozilla/pdf.js -
-https://pdfium.googlesource.com/pdfium/ - https://pdf-lib.js.org/ -
+https://pdfium.googlesource.com/pdfium/ - https://github.com/qpdf/qpdf -
+https://github.com/harfbuzz/rustybuzz -
 https://github.com/tesseract-ocr/tesseract

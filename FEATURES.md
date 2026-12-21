@@ -12,6 +12,9 @@
 
 Do not mark a feature complete based on UI appearance alone.
 
+Items marked **(post-1.0)** are outside the proposed 1.0 scope (see
+`ROADMAP.md` and `docs/decisions/0000-phase-0-decision-record.md`).
+
 ## Reader
 
 -   [ ] Open local PDF
@@ -32,8 +35,8 @@ Do not mark a feature complete based on UI appearance alone.
 
 ## Editing
 
--   [ ] Add text
--   [ ] Edit existing text objects where supported
+-   [ ] Add text (including shaped Bengali text)
+-   [ ] Edit existing text objects where supported **(post-1.0)**
 -   [ ] Insert, replace, resize, crop, and remove images
 -   [ ] Select and manipulate supported objects
 -   [ ] Shapes and freehand drawing
@@ -61,18 +64,18 @@ Do not mark a feature complete based on UI appearance alone.
 -   [ ] Rotate and crop pages
 -   [ ] Merge and split PDFs
 -   [ ] Page numbers, headers, footers, watermarks
--   [ ] Detect blank pages
+-   [ ] Detect blank pages **(post-1.0)**
 
 ## Creation and Conversion
 
 -   [ ] Create PDF from images
 -   [ ] Create PDF from text
--   [ ] Create PDF from supported source formats
+-   [ ] Create PDF from office formats via an installed LibreOffice
 -   [ ] Export pages to images
 -   [ ] Extract text and images
--   [ ] Office document conversion through an approved conversion engine
--   [ ] Batch conversion
--   [ ] Document fidelity report
+-   [ ] Office document conversion through a user-installed LibreOffice (not bundled)
+-   [ ] Batch conversion **(post-1.0)**
+-   [ ] Document fidelity report **(post-1.0)**
 
 ## OCR
 
@@ -88,7 +91,8 @@ Do not mark a feature complete based on UI appearance alone.
 
 -   [ ] Password-protected PDF handling
 -   [ ] Encryption and permission inspection
--   [ ] Digital signature creation where supported
+-   [ ] Digital signature creation **(post-1.0)**
+-   [ ] Visual signature annotation, labelled as not a digital signature
 -   [ ] Signature verification and trust reporting
 -   [ ] Signature invalidation warnings
 -   [ ] True content redaction
@@ -102,27 +106,29 @@ Do not mark a feature complete based on UI appearance alone.
 -   [ ] Text fields, checkboxes, radio buttons, lists
 -   [ ] Save and print completed forms
 -   [ ] Import/export form data where supported
--   [ ] Create supported form fields
+-   [ ] Create supported form fields **(post-1.0)**
+-   [ ] XFA forms **(post-1.0; reported as unsupported in 1.0)**
 
 ## Productivity
 
--   [ ] Document comparison
+-   [ ] Document comparison **(post-1.0)**
 -   [ ] Batch processing queue
--   [ ] Compression and optimization
--   [ ] Collections, favorites, and tags
+-   [ ] Basic optimization (qpdf); advanced compression **(post-1.0)**
+-   [ ] Collections, favorites, and tags **(post-1.0)**
 -   [ ] Reading progress
--   [ ] Version snapshots
--   [ ] Restore previous working version
+-   [ ] Version snapshots **(post-1.0)**
+-   [ ] Restore previous working version **(post-1.0)**
 
 ## Platform and Operations
 
--   [ ] Windows installer
--   [ ] macOS installer
+-   [ ] Windows 11 x64 installer (NSIS per-user)
+-   [ ] macOS ad-hoc signed DMG/ZIP with documented manual install
 -   [ ] Keyboard shortcuts
 -   [ ] Light, dark, and system theme
 -   [ ] English and Bengali localization
 -   [ ] GitHub Releases
 -   [ ] Signed update artifacts
+-   [ ] First-launch consent for automatic update checks
 -   [ ] Update verification and failure recovery
 -   [ ] Dependency license inventory
 -   [ ] Automated CI and release tests

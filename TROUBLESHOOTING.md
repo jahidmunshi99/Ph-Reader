@@ -50,9 +50,26 @@ Preserve the original and report the operation and output comparison.
 
 ## macOS Installation Warning
 
-Public macOS distribution should use appropriate code signing and
-notarization. Do not instruct users to disable system security
-protections as a routine installation method.
+Ph Reader's macOS builds are ad-hoc signed and **not notarized or
+verified by Apple** (see `docs/decisions/0001-macos-signing-and-distribution.md`).
+macOS will therefore warn on first launch.
+
+1.  Verify the download's SHA-256 checksum against the release page.
+2.  Open the app once; macOS shows a warning and blocks it.
+3.  Open **System Settings → Privacy & Security**, find the message
+    about Ph Reader, and choose **Open Anyway**, then confirm.
+    (On macOS 15 and later, Control-click → Open no longer bypasses
+    this.)
+
+Do not disable Gatekeeper or System Integrity Protection globally. If
+your Mac is managed by an organisation, its policy may prevent
+installation.
+
+## Windows SmartScreen Warning
+
+Until Windows code signing is in place, Windows may show a SmartScreen
+warning. Verify the checksum first. Ph Reader supports Windows 11;
+Windows 10 is not supported.
 
 ## Reporting
 

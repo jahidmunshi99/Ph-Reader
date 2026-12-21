@@ -25,11 +25,21 @@ bundled assets, and distribution obligations before release.
   PDFium            Native PDF engine         BSD-3-Clause      Verify build and
                                                                 bundled components
 
-  pdf-lib           PDF                       MIT               Verify exact version
-                    generation/manipulation                     
+  pdfium-render     Rust binding for PDFium   MIT OR Apache-2.0 Verify exact version
 
-  Tesseract         OCR                       Apache-2.0        Verify language data
+  qpdf              Structure, encryption,    Apache-2.0        Build without GnuTLS
+                    repair, validation                          (LGPL); verify bundled
+                                                                zlib/libjpeg
+
+  rustybuzz         Bengali text shaping      MIT               Verify exact version
+
+  Tesseract         OCR (CLI helper)          Apache-2.0        Verify language data
                                                                 separately
+
+  Leptonica         Tesseract image library   BSD-2-Clause      Verify build
+
+  tessdata (eng,    OCR language models       Apache-2.0        Record exact files
+  ben)                                                          and source
 
   SQLite            Local database            Public domain     Verify bundled
                                                                 distribution
@@ -38,9 +48,30 @@ bundled assets, and distribution obligations before release.
 
   Lucide            Icons                     ISC               Verify package/assets
 
-  LibreOffice       Optional conversion       MPL-2.0 and other Separate detailed
-                                              notices           review required
+  Noto Sans         UI fonts (Bengali/Latin)  SIL OFL 1.1       Candidate; confirm in
+  Bengali / UI                                                  design system
+  fonts
+
+  Radix UI or       Accessible UI primitives  MIT / Apache-2.0  Candidate only;
+  React Aria                                                    decided in Phase 0.5
+
+  LibreOffice       Optional conversion,      MPL-2.0 and other Not bundled in 1.0;
+                    user-installed only       notices           used only if present
   ------------------------------------------------------------------------------------
+
+## Removed Candidates
+
+-   pdf-lib (MIT): removed from the core architecture in Phase 0
+    (unmaintained since November 2021; decision D3).
+
+## PDFium Bundled Components
+
+PDFium binaries include third-party code with their own notices, which
+must all be shipped: FreeType (FreeType Project License --- requires an
+acknowledgement in the documentation), libjpeg-turbo, OpenJPEG, Little
+CMS (lcms2), zlib, libpng, Abseil, and others depending on the build.
+Use the non-XFA build (no V8). Confirm the exact list from the chosen
+binary's licence files.
 
 ## Prohibited Without Explicit Approval
 
@@ -49,13 +80,15 @@ with the project's intended distribution model without explicit
 project-owner approval and a documented legal review.
 
 MuPDF's open-source AGPL offering requires special attention; do not
-treat it as an MIT-compatible dependency.
+treat it as an MIT-compatible dependency. The same applies to
+Ghostscript and iText (AGPL), and to Poppler and pdftk (GPL).
 
 ## Required Release Artifacts
 
-Maintain: - `LICENSE` - `NOTICE` - `THIRD_PARTY_LICENSES.md` -
-Machine-readable dependency inventory/SBOM - Required upstream notices
-and license texts
+Maintain: - `LICENSE` (MIT; copyright holder name pending, see ADR
+0002) - `NOTICE` - `THIRD_PARTY_LICENSES.md` - Machine-readable
+dependency inventory/SBOM - Required upstream notices and license texts
+- An in-app "Open-source licences" screen
 
 ## Audit Procedure
 

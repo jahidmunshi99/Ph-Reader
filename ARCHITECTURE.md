@@ -1,5 +1,10 @@
 # Ph Reader --- System Architecture
 
+Status: planned architecture. No application code exists yet. Binding
+decisions are recorded in `docs/decisions/` (see
+`0000-phase-0-decision-record.md`); this document must stay consistent
+with them.
+
 ## 1. Goals
 
 The architecture must provide cross-platform desktop behavior,
@@ -8,35 +13,70 @@ development, and testability.
 
 ## 2. High-Level Layers
 
-1.  **Presentation layer:** React pages, panels, toolbars, dialogs,
-    accessibility.
+1.  **Presentation layer:** React (JavaScript only) pages, panels,
+    toolbars, dialogs, accessibility.
 2.  **Application layer:** use cases, workflows, state coordination,
     validation.
 3.  **PDF domain layer:** document model, page model, edit operations,
     annotations, capability detection.
-4.  **Engine adapters:** PDF.js, PDFium, pdf-lib, OCR, and optional
-    conversion tools.
-5.  **Native services:** Rust filesystem access, process management,
-    printing integration, update integration.
+4.  **Engine adapters:** PDF.js, PDFium, qpdf, rustybuzz, Tesseract,
+    and an optional external LibreOffice (roles in section 3).
+5.  **Native services:** Rust filesystem access, helper-process
+    management, printing integration, update integration.
 6.  **Persistence layer:** SQLite metadata, preferences, history, and
     job records.
 7.  **Platform layer:** Windows/macOS integration, installer, signing,
-    permissions.
+    permissions (section 11).
 
-## 3. Architecture Rules
+## 3. Engine Roles and Process Model
+
+  Component    Role                                       Runs in
+  ------------ ------------------------------------------ ---------------------------------
+  PDF.js       Display, text layer, search, links         Webview (eval and scripting off)
+  PDFium       Authoritative content edits; rendering     Separate helper process
+               for native tasks; forms; annotations
+  qpdf         Merge/split structure, encryption,         Separate helper process
+               repair, structural validation
+  rustybuzz    Shaping inserted complex-script text       Main Rust process (pure Rust)
+  Tesseract    OCR                                        Separate helper process (CLI)
+  LibreOffice  Office conversion, only if user-installed  External process (never bundled)
+  SQLite       Metadata, preferences, drafts, indexes     Main Rust process
+
+Rules:
+
+-   PDF.js never saves documents. Its built-in editor is not used as a
+    save path.
+-   All edits are applied by the native engines to a working copy.
+-   PDFium uses the non-XFA build and is accessed only from its helper
+    process, because it is not thread-safe.
+-   Helper processes use a versioned request/response protocol, a
+    priority queue (visible page > thumbnails > batch), timeouts, and
+    automatic restart on crash.
+-   Engine-specific APIs stay behind adapters. Do not assume PDF.js,
+    PDFium, and qpdf support identical features.
+
+## 4. Edit Operation Model
+
+Every edit is a serialisable operation applied to a working copy. Undo
+and redo replay operations from a snapshot. Saving applies the operation
+log, writes to a temporary file, reopens and validates the output, then
+commits it. This model is mandatory for every edit.
+
+## 5. Architecture Rules
 
 -   React components must not directly manipulate arbitrary local files.
--   Frontend-to-native calls must use narrow, validated Tauri commands.
--   Keep engine-specific APIs behind adapters.
--   Use a canonical internal document-operation model where practical.
--   Do not assume PDF.js, PDFium, and pdf-lib support identical
-    features.
+-   Frontend-to-native calls must use narrow, validated Tauri commands
+    (section 9).
 -   Expensive operations must run off the UI thread.
 -   Long tasks need cancellation, progress, and error reporting where
     feasible.
 -   Use capability detection before enabling advanced operations.
 
-## 4. Suggested Frontend Structure
+## 6. Suggested Frontend Structure
+
+JavaScript (`.js`/`.jsx`) only; no TypeScript files. Folders marked
+(post-1.0) are placeholders for features outside the 1.0 scope and are
+not created until those features are approved.
 
 ``` text
 src/
@@ -58,14 +98,13 @@ src/
     security/
     signatures/
     forms/
-    comparison/
-    batch/
-    compression/
     printing/
-    history/
-    file-manager/
     settings/
     updates/
+    jobs/
+    comparison/     (post-1.0)
+    history/        (post-1.0)
+    file-manager/   (post-1.0)
   services/
   stores/
   hooks/
@@ -74,16 +113,20 @@ src/
   locales/
 ```
 
-## 5. Suggested Rust Structure
+The final structure follows the approved UI/UX design.
+
+## 7. Suggested Rust Structure
 
 ``` text
 src-tauri/src/
   commands/
   services/
+  helpers/          (PDFium, qpdf, Tesseract process management)
   pdf/
     adapters/
     capabilities/
     operations/
+  text_shaping/
   database/
   filesystem/
   ocr/
@@ -93,7 +136,7 @@ src-tauri/src/
   utils/
 ```
 
-## 6. Document Lifecycle
+## 8. Document Lifecycle
 
 1.  User selects a file through an approved file picker.
 2.  Native layer validates access and basic file information.
@@ -107,19 +150,39 @@ src-tauri/src/
 9.  Final file is committed safely; source remains intact unless the
     user explicitly chooses replacement.
 
-## 7. State Management
+## 9. IPC, Types, and Errors
 
-Use Zustand or another approved state solution for UI state. Keep
-document state, transient UI state, and persisted preferences distinct.
-Avoid placing large binary PDF data in global UI state.
+-   Define narrow command contracts.
+-   Describe every contract with JSDoc on the JavaScript side (checked
+    with `checkJs`) and typed structs on the Rust side.
+-   Validate every contract at runtime with a schema on both sides.
+-   Return structured success/error results with stable error codes
+    (see `API_REFERENCE.md`).
+-   Do not expose unrestricted shell execution or arbitrary filesystem
+    APIs to the webview.
+-   Avoid passing large binary data through JSON IPC.
 
-## 8. IPC and Errors
+## 10. State and Persistence
 
-Define narrow command contracts. Validate all inputs. Return structured
-success/error results. Do not expose unrestricted shell execution or
-arbitrary filesystem APIs to the webview.
+-   UI state library: Zustand is the candidate, confirmed in Phase 1
+    after design approval.
+-   Keep document state, transient UI state, and persisted preferences
+    distinct. Avoid placing large binary PDF data in global UI state.
+-   The saved PDF is the source of truth for saved annotations. SQLite
+    holds only unsaved drafts, search indexes, and metadata.
 
-## 9. Performance
+## 11. Platform Targets
+
+-   Windows 11 x64 first. Windows 10 is not promised. Windows ARM64 is
+    evaluated separately.
+-   macOS: Apple Silicon first; Intel not permanently excluded. Minimum
+    macOS version and Intel support are researched in Phase 1A and
+    approved by the owner.
+-   macOS distribution is ad-hoc signed and not notarized (ADR 0001).
+-   WebView2 (Chromium) and WKWebView (WebKit) behave differently;
+    PDF.js 6.x requires Safari/WebKit 18 or later on macOS.
+
+## 12. Performance
 
 -   Render visible pages first.
 -   Virtualize page lists.
@@ -128,7 +191,8 @@ arbitrary filesystem APIs to the webview.
 -   Avoid retaining duplicate full-page bitmaps unnecessarily.
 -   Provide configurable limits for memory-intensive operations.
 
-## 10. Architecture Decision Records
+## 13. Architecture Decision Records
 
 For major decisions, create `docs/decisions/NNNN-title.md` describing
-context, decision, alternatives, consequences, and date.
+context, decision, alternatives, consequences, and date. Index:
+`docs/decisions/README.md`.

@@ -18,6 +18,13 @@ crash reports. - Data loss during interrupted saves.
 
 ### PDF handling
 
+-   Run PDFium, qpdf, and Tesseract in separate helper processes with
+    timeouts and resource limits; a crash must not take down the UI or
+    lose unsaved work.
+-   Use the non-XFA PDFium build (no V8 JavaScript engine).
+-   Configure PDF.js with `isEvalSupported: false`, scripting disabled,
+    and a strict Content Security Policy; keep PDF.js and PDFium updated
+    promptly for security fixes (check at least monthly).
 -   Never execute embedded PDF JavaScript.
 -   Do not automatically launch attachments or external links.
 -   Validate file access and operation limits.
@@ -50,6 +57,9 @@ crash reports. - Data loss during interrupted saves.
 
 ### Updates
 
+-   Ask the user on first launch whether to enable automatic update
+    checks; disclose the network destination and what is sent; allow
+    the choice to be changed later.
 -   Verify signed update artifacts.
 -   Protect private signing keys outside the repository.
 -   Publish release checksums and release notes.
@@ -65,6 +75,19 @@ crash reports. - Data loss during interrupted saves.
 -   Do not log document contents, passwords, or signature private
     material.
 -   Give users control over history, cache, OCR data, and crash reports.
+-   Provide a single settings view listing every network feature
+    (update checks, optional language-pack downloads) and its state.
+-   No telemetry in 1.0.
+
+### Platform distribution integrity
+
+-   macOS builds are ad-hoc signed and not notarized (ADR 0001). Users
+    do not get Apple's notarization malware scan, so publish SHA-256
+    checksums for every release asset and explain how to verify them.
+-   Never instruct users to disable Gatekeeper or SIP globally.
+-   Windows Preview/Beta builds may be unsigned until SignPath (or an
+    owner-approved alternative) is in place; disclose this. The goal is
+    signed Windows builds before the stable 1.0 release.
 
 ## 4. Passwords and Secrets
 
@@ -91,6 +114,12 @@ trust. - Certificate validity and revocation status, when available. -
 Timestamp status. - Whether document changes occurred after signing.
 
 Do not label a signature simply "valid" if trust cannot be established.
+
+## 6a. Signature scope in 1.0
+
+1.0 verifies existing digital signatures and offers visual signature
+annotations only. Visual signatures must be labelled as not being
+digital signatures. Digital signature creation is post-1.0.
 
 ## 7. Vulnerability Reporting
 

@@ -1,0 +1,13 @@
+Ph Reader
+Copyright (c) 2026 [LEGAL NAME TO BE CONFIRMED]
+
+Ph Reader's own source code is licensed under the MIT License (see LICENSE).
+
+Ph Reader distributions include third-party software that is licensed under
+its own terms. Those components, their licences and required attributions are
+listed in THIRD_PARTY_LICENSES.md and will be reproduced in full with every
+binary release.
+
+The copyright holder name above is a placeholder. No public release may be
+published until it is replaced with the confirmed legal name (see
+docs/decisions/0002-individual-copyright-ownership.md).
