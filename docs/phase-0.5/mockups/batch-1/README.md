@@ -51,7 +51,7 @@ At the owner's request, Acrobat's *organisation* of commands (not its look) was 
 
 The owner reviewed A, B and C and chose **S01 A, S03 B, S04 C, S05 C, S06 C**, and asked for a **main menu bar at the top**. Because A's ribbon and C's rail with its floating toolbar are two different command systems, the owner then chose a single combined structure on a decision card ("Menubar + C (hybrid)"). The new frames are in each screen's `H-hybrid-menubar-rail/` folder. The original A, B and C frames are kept unchanged for comparison.
 
-**Still for review.** This revision is not final design approval and not permission to start development.
+**Owner review (2026-12-21): "সার্বিক: ঠিক আছে" (overall: OK).** The hybrid is the accepted direction for Batch 1 screens. This is not final approval of the whole application design and not permission to start development; Batch 2 needs separate authorisation.
 
 ### Structure (top to bottom, left to right)
 
