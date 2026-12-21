@@ -59,6 +59,9 @@ Format per decision: Current proposal · Feasibility · Risks/limits · Alternat
 - **Approval:** Yes — confirm minimum OS versions.
 
 ### 2.2 UI language — JavaScript (not TypeScript)
+
+> **Decision D2:** JavaScript only, with JSDoc, `checkJs` and runtime schema validation. TypeScript will not be used.
+
 - **Current:** React + JavaScript ES2022+.
 - **Feasibility:** Works.
 - **Risks:** Large app with dozens of IPC commands, an operation model, undo/redo and engine adapters. Without types, contract drift between Rust and the UI is caught only at runtime. AGENTS.md demands "typed Rust interfaces" but the other side of the boundary is untyped.
@@ -109,6 +112,9 @@ Format per decision: Current proposal · Feasibility · Risks/limits · Alternat
 - **Approval:** **Yes** — sidecar architecture and non-XFA build.
 
 ### 3.3 pdf-lib
+
+> **Decision D3:** pdf-lib removed from the architecture; qpdf added.
+
 - **Current:** creation/manipulation "where suitable".
 - **Status:** **Inactive since Nov 2021 (1.17.1).** Forks exist (e.g. `@cantoo/pdf-lib`), quality varies.
 - **Risks:** No complex-script shaping (Bengali renders wrong), drops/rewrites structures it does not understand, no maintenance for security bugs, a second save engine = divergence.
@@ -202,6 +208,9 @@ No lockfiles exist, so transitive dependencies **cannot yet be audited**. This i
 - **Approval:** **Yes** — cost and identity.
 
 ### 6.2 macOS signing and notarization
+
+> **Superseded by decision D11 / ADR 0001:** the owner decided **not** to enrol in the Apple Developer Program. macOS releases are ad-hoc signed, not notarized, and distributed by direct download. The text below is the original analysis, kept for the record.
+
 - Requires **Apple Developer Program (US$99/year)**, Developer ID Application certificate, hardened runtime, notarization with `notarytool`, stapling. Tauri supports this in CI via environment variables. Every bundled binary (PDFium dylib, Tesseract sidecar) must be signed. Without it Gatekeeper blocks the app.
 - **Approval:** **Yes** — cost and account holder.
 
@@ -297,6 +306,8 @@ Offline-first is consistent with the stack. The only network features are update
 ---
 
 ## 11. Decisions requiring your approval
+
+> These were recommendations. The owner's binding decisions (several differ, e.g. D2, D9, D11, D16) are in `docs/decisions/0000-phase-0-decision-record.md`.
 
 | # | Decision | My recommendation |
 |---|---|---|

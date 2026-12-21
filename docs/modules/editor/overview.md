@@ -21,7 +21,7 @@ These categories must not be confused in the UI.
 
 PDFium (helper process) applies edits to a working copy through the
 operation model in `ARCHITECTURE.md` §2b. PDF.js only displays the
-result. pdf-lib is not used.
+result.
 
 ## Requirements
 

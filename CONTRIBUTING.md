@@ -46,6 +46,9 @@ changes
 
 By contributing, you agree that your contribution is submitted under the
 repository's MIT license, subject to the project's contribution terms.
-Contribution terms (DCO sign-off or CLA) are not yet decided; outside
-contributions are not accepted until they are.
+Proposed contribution terms: a Developer Certificate of Origin (DCO)
+sign-off on every commit (`git commit -s`), with contributions accepted
+under the MIT License. See `docs/decisions/0003-contribution-policy-dco.md`.
+This policy is **proposed and not yet in effect**; outside contributions
+are not accepted until the project owner approves it.
 Do not submit code or assets you do not have permission to contribute.

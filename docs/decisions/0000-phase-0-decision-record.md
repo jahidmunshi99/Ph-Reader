@@ -2,7 +2,7 @@
 
 - **Date:** 2026-12-21
 - **Decided by:** Project owner
-- **Source:** Phase 0 Feasibility Report ([`docs/phase-0/FEASIBILITY_REPORT.md`](../phase-0/FEASIBILITY_REPORT.md)) and the owner's written decisions of 2026-12-21.
+- **Source:** Phase 0 Feasibility Report ([`docs/phase-0/FEASIBILITY_REPORT.md`](../phase-0/FEASIBILITY_REPORT.md)) and the owner's written decisions of 2026-12-21 (two review rounds: the D1–D16 decisions, then the PR #1 review answering the open items).
 - **Status legend:** **Approved** = binding; **Approved with conditions** = binding, with the conditions listed; **Open** = not yet decided; **Rejected** = recommendation declined.
 
 Where this record differs from the feasibility report, this record wins. Where the owner gave a preliminary and a final decision on the same item (D9, D11, D16), the final decision is recorded here.
@@ -19,12 +19,12 @@ Where this record differs from the feasibility report, this record wins. Where t
 | D6 | OCR integration | **Approved** | Tesseract CLI as a sidecar. English and Bengali initially. |
 | D7 | Office conversion | **Approved** | Use an externally installed LibreOffice when present. Do not bundle it in 1.0. |
 | D8 | Advanced editing and signatures | **Approved** | Existing-text editing and digital-signature creation are post-1.0. 1.0 may offer signature verification and clearly labelled visual signature annotations. |
-| D9 | Platforms and minimum OS | **Approved with conditions** | Windows 11 x64 is the initial Windows target. Windows 10 is not promised. ARM64 evaluated separately later. macOS minimum version and Intel/Apple Silicon support remain **open** until verified. |
-| D10 | Windows code signing | **Approved with conditions** | Explore SignPath Foundation first. A paid OV certificate is a fallback only, with a confirmed quotation and explicit owner approval before any purchase. |
+| D9 | Platforms and minimum OS | **Approved with conditions** | Windows 11 x64 is the initial Windows target. Windows 10 is not promised. ARM64 evaluated separately later. macOS: Apple Silicon first; Intel not permanently excluded; minimum macOS version researched in Phase 1A and approved by the owner. |
+| D10 | Windows code signing | **Approved with conditions** | Explore SignPath Foundation first. Unsigned Preview/Beta releases allowed if needed for SignPath eligibility. Signing should be ready before stable 1.0. A paid OV certificate only with a confirmed quotation and explicit owner approval. |
 | D11 | Apple Developer Program | **Rejected (no enrolment)** | Do not enrol or pay. Keep macOS supported. Use ad-hoc signing and direct download. Document Gatekeeper warnings and manual steps honestly. See [ADR 0001](0001-macos-signing-and-distribution.md). |
 | D12 | Automatic update checks | **Approved** | Ask on first launch. Disclose network activity. Changeable in Settings at any time. |
 | D13 | Annotation source of truth | **Approved** | The saved PDF is the source of truth for annotations. SQLite holds only drafts, indexes and metadata. |
-| D14 | Accessible UI primitives | **Open (deferred to Phase 0.5)** | Evaluate Radix UI and React Aria during design. Do not adopt either until the design is approved. |
+| D14 | Accessible UI primitives | **Open (deferred to Phase 0.5)** | Evaluate Radix UI and React Aria during design. Do not adopt either until the design is approved. Accessibility target: WCAG 2.2 AA. |
 | D15 | Documentation and roadmap updates | **Approved** | Documentation-only changes: Phase 0.5, ADRs, roadmap corrections and missing module specs. No application code. |
 | D16 | Copyright holder | **Approved with conditions** | Individually owned, not company-owned. Legal name is a placeholder `[LEGAL NAME TO BE CONFIRMED]` until the owner provides it. See [ADR 0002](0002-individual-copyright-ownership.md). |
 
@@ -60,13 +60,15 @@ Where this record differs from the feasibility report, this record wins. Where t
 
 ### D9 — Platforms
 - **Windows:** Windows 11 x64 is the initial and only promised Windows target. Windows 10 is not promised. The minimum Windows 11 build is documented after technical validation (Phase 1A). Windows ARM64 is evaluated separately and its decision is documented before implementation.
-- **macOS (open):** See "Remaining open items" below. Research so far:
+- **macOS:** Apple Silicon is the first priority. Intel Macs must not be permanently excluded yet. The minimum macOS version and Intel compatibility are researched in Phase 1A; findings and trade-offs are presented to the owner before the platform requirements are approved. Research so far:
   - PDF.js 6.x (current line) requires Safari 18 or later. In a Tauri app the system WebKit is used, so the technical floor is a macOS version that can run WebKit/Safari 18, which is macOS 13 Ventura or later with Safari 18 installed.
   - Apple announced that macOS 26 Tahoe is the last release supporting Intel Macs.
-  - Recommendation for owner confirmation: support Apple Silicon first; treat Intel as best-effort or drop it; set the minimum to an Apple-supported macOS release that still receives security updates at the time of the first public release. Final numbers are set in Phase 1A.
+  - Working assumption until Phase 1A: the minimum will be an Apple-supported macOS release that still receives security updates at the first public release.
 
 ### D10 — Windows code signing
 - **Decision:** Explore SignPath Foundation (free for qualifying open-source projects). SignPath requires an already-released version, OSI-licensed components, CI builds, MFA, manual release approval and a published code-signing policy.
+- **Preview releases:** An unsigned early Preview/Beta release is acceptable if it is required for SignPath Foundation eligibility. It must be labelled Preview/Beta and the SmartScreen warning documented.
+- **Goal:** Windows code signing ready before the stable 1.0 release.
 - **Condition:** No paid certificate or service may be purchased or committed to without a confirmed quotation and explicit owner approval.
 
 ### D11 — Apple Developer Program
@@ -88,17 +90,28 @@ Where this record differs from the feasibility report, this record wins. Where t
 ### D16 — Copyright holder
 - **Decision:** Individual ownership. Placeholder `[LEGAL NAME TO BE CONFIRMED]` is used in `LICENSE` and notices until the owner supplies the exact legal name. No name may be invented or assumed. See [ADR 0002](0002-individual-copyright-ownership.md).
 
-## Remaining open items (need owner confirmation)
+## Open items and their resolution
 
-| # | Item | Needed before |
-|---|---|---|
-| O1 | Exact legal name for `LICENSE` and notices | First public release (and before merging a final LICENSE) |
-| O2 | macOS minimum version, and whether Intel Macs are supported | Phase 1A |
-| O3 | Minimum Windows 11 build | Phase 1A (after validation) |
-| O4 | Windows ARM64 timing | Before ARM64 implementation |
-| O5 | Windows signing for releases made before SignPath approval (SignPath requires a prior release): ship the first release unsigned with documented SmartScreen warnings, or wait? | First public Windows release |
-| O6 | Radix UI vs React Aria (D14) | End of Phase 0.5 |
-| O7 | Mockup format and tool for Phase 0.5 deliverables | Start of Phase 0.5 mockups |
-| O8 | Accessibility target (proposed: WCAG 2.2 AA for application UI) | Design system approval |
-| O9 | Contributor terms (DCO or CLA) | Accepting outside contributions |
-| O10 | Confirmation of the proposed 1.0 scope in `ROADMAP.md` | Design system approval |
+Resolved by the owner on 2026-12-21 (PR #1 review), unless marked open.
+
+| # | Item | Resolution | Status |
+|---|---|---|---|
+| O1 | Exact legal name for `LICENSE` and notices | Keep `[LEGAL NAME TO BE CONFIRMED]`. The owner provides the name before the first public release. | Open until supplied |
+| O2 | macOS minimum version and Intel support | Apple Silicon first; Intel not permanently excluded; research in Phase 1A and present trade-offs before approval. | Open (Phase 1A) |
+| O3 | Minimum Windows 11 build | Determined in Phase 1A after validation. | Open (Phase 1A) |
+| O4 | Windows ARM64 timing | Evaluated separately; documented before implementation. | Open |
+| O5 | Windows signing for early releases | Unsigned Preview/Beta allowed if needed for SignPath eligibility; signing before stable 1.0; no paid certificate without approval. | Resolved |
+| O6 | Radix UI vs React Aria | Evaluated in Phase 0.5; decided with design approval. | Open (Phase 0.5) |
+| O7 | Mockup format | Static, non-functional mockups; PNG and SVG exports preferred; static HTML/CSS sources allowed, no JavaScript/React/application code; sources kept outside application source directories. | Resolved |
+| O8 | Accessibility target | WCAG 2.2 AA, including keyboard navigation, visible focus, screen-reader support, high contrast and reduced motion. | Resolved |
+| O9 | Contributor terms | DCO recommended over a CLA; policy proposed in [ADR 0003](0003-contribution-policy-dco.md) for owner review before it takes effect. | Proposed |
+| O10 | 1.0 scope | Accepted as the planning baseline, subject to technical validation. Existing-text editing, digital signature creation, XFA and Office round-tripping stay outside 1.0 unless separately approved. | Resolved |
+
+## Additional owner decisions (2026-12-21)
+
+| Topic | Decision |
+|---|---|
+| UI/UX alternatives | All 24 major screens receive three genuinely different alternatives, from three design directions kept consistent across the app. The owner is not asked to choose a direction before seeing them, may select a whole direction or mix alternatives, and approval of one screen does not approve the application. |
+| Visual reference | Adobe Acrobat may be used as a workflow and usability reference only. No Adobe branding, proprietary assets or exact visual identity. Ph Reader gets a distinctive, modern, clean, professional, accessible identity suited to Windows and macOS. |
+| Bengali | Bengali is the default UI language when the OS locale is Bengali. English stays fully supported. Language can be changed in onboarding and in Settings. Bengali typography, line height, labels, menus and longer strings must be tested. |
+| Phase gate | Mockup production starts only after the owner explicitly approves the final design plan (and after PR #1 is approved and merged). |

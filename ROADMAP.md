@@ -54,7 +54,13 @@ only.
 -   Owner feedback, revisions, and final selection.
 -   Documentation of the approved design in `docs/design/`.
 
-Plan: `docs/phase-0.5/UI_UX_DESIGN_PLAN.md`.
+Plan: `docs/phase-0.5/UI_UX_DESIGN_PLAN.md`. Mockup production starts
+only after the owner explicitly approves the final design plan. All 24
+major screens receive three alternatives from three consistent design
+directions; the owner may select a whole direction or mix alternatives.
+Mockups are static, non-functional PNG/SVG exports (static HTML/CSS
+sources allowed, no JavaScript or React), stored outside application
+source directories.
 
 **Exit criteria:** the owner explicitly approves the complete design
 system and every major screen. Approval of one screen does not approve
@@ -66,8 +72,10 @@ Starts only after Phase 0.5 approval.
 
 ### Phase 1A --- Technical validation
 
--   Validate Tauri 2 on Windows 11 x64 and macOS; set the minimum
-    Windows 11 build and the minimum macOS version (open items O2, O3).
+-   Validate Tauri 2 on Windows 11 x64 and macOS.
+-   Research the minimum Windows 11 build, the minimum macOS version,
+    and Intel Mac compatibility; present findings and trade-offs to the
+    owner before the platform requirements are approved.
 -   Validate PDF.js rendering in WebView2 and WKWebView.
 -   Validate the PDFium helper process, packaging, and signing.
 -   Validate qpdf and Tesseract helper packaging.
@@ -77,7 +85,6 @@ Starts only after Phase 0.5 approval.
 
 ### Phase 1B --- Foundation
 
--   Confirm MIT `LICENSE` copyright holder name (open item O1).
 -   Configure React, JavaScript (JSDoc + `checkJs`), Tauri, Rust, and
     Tailwind.
 -   Establish linting, formatting, and tests.
@@ -163,9 +170,10 @@ both platforms.
 ## Phase 9 --- Release Engineering
 
 -   GitHub Actions build matrix (Windows 11 x64, macOS).
--   Windows packaging (NSIS per-user installer) and code signing via
-    SignPath Foundation if accepted (paid certificate only with owner
-    approval).
+-   Windows packaging (NSIS per-user installer). Unsigned Preview/Beta
+    releases allowed if needed for SignPath Foundation eligibility;
+    signing in place before stable 1.0 (paid certificate only with
+    explicit owner approval).
 -   macOS ad-hoc signed DMG/ZIP with documented manual installation
     (ADR 0001).
 -   Tauri updater signing; first-launch update-check consent.
@@ -180,9 +188,11 @@ both platforms.
 -   Accessibility review.
 -   Documentation audit.
 -   Known limitations published.
+-   Copyright holder's legal name confirmed in `LICENSE` and `NOTICE`
+    (required before the first public release, including previews).
 -   Release Ph Reader 1.0.0 only when acceptance criteria pass.
 
-## 1.0 Scope (proposed, pending owner confirmation --- open item O10)
+## 1.0 Scope (accepted as the planning baseline, subject to technical validation)
 
 In 1.0: reader (tabs, view modes, thumbnails, outline, search, links,
 attachment list, properties, print), annotations, page management,
@@ -193,6 +203,9 @@ signature annotations, light/dark themes, English and Bengali UI,
 installers and signed updates.
 
 ## Post-1.0
+
+Not in 1.0 unless separately approved: existing-text editing, digital
+signature creation, XFA, and Office round-tripping.
 
 -   Editing existing text objects (decision D8).
 -   Digital signature creation (decision D8).

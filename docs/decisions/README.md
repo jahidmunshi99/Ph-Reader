@@ -7,3 +7,4 @@ Each major decision is recorded as `NNNN-title.md` with context, decision, alter
 | [0000](0000-phase-0-decision-record.md) | Phase 0 decision record (D1–D16) | Accepted, with open items |
 | [0001](0001-macos-signing-and-distribution.md) | macOS signing and distribution without the Apple Developer Program | Accepted |
 | [0002](0002-individual-copyright-ownership.md) | Individual copyright ownership | Accepted (legal name pending) |
+| [0003](0003-contribution-policy-dco.md) | Contribution policy: DCO | Proposed (owner review) |

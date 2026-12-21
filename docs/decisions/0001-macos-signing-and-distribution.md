@@ -35,11 +35,24 @@ Facts relevant to this decision (verified 2026-12-21):
 - Security posture: users cannot rely on Apple's notarization malware scan. Checksums and the Tauri updater signature become the main integrity signals and must be prominent.
 - The decision can be reversed later by enrolling in the program; no architecture depends on it.
 
+## Current vs possible future distribution
+
+| | Current (approved) | Possible future (not planned) |
+|---|---|---|
+| Signing | Ad-hoc (`-`) | Developer ID Application certificate |
+| Apple check | None — not notarized | Notarized and stapled |
+| First launch | Gatekeeper warning → Privacy & Security → Open Anyway | Opens normally |
+| Requires | Nothing paid | Apple Developer Program (paid, annual) |
+| Channels | Direct download (GitHub Releases) | Direct download; Homebrew Cask possible |
+| Status | In effect | Only after a new explicit owner decision recorded in a new ADR that supersedes this one |
+
+No document, build configuration or workflow may assume the future column until such an ADR exists.
+
 ## Alternatives considered
 
 | Alternative | Why not chosen now |
 |---|---|
-| Apple Developer Program + notarization | Owner decision: no enrolment or payment. Remains the best user experience if reconsidered. |
+| Apple Developer Program + notarization | Owner decision: no enrolment or payment. Would remove the warning; see "possible future" above. |
 | Fully unsigned app | Does not run on Apple Silicon; ad-hoc signing is the minimum. |
 | Homebrew Cask | Casks that fail Gatekeeper are disabled from September 2026. |
 | Drop macOS | Owner requires macOS to stay supported. |
@@ -49,7 +62,7 @@ Facts relevant to this decision (verified 2026-12-21):
 - First-launch flow on the minimum supported macOS and on the latest macOS.
 - In-app update of an ad-hoc signed build, including quarantine and re-approval behaviour.
 - Folder-access permission persistence across updates.
-- Universal vs separate Apple Silicon / Intel builds (depends on open item O2).
+- Universal vs separate Apple Silicon / Intel builds. Apple Silicon is the first priority; Intel is not permanently excluded. Findings and trade-offs are presented to the owner before platform requirements are approved.
 
 ## References
 

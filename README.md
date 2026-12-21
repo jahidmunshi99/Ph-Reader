@@ -22,15 +22,23 @@ explicitly approved by the project owner.
 ## Core Principles
 
 -   Free to use; no mandatory subscription or account.
--   Offline-first and local document processing by default.
+-   Offline-first and local document processing by default. No
+    telemetry; automatic update checks only if the user agrees on first
+    launch.
 -   Protect original documents during editing.
--   Windows 11 (x64) and macOS support. Windows 10 is not promised.
+-   Windows 11 (x64) and macOS support (Apple Silicon first; Intel not
+    excluded). Windows 10 is not promised.
 -   macOS builds are ad-hoc signed and are **not notarized or verified
     by Apple** (see `docs/decisions/0001-macos-signing-and-distribution.md`).
 -   Public source repository and MIT license for Ph Reader's own code.
 -   Third-party dependencies retain their respective licenses.
 -   Every source module and public API must be documented.
 -   Never claim universal PDF compatibility without testing.
+-   English and Bengali interfaces (Bengali by default on Bengali-locale
+    systems); WCAG 2.2 AA accessibility target.
+-   Realistic 1.0 scope: existing-text editing, digital signature
+    creation, XFA, and Office round-tripping are post-1.0 (see
+    `ROADMAP.md`).
 
 ## Planned Technology
 
@@ -50,13 +58,10 @@ explicitly approved by the project owner.
     (not bundled in 1.0)
 -   Local metadata: SQLite
 -   Styling: Tailwind CSS
--   Accessible UI primitives: Radix UI or React Aria, to be decided in
-    Phase 0.5
+-   Accessible UI primitives: Radix UI or React Aria, evaluated in
+    Phase 0.5 (not yet adopted)
 -   Tests: Vitest, Playwright, Rust tests
 -   CI/CD: GitHub Actions
-
-pdf-lib was removed from the planned stack in Phase 0 (unmaintained since
-2021).
 
 All dependencies require a technical and license review before adoption.
 
@@ -85,7 +90,9 @@ All dependencies require a technical and license review before adoption.
 
 ## Development
 
-Read `AGENTS.md` and the relevant documentation before changing code.
+Read `AGENTS.md` and the relevant documentation before changing
+anything. The UI/UX target is WCAG 2.2 AA, with English and Bengali
+interfaces.
 Build incrementally. A feature is complete only when implemented,
 tested, documented, and verified on supported platforms.
 

@@ -36,8 +36,8 @@ writer.
 -   Vitest, Playwright, and Rust tests
 -   GitHub Actions
 
-pdf-lib is not part of the approved stack. Decisions are recorded in
-`docs/decisions/`.
+Decisions are recorded in `docs/decisions/`
+(`0000-phase-0-decision-record.md` is the summary).
 
 Do not silently replace core technologies. Propose alternatives with
 trade-offs and wait for approval before major changes.
@@ -45,7 +45,8 @@ trade-offs and wait for approval before major changes.
 ## Phase Gates (mandatory)
 
 -   Phase 0 (feasibility) is complete. Phase 0.5 (UI/UX design) is
-    current.
+    current. Mockup production starts only after the owner explicitly
+    approves the final design plan.
 -   No application source code, spike code, functional prototype,
     package installation, or application initialization is allowed
     until the project owner explicitly approves the complete UI/UX
@@ -114,7 +115,6 @@ unresolved critical failures.
     features when possible.
 -   The saved PDF is the source of truth for annotations; SQLite holds
     only drafts, indexes, and metadata.
--   Never claim macOS builds are notarized or verified by Apple.
 -   Warn before operations that invalidate digital signatures or may
     discard unsupported content.
 -   Do not execute embedded PDF JavaScript.
@@ -125,13 +125,38 @@ unresolved critical failures.
 -   Do not claim a feature works for every PDF unless compatibility
     tests support that claim.
 
+## Scope Rules
+
+-   The 1.0 scope in `ROADMAP.md` is the planning baseline, subject to
+    technical validation.
+-   Existing-text editing, digital signature creation, XFA, and Office
+    round-tripping are outside 1.0 unless separately approved. 1.0 may
+    verify signatures and add visual signature annotations labelled as
+    not being digital signatures.
+-   Automatic update checks are enabled only if the user agrees on
+    first launch; disclose all network activity.
+
+## Platform and Distribution Rules
+
+-   Windows 11 x64 is the initial target; do not promise Windows 10.
+-   macOS: Apple Silicon first; do not permanently exclude Intel.
+-   macOS builds are ad-hoc signed and not notarized. Never claim they
+    are notarized or verified by Apple (ADR 0001).
+-   Never instruct users to disable Gatekeeper or SIP globally.
+
 ## UI Rules
 
 -   No fake buttons in completed features.
 -   Every interactive control must have a real action or be clearly
     disabled with an explanation.
 -   Show progress and actionable errors for long-running tasks.
--   Preserve accessibility and keyboard navigation.
+-   Meet WCAG 2.2 AA: keyboard navigation, visible focus, screen-reader
+    support, high contrast, and reduced motion.
+-   Support English and Bengali UI; Bengali is the default when the OS
+    locale is Bengali; the language can be changed in onboarding and
+    Settings.
+-   Use Adobe Acrobat only as a workflow and usability reference; never
+    copy its branding, assets, or visual identity.
 -   Avoid blocking the UI during expensive processing.
 
 ## Licensing Rules

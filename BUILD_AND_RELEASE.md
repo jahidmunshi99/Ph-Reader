@@ -39,11 +39,12 @@ Planned distribution:
 -   Windows 11 ARM64: evaluated separately; decision documented before
     implementation.
 -   macOS: ad-hoc signed DMG and/or ZIP, direct download from GitHub
-    Releases. Apple Silicon first; Intel support and the minimum macOS
-    version are open items to be set in Phase 1A (see
-    `docs/decisions/0000-phase-0-decision-record.md`, item O2).
--   Not planned: Mac App Store, Homebrew Cask (requires notarization),
-    Microsoft Store (not evaluated).
+    Releases. Apple Silicon first; Intel Macs are not permanently
+    excluded. The minimum macOS version and Intel support are
+    researched in Phase 1A and presented to the owner for approval.
+-   Not planned: Mac App Store (requires the Apple Developer Program),
+    Homebrew Cask (Homebrew disables casks that fail Gatekeeper
+    checks), Microsoft Store (not evaluated).
 
 ## 5. GitHub Actions
 
@@ -69,23 +70,40 @@ Use protected release permissions and pinned actions where practical.
     most 460 days; plan renewals accordingly.
 -   Azure Artifact Signing is currently available only to organisations
     in the US/Canada; it is not an option for this project today.
--   Until signing is in place, Windows installers trigger SmartScreen
-    warnings; document this honestly (open item O5).
+-   Early **Preview/Beta** releases may be published unsigned if that
+    is required to become eligible for SignPath (SignPath signs only
+    projects with an existing release). They must be labelled
+    Preview/Beta, and the SmartScreen warning must be documented.
+-   Goal: Windows code signing in place **before the stable 1.0
+    release**.
 
-### macOS
+### macOS --- current distribution (ad-hoc, not notarized)
 
--   No Apple Developer Program enrolment (decision D11, ADR 0001).
+This is the only macOS distribution method currently approved (decision
+D11, ADR 0001).
+
+-   No Apple Developer Program enrolment and no payment.
 -   Ad-hoc sign the app bundle and every bundled binary
     (`"signingIdentity": "-"` in Tauri). Apple Silicon requires at least
     an ad-hoc signature for downloaded apps to run.
 -   macOS builds are **not notarized and not verified by Apple**. Never
     state otherwise in release notes, the website, or the app.
+-   Publish SHA-256 checksums for every asset.
 -   Publish manual installation steps: open the DMG, copy to
     Applications, launch, see the Gatekeeper warning, then open
     **System Settings → Privacy & Security → Open Anyway** (macOS 15+
     no longer allows Control-click → Open).
 -   Never instruct users to disable Gatekeeper or SIP globally.
--   Test first launch and in-app update behaviour on a clean Mac.
+-   Test first launch and in-app update behaviour on a clean Mac
+    (Phase 1A).
+
+### macOS --- possible future notarized distribution (not planned)
+
+Developer ID signing and Apple notarization would remove the Gatekeeper
+warning but require the Apple Developer Program. This is **not
+planned**. It may only be pursued after a new, explicit owner decision
+recorded as a new ADR superseding ADR 0001. Until then, no build
+configuration, workflow, or document may assume notarization.
 
 ### Application updater
 

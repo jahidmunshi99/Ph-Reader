@@ -5,29 +5,33 @@
 No single library should be assumed to provide every PDF capability. Use
 engine adapters and publish a capability matrix based on actual tests.
 
-## 2. Candidate Engines
+## 2. Approved Engines
+
+Approved in Phase 0 (decisions D3--D7). Exact versions are subject to
+Phase 1A validation and licence review.
 
 ### PDF.js
 
-Primary planned role: - PDF rendering in the reader. - Text-layer
+Role: display only. - PDF rendering in the reader. - Text-layer
 selection and search. - Page display and navigation support. - Outline
 and link interaction where supported.
 
-PDF.js is not, by itself, a complete Acrobat-style existing-content
-editor.
+PDF.js never saves documents; its built-in editor is not used as a save
+path.
 
 ### PDFium
 
-Approved native content engine (non-XFA build, via `pdfium-render`,
-in a separate helper process): - PDF parsing and rendering. - Text extraction
-and page operations supported by the selected binding. - Native
-processing where validated.
+Role: authoritative content engine (non-XFA build, via
+`pdfium-render`, in a separate helper process). - PDF parsing and
+rendering for native tasks. - Text extraction. - Adding text, image,
+and path objects. - Annotations and form filling. - Page operations
+supported by the binding.
 
-Before adoption, verify binding maturity, platform builds, memory
-ownership, thread safety, distribution terms, and all bundled
-dependencies.
+Phase 1A must verify platform builds, packaging and signing, memory
+ownership, thread safety (helper-process isolation), and all bundled
+third-party notices.
 
-### qpdf (approved, replaces pdf-lib)
+### qpdf
 
 Role: - Merge and split structure. - Linearization. - Encryption and
 decryption (AES-256), permissions. - Repair of damaged files. -
@@ -36,26 +40,22 @@ Structural validation of saved output.
 Runs as a helper process. Build without the LGPL GnuTLS crypto
 provider.
 
-### rustybuzz (approved)
+### rustybuzz
 
 Role: shaping of inserted complex-script text (Bengali and others)
 before glyphs are placed through PDFium. Neither PDFium nor PDF.js
 shapes Bengali text for insertion.
 
-### pdf-lib (removed)
-
-Removed from the core architecture in Phase 0 (no release since
-November 2021, no complex-script shaping). See decision D3.
-
 ### Tesseract
 
-Approved as a command-line helper process. Role: - Offline OCR. - Language-specific text recognition. -
-Text extraction from rendered page images.
+Role: offline OCR through the Tesseract command-line tool run as a
+helper process. - Language-specific text recognition (English and
+Bengali first). - Text extraction from rendered page images.
 
 Package language data with license notices and allow users to manage
 language packs.
 
-### Office Conversion
+### Office conversion (LibreOffice, external)
 
 Use an externally installed LibreOffice (headless) only when it is
 detected on the user's system. Do not bundle it in 1.0. Conversion

@@ -1,6 +1,6 @@
 # Ph Reader — Phase 0.5 UI/UX Design Plan
 
-- **Status:** Plan for owner review. Nothing here is an approved design.
+- **Status:** Final design plan for owner approval (revised after the owner's review on 2026-12-21). Nothing here is an approved design. Mockup production starts only after the owner explicitly approves this plan.
 - **Date:** 2026-12-21
 - **Companion:** [`SCREEN_INVENTORY.md`](SCREEN_INVENTORY.md) (screens S01–S24, workflows W01–W18)
 - **Rules that apply:** project instructions "Mandatory UI/UX Design-First Workflow"; decisions in [`../decisions/0000-phase-0-decision-record.md`](../decisions/0000-phase-0-decision-record.md). No application code, no React components, no functional prototypes.
@@ -10,8 +10,8 @@
 ## 1. How this plan works
 
 1. **Three design directions** (A, B, C) are defined first. Each one is a complete, coherent way to organise the whole application. They differ in **layout, navigation, interaction pattern and information architecture**, not only in colour.
-2. For **every major screen** (S01–S24) this plan describes **three alternatives**. Alternative 1 belongs to direction A, 2 to B, 3 to C, so that any one direction can be chosen as a whole. Where a screen-specific idea is better than the direction default, it is noted. The owner may also mix: for example direction B overall with alternative 3 for page management.
-3. After the owner reviews this plan, visual mockups are produced for every alternative (light and dark, at the defined window sizes). Mockups are static and non-functional.
+2. For **every major screen** (all 24, S01–S24) this plan describes **three alternatives**, and all three will be presented as mockups. Alternative 1 belongs to direction A, 2 to B, 3 to C, and each direction stays consistent across the whole application, so that any one direction can be chosen as a whole. The owner is not asked to pick a direction first. The owner may select one complete direction or mix alternatives (for example direction B overall with alternative 3 for page management). Approval of one screen does not approve the application.
+3. After the owner approves this plan, visual mockups are produced for every alternative (light and dark, at the defined window sizes). Mockups are static and non-functional (format in section 6).
 4. Owner feedback → revisions → final complete design → explicit approval → documentation in `docs/design/`.
 
 ### 1.1 Deliverables per alternative (when mockups are produced)
@@ -28,6 +28,14 @@ For each screen alternative: visual mockup (light and dark), layout and componen
 | Large | 2560 × 1440 | Two-page and side-by-side layouts |
 
 Plus display scaling at 100 %, 150 % and 200 %, and both platforms' window chrome (Windows 11 title bar; macOS traffic lights).
+
+### 1.3 Visual identity principles
+
+- **Reference, not copy:** Adobe Acrobat may be studied as a workflow and usability reference (which tasks exist, how they are grouped, what users expect). Ph Reader must not copy Adobe's branding, logos, icons, colour scheme, typography, layout proportions, illustrations, or any proprietary asset, and must not look like Acrobat.
+- **Ph Reader identity:** a distinctive, modern, clean and professional look of its own: its own accent colour, icon treatment, app icon and empty-state style, defined in the design system.
+- **Platform fit:** suitable for both Windows 11 and macOS (respecting title-bar conventions, menu bar on macOS, Ctrl/⌘ shortcuts) without imitating either OS's own apps.
+- **Accessible by default:** WCAG 2.2 AA (section 5).
+- **Bilingual:** every mockup set includes Bengali versions of representative screens (section 4, Localization).
 
 ---
 
@@ -289,7 +297,7 @@ Established in Phase 0.5 alongside the chosen direction. Deliverables:
 
 | Area | Plan |
 |---|---|
-| Colour | Neutral scale, one accent, semantic colours (success, warning, danger, info), annotation colour set; light and dark themes; contrast checked to WCAG 2.2 AA (proposed target, open item O8). Page canvas background separate from UI theme. |
+| Colour | Neutral scale, one accent, semantic colours (success, warning, danger, info), annotation colour set; light and dark themes; contrast checked to WCAG 2.2 AA. Page canvas background separate from UI theme. |
 | Typography | Latin: OS UI fonts (Segoe UI Variable on Windows, SF Pro on macOS) — not bundled. Bengali: candidates Noto Sans Bengali, Hind Siliguri, Anek Bangla (all SIL OFL); chosen by legibility at small sizes and matching x-height. Type scale for UI and for document annotations. Bengali line height tested separately. |
 | Spacing and sizing | 4 px base grid; two densities (comfortable, compact) if direction A or C is chosen; minimum target size 24 × 24 px (WCAG 2.2), 32 px preferred for toolbars. |
 | Icons | Lucide (ISC) as candidate; custom icons only where Lucide lacks a PDF-specific concept (redact, OCR, page insert); one stroke weight; never Adobe-like iconography. |
@@ -299,7 +307,7 @@ Established in Phase 0.5 alongside the chosen direction. Deliverables:
 | Panels | Sidebar, inspector, tab bar, ribbon/contextual toolbar/rail (depending on direction), status bar. |
 | PDF workspace | Page shadows and gaps, selection colours, focus outlines on page objects, annotation handles, search hit colours, redaction mark style (distinct from black boxes), scanned-page badge. |
 | Motion | Short, functional transitions; respects "reduce motion". |
-| Localization | English and Bengali strings; Bengali digits option; layouts tested with ~30 % longer strings. |
+| Localization | English and Bengali strings. Bengali is the default UI language when the OS locale is Bengali; English stays fully supported; language selectable in onboarding (S02) and Settings (S20). Mockups test Bengali typography, line height, labels, menus, buttons, tabs and ~30 % longer strings, with a Bengali digits option. |
 
 ### 4.1 Accessible primitives evaluation (decision D14)
 
@@ -318,12 +326,14 @@ Presented with the mockups, not adopted yet.
 
 ## 5. Accessibility and keyboard plan (all directions)
 
-- Target (proposed): WCAG 2.2 AA for the application UI (open item O8).
+- Target (approved): WCAG 2.2 AA for the application UI.
 - Full keyboard operation; visible focus; F6 region cycling; Escape closes the innermost layer.
 - Screen-reader names for every control; modes and workspace changes announced.
 - Drag-only actions always have a keyboard and menu equivalent.
 - Shortcut set follows platform conventions (Ctrl on Windows, ⌘ on macOS); conflicts with OS shortcuts avoided; shortcut reference in S22.
-- High-contrast/forced-colours support on Windows; respects reduced motion and system text size where possible.
+- High contrast: Windows contrast themes (forced colours) and macOS "Increase contrast" are respected; a high-contrast mockup is produced for S01, S04 and S07 in each direction.
+- Reduced motion: all transitions have a no-motion variant; nothing essential is conveyed by animation.
+- Respects system text size where possible; layouts checked at 200 % zoom.
 
 ---
 
@@ -340,14 +350,10 @@ Presented with the mockups, not adopted yet.
 
 Owner feedback after each batch. Approval of one screen does not approve others.
 
-**Mockup format (open item O7):** proposed as static, non-functional visual mockups (images exported from static HTML/CSS or SVG with no scripts and no React), stored under `docs/phase-0.5/mockups/` and outside any application source folder. Alternative: a design tool of the owner's choice. Needs owner approval before production starts.
+**Mockup format (approved):** static, non-functional visual mockups delivered as **PNG and SVG exports**. Static HTML/CSS may be used as a source to keep mockups consistent, but with **no JavaScript, no React, no application code and no functional prototype**. All mockup sources live under `docs/phase-0.5/mockups/`, outside any application source directory. Each batch adds a short index page listing every screen, alternative, theme and size.
 
 ---
 
-## 7. Questions for the owner before mockups
+## 7. Approval gate
 
-1. Do you want to choose a **direction (A, B or C) first** and then see three screen-level alternatives inside it, or see **all three directions for every screen** (as planned above)?
-2. Approve the mockup format (static images from HTML/CSS/SVG, no scripts) or name a design tool.
-3. Confirm WCAG 2.2 AA as the accessibility target.
-4. Any visual preferences or references (apps you like or dislike)?
-5. Should Bengali be the default UI language for Bengali-locale systems?
+Mockup production (batch 1) starts only after the owner explicitly approves this design plan and the corrected documentation in PR #1 is approved and merged.

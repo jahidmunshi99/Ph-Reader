@@ -1,7 +1,7 @@
 # Ph Reader — Screen and Workflow Inventory (Phase 0.5 draft)
 
-- **Status:** Draft for owner review. Not an approved design.
-- **Scope:** Every major screen and workflow in the proposed 1.0 scope. Each screen listed here needs at least three design alternatives (see [`UI_UX_DESIGN_PLAN.md`](UI_UX_DESIGN_PLAN.md)).
+- **Status:** Final inventory for owner approval together with the design plan. Not an approved design.
+- **Scope:** Every major screen and workflow in the 1.0 planning baseline. All 24 screens receive three design alternatives, all presented as mockups (see [`UI_UX_DESIGN_PLAN.md`](UI_UX_DESIGN_PLAN.md)).
 - After approval, the approved designs move to `docs/design/` (`SCREEN_INVENTORY.md`, `SCREENS/`, and the other files named in the project instructions).
 
 ## 1. Major screens (each needs ≥3 alternatives)
@@ -9,7 +9,7 @@
 | ID | Screen | Type | Main content and states | Source feature areas |
 |---|---|---|---|---|
 | S01 | Main application window and shell | Window | Title bar, document tabs, command system, side panels, status bar. States: no document, one document, many tabs, narrow window, full screen. | All |
-| S02 | First-run and onboarding | Flow (2–4 steps) | Language (English/Bengali), theme, **automatic update-check consent with network disclosure (D12)**, privacy summary, optional "set as default PDF app" guidance. | Platform, Updates, Privacy |
+| S02 | First-run and onboarding | Flow (2–4 steps) | Language (English/Bengali; Bengali preselected when the OS locale is Bengali), theme, **automatic update-check consent with network disclosure (D12)**, privacy summary, optional "set as default PDF app" guidance. | Platform, Updates, Privacy |
 | S03 | Home / welcome | Screen | Open file, drag-and-drop target, recent documents, quick actions, empty state, missing/moved file state. | Reader |
 | S04 | PDF document reader | Workspace | Page canvas, view modes (single, continuous, facing), zoom, rotate view, page number input, full screen and presentation mode, loading/progress, password prompt, error states. | Reader |
 | S05 | Navigation and thumbnail sidebar | Panel | Thumbnails, outline/bookmarks, attachments list, layers (read-only), annotations list entry point. States: no outline, 1,000+ pages, scanned document. | Reader |

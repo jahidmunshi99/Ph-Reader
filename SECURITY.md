@@ -85,8 +85,9 @@ crash reports. - Data loss during interrupted saves.
     do not get Apple's notarization malware scan, so publish SHA-256
     checksums for every release asset and explain how to verify them.
 -   Never instruct users to disable Gatekeeper or SIP globally.
--   Windows builds are unsigned until SignPath (or an approved
-    alternative) is in place; disclose this.
+-   Windows Preview/Beta builds may be unsigned until SignPath (or an
+    owner-approved alternative) is in place; disclose this. The goal is
+    signed Windows builds before the stable 1.0 release.
 
 ## 4. Passwords and Secrets
 
