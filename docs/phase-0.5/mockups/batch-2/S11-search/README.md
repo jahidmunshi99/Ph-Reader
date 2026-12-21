@@ -10,6 +10,7 @@ All three alternatives sit inside the hybrid shell with **Read** active on the r
 ## 2 — Search panel (`2-search-panel/`)
 
 - **Layout:** search field in the workspace toolbar, results in the right panel grouped by page with filter chips (Aa, Whole word, Comments) and a count. Match positions are marked on the scrollbar.
+- **Search all open documents:** an icon button next to the query field widens the search to every open file (owner decision 2026-12-21).
 - **Strength / cost:** keeps the page wide on the left and results beside it; the right panel competes with the inspector.
 
 ## 3 — Search workspace (`3-search-workspace/`)

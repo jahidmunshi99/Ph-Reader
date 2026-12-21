@@ -15,6 +15,11 @@
 | S10 Combine and split | **1** | Dialogs |
 | S11 Search | **2** | Search panel on the right |
 
+**Owner decisions on the open questions (2026-12-21):**
+
+- **Overlay stays in 1.0**, labelled not secure, with the link to Redact (as in S08).
+- **Search across all open documents:** not a separate workspace. The S11 search panel gets a **"Search all open documents" icon button** next to the query field; the user clicks it to widen the search. The S11-2 frames now show this button.
+
 These choices fit together: the left side holds navigation and page thumbnails, the right side holds one context panel at a time (comment stream, edit inspector or search results), and dialogs handle one-off tasks. This is a review choice, not final design approval.
 
 ## How this batch differs from Batch 1
@@ -73,9 +78,9 @@ batch-2/<screen>/<1|2|3>-<name>/<screen>-<1|2|3>-<light|dark|hc>-<compact|standa
 ## Open questions for the owner
 
 1. **Pick per screen.** For each of S07–S11, choose 1, 2 or 3 (or a mix with notes), as in Batch 1.
-2. **S08 Overlay tool.** Keep an Overlay tool in 1.0 at all (clearly labelled not secure), or offer only Redact? Overlay is useful for covering marks for printing but can be misused.
+2. ~~S08 Overlay tool~~ (answered: keep in 1.0). **S08 Overlay tool.** Keep an Overlay tool in 1.0 at all (clearly labelled not secure), or offer only Redact? Overlay is useful for covering marks for printing but can be misused.
 3. **S10 entry point.** Should Combine also be on the Home page as a popular tool (it is in the Batch 1 Home under Organize pages), or only inside Organize?
-4. **S11 scope.** Is searching across all open documents (alternative 3) needed in 1.0, or is per-document search enough for now?
+4. ~~S11 scope~~ (answered: icon button in the search panel). **S11 scope.** Is searching across all open documents (alternative 3) needed in 1.0, or is per-document search enough for now?
 5. **High contrast for S01 and S04** (Batch 1 open question 5) is still open; S07 high contrast is included here.
 
 ## Files index
