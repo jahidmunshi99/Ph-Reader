@@ -5,6 +5,18 @@
 - **Authorised by the owner:** 2026-12-21, after accepting the Batch 1 hybrid structure.
 - **Format:** static PNG and SVG only. No JavaScript, no React, no HTML prototype, no application code, no packages added.
 
+## Owner's choices (2026-12-21)
+
+| Screen | Chosen | Design |
+|---|---|---|
+| S07 Annotation and commenting | **3** | Review stream with threads beside the page |
+| S08 PDF editing | **1** | Edit toolbar + inspector |
+| S09 Page management | **1** | Thumbnail pane + page actions |
+| S10 Combine and split | **1** | Dialogs |
+| S11 Search | **2** | Search panel on the right |
+
+These choices fit together: the left side holds navigation and page thumbnails, the right side holds one context panel at a time (comment stream, edit inspector or search results), and dialogs handle one-off tasks. This is a review choice, not final design approval.
+
 ## How this batch differs from Batch 1
 
 In Batch 1 the three alternatives (A, B, C) were three whole-app directions. The owner then accepted a single **hybrid** structure (title bar + menu bar + document tabs on top, workspace rail on the left, panels on the right, B-style Home; see [`../batch-1/README.md`](../batch-1/README.md#revision-1--owners-choices-and-the-hybrid-direction-2026-12-21)).
