@@ -44,8 +44,9 @@ Files: [`B-tool-hub/`](B-tool-hub/)
 2. Contextual toolbar, shown only inside a tool: the tool name chip, the tool's commands, Undo and Redo, then **Cancel** and **Done** on the right.
 3. Drawer (toggle) with a segmented control: Pages | Outline | Files.
 4. Page canvas.
-5. Floating page controls: drawer toggle, previous/next, page box, zoom, fit, view options, full screen. They fade when idle and return on mouse move or focus.
-6. Tool panel on the right: the tool's options and a list of all comments.
+5. **Quick tools** strip (customisable): Highlight, Comment, Draw, Add text and ⋯ to customise. It is always available for frequent actions without opening the hub, and it comes from the [Acrobat workflow map](../../../research/ACROBAT_WORKFLOW_MAP.md).
+6. Floating page controls: drawer toggle, previous/next, page box, zoom, fit, view options, full screen. They fade when idle and return on mouse move or focus.
+7. Tool panel on the right: the tool's options and a list of all comments.
 
 **Window sizes.** Standard docks the drawer next to the canvas. At Compact the S01 frame hides the drawer and the tool panel narrows to 260 px. When the drawer opens at Compact it is an overlay (see S05-B compact).
 
@@ -64,6 +65,7 @@ Files: [`C-workspace-rail/`](C-workspace-rail/)
 **Concept.** A vertical activity rail switches between workspaces: Library, Read, Review, Edit, Organize, Protect and Process. Each workspace has its own toolbar and layout. The rail stays dark in both themes, which gives this direction its strong "tool" identity.
 
 **Hierarchy**
+0. **☰ Menu** at the left of the tab row, with File, Edit and View commands. Its contents are identical to A's File menu. It comes from the [Acrobat workflow map](../../../research/ACROBAT_WORKFLOW_MAP.md).
 1. Workspace rail with icons and labels (Ctrl/⌘+1…7). The footer holds Jobs (with a count badge), Settings (with an update dot) and Help. These replace the status bar.
 2. Document tabs (shared across workspaces).
 3. Command palette chip (Ctrl/⌘+K).

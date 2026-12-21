@@ -34,7 +34,7 @@ Files: [`B-tool-hub/`](B-tool-hub/)
 
 **Main frame.** The **command palette** (Ctrl/⌘+K) runs a fuzzy search for "rot". Results are grouped as Best match (Rotate pages…), View commands, Tools (Open Organize pages tool), **Unavailable** (Remove protection…, "this document is not password-protected") and Recent commands. Each row shows its category and shortcut. The footer explains the keys.
 
-**Tools hub frame.** The Tools button opens the hub: a search field (focused), recent tools as chips, and tool cards grouped by task (Review and comment, Edit and organise, Protect, Recognise and convert). The Convert card notes that Office conversion uses LibreOffice if it is installed.
+**Tools hub frame.** The Tools button opens the hub: a search field (focused), recent tools as chips, and tool cards in the shared task order, numbered 1–7 (Comment, Edit, Organize pages, Fill forms, Protect, Recognise text, Convert), each with its main tool and one related tool. The Convert card notes that Office conversion uses LibreOffice if it is installed.
 
 **Contextual toolbar.** Shown in S01-B: it appears only inside a tool and always ends with Cancel and Done.
 

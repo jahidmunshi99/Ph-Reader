@@ -13,7 +13,7 @@ Shared content: eight recent files, including a password-protected file (lock ic
 Files: [`A-ribbon-workspace/`](A-ribbon-workspace/)
 
 **Layout.** The ribbon stays visible. Commands that need a document are disabled and greyed, and Open stays active. Below it there are two cards:
-- **Start** (left): a drop zone with an **Open file…** button (Ctrl+O), then Quick actions: Combine files, Recognise text (OCR), Create from images.
+- **Start** (left): a drop zone with an **Open file…** button (Ctrl+O), then Quick actions that use the shared task names: Organize pages, Recognise text, Convert.
 - **Recent files** (right): a sortable detail table (Name, Location, Last opened, Pages) with a filter box. The first row is pinned.
 
 **Interaction.** Double-click or Enter opens a file. The missing-file row shows Locate… and Remove inline instead of failing on open. Sorting is by column header.
@@ -28,7 +28,7 @@ Files: [`A-ribbon-workspace/`](A-ribbon-workspace/)
 
 Files: [`B-tool-hub/`](B-tool-hub/)
 
-**Layout.** A greeting and **Open file…** on the right, then a **Popular tools** strip (Comment, Combine files, Recognise text, Organize pages, Protect, Convert) with **All tools →**, then a **Recent** grid of thumbnail cards. The whole window is a drop target.
+**Layout.** A greeting and **Open file…** on the right, then a **Popular tools** strip in the shared task order (Comment, Edit, Organize pages, Fill forms, Protect, Recognise text, Convert; five at Compact) with **All tools →**, then a **Recent** grid of thumbnail cards. The whole window is a drop target.
 
 **Interaction.** Selecting a tool card opens that tool, which asks for a file first. The search box on Home searches both files and tools (Ctrl+K). The "Previews on" switch hides thumbnails for privacy. The List button switches to a list view.
 

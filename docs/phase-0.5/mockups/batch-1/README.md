@@ -37,6 +37,15 @@ Variants: `macos`, `bengali`, `state-first-run`, `state-password`, `file-menu`, 
 - **Icons** are simple line icons drawn for these mockups in a Lucide-like style (Lucide is the proposed library, under ISC). They are not Adobe or OS icons.
 - The PDF page stays white in dark themes. Page colour is a separate view setting (S04).
 
+## Workflow organisation (applied after owner review, 2026-12-21)
+
+At the owner's request, Acrobat's *organisation* of commands (not its look) was mapped to Ph Reader in [`../../research/ACROBAT_WORKFLOW_MAP.md`](../../research/ACROBAT_WORKFLOW_MAP.md). The owner approved these four changes, which are now in the mockups:
+
+1. **One task vocabulary and order** in every direction: Comment · Edit · Organize pages · Fill forms · Protect · Recognise text · Convert. These are A's ribbon tabs (short names), B's Tools hub groups and Home strip, and C's workspaces. A's Home quick actions use the same names.
+2. **☰ Menu in C** at the left of the tab row, with the same contents as A's File menu (B already had one).
+3. **Quick tools strip in B** at the left edge of the canvas: Highlight, Comment, Draw, Add text, ⋯ customise.
+4. **Navigation stays on the left** in all directions (no change).
+
 ## How A, B and C differ
 
 | | **A — Ribbon Workspace** | **B — Tool Hub + Contextual Toolbar** | **C — Workspace Rail + Inspectors** |

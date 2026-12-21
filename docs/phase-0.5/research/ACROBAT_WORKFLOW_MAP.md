@@ -1,6 +1,6 @@
 # Acrobat workflow map → Ph Reader (desk research, for owner review)
 
-- **Status:** proposal for review. It changes no mockups and is not a design approval.
+- **Status:** reviewed. The owner approved the four Batch 1 changes in §5, which are applied. This is not approval of the overall design.
 - **Date:** 2026-12-21
 - **Why:** The owner wants Ph Reader's menus and tools to be organised as clearly as in Adobe Acrobat. This document maps *where commands live* in Acrobat to where they would live in Ph Reader. It uses Acrobat only as a **workflow and usability reference**, as the project rules require (`AGENTS.md`, design plan §1.3).
 - **What we do not copy:** Adobe's visual identity, colours, icons, logos, illustrations, exact labels where they are distinctive (for example "Fill & Sign"), the exact panel proportions, or the overall look. Copying the "look and feel" closely can create trade dress and copyright risk even with small changes. Organising commands by the same *tasks* is normal industry practice and is what this map proposes.
@@ -106,7 +106,7 @@ Items outside the approved 1.0 scope are marked "after 1.0", and no space is des
 | Visual signature | "Sign yourself" | "Visual signature — not a digital signature" | Honesty about what 1.0 provides (decision record) |
 | Online, AI and cloud features | Built in | None in 1.0 (offline-first) | Privacy model |
 
-## 5. What this would change in the Batch 1 mockups (proposal, not done yet)
+## 5. Changes to the Batch 1 mockups (approved by the owner on 2026-12-21 and applied)
 
 | Screen | Proposed change | Directions |
 |---|---|---|
