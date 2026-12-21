@@ -1,0 +1,164 @@
+# Ph Reader --- Database Design
+
+## 1. Purpose
+
+SQLite stores application metadata and preferences. PDF binary content
+remains in user-selected filesystem locations by default.
+
+## 2. Core Tables
+
+### documents
+
+-   `id` TEXT PRIMARY KEY
+-   `file_path` TEXT NOT NULL
+-   `file_name` TEXT NOT NULL
+-   `file_size` INTEGER
+-   `page_count` INTEGER
+-   `file_hash` TEXT
+-   `title` TEXT
+-   `author` TEXT
+-   `subject` TEXT
+-   `created_at` TEXT
+-   `modified_at` TEXT
+-   `last_opened_at` TEXT
+-   `is_favorite` INTEGER NOT NULL DEFAULT 0
+
+### recent_files
+
+-   `id` TEXT PRIMARY KEY
+-   `document_id` TEXT
+-   `file_path` TEXT NOT NULL
+-   `opened_at` TEXT NOT NULL
+
+### bookmarks
+
+-   `id` TEXT PRIMARY KEY
+-   `document_id` TEXT NOT NULL
+-   `title` TEXT NOT NULL
+-   `page_index` INTEGER NOT NULL
+-   `parent_id` TEXT
+-   `sort_order` INTEGER NOT NULL
+
+### reading_progress
+
+-   `document_id` TEXT PRIMARY KEY
+-   `page_index` INTEGER NOT NULL
+-   `scroll_position` REAL
+-   `zoom_level` REAL
+-   `updated_at` TEXT NOT NULL
+
+### collections
+
+-   `id` TEXT PRIMARY KEY
+-   `name` TEXT NOT NULL
+-   `created_at` TEXT NOT NULL
+
+### collection_items
+
+-   `collection_id` TEXT NOT NULL
+-   `document_id` TEXT NOT NULL
+-   PRIMARY KEY (`collection_id`, `document_id`)
+
+### tags
+
+-   `id` TEXT PRIMARY KEY
+-   `name` TEXT NOT NULL UNIQUE
+
+### document_tags
+
+-   `document_id` TEXT NOT NULL
+-   `tag_id` TEXT NOT NULL
+-   PRIMARY KEY (`document_id`, `tag_id`)
+
+### annotations
+
+-   `id` TEXT PRIMARY KEY
+-   `document_id` TEXT NOT NULL
+-   `page_index` INTEGER NOT NULL
+-   `annotation_type` TEXT NOT NULL
+-   `payload_json` TEXT NOT NULL
+-   `created_at` TEXT NOT NULL
+-   `updated_at` TEXT NOT NULL
+
+### editing_sessions
+
+-   `id` TEXT PRIMARY KEY
+-   `document_id` TEXT NOT NULL
+-   `working_path` TEXT
+-   `status` TEXT NOT NULL
+-   `started_at` TEXT NOT NULL
+-   `updated_at` TEXT NOT NULL
+
+### document_versions
+
+-   `id` TEXT PRIMARY KEY
+-   `document_id` TEXT NOT NULL
+-   `snapshot_path` TEXT NOT NULL
+-   `file_hash` TEXT
+-   `created_at` TEXT NOT NULL
+-   `description` TEXT
+
+### app_settings
+
+-   `key` TEXT PRIMARY KEY
+-   `value_json` TEXT NOT NULL
+-   `updated_at` TEXT NOT NULL
+
+### batch_jobs
+
+-   `id` TEXT PRIMARY KEY
+-   `job_type` TEXT NOT NULL
+-   `status` TEXT NOT NULL
+-   `input_json` TEXT NOT NULL
+-   `result_json` TEXT
+-   `error_message` TEXT
+-   `created_at` TEXT NOT NULL
+-   `updated_at` TEXT NOT NULL
+
+### update_history
+
+-   `id` TEXT PRIMARY KEY
+-   `from_version` TEXT
+-   `to_version` TEXT
+-   `status` TEXT NOT NULL
+-   `installed_at` TEXT
+
+## 3. SQL Example
+
+``` sql
+CREATE TABLE IF NOT EXISTS documents (
+  id TEXT PRIMARY KEY,
+  file_path TEXT NOT NULL,
+  file_name TEXT NOT NULL,
+  file_size INTEGER,
+  page_count INTEGER,
+  file_hash TEXT,
+  title TEXT,
+  author TEXT,
+  subject TEXT,
+  created_at TEXT,
+  modified_at TEXT,
+  last_opened_at TEXT,
+  is_favorite INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE INDEX IF NOT EXISTS idx_documents_last_opened
+ON documents(last_opened_at);
+
+CREATE INDEX IF NOT EXISTS idx_documents_file_path
+ON documents(file_path);
+```
+
+## 4. Rules
+
+-   Use migrations for every schema change.
+-   Enable foreign keys.
+-   Use transactions for multi-step changes.
+-   Store timestamps consistently in UTC ISO 8601.
+-   Validate JSON payloads at application boundaries.
+-   Avoid storing passwords or private signing keys.
+-   Avoid storing full PDFs in SQLite.
+-   Handle moved, renamed, and deleted source files.
+-   Define retention and cleanup for snapshots and OCR caches.
+-   Back up the database before destructive migrations.
+-   Do not store sensitive document text in logs.
