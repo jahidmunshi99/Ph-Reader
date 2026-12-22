@@ -111,4 +111,5 @@ jobs:
           name: results-${{ matrix.name }}
           path: spikes/phase-1a/app/results
       - name: Fail if a check failed
-        run: node -e 'process.exit(JSON.parse(require("fs").readFileSync("results/results.json")).passed ? 0 : 1)'
+        run: |
+          node -e 'process.exit(JSON.parse(require("fs").readFileSync("results/results.json")).passed ? 0 : 1)'
