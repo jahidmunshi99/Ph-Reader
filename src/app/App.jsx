@@ -54,13 +54,15 @@ export function App() {
     <I18nProvider locale={i18n.language}>
       <WindowTabs>
         <header>
-          <TitleBar title={title} />
-          {os !== 'macos' && (
-            <div data-region className="flex h-7 shrink-0 items-center justify-between pl-1.5">
-              <MenuBar />
-              <CommandSearch />
-            </div>
-          )}
+          <div className="on-rail">
+            <TitleBar title={title} />
+            {os !== 'macos' && (
+              <div data-region className="flex h-7 shrink-0 items-center justify-between pl-1.5">
+                <MenuBar />
+                <CommandSearch />
+              </div>
+            )}
+          </div>
           <div data-region>
             <TabBar />
           </div>

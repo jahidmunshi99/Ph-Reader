@@ -65,6 +65,7 @@ Screens use the names, never raw values. The PDF page stays white in every theme
 | `page/redaction-mark` | `#D92D20` | `#D92D20` | `#D92D20` |
 
 - `line/divider` is decorative. Anything a user must find uses `line/control`.
+- The title bar and the menu bar have the colours of the rail in every theme (`surface/rail`, `text/on-rail`, `accent/on-rail`). The owner asked for this on 2026-12-22, after the first test build; the pictures of the screens still show the earlier light bar.
 - On the dark rail use `accent/on-rail`; on the PDF page use `accent/on-page`.
 - Information messages are grey, so they do not look like something to press.
 - Colour never carries meaning alone. It comes with an icon, words or an outline.

@@ -125,6 +125,21 @@
   }
 }
 
+/* The colours of the rail for everything inside: the same controls, readable on the dark strip. */
+@utility on-rail {
+  --text-primary: var(--text-on-rail);
+  --text-secondary: var(--text-on-rail);
+  --text-tertiary: color-mix(in srgb, var(--surface-rail), var(--text-on-rail) 70%);
+  --surface-raised: color-mix(in srgb, var(--surface-rail), var(--text-on-rail) 10%);
+  --surface-hover: color-mix(in srgb, var(--surface-rail), var(--text-on-rail) 18%);
+  --line-control: color-mix(in srgb, var(--surface-rail), var(--text-on-rail) 55%);
+  --line-divider: color-mix(in srgb, var(--surface-rail), var(--text-on-rail) 30%);
+  --accent-base: var(--accent-on-rail);
+  --shade: var(--text-on-rail);
+  background-color: var(--surface-rail);
+  color: var(--text-on-rail);
+}
+
 @layer base {
   body {
     background-color: var(--surface-chrome);

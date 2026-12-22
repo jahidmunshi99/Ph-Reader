@@ -105,6 +105,34 @@ test.describe('on Windows', () => {
     await expect(page.getByRole('dialog')).toHaveCount(0);
   });
 
+  test('All tools opens the palette in the middle, and it stays there', async ({ page }) => {
+    await page.getByRole('button', { name: 'All tools' }).click();
+    const palette = page.getByRole('dialog', { name: 'Search commands' });
+    const middle = async () => {
+      const box = await palette.boundingBox();
+      const size = page.viewportSize();
+      if (!box || !size) throw new Error('nothing to measure');
+      return [box.x + box.width / 2 - size.width / 2, box.y + box.height / 2 - size.height / 2];
+    };
+    for (const text of ['', 'zoom']) {
+      await page.keyboard.type(text);
+      for (const distance of await middle()) expect(Math.abs(distance)).toBeLessThan(2);
+    }
+  });
+
+  test('the top bar has the colour of the rail', async ({ page }) => {
+    const colorOf = (/** @type {import('@playwright/test').Locator} */ part) =>
+      part.evaluate((element) => {
+        let at = /** @type {Element | null} */ (element);
+        while (at && getComputedStyle(at).backgroundColor === 'rgba(0, 0, 0, 0)') {
+          at = at.parentElement;
+        }
+        return at && getComputedStyle(at).backgroundColor;
+      });
+    const rail = await colorOf(page.getByRole('navigation', { name: 'Workspaces' }));
+    expect(await colorOf(page.getByRole('menubar'))).toBe(rail);
+  });
+
   test('Jobs opens and closes in the right panel', async ({ page }) => {
     const jobs = page.getByRole('button', { name: 'Jobs' });
     await jobs.click();

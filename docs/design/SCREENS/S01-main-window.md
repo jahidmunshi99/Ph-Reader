@@ -20,6 +20,10 @@ Title bar (save, undo, redo, file name) · menu bar with command search · Home 
 - Active workspace colour on the dark rail is brighter (7.6:1, was 2.8:1).
 - Numbered callouts appear only in the `anatomy` frame.
 
+## Changed after approval
+
+- 2026-12-22, by the owner: the title bar and the menu bar have the dark colour of the rail in both themes. The pictures still show the earlier version.
+
 ## Components
 
 Title bar, menu bar, tabs, rail, toolbar, right panel, icon button, tooltip. Rules: [COMPONENTS.md](../COMPONENTS.md).
