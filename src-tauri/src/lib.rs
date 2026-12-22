@@ -10,7 +10,13 @@ pub mod errors;
 ///
 /// Returns the Tauri error when the window or the web view cannot be created.
 pub fn run() -> tauri::Result<()> {
-    with_commands(tauri::Builder::default()).run(tauri::generate_context!())
+    with_commands(tauri::Builder::default()).run(context())
+}
+
+/// The settings from `tauri.conf.json` and the permissions. The macro may be used only once, because
+/// on macOS it also defines a symbol; the app and the tests share this function.
+fn context<R: tauri::Runtime>() -> tauri::Context<R> {
+    tauri::generate_context!()
 }
 
 /// Adds every command. The tests use the same list as the app.
@@ -28,9 +34,7 @@ mod tests {
 
     /// Calls a command the way the window does, with the real permissions.
     fn call(command: &str) -> Result<serde_json::Value, serde_json::Value> {
-        let app = with_commands(mock_builder())
-            .build(tauri::generate_context!())
-            .unwrap();
+        let app = with_commands(mock_builder()).build(context()).unwrap();
         let window = tauri::WebviewWindowBuilder::new(&app, "main", Default::default())
             .build()
             .unwrap();
