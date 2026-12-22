@@ -126,8 +126,10 @@ Items marked **(post-1.0)** are outside the proposed 1.0 scope (see
 -   [ ] macOS ad-hoc signed DMG/ZIP with documented manual install
 -   [ ] Main window with menus, tabs, workspaces and command palette
     (Testing; commands for documents are still Planned)
--   [ ] Keyboard shortcuts (In Progress)
--   [ ] Light, dark, and system theme
+-   [ ] Keyboard shortcuts (Testing; list in Settings)
+-   [ ] Settings page and local error log (Testing; most sections wait for
+    their features)
+-   [ ] Light, dark, and system theme (Testing)
 -   [ ] English interface with all text in language files
 -   [ ] Bengali interface **(post-1.0)**
 -   [ ] GitHub Releases

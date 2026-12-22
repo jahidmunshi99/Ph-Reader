@@ -22,7 +22,7 @@ Checks, all of which also run for every pull request
 
 ``` bash
 pnpm check                  # format, lint, types, unit tests, npm licences
-pnpm exec playwright install chromium webkit
+pnpm exec playwright install chromium webkit  # once, on your own computer
 pnpm e2e                    # interface in a real browser, with axe
 cd src-tauri
 cargo fmt --check

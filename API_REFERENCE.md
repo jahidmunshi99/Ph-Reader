@@ -22,6 +22,37 @@ answer against a schema. A command must also be listed in
 -   **Side effects:** none. **Permission:** `allow-app-info`.
 -   **JavaScript:** `getAppInfo()` in `src/services/native/app-info.js`.
 
+### `load_settings`
+
+-   **Purpose:** settings to draw the first window with.
+-   **Input:** none.
+-   **Output:** `{ settings, notice, dataFolder, logFile }`. `settings` is
+    `{ theme: "system" | "light" | "dark", reduceMotion: boolean }`.
+    `notice` is `null`, `DATABASE_REPLACED`, `DATABASE_NEWER` or
+    `DATABASE_UNAVAILABLE` (see `DATABASE.md`).
+-   **Errors:** `STORAGE`, `INTERNAL`.
+-   **Side effects:** opens or makes the database the first time.
+-   **Permission:** `allow-load-settings`. **JavaScript:**
+    `loadSettings()` in `src/services/native/settings.js`.
+
+### `save_settings`
+
+-   **Purpose:** saves all settings in one transaction.
+-   **Input:** `{ settings }`, as above. Unknown names are refused.
+-   **Output:** `null`. **Errors:** `STORAGE`, `INTERNAL`; the old
+    settings stay.
+-   **Permission:** `allow-save-settings`. **JavaScript:**
+    `saveSettings()` in `src/services/native/settings.js`.
+
+### `log_problem`
+
+-   **Purpose:** writes a problem of the interface to the local log.
+-   **Input:** `{ message: string }`, cut after 2000 characters. It must
+    not contain document text.
+-   **Output:** `null`. **Errors:** none.
+-   **Permission:** `allow-log-problem`. **JavaScript:** `logProblem()` in
+    `src/services/native/log.js`.
+
 ### Window and menu
 
 The interface also uses these commands of Tauri itself. The Rust tests
@@ -44,6 +75,7 @@ not contain document text or personal paths.
 | Code | Set by | Meaning |
 |---|---|---|
 | `INTERNAL` | Native side | Something the user cannot fix |
+| `STORAGE` | Native side | The settings could not be read or written |
 | `NATIVE_UNAVAILABLE` | Interface | The native side is not there |
 | `INVALID_RESPONSE` | Interface | The answer did not match its schema |
 

@@ -29,6 +29,10 @@ The project follows Semantic Versioning.
     workspace rail, Jobs panel, Home, command palette, keyboard shortcuts
     and About. Commands that are not built yet are shown as unavailable
     with the reason.
+-   Settings page with search: theme, reduced motion, privacy, keyboard
+    shortcuts and where the files are. Settings are kept in SQLite, and
+    the app also starts when that file is damaged, newer or read-only.
+-   Error log on this computer only, at most 1 MB, without document text.
 
 ### Changed
 

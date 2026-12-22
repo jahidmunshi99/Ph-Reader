@@ -10,6 +10,26 @@ Annotation rule (decision D13): the saved PDF is the source of truth for
 saved annotations. The `annotations` table holds only unsaved drafts and
 search-index data, never the authoritative copy.
 
+## Implemented
+
+Only `app_settings` exists today; the other tables below are the plan. The
+file is `ph-reader.db` in the app's data folder. The version of the tables
+is `PRAGMA user_version`, and the changes are in `src-tauri/migrations/`.
+
+The app starts whatever state the file is in
+(`src-tauri/src/database/mod.rs`):
+
+| File | What the app does | Notice |
+|---|---|---|
+| Missing | Makes a new one | none |
+| Older version | Brings the tables up to date, keeps the data | none |
+| Damaged | Renames it to `ph-reader.db.damaged-<time>`, makes a new one | `DATABASE_REPLACED` |
+| Newer version | Does not touch it, works in memory | `DATABASE_NEWER` |
+| Cannot be opened or written | Works in memory | `DATABASE_UNAVAILABLE` |
+
+A setting that is missing or not understood gets its default; the others
+are kept.
+
 ## 2. Core Tables
 
 ### documents

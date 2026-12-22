@@ -2,7 +2,12 @@
 //! window can only call what `capabilities/` allows.
 
 fn main() {
-    let commands = tauri_build::AppManifest::new().commands(&["app_info"]);
+    let commands = tauri_build::AppManifest::new().commands(&[
+        "app_info",
+        "load_settings",
+        "save_settings",
+        "log_problem",
+    ]);
     if let Err(error) =
         tauri_build::try_build(tauri_build::Attributes::new().app_manifest(commands))
     {

@@ -77,6 +77,22 @@ Until Windows code signing is in place, Windows may show a SmartScreen
 warning. Verify the checksum first. Ph Reader supports Windows 11;
 Windows 10 is not supported.
 
+## Settings Went Back to the Defaults
+
+A message says why. When the file was damaged, the old one is kept next
+to the new one as `ph-reader.db.damaged-<time>`. Settings > Advanced shows
+the folder. PDF files are never affected.
+
+## Error Log
+
+The log stays on this computer and is never sent. Settings > Advanced
+shows where it is:
+
+-   Windows: `%LOCALAPPDATA%\io.github.jahidmunshi99.phreader\logs`
+-   macOS: `~/Library/Logs/io.github.jahidmunshi99.phreader`
+
+`ph-reader.old.log` is the part before the current file.
+
 ## Reporting
 
 Include version, OS, steps, expected result, actual result, and relevant

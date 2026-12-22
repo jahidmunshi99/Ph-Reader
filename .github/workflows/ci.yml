@@ -21,6 +21,8 @@ jobs:
   interface:
     name: Interface
     runs-on: ubuntu-24.04
+    # Has the browsers and their system libraries; the version must be that of @playwright/test.
+    container: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -30,7 +32,6 @@ jobs:
         with: { node-version-file: .nvmrc, cache: pnpm }
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
-      - run: pnpm exec playwright install --with-deps chromium webkit
       - run: pnpm e2e
 
   native:
@@ -99,7 +100,39 @@ jobs:
           else
             screencapture -x out/screen.png
           fi
-          kill "$pid"
+          if [ "$RUNNER_OS" = Windows ]; then
+            taskkill //F //T //IM ph-reader.exe # Git's own kill leaves the app hanging.
+          else
+            kill "$pid"
+          fi
+      - name: Start it again with a damaged database
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then
+            app="src-tauri/target/release/ph-reader.exe"
+            data="$(cygpath "$APPDATA")/io.github.jahidmunshi99.phreader"
+          else
+            app="src-tauri/target/release/bundle/macos/Ph Reader.app/Contents/MacOS/ph-reader"
+            data="$HOME/Library/Application Support/io.github.jahidmunshi99.phreader"
+          fi
+          test -f "$data/ph-reader.db"
+          printf 'this is not a database%.0s' {1..500} > "$data/ph-reader.db"
+          "$app" & pid=$!
+          sleep 15
+          kill -0 "$pid"
+          if [ "$RUNNER_OS" = Windows ]; then
+            taskkill //F //T //IM ph-reader.exe # Git's own kill leaves the app hanging.
+          else
+            kill "$pid"
+          fi
+          ls "$data"/ph-reader.db.damaged-*
+      - name: Show the app's log
+        if: always()
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then
+            cat "$(cygpath "$LOCALAPPDATA")/io.github.jahidmunshi99.phreader/logs/ph-reader.log"
+          else
+            cat "$HOME/Library/Logs/io.github.jahidmunshi99.phreader/ph-reader.log"
+          fi
       - name: Pack the test build
         run: |
           name="Ph-Reader-TEST-BUILD-ONLY-${{ matrix.file }}"
