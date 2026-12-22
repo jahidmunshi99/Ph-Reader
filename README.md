@@ -17,7 +17,8 @@ implemented until code, tests, and documentation verify them.
 Current phase: **Phase 0.5 — UI/UX design preparation** (Phase 0
 feasibility complete; see `docs/decisions/0000-phase-0-decision-record.md`).
 No application code may be written until the complete UI/UX design is
-explicitly approved by the project owner.
+explicitly approved by the project owner. The final design is in
+`docs/phase-0.5/final-design/` and waits for that approval.
 
 ## Core Principles
 
