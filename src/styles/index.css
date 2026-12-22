@@ -1,0 +1,8 @@
+/* Styles for the whole app. The colours and sizes of the design system are added in the next step. */
+@import 'tailwindcss';
+
+:root {
+  color-scheme: light dark;
+  font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  font-size: 16px;
+}

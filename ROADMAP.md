@@ -35,7 +35,7 @@ Items that originally required prototypes in Phase 0 (PDF.js viewing,
 PDFium packaging, Tesseract builds) were moved to Phase 1A because no
 code is allowed before design approval (decision D1).
 
-## Phase 0.5 --- Complete UI/UX Design (current)
+## Phase 0.5 --- Complete UI/UX Design (complete)
 
 No application code. Documentation and non-functional visual mockups
 only.
@@ -70,8 +70,8 @@ the others.
 
 ## Phase 1 --- Technical Validation and Foundation
 
-Phase 0.5 was approved on 2026-12-22. Phase 1A is complete. Phase 1B
-starts when the owner approves its plan.
+Phase 0.5 was approved on 2026-12-22. Phase 1A is complete. The
+owner started Phase 1B on 2026-12-22.
 
 ### Phase 1A --- Technical validation (complete)
 
@@ -89,7 +89,7 @@ the language decision in ADR 0007. The test code was not merged.
     (ADR 0001).
 -   Record results as ADRs.
 
-### Phase 1B --- Foundation
+### Phase 1B --- Foundation (current)
 
 -   Configure React, JavaScript (JSDoc + `checkJs`), Tauri, Rust, and
     Tailwind.

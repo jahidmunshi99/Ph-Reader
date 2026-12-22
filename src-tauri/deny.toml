@@ -1,0 +1,37 @@
+# Checks of the Rust dependencies: licences, known security problems and sources.
+# Run with `cargo deny check` in this folder.
+
+[graph]
+# Only what we ship: Windows x64 and both kinds of Mac.
+targets = ["x86_64-pc-windows-msvc", "aarch64-apple-darwin", "x86_64-apple-darwin"]
+
+[advisories]
+unmaintained = "workspace"
+
+[licenses]
+allow = [
+  "MIT",
+  "Apache-2.0",
+  "BSD-3-Clause",
+  "Zlib",
+  "Unicode-3.0",
+  "Unlicense",
+  "CC0-1.0",
+]
+# Parts of Tauri itself. MPL-2.0 covers only its own files, which we use unchanged; the notices must
+# say where to get their source. A new MPL-2.0 package needs its own review and line here.
+exceptions = [
+  { crate = "cssparser", allow = ["MPL-2.0"] },
+  { crate = "cssparser-macros", allow = ["MPL-2.0"] },
+  { crate = "dtoa-short", allow = ["MPL-2.0"] },
+  { crate = "option-ext", allow = ["MPL-2.0"] },
+  { crate = "selectors", allow = ["MPL-2.0"] },
+]
+
+[bans]
+multiple-versions = "allow"
+wildcards = "deny"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"

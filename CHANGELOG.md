@@ -19,6 +19,9 @@ The project follows Semantic Versioning.
     0004--0005.
 -   Phase 1A results: platform requirements and technical choices (ADR
     0006).
+-   First application code: Tauri 2 window, React interface, checked
+    native calls, English texts in language files, and automatic checks
+    and builds for Windows and macOS. It cannot open documents yet.
 
 ### Changed
 

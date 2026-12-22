@@ -2,31 +2,42 @@
 
 ## 1. Prerequisites
 
-Install supported versions of: - Node.js LTS - pnpm - Rust stable
-toolchain - Tauri platform prerequisites - Git - Platform-specific build
-tools
+-   Node.js 24 (`.nvmrc`) and pnpm; the version is in `package.json`.
+-   Rust through `rustup`; `rust-toolchain.toml` chooses the version.
+-   Windows: Microsoft C++ Build Tools. macOS: Xcode Command Line Tools.
+-   Optional: `cargo-deny` for the licence and security check.
 
 Always consult the current Tauri 2 documentation for exact
 operating-system prerequisites.
 
 ## 2. Local Development
 
-Not applicable yet: no application code may exist until the owner starts
-Phase 1B (see `ROADMAP.md`). After that,
-the typical workflow, subject to the generated project configuration,
-will be:
-
 ``` bash
 pnpm install
 pnpm tauri dev
 ```
 
-Run frontend tests and Rust tests using the scripts and commands
-configured in the repository.
+Checks, all of which also run for every pull request
+(`.github/workflows/ci.yml`):
+
+``` bash
+pnpm check                  # format, lint, types, unit tests, npm licences
+pnpm exec playwright install chromium webkit
+pnpm e2e                    # interface in a real browser, with axe
+cd src-tauri
+cargo fmt --check
+cargo clippy --all-targets -- -D warnings
+cargo test
+cargo deny check            # Rust licences, security problems, sources
+```
+
+`cargo` commands need the built interface, so run `pnpm build` once
+before them.
 
 ## 3. Production Build
 
-Use the configured Tauri build command for the current platform. Verify
+Run `pnpm tauri build`. The result is in `src-tauri/target/release/bundle/`:
+an NSIS installer on Windows, an ad-hoc signed app on macOS. Verify
 the resulting artifacts on a clean test machine before release.
 
 ## 4. Release Platforms
