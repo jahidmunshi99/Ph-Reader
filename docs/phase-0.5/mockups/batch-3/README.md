@@ -73,9 +73,9 @@ batch-3/<screen>/<1|2|3>-<name>/<screen>-<1|2|3>-<light|dark|hc>-<compact|standa
 ## Open questions for the owner
 
 1. ~~Pick per screen~~ (answered 2026-12-22: S12 1, S13 1, S14 1, S15 1, S16 3).
-2. **Visual signature in 1.0.** Keep "Add visual signature" (an image annotation, clearly labelled not a digital signature) in 1.0, or leave all signature creation for after 1.0?
-3. **OCR quality presets.** Is Fast / Balanced / Best enough, or should OCR expose page segmentation and DPI options under an "Advanced" section?
-4. **Form data import/export.** Include FDF/XFDF import and export in 1.0 (S13-1 shows it), or only fill, print and save?
+2. ~~Visual signature in 1.0~~ (answered 2026-12-22: **keep in 1.0**, always labelled "Visual signature — not a digital signature"; digital signature creation stays post-1.0).
+3. ~~OCR quality presets~~ (answered 2026-12-22: **Fast / Balanced / Best is enough**).
+4. ~~Form data import/export~~ (answered 2026-12-22: **keep FDF/XFDF import and export in 1.0**, as shown in S13-1).
 
 ## Files index
 
