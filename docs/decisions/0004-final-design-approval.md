@@ -18,8 +18,8 @@ These points were proposals and were approved with it:
 |---|---|---|
 | 1 | Accent colour | Professional blue with neutral greys, at the owner's request (it was burnt orange). [Teal and indigo on the same screens](../phase-0.5/design-system/sheets/10-accent-options-light.png) are the other options |
 | 2 | Rail | Dark in both themes |
-| 3 | Bengali digits | On by default in the Bengali app, with a switch |
-| 4 | Navigator (S05) | Keep headings and thumbnails together, on condition that it passes screen-reader testing; otherwise two separate lists |
+| 3 | Bengali digits | On by default in the Bengali app, with a switch. **Replaced 2026-12-22:** 1, 2, 3 in 1.0, see [0007](0007-english-first-1-0.md) |
+| 4 | Navigator (S05) | Keep headings and thumbnails together, on condition that it passes screen-reader testing; otherwise two separate lists. Test still open, see [0006](0006-phase-1a-results-and-platforms.md) |
 | 5 | Component library | React Aria Components, see [0005](0005-component-library-react-aria.md) |
 | 6 | Combine files | Reached from Organize pages, All tools and the Pages menu, without its own Home button |
 | 7 | OCR languages | Extra languages download only when the user asks |

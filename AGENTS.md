@@ -10,8 +10,9 @@ writer.
 
 -   Name: Ph Reader
 -   Type: desktop PDF reader and editor
--   Platforms: Windows 11 x64 (Windows 10 not promised; ARM64 to be
-    evaluated separately) and macOS (ad-hoc signed, not notarized)
+-   Platforms: Windows 11 25H2 or later, x64 (Windows 10 not promised;
+    ARM64 to be evaluated separately) and macOS 15 or later (ad-hoc
+    signed, not notarized)
 -   Project license: MIT, subject to third-party license compliance
 -   Default privacy model: local-first, offline-capable
 
@@ -24,11 +25,12 @@ writer.
     schema validation for every IPC contract.
 -   Rust
 -   Tailwind CSS
--   PDF.js for display, text layer, search, and links only
+-   PDF.js (legacy build) for display, text layer, search, and links
+    only
 -   PDFium (non-XFA build, via `pdfium-render`) in a separate helper
     process; the authoritative engine for content edits and saves
 -   qpdf for structure, encryption, repair, and validation
--   rustybuzz for complex-script (Bengali) text shaping
+-   HarfRust for complex-script (Bengali) text shaping, after 1.0
 -   SQLite
 -   Tesseract OCR command-line tool as a helper process
 -   External, user-installed LibreOffice for office conversion (never
@@ -48,9 +50,11 @@ trade-offs and wait for approval before major changes.
     owner approved the complete design on 2026-12-22 (ADR 0004).
     `docs/design/` is the design reference; significant changes need
     owner approval first.
--   No application source code, spike code, functional prototype,
-    package installation, or application initialization is allowed
-    until the project owner explicitly starts Phase 1.
+-   Phase 1A (technical validation) is complete (ADR 0006). Its test
+    code is not merged and is never reused as application code.
+-   No application source code, package installation, or application
+    initialization is allowed until the project owner explicitly starts
+    Phase 1B.
 -   Documentation, desk research, architecture analysis, and
     non-functional visual mockups are allowed before that.
 -   Never proceed to the next phase without the owner's explicit
@@ -138,8 +142,11 @@ unresolved critical failures.
 
 ## Platform and Distribution Rules
 
--   Windows 11 x64 is the initial target; do not promise Windows 10.
--   macOS: Apple Silicon first; do not permanently exclude Intel.
+-   Windows 11 25H2 x64 is the minimum; do not promise Windows 10.
+-   macOS 15 is the minimum. Apple Silicon first; Intel is a separate
+    build labelled Preview.
+-   Only the PDF helper gets the library-validation entitlement on
+    macOS (ADR 0006).
 -   macOS builds are ad-hoc signed and not notarized. Never claim they
     are notarized or verified by Apple (ADR 0001).
 -   Never instruct users to disable Gatekeeper or SIP globally.
@@ -152,9 +159,8 @@ unresolved critical failures.
 -   Show progress and actionable errors for long-running tasks.
 -   Meet WCAG 2.2 AA: keyboard navigation, visible focus, screen-reader
     support, high contrast, and reduced motion.
--   Support English and Bengali UI; Bengali is the default when the OS
-    locale is Bengali; the language can be changed in onboarding and
-    Settings.
+-   1.0 has an English UI only; Bengali comes after 1.0 (ADR 0007). Keep
+    all UI text in separate language files, never inside components.
 -   Use Adobe Acrobat only as a workflow and usability reference; never
     copy its branding, assets, or visual identity.
 -   Avoid blocking the UI during expensive processing.

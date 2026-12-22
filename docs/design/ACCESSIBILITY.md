@@ -15,7 +15,7 @@ Target: WCAG 2.2 AA for the app's own interface. Colour contrast is calculated i
 - Text can grow to 200 %. Targets are at least 24 × 24 px.
 - Time limits: notifications with an action stay until closed.
 - The headings and thumbnails tree must pass a test with NVDA and VoiceOver. If it does not, it becomes two lists.
-- Bengali text is marked as Bengali so that the right voice reads it.
+- Text in another language is marked with its language so that the right voice reads it.
 
 ## Shortcuts
 

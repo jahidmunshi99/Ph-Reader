@@ -10,7 +10,7 @@ One card on the empty Home page: language, appearance, privacy with the update c
 
 ## Behaviour
 
-- Bengali is selected when the operating system is in Bengali, otherwise English. The card changes language at once.
+- The app opens in English, the only interface language in 1.0 ([0007](../../decisions/0007-english-first-1-0.md)). When Bengali is added, the card changes language at once.
 - The update box is never ticked in advance. "What is sent?" lists the site contacted, what is sent and what is never sent.
 - Closing the card equals Start with the choices shown. A PDF can be dropped without finishing the card.
 

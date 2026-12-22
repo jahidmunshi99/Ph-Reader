@@ -15,11 +15,11 @@ Where this record differs from the feasibility report, this record wins. Where t
 | D2 | JavaScript vs TypeScript | **Approved (JavaScript)** | JavaScript ES2022+ only. No TypeScript. JSDoc + `checkJs` + runtime schema validation at IPC boundaries. |
 | D3 | pdf-lib and qpdf | **Approved** | Remove pdf-lib from the core architecture. Use qpdf for structure, encryption, repair, validation. |
 | D4 | PDFium isolation | **Approved** | PDFium (non-XFA build) runs in a separate helper (sidecar) process. |
-| D5 | Bengali text shaping | **Approved** | Use rustybuzz for complex-script shaping and glyph handling. |
+| D5 | Bengali text shaping | **Updated 2026-12-22** | HarfRust instead of rustybuzz ([ADR 0006](0006-phase-1a-results-and-platforms.md)), needed only after 1.0 ([ADR 0007](0007-english-first-1-0.md)). |
 | D6 | OCR integration | **Approved** | Tesseract CLI as a sidecar. English and Bengali initially. |
 | D7 | Office conversion | **Approved** | Use an externally installed LibreOffice when present. Do not bundle it in 1.0. |
 | D8 | Advanced editing and signatures | **Approved** | Existing-text editing and digital-signature creation are post-1.0. 1.0 may offer signature verification and clearly labelled visual signature annotations. |
-| D9 | Platforms and minimum OS | **Approved with conditions** | Windows 11 x64 is the initial Windows target. Windows 10 is not promised. ARM64 evaluated separately later. macOS: Apple Silicon first; Intel not permanently excluded; minimum macOS version researched in Phase 1A and approved by the owner. |
+| D9 | Platforms and minimum OS | **Approved with conditions** | Windows 11 x64 is the initial Windows target. Windows 10 is not promised. ARM64 evaluated separately later. macOS: Apple Silicon first; Intel not permanently excluded; minimum macOS version researched in Phase 1A and approved by the owner. **Resolved 2026-12-22:** Windows 11 25H2, macOS 15, Intel as Preview ([ADR 0006](0006-phase-1a-results-and-platforms.md)). |
 | D10 | Windows code signing | **Approved with conditions** | Explore SignPath Foundation first. Unsigned Preview/Beta releases allowed if needed for SignPath eligibility. Signing should be ready before stable 1.0. A paid OV certificate only with a confirmed quotation and explicit owner approval. |
 | D11 | Apple Developer Program | **Rejected (no enrolment)** | Do not enrol or pay. Keep macOS supported. Use ad-hoc signing and direct download. Document Gatekeeper warnings and manual steps honestly. See [ADR 0001](0001-macos-signing-and-distribution.md). |
 | D12 | Automatic update checks | **Approved** | Ask on first launch. Disclose network activity. Changeable in Settings at any time. |
@@ -47,6 +47,7 @@ Where this record differs from the feasibility report, this record wins. Where t
 - **Decision:** PDFium via `pdfium-render`, non-XFA build, in a separate helper process with a versioned request/response protocol, a work queue, timeouts and automatic restart.
 
 ### D5 — Bengali shaping
+- **Updated 2026-12-22:** HarfRust replaces rustybuzz, and inserting Bengali text moves after 1.0. See ADRs 0006 and 0007.
 - **Decision:** rustybuzz is approved for shaping inserted text (text boxes, watermarks, headers/footers, page numbers, form values where applicable).
 
 ### D6 — OCR
@@ -59,6 +60,7 @@ Where this record differs from the feasibility report, this record wins. Where t
 - **Decision:** Post-1.0: editing existing text objects, digital signature creation. In 1.0: signature verification and visual signature annotations that are labelled as not being digital signatures.
 
 ### D9 — Platforms
+- **Resolved 2026-12-22:** see [ADR 0006](0006-phase-1a-results-and-platforms.md). The text below is the earlier state.
 - **Windows:** Windows 11 x64 is the initial and only promised Windows target. Windows 10 is not promised. The minimum Windows 11 build is documented after technical validation (Phase 1A). Windows ARM64 is evaluated separately and its decision is documented before implementation.
 - **macOS:** Apple Silicon is the first priority. Intel Macs must not be permanently excluded yet. The minimum macOS version and Intel compatibility are researched in Phase 1A; findings and trade-offs are presented to the owner before the platform requirements are approved. Research so far:
   - PDF.js 6.x (current line) requires Safari 18 or later. In a Tauri app the system WebKit is used, so the technical floor is a macOS version that can run WebKit/Safari 18, which is macOS 13 Ventura or later with Safari 18 installed.
@@ -98,8 +100,8 @@ Resolved by the owner on 2026-12-21 (PR #1 review), unless marked open.
 | # | Item | Resolution | Status |
 |---|---|---|---|
 | O1 | Exact legal name for `LICENSE` and notices | Keep `[LEGAL NAME TO BE CONFIRMED]`. The owner provides the name before the first public release. | Open until supplied |
-| O2 | macOS minimum version and Intel support | Apple Silicon first; Intel not permanently excluded; research in Phase 1A and present trade-offs before approval. | Open (Phase 1A) |
-| O3 | Minimum Windows 11 build | Determined in Phase 1A after validation. | Open (Phase 1A) |
+| O2 | macOS minimum version and Intel support | Apple Silicon first; Intel not permanently excluded; research in Phase 1A and present trade-offs before approval. Result: macOS 15, Intel as Preview ([ADR 0006](0006-phase-1a-results-and-platforms.md)). | Resolved 2026-12-22 |
+| O3 | Minimum Windows 11 build | Windows 11 25H2 ([ADR 0006](0006-phase-1a-results-and-platforms.md)). | Resolved 2026-12-22 |
 | O4 | Windows ARM64 timing | Evaluated separately; documented before implementation. | Open |
 | O5 | Windows signing for early releases | Unsigned Preview/Beta allowed if needed for SignPath eligibility; signing before stable 1.0; no paid certificate without approval. | Resolved |
 | O6 | Radix UI vs React Aria | React Aria Components, see [ADR 0005](0005-component-library-react-aria.md). | Resolved |
@@ -114,5 +116,5 @@ Resolved by the owner on 2026-12-21 (PR #1 review), unless marked open.
 |---|---|
 | UI/UX alternatives | All 24 major screens receive three genuinely different alternatives, from three design directions kept consistent across the app. The owner is not asked to choose a direction before seeing them, may select a whole direction or mix alternatives, and approval of one screen does not approve the application. |
 | Visual reference | Adobe Acrobat may be used as a workflow and usability reference only. No Adobe branding, proprietary assets or exact visual identity. Ph Reader gets a distinctive, modern, clean, professional, accessible identity suited to Windows and macOS. |
-| Bengali | Bengali is the default UI language when the OS locale is Bengali. English stays fully supported. Language can be changed in onboarding and in Settings. Bengali typography, line height, labels, menus and longer strings must be tested. |
+| Bengali (replaced 2026-12-22 by [ADR 0007](0007-english-first-1-0.md)) | Bengali is the default UI language when the OS locale is Bengali. English stays fully supported. Language can be changed in onboarding and in Settings. Bengali typography, line height, labels, menus and longer strings must be tested. |
 | Phase gate | Mockup production starts only after the owner explicitly approves the final design plan (and after PR #1 is approved and merged). |

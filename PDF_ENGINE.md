@@ -7,14 +7,19 @@ engine adapters and publish a capability matrix based on actual tests.
 
 ## 2. Approved Engines
 
-Approved in Phase 0 (decisions D3--D7). Exact versions are subject to
-Phase 1A validation and licence review.
+Approved in Phase 0 (decisions D3--D7) and tested in Phase 1A (ADR
+0006). Exact versions are subject to licence review.
 
 ### PDF.js
 
 Role: display only. - PDF rendering in the reader. - Text-layer
 selection and search. - Page display and navigation support. - Outline
 and link interaction where supported.
+
+Use the legacy build: the modern build draws nothing on macOS 15. PDF.js
+is the source for search and copy in 1.0. Known limitation: Bengali text
+can be read wrongly in some PDFs, for example those made by a browser
+(ADR 0007).
 
 PDF.js never saves documents; its built-in editor is not used as a save
 path.
@@ -27,9 +32,9 @@ rendering for native tasks. - Text extraction. - Adding text, image,
 and path objects. - Annotations and form filling. - Page operations
 supported by the binding.
 
-Phase 1A must verify platform builds, packaging and signing, memory
-ownership, thread safety (helper-process isolation), and all bundled
-third-party notices.
+Phase 1A tested platform builds, packaging, signing and helper-process
+isolation. Memory ownership and all bundled third-party notices must
+still be reviewed when it is added to the app.
 
 ### qpdf
 
@@ -40,7 +45,9 @@ Structural validation of saved output.
 Runs as a helper process. Build without the LGPL GnuTLS crypto
 provider.
 
-### rustybuzz
+### HarfRust (after 1.0)
+
+Replaces rustybuzz, whose development has stopped (ADR 0006).
 
 Role: shaping of inserted complex-script text (Bengali and others)
 before glyphs are placed through PDFium. Neither PDFium nor PDF.js
@@ -50,7 +57,7 @@ shapes Bengali text for insertion.
 
 Role: offline OCR through the Tesseract command-line tool run as a
 helper process. - Language-specific text recognition (English and
-Bengali first). - Text extraction from rendered page images.
+Bengali data included, English preselected). - Text extraction from rendered page images.
 
 Package language data with license notices and allow users to manage
 language packs.
@@ -139,5 +146,5 @@ files
 Use official upstream documentation and repositories: -
 https://github.com/mozilla/pdf.js -
 https://pdfium.googlesource.com/pdfium/ - https://github.com/qpdf/qpdf -
-https://github.com/harfbuzz/rustybuzz -
+https://github.com/harfbuzz/harfrust -
 https://github.com/tesseract-ocr/tesseract

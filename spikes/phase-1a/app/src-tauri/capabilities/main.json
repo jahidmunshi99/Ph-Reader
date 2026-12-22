@@ -1,6 +1,0 @@
-{
-  "identifier": "main",
-  "description": "The window may only call this program's own commands.",
-  "windows": ["main"],
-  "permissions": []
-}
