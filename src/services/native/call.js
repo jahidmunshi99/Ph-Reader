@@ -1,0 +1,60 @@
+/**
+ * @file The one place where the interface calls the native side. Every answer is checked against a
+ * schema and every failure becomes a `NativeError` with a stable code (see `API_REFERENCE.md`).
+ */
+import { invoke, isTauri } from '@tauri-apps/api/core';
+import * as v from 'valibot';
+
+/** Codes the native side can return, in step with `src-tauri/src/errors/mod.rs`. */
+const NATIVE_CODES = /** @type {const} */ (['INTERNAL']);
+
+const nativeErrorSchema = v.object({ code: v.picklist(NATIVE_CODES), message: v.string() });
+
+/**
+ * @typedef {(typeof NATIVE_CODES)[number] | 'NATIVE_UNAVAILABLE' | 'INVALID_RESPONSE'} ErrorCode
+ */
+
+/** A failed native call. `code` chooses the text for the user; `message` is for developers. */
+export class NativeError extends Error {
+  /**
+   * @param {ErrorCode} code Stable code, also the key of the text in `locales`.
+   * @param {string} message Technical detail in English. Never shown to the user.
+   * @param {ErrorOptions} [options] The original error, if there is one.
+   */
+  constructor(code, message, options) {
+    super(message, options);
+    this.name = 'NativeError';
+    this.code = code;
+  }
+}
+
+/**
+ * Calls a native command and checks its answer.
+ *
+ * @template {v.GenericSchema} Schema
+ * @param {string} command Name of the Tauri command.
+ * @param {Record<string, unknown>} args Arguments, already valid for the command.
+ * @param {Schema} schema What the answer must look like.
+ * @returns {Promise<v.InferOutput<Schema>>} The checked answer.
+ * @throws {NativeError} When the native side is missing, refuses, or answers something else.
+ */
+export async function callNative(command, args, schema) {
+  if (!isTauri()) throw new NativeError('NATIVE_UNAVAILABLE', `${command}: not running in Tauri`);
+
+  let answer;
+  try {
+    answer = await invoke(command, args);
+  } catch (cause) {
+    const known = v.safeParse(nativeErrorSchema, cause);
+    if (known.success) {
+      throw new NativeError(known.output.code, `${command}: ${known.output.message}`, { cause });
+    }
+    throw new NativeError('INTERNAL', `${command}: ${String(cause)}`, { cause });
+  }
+
+  const checked = v.safeParse(schema, answer);
+  if (!checked.success) {
+    throw new NativeError('INVALID_RESPONSE', `${command}: ${v.summarize(checked.issues)}`);
+  }
+  return checked.output;
+}

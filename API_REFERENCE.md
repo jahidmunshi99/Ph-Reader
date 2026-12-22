@@ -6,6 +6,34 @@ This document defines the policy and template for frontend-to-native
 interfaces. Update it with actual command names and schemas as they are
 implemented. Do not treat proposed examples as implemented APIs.
 
+## Implemented Commands
+
+Every command is called through `src/services/native/`, which checks the
+answer against a schema. A command must also be listed in
+`src-tauri/build.rs` and allowed in `src-tauri/capabilities/default.json`.
+
+### `app_info`
+
+-   **Purpose:** version and system of the running app.
+-   **Input:** none.
+-   **Output:** `{ version: string, os: "macos" | "windows" | "linux",
+    arch: string }`.
+-   **Errors:** none today.
+-   **Side effects:** none. **Permission:** `allow-app-info`.
+-   **JavaScript:** `getAppInfo()` in `src/services/native/app-info.js`.
+
+### Error codes
+
+A failed command returns `{ code, message }`. The code chooses the text
+in `src/locales/en/common.json`. The message is for developers and must
+not contain document text or personal paths.
+
+| Code | Set by | Meaning |
+|---|---|---|
+| `INTERNAL` | Native side | Something the user cannot fix |
+| `NATIVE_UNAVAILABLE` | Interface | The native side is not there |
+| `INVALID_RESPONSE` | Interface | The answer did not match its schema |
+
 ## 2. Command Design Rules
 
 -   Commands must have one clear responsibility.

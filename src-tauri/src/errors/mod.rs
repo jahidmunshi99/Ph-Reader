@@ -1,0 +1,44 @@
+//! Errors that cross to the interface. The code is stable and chooses the text the user sees; the
+//! message is technical detail for logs and must not contain document text or personal paths.
+
+use serde::ser::{Serialize, SerializeStruct, Serializer};
+
+/// A failure a command can return.
+#[derive(Debug, thiserror::Error)]
+pub enum AppError {
+    /// Something the user cannot fix, such as a broken assumption in the app.
+    #[error("{0}")]
+    Internal(String),
+}
+
+impl AppError {
+    /// Stable code, in step with `NATIVE_CODES` in `src/services/native/call.js`.
+    pub fn code(&self) -> &'static str {
+        match self {
+            Self::Internal(_) => "INTERNAL",
+        }
+    }
+}
+
+impl Serialize for AppError {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        let mut out = serializer.serialize_struct("AppError", 2)?;
+        out.serialize_field("code", self.code())?;
+        out.serialize_field("message", &self.to_string())?;
+        out.end()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn crosses_as_code_and_message() {
+        let value = serde_json::to_value(AppError::Internal("disk on fire".into())).unwrap();
+        assert_eq!(
+            value,
+            serde_json::json!({ "code": "INTERNAL", "message": "disk on fire" })
+        );
+    }
+}
