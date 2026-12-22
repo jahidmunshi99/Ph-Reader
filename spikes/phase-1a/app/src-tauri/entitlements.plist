@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <!-- An ad-hoc signed program has no Team ID, so with the hardened runtime macOS lets it load
+       only Apple's own libraries. The PDF helper needs this to load libpdfium.dylib.
+       Tauri gives every program in the app the same entitlements. -->
+  <key>com.apple.security.cs.disable-library-validation</key>
+  <true/>
+</dict>
+</plist>

@@ -31,6 +31,18 @@ fn resource(app: &AppHandle, folder: &str, name: &str) -> Result<PathBuf, String
         .map_err(|e| e.to_string())
 }
 
+/// The macOS version, so that a tester does not have to look it up. Empty elsewhere.
+fn system_version() -> String {
+    if !cfg!(target_os = "macos") {
+        return String::new();
+    }
+    std::process::Command::new("/usr/bin/sw_vers")
+        .arg("-productVersion")
+        .output()
+        .map(|out| String::from_utf8_lossy(&out.stdout).trim().to_string())
+        .unwrap_or_default()
+}
+
 #[tauri::command]
 fn environment(app: AppHandle, spike: State<Spike>) -> Value {
     json!({
@@ -39,6 +51,7 @@ fn environment(app: AppHandle, spike: State<Spike>) -> Value {
         "arch": std::env::consts::ARCH,
         "updateTest": spike.update_test,
         "hasUpdate": update::package_folder(&app).is_some(),
+        "system": system_version(),
         "webview": tauri::webview_version().unwrap_or_default(),
         "version": app.package_info().version.to_string(),
     })

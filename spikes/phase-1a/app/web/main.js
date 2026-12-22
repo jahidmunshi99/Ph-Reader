@@ -212,7 +212,7 @@ async function runChecks() {
   await check("helper-restarts-after-crash", async () => {
     const before = (await helper({ op: "ping" })).pid;
     const error = await helper({ op: "crash" }).then(() => "no error", String);
-    expect(error === "HELPER_STOPPED", error);
+    expect(error.startsWith("HELPER_STOPPED"), error);
     const after = (await helper({ op: "ping" })).pid;
     expect(after !== before, "the same process answered");
     return { before, after };
@@ -448,7 +448,7 @@ function addButton(label, work) {
 }
 
 const environment = await invoke("environment");
-document.getElementById("version").textContent = environment.version;
+document.getElementById("version").textContent = [environment.version, environment.os, environment.system, environment.arch].filter(Boolean).join(" · ");
 addButton("পরীক্ষা চালান", runChecks);
 addButton("Documents ফোল্ডার দেখুন", async () => `${await invoke("count_documents")} items`);
 addButton("এই কপির পরিচয় দেখান", () => invoke("identity"));

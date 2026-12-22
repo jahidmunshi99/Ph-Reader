@@ -61,6 +61,11 @@ jobs:
           find "$app/Contents" -type f | head -30
           codesign --verify --deep --strict --verbose=2 "$app"
           codesign -dv "$app" 2>&1 | grep -i signature
+          # These machines may run with macOS protections off, so a library that a real Mac
+          # refuses can still load here. Check the permission itself.
+          helper="$app/Contents/MacOS/pdf-helper"
+          codesign -dvv "$helper" 2>&1 | grep -i flags
+          codesign -d --entitlements - "$helper" 2>&1 | grep disable-library-validation
       - run: ls -l src-tauri/target/${{ inputs.triple }}/release/bundle/*
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -113,6 +118,7 @@ jobs:
         if: runner.os == 'macOS'
         run: |
           sw_vers
+          csrutil status
           hdiutil attach -nobrowse -mountpoint /tmp/spike "$(find installer -name "*.dmg" | head -1)"
           cp -R /tmp/spike/*.app /Applications/
           perl -e 'alarm 300; exec @ARGV' "/Applications/Ph Reader Test Build.app/Contents/MacOS/ph-spike-app" --self-test "$PWD/results" || echo "exit code $?"
