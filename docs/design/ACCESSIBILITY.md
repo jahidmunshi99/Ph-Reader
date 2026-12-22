@@ -1,6 +1,8 @@
 # Accessibility and keyboard
 
-Target: WCAG 2.2 AA for the app's own interface. Colour contrast is calculated in the [README](README.md#contrast-calculated). Everything else here is a rule to be tested in Phase 1, not a test result.
+- **Status:** approved by the owner on 2026-12-22 ([decision 0004](../decisions/0004-final-design-approval.md)). The blue accent was approved the same day.
+
+Target: WCAG 2.2 AA for the app's own interface. Colour contrast is calculated in the [design system](DESIGN_SYSTEM.md#contrast-calculated). Everything else here is a rule to be tested in Phase 1, not a test result.
 
 ## Rules
 

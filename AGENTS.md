@@ -44,15 +44,15 @@ trade-offs and wait for approval before major changes.
 
 ## Phase Gates (mandatory)
 
--   Phase 0 (feasibility) is complete. Phase 0.5 (UI/UX design) is
-    current. Mockup production starts only after the owner explicitly
-    approves the final design plan.
+-   Phase 0 (feasibility) and Phase 0.5 (UI/UX design) are complete. The
+    owner approved the complete design on 2026-12-22 (ADR 0004).
+    `docs/design/` is the design reference; significant changes need
+    owner approval first.
 -   No application source code, spike code, functional prototype,
     package installation, or application initialization is allowed
-    until the project owner explicitly approves the complete UI/UX
-    design (all major screens and the design system).
+    until the project owner explicitly starts Phase 1.
 -   Documentation, desk research, architecture analysis, and
-    non-functional visual mockups are allowed before approval.
+    non-functional visual mockups are allowed before that.
 -   Never proceed to the next phase without the owner's explicit
     approval.
 -   Never purchase or commit to paid services (certificates, developer

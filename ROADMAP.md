@@ -62,13 +62,15 @@ Mockups are static, non-functional PNG/SVG exports (static HTML/CSS
 sources allowed, no JavaScript or React), stored outside application
 source directories.
 
+**Done 2026-12-22:** the owner approved the complete design (ADR 0004).
+
 **Exit criteria:** the owner explicitly approves the complete design
 system and every major screen. Approval of one screen does not approve
 the others.
 
 ## Phase 1 --- Technical Validation and Foundation
 
-Starts only after Phase 0.5 approval.
+Phase 0.5 was approved on 2026-12-22. Starts when the owner says so.
 
 ### Phase 1A --- Technical validation
 

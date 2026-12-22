@@ -1,0 +1,40 @@
+# Screen inventory
+
+- **Status:** approved by the owner on 2026-12-22 ([decision 0004](../decisions/0004-final-design-approval.md)). The blue accent was approved the same day.
+
+| ID | Screen | Chosen alternative |
+|---|---|---|
+| S01 | [Main window](SCREENS/S01-main-window.md) | A, in the hybrid shell |
+| S02 | [First run](SCREENS/S02-first-run.md) | 2, one welcome card |
+| S03 | [Home](SCREENS/S03-home.md) | B |
+| S04 | [Reader](SCREENS/S04-reader.md) | C |
+| S05 | [Navigation](SCREENS/S05-navigation.md) | C |
+| S06 | [Commands](SCREENS/S06-commands.md) | C, with a full menu bar |
+| S07 | [Comments](SCREENS/S07-comments.md) | 3, review stream |
+| S08 | [Editing](SCREENS/S08-editing.md) | 1, toolbar and inspector |
+| S09 | [Organize pages](SCREENS/S09-pages.md) | 1, thumbnail pane |
+| S10 | [Combine and split](SCREENS/S10-combine-split.md) | 1, dialogs |
+| S11 | [Search](SCREENS/S11-search.md) | 2, right panel |
+| S12 | [Text recognition (OCR)](SCREENS/S12-ocr.md) | 1, dialog |
+| S13 | [Forms](SCREENS/S13-forms.md) | 1, field list on the right |
+| S14 | [Password and protection](SCREENS/S14-password.md) | 1, dialog |
+| S15 | [Redaction](SCREENS/S15-redaction.md) | 1, marks list on the right |
+| S16 | [Signatures](SCREENS/S16-signatures.md) | 3, inspector tab |
+| S17 | [Document properties](SCREENS/S17-properties.md) | 2, side panel |
+| S18 | [Export and convert](SCREENS/S18-export.md) | 1, dialogs |
+| S19 | [Print](SCREENS/S19-print.md) | 1, classic dialog |
+| S20 | [Settings](SCREENS/S20-settings.md) | 2, page with search |
+| S21 | [Updates](SCREENS/S21-updates.md) | 1, dialogs |
+| S22 | [Help, about and licences](SCREENS/S22-help.md) | 1, Help menu and windows |
+| S23 | [Jobs](SCREENS/S23-jobs.md) | 3, right panel |
+| S24 | [Problems and recovery](SCREENS/S24-problems.md) | 2, banners first |
+
+What each screen must cover, the 18 workflows and what is left for after 1.0 are in the [Phase 0.5 inventory](../phase-0.5/SCREEN_INVENTORY.md). All alternatives that were shown stay in [`docs/phase-0.5/mockups/`](../phase-0.5/mockups/).
+
+## Still to draw before the parts are built
+
+- Close-tab question about unsaved work, full screen, loading and damaged files (S04, S24).
+- The smallest window for the 17 screens that only have a written rule.
+- Windows wider than 1440 px and 150 % and 200 % scaling.
+
+These follow the approved rules. If one needs a different layout, it goes to the owner first.

@@ -52,8 +52,8 @@ bundled assets, and distribution obligations before release.
   Bengali / UI                                                  design system
   fonts
 
-  Radix UI or       Accessible UI primitives  MIT / Apache-2.0  Candidate only;
-  React Aria                                                    decided in Phase 0.5
+  React Aria        Accessible UI primitives  Apache-2.0        Chosen (ADR 0005);
+  Components                                                    not installed yet
 
   LibreOffice       Optional conversion,      MPL-2.0 and other Not bundled in 1.0;
                     user-installed only       notices           used only if present
