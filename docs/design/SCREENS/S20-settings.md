@@ -19,6 +19,11 @@ A tab with eleven sections on the left and a search field on top.
 
 - The Updates section is new; S21 needed a home for these choices.
 
+## Built so far
+
+- Phase 1B: search, theme, Reduce motion, Privacy and network, the shortcut list, and the places of the settings and the log under Advanced. Sections without settings say "Not built yet".
+- Language is hidden while the app has one language. Spacing and Area around pages come with the reader.
+
 ## Components
 
 Tab, search field, settings row, switch, list, radio picture. Rules: [COMPONENTS.md](../COMPONENTS.md).

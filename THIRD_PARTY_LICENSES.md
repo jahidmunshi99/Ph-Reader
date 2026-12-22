@@ -75,7 +75,9 @@ a licence is not on the approved list.
 | lucide-react | ISC | Icons |
 | zustand | MIT | State of the window |
 | valibot | MIT | Checking native answers |
-| serde, thiserror | MIT or Apache-2.0 | Native data and errors |
+| serde, serde_json, thiserror, log, time | MIT or Apache-2.0 | Native data, errors and log |
+| rusqlite | MIT | Database; includes SQLite (public domain) |
+| rusqlite_migration | Apache-2.0 | Changes of the tables |
 | tailwindcss | MIT | Styles, build time only |
 
 Tauri brings five small MPL-2.0 packages: `cssparser`,

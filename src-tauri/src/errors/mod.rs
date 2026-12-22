@@ -9,6 +9,9 @@ pub enum AppError {
     /// Something the user cannot fix, such as a broken assumption in the app.
     #[error("{0}")]
     Internal(String),
+    /// The settings could not be read or written, for example because the disk is full.
+    #[error("{0}")]
+    Storage(#[from] rusqlite::Error),
 }
 
 impl AppError {
@@ -16,6 +19,7 @@ impl AppError {
     pub fn code(&self) -> &'static str {
         match self {
             Self::Internal(_) => "INTERNAL",
+            Self::Storage(_) => "STORAGE",
         }
     }
 }

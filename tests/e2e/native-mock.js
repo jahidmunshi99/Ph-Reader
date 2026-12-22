@@ -7,15 +7,23 @@
  *
  * @param {import('@playwright/test').Page} page The page, before it is opened.
  * @param {{ os: 'windows' | 'macos', arch: string }} system The system to pretend.
+ * @param {object} [start] What differs in the answer of `load_settings`.
  * @returns {Promise<void>} Resolves when the page is prepared.
  */
-export async function pretendNative(page, system) {
-  await page.addInitScript((info) => {
+export async function pretendNative(page, system, start = {}) {
+  await page.addInitScript(([info, start]) => {
     /** @type {{ command: string, args: any }[]} */
     const calls = [];
     let nextId = 1;
     const answers = /** @type {Record<string, unknown>} */ ({
       app_info: { version: '0.1.0', ...info },
+      load_settings: {
+        settings: { theme: 'system', reduceMotion: false },
+        notice: null,
+        dataFolder: '/data',
+        logFile: '/logs/ph-reader.log',
+        ...start,
+      },
       'plugin:menu|new': [1, 'menu'],
       'plugin:window|is_fullscreen': false,
     });
@@ -32,7 +40,7 @@ export async function pretendNative(page, system) {
         },
       },
     });
-  }, system);
+  }, /** @type {const} */ ([system, start]));
 }
 
 /**

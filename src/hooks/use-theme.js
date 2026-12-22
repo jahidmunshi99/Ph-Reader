@@ -1,5 +1,5 @@
 /**
- * @file Chooses the colours: what the person set, or what the system uses.
+ * @file Applies the look: the colours and the motion that the person set, or what the system uses.
  */
 import { useEffect } from 'react';
 
@@ -28,4 +28,16 @@ export function useTheme(choice) {
       for (const query of queries) query.removeEventListener('change', apply);
     };
   }, [choice]);
+}
+
+/**
+ * Turns sliding and fading off when the person chose that. When the system asks for it, the style
+ * sheet already does.
+ *
+ * @param {boolean} isReduced The person's choice.
+ */
+export function useReducedMotion(isReduced) {
+  useEffect(() => {
+    document.documentElement.toggleAttribute('data-reduce-motion', isReduced);
+  }, [isReduced]);
 }

@@ -13,11 +13,13 @@ import { CommandSearch, TitleBar } from '../components/layout/TitleBar.jsx';
 import { AboutDialog } from '../features/help/AboutDialog.jsx';
 import { Home } from '../features/home/Home.jsx';
 import { JobsPanel } from '../features/jobs/JobsPanel.jsx';
+import { SettingsProblem } from '../features/problems/SettingsProblem.jsx';
 import { SettingsScreen } from '../features/settings/SettingsScreen.jsx';
 import { EmptyWorkspace } from '../features/workspaces/EmptyWorkspace.jsx';
 import { useRegionKeys } from '../hooks/use-region-keys.js';
-import { useTheme } from '../hooks/use-theme.js';
+import { useReducedMotion, useTheme } from '../hooks/use-theme.js';
 import { setWindowTitle } from '../services/native/window.js';
+import { useSettingsStore } from '../stores/settings-store.js';
 import { useWindowStore } from '../stores/window-store.js';
 import { useCommandView } from './commands/use-command.js';
 import { useShortcuts } from './commands/use-shortcuts.js';
@@ -39,7 +41,10 @@ export function App() {
   const place = view(tab === 'settings' ? 'settings' : `workspace.${workspace}`).name;
   const title = t('app.title', { view: place });
 
-  useTheme('system');
+  const settings = useSettingsStore((state) => state.settings);
+
+  useTheme(settings.theme);
+  useReducedMotion(settings.reduceMotion);
   useShortcuts();
   useSystemMenu();
   useRegionKeys();
@@ -72,13 +77,14 @@ export function App() {
                 text={t(`error.${errorCode}`)}
               />
             )}
+            <SettingsProblem />
             <main
               data-region
               tabIndex={-1}
               aria-label={place}
               className="min-h-0 flex-1 overflow-y-auto outline-none"
             >
-              <TabPanel id={tab} className="h-full outline-none">
+              <TabPanel key={tab} id={tab} className="h-full outline-none">
                 {tab === 'settings' && <SettingsScreen />}
                 {tab !== 'settings' && workspace === 'home' && <Home />}
                 {tab !== 'settings' && workspace !== 'home' && (
