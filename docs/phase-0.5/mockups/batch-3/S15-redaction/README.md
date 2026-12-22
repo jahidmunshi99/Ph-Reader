@@ -1,10 +1,12 @@
 # S15 — Redaction (Batch 3)
 
+**Owner's choice (2026-12-22): 1**, marking tools in the toolbar and the marks list on the right.
+
 All three alternatives sit inside the hybrid shell with **Protect** active on the rail. Every alternative states that **a black box is not redaction**: redaction deletes the text, images and data under each mark. Applying always writes a **new file**, runs a **verification** (text-extraction check), and warns that **digital signatures will not verify** in the new file. The original is never changed.
 
 ## 1 — Redact group in the Protect toolbar (`1-redact-group-marks-list/`)
 
-- **Layout:** Mark text · Mark area · Mark search results… in the toolbar; the left **Marks** pane lists each mark with remove buttons and "Also remove" options (comments on marked areas, metadata, hidden layers). **Apply redactions…** opens a confirmation, then the verification report.
+- **Layout:** Mark text · Mark area · Mark search results… in the toolbar; the **Marks** pane on the right (moved from the left in revision 1, owner's note 2026-12-22) lists each mark with remove buttons and "Also remove" options (comments on marked areas, metadata, hidden layers). **Apply redactions…** opens a confirmation, then the verification report.
 - **Strength / cost:** flexible and fast; review is optional.
 
 ## 2 — Stepper tool mode (`2-stepper-mark-review-apply/`)

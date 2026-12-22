@@ -5,6 +5,18 @@
 - **Authorised by the owner:** 2026-12-21, after choosing the Batch 2 designs (and keeping Overlay in 1.0).
 - **Format:** static PNG and SVG only. No JavaScript, no React, no HTML prototype, no application code, no packages added.
 
+## Owner's choices (2026-12-22)
+
+| Screen | Chosen | Design |
+|---|---|---|
+| S12 OCR | **1** | OCR dialog |
+| S13 Forms | **1** | Forms toolbar + field list, **list moved to the right** (revision 1) |
+| S14 Password and encryption | **1** | Protect toolbar + Security properties dialog |
+| S15 Redaction | **1** | Marking tools in the toolbar, **marks list moved to the right** (revision 1) |
+| S16 Signatures | **3** | Signature inspector with revision timeline |
+
+**Revision 1 (2026-12-22):** following the owner's notes, the S13-1 field list and the S15-1 marks list now sit in the **right** panel, like the other chosen designs (left side = navigation and thumbnails, right side = one context panel). All S13-1 and S15-1 frames were redrawn. This is a review choice, not final design approval.
+
 ## How this batch works
 
 Same as Batch 2: the **hybrid app frame** (title bar + menu bar + document tabs on top, workspace rail on the left, panels on the right) is identical in every frame, and the three alternatives (**1, 2, 3**) are different designs of each screen's own content. They follow the per-screen alternatives in [`../../UI_UX_DESIGN_PLAN.md`](../../UI_UX_DESIGN_PLAN.md). Numbers are per screen.
@@ -12,9 +24,9 @@ Same as Batch 2: the **hybrid app frame** (title bar + menu bar + document tabs 
 | Screen | 1 | 2 | 3 |
 |---|---|---|---|
 | [S12 OCR](S12-ocr/README.md) | OCR dialog | OCR mode with word review | Process queue with scan and text side by side |
-| [S13 Forms](S13-forms/README.md) | Forms toolbar + field list | Automatic form bar | Form fill inspector |
+| [S13 Forms](S13-forms/README.md) | Forms toolbar + field list (right) | Automatic form bar | Form fill inspector |
 | [S14 Password and encryption](S14-security-password/README.md) | Protect toolbar + Security dialog | Protect tool cards + guided flow | Security checklist inspector |
-| [S15 Redaction](S15-redaction/README.md) | Redact group + marks list | Stepper: Mark → Review → Apply & verify | Split before/after review |
+| [S15 Redaction](S15-redaction/README.md) | Redact group + marks list (right) | Stepper: Mark → Review → Apply & verify | Split before/after review |
 | [S16 Signatures](S16-signatures/README.md) | Signature pane + banner | Tool cards + report panel | Inspector with revision timeline |
 
 ## What is in this batch
@@ -60,7 +72,7 @@ batch-3/<screen>/<1|2|3>-<name>/<screen>-<1|2|3>-<light|dark|hc>-<compact|standa
 
 ## Open questions for the owner
 
-1. **Pick per screen.** For each of S12–S16, choose 1, 2 or 3 (or a mix with notes).
+1. ~~Pick per screen~~ (answered 2026-12-22: S12 1, S13 1, S14 1, S15 1, S16 3).
 2. **Visual signature in 1.0.** Keep "Add visual signature" (an image annotation, clearly labelled not a digital signature) in 1.0, or leave all signature creation for after 1.0?
 3. **OCR quality presets.** Is Fast / Balanced / Best enough, or should OCR expose page segmentation and DPI options under an "Advanced" section?
 4. **Form data import/export.** Include FDF/XFDF import and export in 1.0 (S13-1 shows it), or only fill, print and save?

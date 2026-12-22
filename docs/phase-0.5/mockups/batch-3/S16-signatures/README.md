@@ -1,5 +1,7 @@
 # S16 — Signatures (Batch 3)
 
+**Owner's choice (2026-12-22): 3**
+
 All three alternatives sit inside the hybrid shell with **Protect** active on the rail. Verification is always shown as **five separate checks** — integrity, signer identity (trust), certificate validity, timestamp, changes after signing — and **never as a single "valid" badge** when trust cannot be established. A visual signature is always labelled **"Visual signature — not a digital signature"**. Creating digital signatures is planned after 1.0.
 
 ## 1 — Signature pane + banner (`1-signature-pane-banner/`)

@@ -1,5 +1,7 @@
 # S14 — Security: password and encryption (Batch 3)
 
+**Owner's choice (2026-12-22): 1**
+
 All three alternatives sit inside the hybrid shell with **Protect** active on the rail. Encryption and password changes are done with qpdf and always **save a new file**; the open document is never overwritten.
 
 ## 1 — Protect toolbar + Security properties dialog (`1-security-dialog/`)

@@ -1,5 +1,7 @@
 # S12 — OCR / Recognise text (Batch 3)
 
+**Owner's choice (2026-12-22): 1**
+
 All three alternatives sit inside the hybrid shell with **Process** active on the rail. OCR always runs **on this computer** (Tesseract CLI sidecar); nothing is uploaded, and the scanned original is never changed: the result is a new searchable PDF or a .txt file.
 
 ## 1 — OCR dialog (`1-ocr-dialog/`)

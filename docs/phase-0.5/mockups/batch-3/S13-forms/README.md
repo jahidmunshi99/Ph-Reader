@@ -1,10 +1,12 @@
 # S13 — Forms (Batch 3)
 
+**Owner's choice (2026-12-22): 1**, with the field list on the right.
+
 All three alternatives sit inside the hybrid shell. AcroForm fields are filled in place; **XFA forms are view only** (PDFium non-XFA build). Saving a filled form writes a **new file** by default ("Save filled copy…").
 
 ## 1 — Forms toolbar + field list (`1-forms-toolbar-field-list/`)
 
-- **Layout:** Forms toolbar (Fill, Highlight fields, Clear…, Import data…, Export data…, Print, **Save filled copy…**). The left **Fields** pane lists every field with status (filled ✓, required empty, optional) and a "5 of 9 filled · 2 required left" progress bar. The focused field has a tooltip with its format hint.
+- **Layout:** Forms toolbar (Fill, Highlight fields, Clear…, Import data…, Export data…, Print, **Save filled copy…**). The **Fields** pane on the right (moved from the left in revision 1, owner's note 2026-12-22) lists every field with status (filled ✓, required empty, optional) and a "5 of 9 filled · 2 required left" progress bar. The focused field has a tooltip with its format hint.
 - **Strength / cost:** clearest overview for long forms; takes a separate workspace and toolbar.
 
 ## 2 — Automatic form bar (`2-automatic-form-bar/`)
