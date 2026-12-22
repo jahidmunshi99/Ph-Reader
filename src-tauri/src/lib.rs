@@ -31,9 +31,9 @@ pub fn run() -> tauri::Result<()> {
 
 /// Opens the window from `tauri.conf.json`.
 ///
-/// On Windows a web view process that did not end with the app keeps its folder locked, sometimes
-/// for good. The app must still open then, so after a few tries it uses a spare folder. Nothing is
-/// lost by that: the web view keeps only its cache there, the settings are in the database.
+/// On Windows a copy of the app that hangs keeps the folder of its web view locked. The app
+/// must still open then, so after a few tries it uses a spare folder. Nothing is lost by that: the
+/// web view keeps only its cache there, the settings are in the database.
 fn open_window(app: &tauri::AppHandle) -> tauri::Result<()> {
     const TRIES_PER_FOLDER: u32 = 8;
     const SPARE_FOLDERS: u32 = 3;

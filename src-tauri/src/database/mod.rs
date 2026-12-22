@@ -135,7 +135,12 @@ fn open_file(path: &Path, migrations: &[M]) -> Result<Connection, OpenError> {
         return Err(OpenError::Damaged(check));
     }
     connection.pragma_update(None, "foreign_keys", true)?;
-    Migrations::from_slice(migrations).to_latest(&mut connection)?;
+    let migrations = Migrations::from_slice(migrations);
+    if migrations.to_latest(&mut connection).is_err() {
+        // Another copy of the app may have made the tables since the version was read. The second
+        // try reads it again; a real problem fails again.
+        migrations.to_latest(&mut connection)?;
+    }
     if connection.is_readonly(rusqlite::MAIN_DB)? {
         return Err(OpenError::Unavailable("the file is read-only".into()));
     }
@@ -195,6 +200,22 @@ mod tests {
         assert_eq!(database.notice, None);
         assert_eq!(tables(&database.connection), ["app_settings"]);
         assert!(inside.join(FILE_NAME).exists());
+    }
+
+    #[test]
+    fn copies_that_start_together_can_all_use_the_file() {
+        for _ in 0..20 {
+            let folder = tempfile::tempdir().unwrap();
+            let together = std::sync::Barrier::new(2);
+            let start = || {
+                together.wait();
+                open(folder.path()).unwrap().notice
+            };
+            let notices = std::thread::scope(|scope| {
+                [scope.spawn(start), scope.spawn(start)].map(|copy| copy.join().unwrap())
+            });
+            assert_eq!(notices, [None, None]);
+        }
     }
 
     #[test]
