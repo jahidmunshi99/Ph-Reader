@@ -1,0 +1,165 @@
+/**
+ * @file Fields: text, search and list. The label is above the field and always visible.
+ */
+import { ChevronDown, Check, CircleAlert, Search, X } from 'lucide-react';
+import {
+  Button as AriaButton,
+  FieldError,
+  Input,
+  Label,
+  ListBox,
+  ListBoxItem,
+  Popover,
+  SearchField as AriaSearchField,
+  Select as AriaSelect,
+  SelectValue,
+  Text,
+  TextField as AriaTextField,
+} from 'react-aria-components';
+import { useTranslation } from 'react-i18next';
+import { classNames } from '../../utils/class-names.js';
+
+const BOX =
+  'min-h-8 w-full rounded-control border border-line-control bg-surface-raised text-body text-primary ' +
+  'outline-2 -outline-offset-1 outline-transparent';
+
+/**
+ * A line of text to fill in.
+ *
+ * @param {object} props
+ * @param {string} props.label Name above the field.
+ * @param {string} props.value What is typed.
+ * @param {(value: string) => void} props.onChange Called on every change.
+ * @param {() => void} [props.onLeave] Called when the person leaves the field; check it here.
+ * @param {string} [props.help] Line below the field.
+ * @param {string} [props.error] What is wrong and what fits. Replaces the help.
+ * @returns {import('react').JSX.Element} The field.
+ */
+export function TextField({ label, value, onChange, onLeave, help, error }) {
+  return (
+    <AriaTextField
+      value={value}
+      onChange={onChange}
+      onBlur={onLeave}
+      isInvalid={Boolean(error)}
+      className="flex flex-col gap-1"
+    >
+      <Label className="text-small text-secondary">{label}</Label>
+      <Input
+        className={classNames(
+          BOX,
+          'px-2.5 data-focused:border-accent-base data-focused:outline-accent-base data-invalid:border-danger-base',
+        )}
+      />
+      {help && !error && (
+        <Text slot="description" className="text-small text-secondary">
+          {help}
+        </Text>
+      )}
+      <FieldError className="flex items-center gap-1.5 text-small font-semibold text-danger-base">
+        <CircleAlert size={14} aria-hidden="true" />
+        {error}
+      </FieldError>
+    </AriaTextField>
+  );
+}
+
+/**
+ * A field that searches while the person types. Esc clears it.
+ *
+ * @param {object} props
+ * @param {string} props.label Spoken name.
+ * @param {string} props.placeholder What can be searched.
+ * @param {string} props.value What is typed.
+ * @param {(value: string) => void} props.onChange Called on every change.
+ * @param {import('react').Ref<HTMLInputElement>} [props.inputRef] To move the focus here.
+ * @param {import('react').ReactNode} [props.children] Shown at the end while the field is empty.
+ * @returns {import('react').JSX.Element} The field.
+ */
+export function SearchField({ label, placeholder, value, onChange, inputRef, children }) {
+  const { t } = useTranslation();
+  return (
+    <AriaSearchField
+      aria-label={label}
+      value={value}
+      onChange={onChange}
+      className={classNames(
+        BOX,
+        'flex items-center gap-2 px-2.5 has-data-focused:border-accent-base has-data-focused:outline-accent-base',
+      )}
+    >
+      <Search size={16} aria-hidden="true" className="shrink-0 text-secondary" />
+      <Input
+        ref={inputRef}
+        placeholder={placeholder}
+        className="min-w-0 flex-1 bg-transparent text-body outline-none placeholder:text-tertiary [&::-webkit-search-cancel-button]:hidden"
+      />
+      {value ? (
+        <AriaButton
+          aria-label={t('control.clear')}
+          className="grid size-6 place-content-center rounded-control text-secondary data-hovered:bg-surface-hover"
+        >
+          <X size={14} aria-hidden="true" />
+        </AriaButton>
+      ) : (
+        children
+      )}
+    </AriaSearchField>
+  );
+}
+
+/**
+ * A list that opens below. Type to find, arrows and Enter to choose.
+ *
+ * @template {string} Value
+ * @param {object} props
+ * @param {string} props.name Spoken name; the visible name is in the row it stands in.
+ * @param {string} [props.descriptionId] Element that explains it.
+ * @param {import('./Choice.jsx').Option<Value>[]} props.options The choices.
+ * @param {Value} props.value The chosen one.
+ * @param {(value: Value) => void} props.onChange Called with the new choice.
+ * @returns {import('react').JSX.Element} The list.
+ */
+export function Select({ name, descriptionId, options, value, onChange }) {
+  return (
+    <AriaSelect
+      aria-label={name}
+      aria-describedby={descriptionId}
+      value={value}
+      onChange={(next) => {
+        const option = options.find((item) => item.value === next);
+        if (option) onChange(option.value);
+      }}
+    >
+      <AriaButton
+        className={classNames(
+          BOX,
+          'flex min-w-52 items-center px-2.5 text-left data-focus-visible:outline-accent-base',
+        )}
+      >
+        <SelectValue className="flex-1 truncate">{({ selectedText }) => selectedText}</SelectValue>
+        <ChevronDown size={16} aria-hidden="true" />
+      </AriaButton>
+      <Popover
+        offset={4}
+        className="min-w-(--trigger-width) rounded-notification border border-line-divider bg-surface-raised p-1 shadow-popover"
+      >
+        <ListBox className="outline-none">
+          {options.map((option) => (
+            <ListBoxItem
+              key={option.value}
+              id={option.value}
+              textValue={option.label}
+              className="flex min-h-7.5 items-center gap-2 rounded-control px-2 text-primary outline-none data-focused:bg-accent-soft"
+            >
+              <span className="grid size-4 place-content-center">
+                {option.value === value && <Check size={14} aria-hidden="true" />}
+              </span>
+              {option.label}
+            </ListBoxItem>
+          ))}
+        </ListBox>
+      </Popover>
+    </AriaSelect>
+  );
+}

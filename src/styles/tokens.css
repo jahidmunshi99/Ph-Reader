@@ -1,0 +1,145 @@
+/*
+ * Colours of the design system (docs/design/DESIGN_SYSTEM.md). A test keeps both the same and checks
+ * the contrast. Components use these names, never raw values.
+ */
+
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  --surface-chrome: #f3f4f6;
+  --surface-raised: #ffffff;
+  --surface-panel: #ffffff;
+  --surface-canvas: #d9dce1;
+  --surface-hover: #e9ebee;
+  --surface-rail: #1e2227;
+  --text-primary: #111418;
+  --text-secondary: #4a525d;
+  --text-tertiary: #5f6772;
+  --text-on-rail: #c3cad3;
+  --text-on-accent: #ffffff;
+  --text-on-danger: #ffffff;
+  --accent-base: #1557b0;
+  --accent-soft: #e3eefc;
+  --accent-on-rail: #7db3ff;
+  --accent-on-page: #1557b0;
+  --line-control: #7c8591;
+  --line-divider: #c6cbd2;
+  --danger-base: #b0123f;
+  --warning-base: #755c00;
+  --success-base: #1e7a3e;
+  --info-base: #4a5a6e;
+  --danger-soft: #fdebf0;
+  --warning-soft: #fff6d1;
+  --page-paper: #ffffff;
+  --success-soft: #e5f5ea;
+  --info-soft: #edf0f4;
+  --page-selection: #9cc3ff;
+  --page-highlight: #ffe36e;
+  --page-redaction-mark: #d92d20;
+  /* Controls move towards this colour: 9 % on hover, 18 % when pressed. */
+  --shade: #000000;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --surface-chrome: #16191d;
+  --surface-raised: #1c2025;
+  --surface-panel: #1b1f24;
+  --surface-canvas: #0e1013;
+  --surface-hover: #262b32;
+  --surface-rail: #0b0d10;
+  --text-primary: #f1f3f5;
+  --text-secondary: #a3acb7;
+  --text-tertiary: #8a939e;
+  --text-on-rail: #a3acb7;
+  --text-on-accent: #0a1b33;
+  --text-on-danger: #2a0610;
+  --accent-base: #7db3ff;
+  --accent-soft: #1a2f4f;
+  --accent-on-rail: #7db3ff;
+  --accent-on-page: #1557b0;
+  --line-control: #6c7683;
+  --line-divider: #323840;
+  --danger-base: #ff8fa8;
+  --warning-base: #f2d04b;
+  --success-base: #6fd38f;
+  --info-base: #b3c0cf;
+  --danger-soft: #401824;
+  --warning-soft: #352e10;
+  --page-paper: #ffffff;
+  --success-soft: #173223;
+  --info-soft: #262d36;
+  --page-selection: #9cc3ff;
+  --page-highlight: #ffe36e;
+  --page-redaction-mark: #d92d20;
+  --shade: #ffffff;
+}
+
+[data-theme='high-contrast'] {
+  color-scheme: dark;
+  --surface-chrome: #000000;
+  --surface-raised: #000000;
+  --surface-panel: #000000;
+  --surface-canvas: #000000;
+  --surface-hover: #1a1a1a;
+  --surface-rail: #000000;
+  --text-primary: #ffffff;
+  --text-secondary: #ffffff;
+  --text-tertiary: #d9d9d9;
+  --text-on-rail: #ffffff;
+  --text-on-accent: #000000;
+  --text-on-danger: #000000;
+  --accent-base: #1aebff;
+  --accent-soft: #003a40;
+  --accent-on-rail: #1aebff;
+  --accent-on-page: #0050c8;
+  --line-control: #ffffff;
+  --line-divider: #ffffff;
+  --danger-base: #ff7b7b;
+  --warning-base: #ffff00;
+  --success-base: #3ff23f;
+  --info-base: #9c9cff;
+  --danger-soft: #000000;
+  --warning-soft: #000000;
+  --page-paper: #ffffff;
+  --success-soft: #000000;
+  --info-soft: #000000;
+  --page-selection: #9cc3ff;
+  --page-highlight: #ffe36e;
+  --page-redaction-mark: #d92d20;
+  --shade: #ffffff;
+}
+
+/* A Windows contrast theme: the person's own colours win. The PDF page keeps its colours. */
+@media (forced-colors: active) {
+  :root,
+  [data-theme] {
+    --surface-chrome: Canvas;
+    --surface-raised: Canvas;
+    --surface-panel: Canvas;
+    --surface-canvas: Canvas;
+    --surface-hover: Canvas;
+    --surface-rail: Canvas;
+    --text-primary: CanvasText;
+    --text-secondary: CanvasText;
+    --text-tertiary: CanvasText;
+    --text-on-rail: CanvasText;
+    --text-on-accent: HighlightText;
+    --text-on-danger: Canvas;
+    --accent-base: Highlight;
+    --accent-soft: Canvas;
+    --accent-on-rail: Highlight;
+    --accent-on-page: Highlight;
+    --line-control: CanvasText;
+    --line-divider: CanvasText;
+    --danger-base: CanvasText;
+    --warning-base: CanvasText;
+    --success-base: CanvasText;
+    --info-base: CanvasText;
+    --danger-soft: Canvas;
+    --warning-soft: Canvas;
+    --success-soft: Canvas;
+    --info-soft: Canvas;
+    --shade: CanvasText;
+  }
+}

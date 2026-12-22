@@ -21,9 +21,17 @@ export default defineConfig({
     },
     { name: 'webkit', use: devices['Desktop Safari'] },
   ],
-  webServer: {
-    command: 'pnpm build && pnpm preview --port 4173 --strictPort',
-    url: 'http://localhost:4173',
-    reuseExistingServer: !process.env.CI,
-  },
+  webServer: [
+    {
+      command: 'pnpm build && pnpm preview --port 4173 --strictPort',
+      url: 'http://localhost:4173',
+      reuseExistingServer: !process.env.CI,
+    },
+    {
+      // Serves the page with all design parts, which is not part of the app.
+      command: 'pnpm dev',
+      url: 'http://localhost:1420/tests/gallery/',
+      reuseExistingServer: !process.env.CI,
+    },
+  ],
 });

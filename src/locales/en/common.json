@@ -4,6 +4,12 @@
     "version": "Version {{version}} for {{os}} ({{arch}})",
     "foundation": "This is a test build. It cannot open documents yet."
   },
+  "control": {
+    "on": "On",
+    "off": "Off",
+    "clear": "Clear",
+    "close": "Close"
+  },
   "os": {
     "macos": "macOS",
     "windows": "Windows",

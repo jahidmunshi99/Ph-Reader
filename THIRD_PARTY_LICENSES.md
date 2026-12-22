@@ -53,8 +53,8 @@ bundled assets, and distribution obligations before release.
   Bengali / UI                                                  design system
   fonts
 
-  React Aria        Accessible UI primitives  Apache-2.0        Chosen (ADR 0005);
-  Components                                                    not installed yet
+  React Aria        Accessible UI primitives  Apache-2.0        Installed; see
+  Components                                                    below
 
   LibreOffice       Optional conversion,      MPL-2.0 and other Not bundled in 1.0;
                     user-installed only       notices           used only if present
@@ -71,6 +71,8 @@ a licence is not on the approved list.
 | react, react-dom | MIT | Interface |
 | @tauri-apps/api, tauri, tauri-build | MIT or Apache-2.0 | Window and native calls |
 | i18next, react-i18next | MIT | Texts in language files |
+| react-aria-components | Apache-2.0 | Accessible controls |
+| lucide-react | ISC | Icons |
 | valibot | MIT | Checking native answers |
 | serde, thiserror | MIT or Apache-2.0 | Native data and errors |
 | tailwindcss | MIT | Styles, build time only |

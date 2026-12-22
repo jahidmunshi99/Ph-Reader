@@ -31,6 +31,10 @@ cargo test
 cargo deny check            # Rust licences, security problems, sources
 ```
 
+To look at all design parts, run `pnpm dev` and open
+`http://localhost:1420/tests/gallery/?theme=dark` (`light`, `dark` or
+`high-contrast`).
+
 `cargo` commands need the built interface, so run `pnpm build` once
 before them.
 

@@ -34,7 +34,7 @@ export function App() {
 
   return (
     <main className="grid min-h-screen place-content-center gap-2 p-8 text-center">
-      <h1 className="text-2xl font-bold">{t('app.name')}</h1>
+      <h1 className="text-display font-bold">{t('app.name')}</h1>
       <p>{t('app.foundation')}</p>
       {info && (
         <p>

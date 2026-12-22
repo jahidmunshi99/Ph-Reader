@@ -1,8 +1,136 @@
-/* Styles for the whole app. The colours and sizes of the design system are added in the next step. */
+/*
+ * Styles for the whole app: Tailwind with only the names of the design system, so a colour or text
+ * size outside it cannot be written by accident.
+ */
 @import 'tailwindcss';
+@import './tokens.css';
 
-:root {
-  color-scheme: light dark;
-  font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
-  font-size: 16px;
+/* Where greys are missing, a dashed edge shows that a control is off. */
+@custom-variant strong-contrast {
+  [data-theme='high-contrast'] & {
+    @slot;
+  }
+  @media (forced-colors: active) {
+    @slot;
+  }
+}
+
+@theme {
+  --color-*: initial;
+  --text-*: initial;
+  --radius-*: initial;
+  --font-*: initial;
+
+  --font-sans: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+
+  --text-display: 1.5rem;
+  --text-display--line-height: 2rem;
+  --text-title-l: 1.25rem;
+  --text-title-l--line-height: 1.75rem;
+  --text-title-m: 1rem;
+  --text-title-m--line-height: 1.5rem;
+  --text-title-s: 0.875rem;
+  --text-title-s--line-height: 1.25rem;
+  --text-body: 0.8125rem;
+  --text-body--line-height: 1.125rem;
+  --text-small: 0.75rem;
+  --text-small--line-height: 1rem;
+  --text-caption: 0.6875rem;
+  --text-caption--line-height: 0.875rem;
+  --text-badge: 0.625rem;
+  --text-badge--line-height: 0.75rem;
+
+  --radius-key: 3px;
+  --radius-control: 6px;
+  --radius-notification: 8px;
+  --radius-card: 10px;
+
+  --shadow-popover: 0 8px 24px rgb(0 0 0 / 0.18), 0 1px 3px rgb(0 0 0 / 0.12);
+}
+
+@theme inline {
+  --color-surface-chrome: var(--surface-chrome);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-panel: var(--surface-panel);
+  --color-surface-canvas: var(--surface-canvas);
+  --color-surface-hover: var(--surface-hover);
+  --color-surface-rail: var(--surface-rail);
+  --color-accent-base: var(--accent-base);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-on-rail: var(--accent-on-rail);
+  --color-accent-on-page: var(--accent-on-page);
+  --color-line-control: var(--line-control);
+  --color-line-divider: var(--line-divider);
+  --color-danger-base: var(--danger-base);
+  --color-warning-base: var(--warning-base);
+  --color-success-base: var(--success-base);
+  --color-info-base: var(--info-base);
+  --color-danger-soft: var(--danger-soft);
+  --color-warning-soft: var(--warning-soft);
+  --color-page-paper: var(--page-paper);
+  --color-success-soft: var(--success-soft);
+  --color-info-soft: var(--info-soft);
+  --color-page-selection: var(--page-selection);
+  --color-page-highlight: var(--page-highlight);
+  --color-page-redaction-mark: var(--page-redaction-mark);
+  --text-color-primary: var(--text-primary);
+  --text-color-secondary: var(--text-secondary);
+  --text-color-tertiary: var(--text-tertiary);
+  --text-color-on-rail: var(--text-on-rail);
+  --text-color-on-accent: var(--text-on-accent);
+  --text-color-on-danger: var(--text-on-danger);
+  --color-transparent: transparent;
+  /* Dims the window behind a dialog. */
+  --color-scrim: rgb(0 0 0 / 0.4);
+}
+
+/* The mix used by every control on hover and when pressed. */
+@utility state-* {
+  background-color: color-mix(in srgb, --value(--color-*), var(--shade) var(--state-mix, 0%));
+  &[data-hovered] {
+    --state-mix: 9%;
+  }
+  &[data-pressed] {
+    --state-mix: 18%;
+  }
+}
+
+/* The same for controls without a colour of their own, on any background. */
+@utility state-overlay {
+  background-color: color-mix(in srgb, var(--shade) var(--state-mix, 0%), transparent);
+  &[data-hovered] {
+    --state-mix: 9%;
+  }
+  &[data-pressed] {
+    --state-mix: 18%;
+  }
+}
+
+/* The ring sits outside the control, so it never hides the label. */
+@utility focus-ring {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  &[data-focus-visible] {
+    outline-color: var(--accent-base);
+  }
+}
+
+@layer base {
+  body {
+    background-color: var(--surface-chrome);
+    color: var(--text-primary);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    user-select: none;
+    cursor: default;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      transition-duration: 0s !important;
+      animation-duration: 0s !important;
+    }
+  }
 }

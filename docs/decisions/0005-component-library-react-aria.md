@@ -1,7 +1,7 @@
 # 0005 — Component library: React Aria Components
 
 - **Date:** 2026-12-22
-- **Status:** Accepted. Not installed yet.
+- **Status:** Accepted. Installed in Phase 1B.
 - **Decision owner:** Project owner (closes D14 and O6 in [0000](0000-phase-0-decision-record.md))
 
 ## Context
