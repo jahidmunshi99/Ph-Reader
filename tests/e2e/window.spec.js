@@ -1,0 +1,218 @@
+/**
+ * @file The main window in a real browser: its parts, the keyboard, small windows and accessibility.
+ */
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+import { nativeCalls, pretendNative } from './native-mock.js';
+
+const windows = /** @type {const} */ ({ os: 'windows', arch: 'x86_64' });
+const mac = /** @type {const} */ ({ os: 'macos', arch: 'aarch64' });
+
+test.describe('on Windows', () => {
+  test.beforeEach(async ({ page }) => {
+    await pretendNative(page, windows);
+    await page.goto('/');
+    await expect(page.getByRole('heading', { name: 'Welcome to Ph Reader' })).toBeVisible();
+  });
+
+  test('every workspace opens, says it needs a file and is spoken', async ({ page }) => {
+    const names = ['Read', 'Review', 'Edit', 'Organize', 'Protect', 'Process'];
+    for (const [index, name] of names.entries()) {
+      await page.keyboard.press(`Control+${index + 2}`);
+      await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
+      await expect(page.getByText(`Open a file to use ${name}`)).toBeVisible();
+      await expect(page.getByRole('status')).toHaveText(`${name} is open`);
+      await expect(page.getByRole('navigation').getByRole('button', { name })).toHaveAttribute(
+        'aria-current',
+        'page',
+      );
+      await expect(page).toHaveTitle(`${name} — Ph Reader`);
+    }
+  });
+
+  test('the menu bar works with the keyboard alone', async ({ page }) => {
+    const jobs = page.getByRole('button', { name: 'Jobs' });
+    await jobs.focus();
+    await page.keyboard.press('Alt');
+    await expect(page.getByRole('menuitem', { name: 'File' })).toBeFocused();
+    await page.keyboard.press('Alt');
+    await expect(jobs).toBeFocused();
+
+    await page.keyboard.press('F10');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowRight');
+    await expect(page.getByRole('menuitem', { name: 'View' })).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(page.getByRole('menu', { name: 'View' })).toBeVisible();
+    await page.keyboard.press('ArrowLeft');
+    await expect(page.getByRole('menu', { name: 'Edit' })).toBeVisible();
+    await expect(page.getByRole('menu')).toHaveCount(1);
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await expect(page.getByText('Open a file to use Read')).toBeVisible();
+    await expect(page.getByRole('menu')).toHaveCount(0);
+    await expect(jobs).toBeFocused();
+  });
+
+  test('a command that is not built can be reached in the menu and does nothing', async ({
+    page,
+  }) => {
+    await page.getByRole('menuitem', { name: 'File' }).click();
+    const open = page.getByRole('menu').getByRole('menuitem', { name: 'Open file…' });
+    await expect(open).toBeFocused();
+    await expect(open).toHaveAttribute('aria-disabled', 'true');
+    await expect(open).toContainText('Not built yet');
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('menu')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('menu')).toHaveCount(0);
+  });
+
+  test('moving the mouse along the open menu bar changes the menu', async ({ page }) => {
+    await page.getByRole('menuitem', { name: 'File' }).click();
+    await page.getByRole('menuitem', { name: 'Help' }).hover();
+    await expect(page.getByRole('menu', { name: 'Help' })).toBeVisible();
+    await expect(page.getByRole('menu')).toHaveCount(1);
+    await page.getByRole('menuitem', { name: 'About Ph Reader' }).click();
+    const about = page.getByRole('dialog', { name: 'About Ph Reader' });
+    await expect(about).toContainText('0.1.0');
+    await expect(about).toContainText('Windows (x86_64)');
+    await expect(about).toContainText('Not signed yet');
+  });
+
+  test('the command palette finds, explains and runs commands', async ({ page }) => {
+    await page.keyboard.press('Control+2');
+    await page.keyboard.press('Control+k');
+    const field = page.getByRole('searchbox', { name: 'Search commands' });
+    await expect(field).toBeFocused();
+    await page.keyboard.type('zoom');
+    await expect(page.getByRole('option', { name: /Zoom in/ })).toContainText('Not built yet');
+    await page.keyboard.press('Enter');
+    await expect(field).toBeVisible();
+    await field.fill('');
+    await page.keyboard.press('Backspace');
+    await expect(page.getByText('Backspace removes the scope')).toBeHidden();
+    await page.keyboard.type('organ');
+    await page.keyboard.press('Enter');
+    await expect(page.getByText('Open a file to use Organize')).toBeVisible();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+
+    await page.keyboard.press('Control+k');
+    await page.keyboard.type('xyz');
+    await expect(page.getByText('No command matches “xyz”')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  });
+
+  test('Jobs opens and closes in the right panel', async ({ page }) => {
+    const jobs = page.getByRole('button', { name: 'Jobs' });
+    await jobs.click();
+    await expect(jobs).toHaveAttribute('aria-pressed', 'true');
+    const panel = page.getByRole('complementary', { name: 'Jobs' });
+    await panel.getByRole('button', { name: 'Close' }).click();
+    await expect(panel).toBeHidden();
+  });
+
+  test('Settings opens in its own tab, which can be closed', async ({ page }) => {
+    await page.keyboard.press('Control+,');
+    await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Welcome to Ph Reader' })).toBeHidden();
+    await expect(page).toHaveTitle('Settings — Ph Reader');
+    await page.keyboard.press('Control+w');
+    await expect(page.getByRole('heading', { name: 'Welcome to Ph Reader' })).toBeVisible();
+  });
+
+  test('F6 goes through the parts of the window and back', async ({ page }) => {
+    const at = () =>
+      page.evaluate(() =>
+        [...document.querySelectorAll('[data-region]')].findIndex((region) =>
+          region.contains(document.activeElement),
+        ),
+      );
+    for (const region of [0, 1, 2, 3, 0]) {
+      await page.keyboard.press('F6');
+      expect(await at()).toBe(region);
+    }
+    await page.keyboard.press('Shift+F6');
+    expect(await at()).toBe(3);
+  });
+
+  test('the window buttons reach the native window', async ({ page }) => {
+    for (const name of ['Minimize', 'Maximize or restore', 'Close']) {
+      await page.getByRole('button', { name, exact: true }).click();
+    }
+    const commands = (await nativeCalls(page)).map((call) => call.command);
+    expect(commands).toEqual(
+      expect.arrayContaining([
+        'plugin:window|minimize',
+        'plugin:window|toggle_maximize',
+        'plugin:window|close',
+      ]),
+    );
+  });
+
+  test('everything can be reached in the smallest window', async ({ page }) => {
+    await page.setViewportSize({ width: 960, height: 600 });
+    for (const name of ['Home', 'Process', 'Jobs', 'Settings']) {
+      await expect(page.getByRole('navigation').getByRole('button', { name })).toBeInViewport({
+        ratio: 1,
+      });
+    }
+    await expect(page.getByRole('menuitem', { name: 'Help' })).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole('button', { name: 'Search commands' })).toBeInViewport({
+      ratio: 1,
+    });
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBe(0);
+  });
+
+  for (const scheme of /** @type {const} */ (['light', 'dark'])) {
+    test(`has no accessibility problems in the ${scheme} theme`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: scheme });
+      await expect(page.locator('html')).toHaveAttribute('data-theme', scheme);
+      const check = async (/** @type {string[]} */ ...without) => {
+        const result = await new AxeBuilder({ page }).disableRules(without).analyze();
+        expect(result.violations).toEqual([]);
+      };
+      await check();
+      await page.keyboard.press('Control+3');
+      await page.getByRole('button', { name: 'Jobs' }).click();
+      await check();
+      await page.getByRole('menuitem', { name: 'View' }).click();
+      // An open menu floats above the window, outside its landmarks, as in every menu bar.
+      await check('region');
+      await page.keyboard.press('Escape');
+      await page.keyboard.press('Control+k');
+      await page.waitForTimeout(250);
+      // The list scrolls with the arrow keys while the focus stays in the field above it.
+      await check('scrollable-region-focusable');
+    });
+  }
+});
+
+test.describe('on macOS', () => {
+  test('uses the system menu bar and has no menu bar of its own', async ({ page }) => {
+    await pretendNative(page, mac);
+    await page.goto('/');
+    await expect(page.getByRole('heading', { name: 'Welcome to Ph Reader' })).toBeVisible();
+    await expect(page.getByRole('menubar')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Minimize' })).toHaveCount(0);
+    await expect
+      .poll(async () => (await nativeCalls(page)).map((call) => call.command))
+      .toContain('plugin:menu|set_as_app_menu');
+    const menu = (await nativeCalls(page)).find((call) => call.command === 'plugin:menu|new');
+    expect(menu?.args.options.items.map((/** @type {any} */ item) => item.text)).toEqual([
+      'Ph Reader',
+      ...['File', 'Edit', 'View', 'Comment', 'Pages', 'Forms', 'Protect', 'Tools'],
+      ...['Window', 'Help'],
+    ]);
+  });
+});
+
+test('says so when the native side is missing', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('alert')).toContainText('Ph Reader is not working correctly');
+});

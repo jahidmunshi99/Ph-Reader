@@ -74,7 +74,7 @@ export default defineConfig([
   },
   {
     files: ['*.config.js', 'scripts/**', 'tests/**'],
-    languageOptions: { globals: globals.node },
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
     rules: { 'no-console': 'off' },
   },
 ]);

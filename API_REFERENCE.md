@@ -22,6 +22,19 @@ answer against a schema. A command must also be listed in
 -   **Side effects:** none. **Permission:** `allow-app-info`.
 -   **JavaScript:** `getAppInfo()` in `src/services/native/app-info.js`.
 
+### Window and menu
+
+The interface also uses these commands of Tauri itself. The Rust tests
+check that others, such as `set_size`, are refused.
+
+-   `core:window`: close, minimize, toggle maximize, full screen, set the
+    title, and move the window by its title bar. **JavaScript:**
+    `controlWindow()` and `setWindowTitle()` in
+    `src/services/native/window.js`.
+-   `core:menu`: create a menu and make it the app menu, used only on
+    macOS. **JavaScript:** `setSystemMenu()` in
+    `src/services/native/menu.js`.
+
 ### Error codes
 
 A failed command returns `{ code, message }`. The code chooses the text

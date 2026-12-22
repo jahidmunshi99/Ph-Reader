@@ -4,6 +4,7 @@
  */
 import i18next from 'i18next';
 import { initReactI18next } from 'react-i18next';
+import commands from './en/commands.json';
 import common from './en/common.json';
 
 /**
@@ -16,7 +17,7 @@ export async function startLocalization() {
     lng: 'en',
     fallbackLng: 'en',
     defaultNS: 'common',
-    resources: { en: { common } },
+    resources: { en: { common, commands } },
     // React already escapes the text it draws.
     interpolation: { escapeValue: false },
   });

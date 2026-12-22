@@ -22,6 +22,13 @@ The project follows Semantic Versioning.
 -   First application code: Tauri 2 window, React interface, checked
     native calls, English texts in language files, and automatic checks
     and builds for Windows and macOS. It cannot open documents yet.
+-   Design parts from the approved design system: colours for the light,
+    dark and high-contrast themes, buttons, choices, fields, messages,
+    dialog and progress.
+-   Main window: title bar, menus (the system menu bar on macOS), tabs,
+    workspace rail, Jobs panel, Home, command palette, keyboard shortcuts
+    and About. Commands that are not built yet are shown as unavailable
+    with the reason.
 
 ### Changed
 

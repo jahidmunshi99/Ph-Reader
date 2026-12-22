@@ -31,6 +31,10 @@ cargo test
 cargo deny check            # Rust licences, security problems, sources
 ```
 
+To look at all design parts, run `pnpm dev` and open
+`http://localhost:1420/tests/gallery/?theme=dark` (`light`, `dark` or
+`high-contrast`).
+
 `cargo` commands need the built interface, so run `pnpm build` once
 before them.
 
@@ -39,6 +43,17 @@ before them.
 Run `pnpm tauri build`. The result is in `src-tauri/target/release/bundle/`:
 an NSIS installer on Windows, an ad-hoc signed app on macOS. Verify
 the resulting artifacts on a clean test machine before release.
+
+Every pull request also keeps test builds for 14 days as artifacts of the
+CI run: `test-build-windows-x64`, `test-build-mac-apple-silicon` and
+`test-build-mac-intel-preview`, each with a picture of the started app.
+They are for testing only and are not releases.
+
+Window settings that differ per system are in
+`src-tauri/tauri.windows.conf.json` and `src-tauri/tauri.macos.conf.json`.
+On Windows the app draws its own title bar buttons, so the Snap Layouts
+menu does not appear when the mouse rests on Maximize. `Win+Z` and the
+`Win` arrow keys still work.
 
 ## 4. Release Platforms
 

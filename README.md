@@ -59,7 +59,7 @@ owner says so.
     (not bundled in 1.0)
 -   Local metadata: SQLite
 -   Styling: Tailwind CSS
--   Accessible UI primitives: React Aria Components (not installed yet)
+-   Accessible UI primitives: React Aria Components
 -   Tests: Vitest, Playwright, Rust tests
 -   CI/CD: GitHub Actions
 
