@@ -100,7 +100,11 @@ jobs:
           else
             screencapture -x out/screen.png
           fi
-          kill "$pid"
+          if [ "$RUNNER_OS" = Windows ]; then
+            taskkill //F //T //IM ph-reader.exe # Git's own kill leaves the app hanging.
+          else
+            kill "$pid"
+          fi
       - name: Start it again with a damaged database
         run: |
           if [ "$RUNNER_OS" = Windows ]; then
@@ -115,7 +119,11 @@ jobs:
           "$app" & pid=$!
           sleep 15
           kill -0 "$pid"
-          kill "$pid"
+          if [ "$RUNNER_OS" = Windows ]; then
+            taskkill //F //T //IM ph-reader.exe # Git's own kill leaves the app hanging.
+          else
+            kill "$pid"
+          fi
           ls "$data"/ph-reader.db.damaged-*
       - name: Show the app's log
         if: always()

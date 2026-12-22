@@ -29,29 +29,40 @@ pub fn run() -> tauri::Result<()> {
         .run(context())
 }
 
-/// Opens the window from `tauri.conf.json`. When the app is opened again right after it was closed,
-/// Windows may still hold the folder of the old web view for a moment, so it tries for a while.
+/// Opens the window from `tauri.conf.json`.
+///
+/// On Windows a copy of the app that hangs keeps the folder of its web view locked. The app
+/// must still open then, so after a few tries it uses a spare folder. Nothing is lost by that: the
+/// web view keeps only its cache there, the settings are in the database.
 fn open_window(app: &tauri::AppHandle) -> tauri::Result<()> {
-    const TRIES: u32 = 40;
+    const TRIES_PER_FOLDER: u32 = 8;
+    const SPARE_FOLDERS: u32 = 3;
     const PAUSE: std::time::Duration = std::time::Duration::from_millis(250);
 
     let config = &app.config().app.windows[0];
-    let mut tried = 1;
+    let mut tried = 0;
     loop {
-        match tauri::WebviewWindowBuilder::from_config(app, config)?.build() {
-            Ok(_) => return Ok(()),
-            Err(error) if tried < TRIES => {
-                if tried == 1 {
-                    log::warn!("The window did not open, trying again: {error}");
-                }
-                tried += 1;
-                std::thread::sleep(PAUSE);
-            }
-            Err(error) => {
-                log::error!("The window cannot be opened: {error}");
-                return Err(error);
-            }
+        let folder = tried / TRIES_PER_FOLDER;
+        let mut window = tauri::WebviewWindowBuilder::from_config(app, config)?;
+        if folder > 0 {
+            let name = format!("web-view-{folder}");
+            window = window.data_directory(app.path().app_local_data_dir()?.join(name));
         }
+        let Err(error) = window.build() else {
+            if tried > 0 {
+                log::info!("The window opened after {tried} failed tries, with folder {folder}");
+            }
+            return Ok(());
+        };
+        if tried == 0 {
+            log::warn!("The window did not open, trying again: {error}");
+        }
+        tried += 1;
+        if tried == TRIES_PER_FOLDER * (SPARE_FOLDERS + 1) {
+            log::error!("The window cannot be opened: {error}");
+            return Err(error);
+        }
+        std::thread::sleep(PAUSE);
     }
 }
 
