@@ -21,6 +21,8 @@ jobs:
   interface:
     name: Interface
     runs-on: ubuntu-24.04
+    # Has the browsers and their system libraries; the version must be that of @playwright/test.
+    container: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -30,7 +32,6 @@ jobs:
         with: { node-version-file: .nvmrc, cache: pnpm }
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
-      - run: pnpm exec playwright install --with-deps chromium webkit
       - run: pnpm e2e
 
   native:
@@ -105,6 +106,11 @@ jobs:
           if [ "$RUNNER_OS" = Windows ]; then
             app="src-tauri/target/release/ph-reader.exe"
             data="$(cygpath "$APPDATA")/io.github.jahidmunshi99.phreader"
+            # The app was killed above, so its web view is still closing and holds its folder.
+            for _ in {1..30}; do
+              tasklist | grep -qi msedgewebview2 || break
+              sleep 1
+            done
           else
             app="src-tauri/target/release/bundle/macos/Ph Reader.app/Contents/MacOS/ph-reader"
             data="$HOME/Library/Application Support/io.github.jahidmunshi99.phreader"
