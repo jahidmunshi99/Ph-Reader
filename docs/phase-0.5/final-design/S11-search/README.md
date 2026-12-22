@@ -1,0 +1,36 @@
+# S11 Search
+
+Chosen by the owner: **2, right panel** ([alternatives](../../mockups/batch-2/S11-search/README.md)). Status: waiting for final approval.
+
+![Search](S11-light-standard.png)
+
+## Layout
+
+Right panel: search field, Search all open documents icon, match options, results by page.
+
+## Behaviour
+
+- Ctrl+F opens it. Enter and Shift+Enter move between matches.
+- The icon widens the search to all open documents.
+- Scanned pages are counted and text recognition is offered; they are never skipped silently.
+- The current match has a stronger colour and an outline.
+
+## Changed since the batch review
+
+- The second search field in the toolbar is removed.
+
+## Smallest window (960 × 600)
+
+The panel opens over the page. Not drawn.
+
+## Frames
+
+| Shows | Theme | Window | Files |
+|---|---|---|---|
+| Main view | Light | 1280 × 720 | [PNG](S11-light-compact.png) · [SVG](S11-light-compact.svg) |
+| Main view | Light | 1440 × 900 | [PNG](S11-light-standard.png) · [SVG](S11-light-standard.svg) |
+| Main view | Dark | 1280 × 720 | [PNG](S11-dark-compact.png) · [SVG](S11-dark-compact.svg) |
+| Main view | Dark | 1440 × 900 | [PNG](S11-dark-standard.png) · [SVG](S11-dark-standard.svg) |
+| Bengali | Light | 1440 × 900 | [PNG](S11-light-standard-bengali.png) · [SVG](S11-light-standard-bengali.svg) |
+| Bengali | Dark | 1440 × 900 | [PNG](S11-dark-standard-bengali.png) · [SVG](S11-dark-standard-bengali.svg) |
+| Pages without text | Light | 1440 × 900 | [PNG](S11-light-standard-state-scanned-pages.png) · [SVG](S11-light-standard-state-scanned-pages.svg) |
