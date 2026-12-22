@@ -230,6 +230,8 @@ async function runChecks() {
   const readers = {
     "pdfjs": async (data) => pageText(await (await open(data)).getPage(1)),
     "pdfium": async (_, path) => (await helper({ op: "text", path, page: 0 })).text,
+    // PDFium again, but using the wording the file itself states. See pdfium.rs.
+    "stated-text": async (_, path) => (await helper({ op: "statedText", path, page: 0 })).text,
   };
   for (const [reader, read] of Object.entries(readers)) {
     await check(`${reader}-reads-bengali-from-own-file`, async () => {

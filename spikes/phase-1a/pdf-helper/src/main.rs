@@ -50,6 +50,7 @@ fn handle(engine: &pdfium::Engine, request: &Value) -> Result<Value, String> {
         "ping" => Ok(json!({ "pid": std::process::id(), "arch": std::env::consts::ARCH })),
         "info" => engine.info(text(request, "path")?),
         "text" => engine.page_text(text(request, "path")?, request["page"].as_i64().unwrap_or(0) as i32),
+        "statedText" => engine.stated_text(text(request, "path")?, request["page"].as_i64().unwrap_or(0) as i32),
         "render" => engine.render(
             text(request, "path")?,
             request["page"].as_i64().unwrap_or(0) as i32,

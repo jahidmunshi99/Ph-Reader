@@ -71,6 +71,63 @@ impl Engine {
         })
     }
 
+    /// Page text that trusts the file: where a run of text states its own
+    /// wording (/ActualText) that wording is used once, and no spaces are
+    /// guessed inside a line. Objects are read in the order they are drawn.
+    pub fn stated_text(&self, path: &str, index: i32) -> Result<Value, String> {
+        const TEXT_OBJECT: c_int = 1;
+        self.with_page(path, index, |page| unsafe {
+            let text_page = self.api.FPDFText_LoadPage(page);
+            let mut out = String::new();
+            let mut baseline: Option<f32> = None;
+            let mut last_mark = std::ptr::null_mut();
+            for i in 0..self.api.FPDFPage_CountObjects(page) {
+                let object = self.api.FPDFPage_GetObject(page, i);
+                if self.api.FPDFPageObj_GetType(object) != TEXT_OBJECT {
+                    continue;
+                }
+                let mut place = FS_MATRIX { a: 1.0, b: 0.0, c: 0.0, d: 1.0, e: 0.0, f: 0.0 };
+                self.api.FPDFPageObj_GetMatrix(object, &mut place);
+                if baseline.is_some_and(|y| (y - place.f).abs() > 5.0) {
+                    out.push('\n');
+                }
+                baseline = Some(place.f);
+                match self.stated_wording(object) {
+                    Some((mark, _)) if mark == last_mark => {}
+                    Some((mark, wording)) => {
+                        last_mark = mark;
+                        out += &wording;
+                    }
+                    None => {
+                        last_mark = std::ptr::null_mut();
+                        let bytes = self.api.FPDFTextObj_GetText(object, text_page, std::ptr::null_mut(), 0);
+                        let mut units = vec![0u16; bytes as usize / 2 + 1];
+                        self.api.FPDFTextObj_GetText(object, text_page, units.as_mut_ptr() as *mut _, bytes);
+                        let wording = until_nul(&units);
+                        // PDFium keeps no text for an object that is only a space.
+                        out += if wording.is_empty() { " " } else { &wording };
+                    }
+                }
+            }
+            self.api.FPDFText_ClosePage(text_page);
+            Ok(json!({ "text": out }))
+        })
+    }
+
+    unsafe fn stated_wording(&self, object: FPDF_PAGEOBJECT) -> Option<(FPDF_PAGEOBJECTMARK, String)> {
+        for i in 0..self.api.FPDFPageObj_CountMarks(object).max(0) {
+            let mark = self.api.FPDFPageObj_GetMark(object, i as c_ulong);
+            // The string getter mangles UTF-16 text here, so ask for the bytes.
+            let mut bytes = vec![0u8; 8192];
+            let mut length: c_ulong = 0;
+            if self.api.FPDFPageObjMark_GetParamBlobValue(mark, "ActualText", bytes.as_mut_ptr(), bytes.len() as c_ulong, &mut length) != 0 {
+                bytes.truncate(length as usize);
+                return Some((mark, pdf_string(&bytes)));
+            }
+        }
+        None
+    }
+
     /// Renders to a binary PPM: no image crate needed for a spike.
     pub fn render(&self, path: &str, index: i32, scale: f32, out: &str) -> Result<Value, String> {
         self.with_page(path, index, |page| unsafe {
@@ -118,5 +175,22 @@ impl Engine {
         }
         std::fs::write(out, &sink.bytes).map_err(|e| e.to_string())?;
         Ok(sink.bytes.len())
+    }
+}
+
+fn until_nul(units: &[u16]) -> String {
+    let end = units.iter().position(|unit| *unit == 0).unwrap_or(units.len());
+    String::from_utf16_lossy(&units[..end])
+}
+
+/// A PDF text string: UTF-16 or UTF-8 with a byte order mark, else one byte per letter.
+fn pdf_string(bytes: &[u8]) -> String {
+    match bytes {
+        [0xFE, 0xFF, rest @ ..] => {
+            let units: Vec<u16> = rest.chunks_exact(2).map(|b| u16::from_be_bytes([b[0], b[1]])).collect();
+            String::from_utf16_lossy(&units)
+        }
+        [0xEF, 0xBB, 0xBF, rest @ ..] => String::from_utf8_lossy(rest).into_owned(),
+        _ => bytes.iter().map(|b| *b as char).collect(),
     }
 }
