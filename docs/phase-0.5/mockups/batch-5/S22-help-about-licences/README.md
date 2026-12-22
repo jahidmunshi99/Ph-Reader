@@ -1,5 +1,7 @@
 # S22 — Help, about and licences (Batch 5)
 
+**Owner's choice (2026-12-22): 1**
+
 All three alternatives sit inside the hybrid shell. For owner review; not an approved design.
 
 ## 1 — Help menu and separate windows (`1-help-menu-windows/`)

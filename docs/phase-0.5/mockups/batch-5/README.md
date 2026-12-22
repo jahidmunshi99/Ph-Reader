@@ -6,6 +6,24 @@
 - **Format:** static PNG and SVG only. No JavaScript, no React, no HTML prototype, no application code, no packages added.
 - **Scope:** the five screens left over from the design plan's Batch 4 row. With this batch, all 24 major screens (S01–S24) have three alternatives. The design system, which the plan calls Batch 5, comes next and needs its own authorisation.
 
+## Owner's choices (2026-12-22)
+
+| Screen | Chosen | Design |
+|---|---|---|
+| S02 | **2** | One welcome card |
+| S21 | **1** | Dialogs from the Help menu |
+| S22 | **1** | Help menu and separate windows |
+| S23 | **3** | Jobs side panel |
+| S24 | **2** | Banners first |
+
+This is a review choice, not final design approval.
+
+To settle in the final complete design, as a result of these choices:
+
+- S21-1 has no place for the automatic-check switch, beta channel and update history. They belong in the Updates section of the Settings page chosen in S20-2.
+- S21-1 does not show how an automatic check announces a new version. It should not open a dialog over the document by itself.
+- S23-3 shows a failure only in the panel, so a failed job also uses the S24-2 banner.
+
 ## How this batch works
 
 Same as Batches 2 to 4: the **hybrid app frame** (title bar, menu bar, document tabs, workspace rail on the left, panels on the right) is identical in every frame, and the three alternatives (**1, 2, 3**) are different designs of each screen's own content. They follow [`../../UI_UX_DESIGN_PLAN.md`](../../UI_UX_DESIGN_PLAN.md). Context panels are on the right, as the owner chose in Batch 3; the left side is for navigation.
@@ -59,7 +77,7 @@ batch-5/<screen>/<1|2|3>-<name>/<screen>-<1|2|3>-<light|dark|hc>-<compact|standa
 
 ## Open questions for the owner
 
-1. Pick 1, 2 or 3 for each screen.
+1. ~~Pick 1, 2 or 3 for each screen~~ (answered 2026-12-22: S02 2, S21 1, S22 1, S23 3, S24 2).
 2. **Report a problem:** may this open the project's GitHub issues page in the browser, where the user writes and sends the report themselves? GitHub issues are public if the repository is public, so the app would say so first. **Working assumption (not an owner decision):** yes, and Ph Reader never sends crash or usage reports by itself.
 
 ### Assumptions to verify later

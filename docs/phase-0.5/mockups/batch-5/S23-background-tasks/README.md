@@ -1,5 +1,7 @@
 # S23 — Background tasks and notifications (Batch 5)
 
+**Owner's choice (2026-12-22): 3**
+
 All three alternatives sit inside the hybrid shell. For owner review; not an approved design.
 
 ## 1 — Status strip and pop-up list (`1-status-strip-popover/`)

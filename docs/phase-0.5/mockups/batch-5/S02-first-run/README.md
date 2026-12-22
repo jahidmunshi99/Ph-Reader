@@ -1,5 +1,7 @@
 # S02 — First run and onboarding (Batch 5)
 
+**Owner's choice (2026-12-22): 2**
+
 All three alternatives sit inside the hybrid shell. For owner review; not an approved design.
 
 ## 1 — Setup wizard (`1-setup-wizard/`)

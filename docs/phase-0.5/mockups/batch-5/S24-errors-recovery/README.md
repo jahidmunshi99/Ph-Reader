@@ -1,5 +1,7 @@
 # S24 — Errors, warnings and recovery (Batch 5)
 
+**Owner's choice (2026-12-22): 2**
+
 All three alternatives sit inside the hybrid shell. For owner review; not an approved design.
 
 ## 1 — Dialogs (`1-dialogs/`)
