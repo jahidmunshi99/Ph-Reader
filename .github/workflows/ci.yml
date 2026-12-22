@@ -101,6 +101,39 @@ jobs:
             screencapture -x out/screen.png
           fi
           kill "$pid"
+      - name: See what the web view does after the app ends (diagnosis, to be removed)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          function See($when) {
+            "== $when"
+            Get-CimInstance Win32_Process -Filter "Name='ph-reader.exe' OR Name='msedgewebview2.exe'" |
+              ForEach-Object {
+                $type = if ($_.CommandLine -match '--type=([a-z-]+)') { $Matches[1] } else { 'main' }
+                "$($_.ProcessId) parent $($_.ParentProcessId) $($_.Name) $type $(if ($_.CommandLine -match 'phreader') { 'ours' })"
+              }
+          }
+          $exe = "src-tauri/target/release/ph-reader.exe"
+          $log = "$env:LOCALAPPDATA/io.github.jahidmunshi99.phreader/logs/ph-reader.log"
+          See 'after the kill in the step before'
+          Get-Process ph-reader, msedgewebview2 -ErrorAction SilentlyContinue | Stop-Process -Force
+          Start-Sleep 3
+          See 'after everything was stopped'
+          $a = Start-Process $exe -PassThru; Start-Sleep 8
+          See 'first copy runs'
+          $b = Start-Process $exe -PassThru; Start-Sleep 8
+          See 'second copy next to it'
+          "windows: '$((Get-Process -Id $a.Id).MainWindowTitle)' '$((Get-Process -Id $b.Id -ErrorAction SilentlyContinue).MainWindowTitle)'"
+          $b.CloseMainWindow(); $a.CloseMainWindow(); Start-Sleep 1
+          See 'one second after closing both'
+          $c = Start-Process $exe -PassThru; Start-Sleep 8
+          See 'opened again after a normal close'
+          Stop-Process -Id $c.Id -Force
+          $d = Start-Process $exe -PassThru; Start-Sleep 12
+          See 'opened again after a forced end'
+          Get-Process ph-reader, msedgewebview2 -ErrorAction SilentlyContinue | Stop-Process -Force
+          Start-Sleep 3
+          Get-Content $log
       - name: Start it again with a damaged database
         run: |
           if [ "$RUNNER_OS" = Windows ]; then
