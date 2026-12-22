@@ -117,7 +117,7 @@ pub fn identity(_spike: State<Spike>) -> Result<Value, String> {
             .map(|out| format!("{}{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr)).trim().to_string())
             .unwrap_or_else(|e| e.to_string())
     };
-    let signature = ask("/usr/bin/codesign", &["-dvv"]);
+    let signature = ask("/usr/bin/codesign", &["-dvvv"]);
     let hash = signature.lines().find(|line| line.starts_with("CDHash=")).unwrap_or("no CDHash").to_string();
     Ok(json!({
         "bundle": bundle,

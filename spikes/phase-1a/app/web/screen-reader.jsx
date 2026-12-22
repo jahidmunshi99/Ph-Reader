@@ -13,7 +13,9 @@ import {
 } from "react-aria-components";
 import { useBengaliStrings } from "./bengali-strings.js";
 
-const digits = (number) => new Intl.NumberFormat("bn-BD").format(number);
+// macOS writes 1, 2, 3 for plain "bn-BD", so the Bengali digits are asked for by name.
+const LOCALE = "bn-BD-u-nu-beng";
+const digits = (number) => new Intl.NumberFormat(LOCALE).format(number);
 
 const HEADINGS = [
   { id: "h1", title: "ভূমিকা", pages: [1] },
@@ -140,7 +142,7 @@ function ScreenReaderPage() {
     }
   };
   return (
-    <I18nProvider locale="bn-BD">
+    <I18nProvider locale={LOCALE}>
       <main className="screen-reader" lang="bn">
         <h1>স্ক্রিন রিডার পরীক্ষা</h1>
         <Part number={1} title="মেনু">
