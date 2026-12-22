@@ -88,7 +88,7 @@ jobs:
         if: runner.os == 'macOS'
         run: |
           sw_vers
-          hdiutil attach -nobrowse -mountpoint /tmp/spike installer/*.dmg
+          hdiutil attach -nobrowse -mountpoint /tmp/spike "$(find installer -name "*.dmg" | head -1)"
           cp -R /tmp/spike/*.app /Applications/
           perl -e 'alarm 300; exec @ARGV' "/Applications/Ph Reader Test Build.app/Contents/MacOS/ph-spike-app" --self-test "$PWD/results" || echo "exit code $?"
           sleep 1
@@ -100,6 +100,11 @@ jobs:
         with:
           name: results-${{ matrix.machine.name }}
           path: spikes/phase-1a/app/results
+      - name: Print the page pictures as text, so they can be compared without the artifact
+        run: |
+          for name in pdfjs-mixed pdfjs-scan pdfjs-bengali; do
+            echo "PICTURE $name $(base64 < results/$name.png | tr -d '\r\n')"
+          done
       - name: Fail if a check failed
         run: |
           node -e 'process.exit(JSON.parse(require("fs").readFileSync("results/results.json")).passed ? 0 : 1)'
