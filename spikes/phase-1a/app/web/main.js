@@ -1,0 +1,261 @@
+// THROWAWAY Phase 1A spike, not application code.
+import { invoke } from "@tauri-apps/api/core";
+import * as pdfjs from "pdfjs-dist";
+import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
+
+pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
+const list = document.getElementById("results");
+const pages = document.getElementById("pages");
+const results = [];
+
+/** Failures that round 1 found and that later work must solve. They stay visible as failures. */
+const KNOWN_FAILURES = new Set(["pdfjs-reads-bengali-from-browser-file", "pdfium-reads-bengali-from-browser-file"]);
+
+/** Text without the differences no reader can see. */
+const clean = (text) => text.normalize("NFC").replace(/[\u200b\u200c\u200d]/g, "").replace(/\s+/g, " ").trim();
+
+function expect(condition, message) {
+  if (!condition) throw new Error(message);
+}
+
+/** Runs one check, records pass or fail, and never stops the others. */
+async function check(name, work) {
+  const started = performance.now();
+  const result = { name };
+  try {
+    result.detail = (await Promise.race([
+      work(),
+      new Promise((_, reject) => setTimeout(() => reject(new Error("took over 90 s")), 90_000)),
+    ])) ?? null;
+    result.passed = true;
+  } catch (error) {
+    result.passed = false;
+    result.detail = String(error?.message ?? error);
+  }
+  result.ms = Math.round(performance.now() - started);
+  if (!result.passed && KNOWN_FAILURES.has(name)) result.known = true;
+  results.push(result);
+  const item = document.createElement("li");
+  item.className = result.passed ? "pass" : "fail";
+  item.textContent = `${result.passed ? "PASS" : "FAIL"} ${name} (${result.ms} ms) ${JSON.stringify(result.detail)}`;
+  list.append(item);
+}
+
+const helper = (request, timeoutMs = 20_000) => invoke("helper", { request, timeoutMs });
+
+async function open(data) {
+  return pdfjs.getDocument({
+    data: new Uint8Array(data),
+    isEvalSupported: false,
+    enableXfa: false,
+    cMapUrl: new URL("/pdfjs/cmaps/", location.href).href,
+    standardFontDataUrl: new URL("/pdfjs/standard_fonts/", location.href).href,
+    wasmUrl: new URL("/pdfjs/wasm/", location.href).href,
+    iccUrl: new URL("/pdfjs/iccs/", location.href).href,
+  }).promise;
+}
+
+async function draw(document_, number, scale = 1.5) {
+  const page = await document_.getPage(number);
+  const viewport = page.getViewport({ scale });
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.floor(viewport.width);
+  canvas.height = Math.floor(viewport.height);
+  await page.render({ canvas, viewport }).promise;
+  return { page, viewport, canvas };
+}
+
+function darkPixels(canvas) {
+  const { data } = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height);
+  let dark = 0;
+  for (let i = 0; i < data.length; i += 4) dark += data[i] < 128 && data[i + 1] < 128 && data[i + 2] < 128;
+  return dark;
+}
+
+const saveCanvas = (canvas, name) => invoke("save", { name, base64: canvas.toDataURL("image/png").split(",")[1] });
+
+async function pageText(page) {
+  const { items } = await page.getTextContent();
+  return items.map((item) => item.str + (item.hasEOL ? "\n" : "")).join("");
+}
+
+/** Draws page 1 on screen with its text layer, then selects all of it. */
+async function selectPageOne(document_) {
+  const { page, viewport, canvas } = await draw(document_, 1);
+  const holder = document.createElement("div");
+  holder.className = "page";
+  const layer = document.createElement("div");
+  layer.className = "textLayer";
+  layer.style.setProperty("--total-scale-factor", viewport.scale);
+  holder.append(canvas, layer);
+  pages.append(holder);
+  await new pdfjs.TextLayer({ textContentSource: page.streamTextContent(), container: layer, viewport }).render();
+  const selection = getSelection();
+  selection.selectAllChildren(layer);
+  const selected = selection.toString();
+  selection.removeAllRanges();
+  return { canvas, selected };
+}
+
+async function runChecks() {
+  const environment = await invoke("environment");
+  environment.userAgent = navigator.userAgent;
+  environment.pdfjs = pdfjs.version;
+  const expected = new TextDecoder().decode(await invoke("fixture", { name: "bengali.txt" })).trim();
+  const lines = expected.split("\n").map(clean);
+
+  await check("pdfjs-draws-bengali-and-english", async () => {
+    const { canvas, selected } = await selectPageOne(await open(await invoke("fixture", { name: "mixed.pdf" })));
+    await saveCanvas(canvas, "pdfjs-mixed.png");
+    const dark = darkPixels(canvas);
+    expect(dark > 10_000, `almost nothing was drawn: ${dark} dark pixels`);
+    expect(clean(selected).includes("quick brown fox"), "the English text could not be selected");
+    return { dark };
+  });
+
+  await check("pdfjs-draws-scan", async () => {
+    const document_ = await open(await invoke("fixture", { name: "scan.pdf" }));
+    const { page, canvas } = await draw(document_, 1);
+    await saveCanvas(canvas, "pdfjs-scan.png");
+    const dark = darkPixels(canvas);
+    expect(dark > 5_000, `almost nothing was drawn: ${dark} dark pixels`);
+    expect((await pageText(page)).trim() === "", "a scan should have no text");
+    return { dark };
+  });
+
+  await check("pdfjs-500-pages", async () => {
+    const opening = performance.now();
+    const document_ = await open(await invoke("fixture", { name: "long.pdf" }));
+    expect(document_.numPages === 500, `${document_.numPages} pages`);
+    const openMs = Math.round(performance.now() - opening);
+    const pageMs = {};
+    for (const number of [1, 250, 500]) {
+      const started = performance.now();
+      const { canvas } = await draw(document_, number);
+      expect(darkPixels(canvas) > 500, `page ${number} is empty`);
+      pageMs[number] = Math.round(performance.now() - started);
+    }
+    const searching = performance.now();
+    const hits = [];
+    for (let number = 1; number <= 500; number++) {
+      const text = clean(await pageText(await document_.getPage(number)));
+      if (text.includes("Page 377 ") && text.includes("বাংলায়".normalize("NFC"))) hits.push(number);
+    }
+    expect(hits.join() === "377", `search found pages: ${hits}`);
+    return { openMs, pageMs, searchAllMs: Math.round(performance.now() - searching) };
+  });
+
+  await check("pdfjs-refuses-broken-files", async () => {
+    const outcome = {};
+    for (const name of ["damaged.pdf", "not-a-pdf.pdf"]) {
+      const data = await invoke("fixture", { name });
+      outcome[name] = await open(data).then((d) => `opened, ${d.numPages} pages`, (e) => e.name);
+    }
+    expect(outcome["not-a-pdf.pdf"] === "InvalidPDFException", JSON.stringify(outcome));
+    return outcome;
+  });
+
+  await check("canvas-size-limit", async () => {
+    let largest = 0;
+    for (const side of [2048, 4096, 8192, 11_000, 16_384]) {
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = side;
+      const context = canvas.getContext("2d");
+      context?.fillRect(side - 1, side - 1, 1, 1);
+      if (context?.getImageData(side - 1, side - 1, 1, 1).data[3] !== 255) break;
+      largest = side;
+      canvas.width = canvas.height = 0;
+    }
+    expect(largest >= 4096, `only ${largest} px`);
+    return { largestSquare: largest };
+  });
+
+  await check("helper-starts", async () => {
+    const answer = await helper({ op: "ping" });
+    const { pages: count } = await helper({ op: "info", path: "long.pdf" });
+    expect(count === 500, `${count} pages`);
+    return answer;
+  });
+
+  await check("helper-renders", async () => {
+    const mixed = await helper({ op: "render", path: "mixed.pdf", page: 0, scale: 1.5, out: "pdfium-mixed.ppm" });
+    expect(mixed.darkPixels > 10_000, "almost nothing was drawn");
+    return mixed;
+  });
+
+  await check("helper-survives-broken-files", async () => {
+    const before = (await helper({ op: "ping" })).pid;
+    const outcome = {};
+    for (const path of ["damaged.pdf", "not-a-pdf.pdf"]) {
+      outcome[path] = await helper({ op: "info", path }).then((r) => `opened, ${r.pages} pages`, String);
+    }
+    expect(outcome["not-a-pdf.pdf"].includes("could not open"), JSON.stringify(outcome));
+    expect((await helper({ op: "ping" })).pid === before, "the helper restarted");
+    return outcome;
+  });
+
+  await check("helper-restarts-after-crash", async () => {
+    const before = (await helper({ op: "ping" })).pid;
+    const error = await helper({ op: "crash" }).then(() => "no error", String);
+    expect(error === "HELPER_STOPPED", error);
+    const after = (await helper({ op: "ping" })).pid;
+    expect(after !== before, "the same process answered");
+    return { before, after };
+  });
+
+  await check("helper-restarts-after-hang", async () => {
+    const before = (await helper({ op: "ping" })).pid;
+    const error = await helper({ op: "hang" }, 1500).then(() => "no error", String);
+    expect(error === "HELPER_TIMED_OUT", error);
+    const after = (await helper({ op: "ping" })).pid;
+    expect(after !== before, "the same process answered");
+    return { before, after };
+  });
+
+  await check("bengali-text-written-to-pdf", async () => {
+    const written = await helper({
+      op: "addText", font: "NotoSansBengali-Regular.ttf", text: expected, out: "bengali.pdf",
+    });
+    expect(written.missingGlyphs === 0, `${written.missingGlyphs} letters are missing from the font`);
+    await helper({ op: "render", path: "output:bengali.pdf", page: 0, scale: 1.5, out: "pdfium-bengali.ppm" });
+    const { text } = await helper({ op: "text", path: "output:bengali.pdf", page: 0 });
+    const read = text.split(/\r?\n/).map(clean).filter(Boolean);
+    const wrong = lines.filter((line, i) => read[i] !== line);
+    expect(wrong.length === 0, `PDFium reads these lines back differently: ${JSON.stringify(wrong)}`);
+    return { bytes: written.bytes, lines: lines.length };
+  });
+
+  // Drawing is not reading: these compare the text each engine gives back.
+  const wrongLines = (text) => lines.filter((line) => !clean(text).includes(line));
+  const readers = {
+    "pdfjs": async (data) => pageText(await (await open(data)).getPage(1)),
+    "pdfium": async (_, path) => (await helper({ op: "text", path, page: 0 })).text,
+  };
+  for (const [reader, read] of Object.entries(readers)) {
+    await check(`${reader}-reads-bengali-from-own-file`, async () => {
+      const wrong = wrongLines(await read(await invoke("written_file", { name: "bengali.pdf" }), "output:bengali.pdf"));
+      expect(wrong.length === 0, `${wrong.length} of ${lines.length} lines are wrong: ${wrong.join(" | ")}`);
+    });
+    await check(`${reader}-reads-bengali-from-browser-file`, async () => {
+      const wrong = wrongLines(await read(await invoke("fixture", { name: "mixed.pdf" }), "mixed.pdf"));
+      expect(wrong.length === 0, `${wrong.length} of ${lines.length} lines are wrong: ${wrong.join(" | ")}`);
+    });
+  }
+  await check("bengali-own-file-can-be-selected", async () => {
+    const { canvas, selected } = await selectPageOne(await open(await invoke("written_file", { name: "bengali.pdf" })));
+    await saveCanvas(canvas, "pdfjs-bengali.png");
+    const wrong = wrongLines(selected);
+    expect(wrong.length === 0, `${wrong.length} of ${lines.length} lines are wrong: ${wrong.join(" | ")}`);
+  });
+
+  const passed = results.every((result) => result.passed || result.known);
+  const report = new TextEncoder().encode(JSON.stringify({ passed, environment, results }, null, 2));
+  await invoke("save", { name: "results.json", base64: btoa(String.fromCharCode(...report)) });
+  await invoke("finish", { passed });
+}
+
+document.getElementById("run").addEventListener("click", (event) => {
+  event.target.disabled = true;
+  runChecks();
+});
+if ((await invoke("environment")).selfTest) document.getElementById("run").click();

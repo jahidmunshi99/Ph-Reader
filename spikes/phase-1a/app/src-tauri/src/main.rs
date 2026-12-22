@@ -1,0 +1,107 @@
+//! THROWAWAY Phase 1A spike, not application code.
+//!
+//! Opens one window. With `--self-test <folder>` the page runs the checks by
+//! itself, writes results.json and pictures to that folder, and closes.
+
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+mod helper;
+
+use base64::{engine::general_purpose::STANDARD, Engine};
+use serde_json::{json, Value};
+use std::{path::PathBuf, sync::Mutex, time::Duration};
+use tauri::{ipc::Response, path::BaseDirectory, AppHandle, Manager, State};
+
+struct Spike {
+    output: Option<PathBuf>,
+    helper: Mutex<helper::Supervisor>,
+}
+
+fn plain_name(name: &str) -> Result<&str, String> {
+    let safe = !name.starts_with('.') && name.chars().all(|c| c.is_ascii_alphanumeric() || "-_.".contains(c));
+    if safe && !name.is_empty() { Ok(name) } else { Err(format!("not a plain file name: {name}")) }
+}
+
+fn resource(app: &AppHandle, folder: &str, name: &str) -> Result<PathBuf, String> {
+    app.path()
+        .resolve(format!("{folder}/{}", plain_name(name)?), BaseDirectory::Resource)
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn environment(app: AppHandle, spike: State<Spike>) -> Value {
+    json!({
+        "selfTest": spike.output.is_some(),
+        "os": std::env::consts::OS,
+        "arch": std::env::consts::ARCH,
+        "webview": tauri::webview_version().unwrap_or_default(),
+        "version": app.package_info().version.to_string(),
+    })
+}
+
+#[tauri::command(async)]
+fn fixture(app: AppHandle, name: String) -> Result<Response, String> {
+    std::fs::read(resource(&app, "fixtures", &name)?).map(Response::new).map_err(|e| e.to_string())
+}
+
+#[tauri::command(async)]
+fn written_file(spike: State<Spike>, name: String) -> Result<Response, String> {
+    std::fs::read(output_path(&spike, &name)?).map(Response::new).map_err(|e| e.to_string())
+}
+
+/// Sends one request to the PDFium helper. The page names files; only this side
+/// turns the names into paths.
+#[tauri::command(async)]
+fn helper(app: AppHandle, spike: State<Spike>, mut request: Value, timeout_ms: u64) -> Result<Value, String> {
+    if let Some(name) = request["path"].as_str() {
+        let path = match name.strip_prefix("output:") {
+            Some(name) => output_path(&spike, name)?,
+            None => resource(&app, "fixtures", name)?,
+        };
+        request["path"] = json!(path);
+    }
+    if let Some(name) = request["out"].as_str() {
+        request["out"] = json!(output_path(&spike, name)?);
+    }
+    if let Some(name) = request["font"].as_str() {
+        request["font"] = json!(resource(&app, "fonts", name)?);
+    }
+    spike.helper.lock().map_err(|e| e.to_string())?.call(request, Duration::from_millis(timeout_ms))
+}
+
+fn output_path(spike: &Spike, name: &str) -> Result<PathBuf, String> {
+    let folder = spike.output.clone().unwrap_or_else(std::env::temp_dir);
+    Ok(folder.join(plain_name(name)?))
+}
+
+#[tauri::command(async)]
+fn save(spike: State<Spike>, name: String, base64: String) -> Result<(), String> {
+    let bytes = STANDARD.decode(base64).map_err(|e| e.to_string())?;
+    std::fs::write(output_path(&spike, &name)?, bytes).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn finish(app: AppHandle, spike: State<Spike>, passed: bool) {
+    if spike.output.is_some() {
+        app.exit(if passed { 0 } else { 1 });
+    }
+}
+
+fn main() {
+    let mut arguments = std::env::args().skip(1);
+    let output = match arguments.next().as_deref() {
+        Some("--self-test") => arguments.next().map(PathBuf::from),
+        _ => None,
+    };
+    if let Some(folder) = &output {
+        std::fs::create_dir_all(folder).expect("the output folder could not be made");
+    }
+    tauri::Builder::default()
+        .setup(move |app| {
+            app.manage(Spike { output, helper: Mutex::new(helper::Supervisor::new(app.handle())?) });
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![environment, fixture, written_file, helper, save, finish])
+        .run(tauri::generate_context!())
+        .expect("the window could not be opened");
+}

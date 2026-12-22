@@ -1,0 +1,5 @@
+{
+  "bundle": {
+    "macOS": { "minimumSystemVersion": "15.0", "signingIdentity": "-", "frameworks": ["gen/bundle/lib/libpdfium.dylib"] }
+  }
+}
