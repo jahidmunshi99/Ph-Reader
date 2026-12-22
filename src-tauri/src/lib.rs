@@ -67,8 +67,16 @@ mod tests {
     }
 
     #[test]
+    fn the_window_can_control_itself() {
+        assert_eq!(call("plugin:window|is_fullscreen").unwrap(), false);
+        call("plugin:window|minimize").unwrap();
+    }
+
+    #[test]
     fn the_window_cannot_call_what_is_not_allowed() {
         assert!(call("plugin:app|version").is_err());
+        assert!(call("plugin:window|set_size").is_err());
+        assert!(call("plugin:webview|create_webview_window").is_err());
         assert!(call("no_such_command").is_err());
     }
 }

@@ -40,6 +40,9 @@
   --text-badge: 0.625rem;
   --text-badge--line-height: 0.75rem;
 
+  --breakpoint-*: initial;
+  --breakpoint-compact: 70rem;
+
   --radius-key: 3px;
   --radius-control: 6px;
   --radius-notification: 8px;
@@ -77,9 +80,16 @@
   --text-color-secondary: var(--text-secondary);
   --text-color-tertiary: var(--text-tertiary);
   --text-color-on-rail: var(--text-on-rail);
+  --text-color-rail-active-sign: var(--rail-active-sign);
+  --text-color-window-close-sign: #ffffff;
   --text-color-on-accent: var(--text-on-accent);
   --text-color-on-danger: var(--text-on-danger);
   --color-transparent: transparent;
+  /* The current place on the rail: a little lighter than the rail itself. */
+  --color-rail-active: color-mix(in srgb, var(--surface-rail), var(--text-on-rail) 18%);
+  --color-rail-icon: var(--accent-on-rail);
+  /* The close button of Windows, the same in every app. */
+  --color-window-close: #c42b1c;
   /* Dims the window behind a dialog. */
   --color-scrim: rgb(0 0 0 / 0.4);
 }

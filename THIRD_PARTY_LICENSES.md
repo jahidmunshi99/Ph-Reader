@@ -73,6 +73,7 @@ a licence is not on the approved list.
 | i18next, react-i18next | MIT | Texts in language files |
 | react-aria-components | Apache-2.0 | Accessible controls |
 | lucide-react | ISC | Icons |
+| zustand | MIT | State of the window |
 | valibot | MIT | Checking native answers |
 | serde, thiserror | MIT or Apache-2.0 | Native data and errors |
 | tailwindcss | MIT | Styles, build time only |

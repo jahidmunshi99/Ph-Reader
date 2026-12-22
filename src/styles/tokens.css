@@ -38,6 +38,7 @@
   --page-redaction-mark: #d92d20;
   /* Controls move towards this colour: 9 % on hover, 18 % when pressed. */
   --shade: #000000;
+  --rail-active-sign: #ffffff;
 }
 
 [data-theme='dark'] {
@@ -73,6 +74,7 @@
   --page-highlight: #ffe36e;
   --page-redaction-mark: #d92d20;
   --shade: #ffffff;
+  --rail-active-sign: #ffffff;
 }
 
 [data-theme='high-contrast'] {
@@ -108,6 +110,7 @@
   --page-highlight: #ffe36e;
   --page-redaction-mark: #d92d20;
   --shade: #ffffff;
+  --rail-active-sign: #ffffff;
 }
 
 /* A Windows contrast theme: the person's own colours win. The PDF page keeps its colours. */
@@ -141,5 +144,6 @@
     --success-soft: Canvas;
     --info-soft: Canvas;
     --shade: CanvasText;
+    --rail-active-sign: CanvasText;
   }
 }

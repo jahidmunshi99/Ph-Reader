@@ -1,0 +1,46 @@
+/**
+ * @file Gives components what they need to show a command: its name, keys and whether it works now.
+ */
+import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useWindowStore } from '../../stores/window-store.js';
+import { usePlatform } from '../platform.js';
+import { getCommand, shortcutOf, unavailableReason } from './registry.js';
+import { formatShortcut } from './shortcuts.js';
+
+/**
+ * @typedef {object} CommandView
+ * @property {string} id The command id.
+ * @property {string} name Its name.
+ * @property {string | undefined} keys Its shortcut as the system writes it.
+ * @property {string | undefined} reason Why it cannot be used now.
+ * @property {boolean | undefined} isCurrent Whether it is the chosen one; undefined if not a choice.
+ * @property {import('../workspaces.js').WorkspaceId | undefined} workspace Where it belongs.
+ */
+
+/**
+ * Describes commands. The answer follows the state of the window.
+ *
+ * @returns {(id: string) => CommandView} Describes one command.
+ */
+export function useCommandView() {
+  const { t } = useTranslation('commands');
+  const { os } = usePlatform();
+  const state = useWindowStore();
+  return useMemo(() => {
+    void state; // Commands read the store themselves; a new state means new answers.
+    return (id) => {
+      const command = getCommand(id);
+      const shortcut = shortcutOf(command, os);
+      const reason = unavailableReason(command);
+      return {
+        id,
+        name: t(`name.${id}`),
+        keys: shortcut && formatShortcut(shortcut, os),
+        reason: reason ? t(`reason.${reason}`) : undefined,
+        isCurrent: command.isCurrent?.(),
+        workspace: command.workspace,
+      };
+    };
+  }, [t, os, state]);
+}

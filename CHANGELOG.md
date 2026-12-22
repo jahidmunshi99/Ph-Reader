@@ -25,6 +25,10 @@ The project follows Semantic Versioning.
 -   Design parts from the approved design system: colours for the light,
     dark and high-contrast themes, buttons, choices, fields, messages,
     dialog and progress.
+-   Main window: title bar, menus (the system menu bar on macOS), tabs,
+    workspace rail, Jobs panel, Home, command palette, keyboard shortcuts
+    and About. Commands that are not built yet are shown as unavailable
+    with the reason.
 
 ### Changed
 

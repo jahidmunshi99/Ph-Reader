@@ -51,9 +51,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: Windows, os: windows-2025, bundle: nsis }
-          - { name: Mac Apple Silicon, os: macos-15, bundle: app }
-          - { name: Mac Intel preview, os: macos-15-intel, bundle: app }
+          - { name: Windows, os: windows-2025, bundle: nsis, file: windows-x64 }
+          - { name: Mac Apple Silicon, os: macos-15, bundle: app, file: mac-apple-silicon }
+          - { name: Mac Intel preview, os: macos-15-intel, bundle: app, file: mac-intel-preview }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     steps:
@@ -87,4 +87,33 @@ jobs:
           "$app" & pid=$!
           sleep 15
           kill -0 "$pid"
+          mkdir -p out
+          if [ "$RUNNER_OS" = Windows ]; then
+            pwsh -NoProfile -Command '
+              Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+              $area = [System.Windows.Forms.SystemInformation]::VirtualScreen
+              $picture = New-Object System.Drawing.Bitmap $area.Width, $area.Height
+              $canvas = [System.Drawing.Graphics]::FromImage($picture)
+              $canvas.CopyFromScreen($area.Location, [System.Drawing.Point]::Empty, $area.Size)
+              $picture.Save("$PWD/out/screen.png")'
+          else
+            screencapture -x out/screen.png
+          fi
           kill "$pid"
+      - name: Pack the test build
+        run: |
+          name="Ph-Reader-TEST-BUILD-ONLY-${{ matrix.file }}"
+          if [ "$RUNNER_OS" = Windows ]; then
+            cp src-tauri/target/release/bundle/nsis/*-setup.exe "out/$name.exe"
+          else
+            mkdir dmg
+            ditto "src-tauri/target/release/bundle/macos/Ph Reader.app" "dmg/Ph Reader.app"
+            ln -s /Applications dmg/Applications
+            hdiutil create -volname "Ph Reader TEST BUILD" -srcfolder dmg -format UDZO "out/$name.dmg"
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-build-${{ matrix.file }}
+          path: out/
+          retention-days: 14
+          if-no-files-found: error
