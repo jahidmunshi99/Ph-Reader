@@ -53,12 +53,38 @@ bundled assets, and distribution obligations before release.
   Bengali / UI                                                  design system
   fonts
 
-  React Aria        Accessible UI primitives  Apache-2.0        Chosen (ADR 0005);
-  Components                                                    not installed yet
+  React Aria        Accessible UI primitives  Apache-2.0        Installed; see
+  Components                                                    below
 
   LibreOffice       Optional conversion,      MPL-2.0 and other Not bundled in 1.0;
                     user-installed only       notices           used only if present
   ------------------------------------------------------------------------------------
+
+## Packages in the App (2026-12-22)
+
+The lock files `pnpm-lock.yaml` and `src-tauri/Cargo.lock` hold the exact
+versions. `pnpm check:licenses` and `cargo deny check` stop the build when
+a licence is not on the approved list.
+
+| Package | Licence | Used for |
+|---|---|---|
+| react, react-dom | MIT | Interface |
+| @tauri-apps/api, tauri, tauri-build | MIT or Apache-2.0 | Window and native calls |
+| i18next, react-i18next | MIT | Texts in language files |
+| react-aria-components | Apache-2.0 | Accessible controls |
+| lucide-react | ISC | Icons |
+| zustand | MIT | State of the window |
+| valibot | MIT | Checking native answers |
+| serde, thiserror | MIT or Apache-2.0 | Native data and errors |
+| tailwindcss | MIT | Styles, build time only |
+
+Tauri brings five small MPL-2.0 packages: `cssparser`,
+`cssparser-macros`, `dtoa-short`, `option-ext` and `selectors`. MPL-2.0
+covers only its own files. We use them unchanged, and the release notices
+must say where their source is.
+
+Test and build tools do not ship with the app. `axe-core` (MPL-2.0) is
+one of them.
 
 ## Removed Candidates
 

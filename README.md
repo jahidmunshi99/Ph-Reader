@@ -59,7 +59,7 @@ owner says so.
     (not bundled in 1.0)
 -   Local metadata: SQLite
 -   Styling: Tailwind CSS
--   Accessible UI primitives: React Aria Components (not installed yet)
+-   Accessible UI primitives: React Aria Components
 -   Tests: Vitest, Playwright, Rust tests
 -   CI/CD: GitHub Actions
 
@@ -89,6 +89,9 @@ All dependencies require a technical and license review before adoption.
     pending confirmation).
 
 ## Development
+
+Phase 1B (foundation) is under way. The app starts but cannot open
+documents yet. How to build and test it is in `BUILD_AND_RELEASE.md`.
 
 Read `AGENTS.md` and the relevant documentation before changing
 anything. The UI/UX target is WCAG 2.2 AA. The 1.0 interface is in

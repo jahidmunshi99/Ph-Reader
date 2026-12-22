@@ -1,0 +1,73 @@
+/**
+ * @file What the main window shows: the active tab and workspace, the right panel and the dialogs.
+ * Nothing here is saved.
+ */
+import { create } from 'zustand';
+
+/**
+ * @typedef {import('../app/workspaces.js').WorkspaceId} WorkspaceId
+ *
+ * @typedef {object} WindowState
+ * @property {'workspace' | 'settings'} tab The active tab. Documents add their own tabs later.
+ * @property {boolean} isSettingsOpen Whether the Settings tab exists.
+ * @property {WorkspaceId} workspace The workspace the rail shows outside Settings.
+ * @property {'jobs' | null} panel The one right panel.
+ * @property {'palette' | 'about' | null} dialog The one open dialog.
+ */
+
+/** @type {WindowState} */
+export const INITIAL_WINDOW = {
+  tab: 'workspace',
+  isSettingsOpen: false,
+  workspace: 'home',
+  panel: null,
+  dialog: null,
+};
+
+export const useWindowStore = create(() => INITIAL_WINDOW);
+
+const { setState: set } = useWindowStore;
+
+/**
+ * Opens a workspace. Documents, zoom and page stay as they are.
+ *
+ * @param {WorkspaceId} workspace Which one.
+ */
+export function openWorkspace(workspace) {
+  set({ tab: 'workspace', workspace });
+}
+
+/** Opens the Settings tab, or goes to it. */
+export function openSettings() {
+  set({ tab: 'settings', isSettingsOpen: true });
+}
+
+/** Closes the Settings tab and goes back to the workspace. */
+export function closeSettings() {
+  set({ tab: 'workspace', isSettingsOpen: false });
+}
+
+/** Goes to the other tab, when there is one. */
+export function showNextTab() {
+  set((state) =>
+    state.isSettingsOpen ? { tab: state.tab === 'settings' ? 'workspace' : 'settings' } : state,
+  );
+}
+
+/**
+ * Shows a right panel in place of the one that was there, or closes it when it is already shown.
+ *
+ * @param {'jobs'} panel Which one.
+ */
+export function togglePanel(panel) {
+  set((state) => ({ panel: state.panel === panel ? null : panel }));
+}
+
+/**
+ * Opens a dialog, or closes the open one.
+ *
+ * @param {WindowState['dialog']} dialog Which one, or null to close.
+ */
+export function showDialog(dialog) {
+  set({ dialog });
+}

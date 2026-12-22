@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Temporary icon for test builds. The real icon is still to be designed and approved. -->
+  <rect x="100" y="100" width="824" height="824" rx="180" fill="#1557B0"/>
+  <path d="M344 264h224l112 112v384H344z" fill="#fff"/>
+  <path d="M568 264v112h112z" fill="#9CC3FF"/>
+  <path d="M408 480h208M408 560h208M408 640h136" stroke="#1557B0" stroke-width="32"/>
+</svg>

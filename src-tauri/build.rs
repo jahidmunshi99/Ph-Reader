@@ -1,0 +1,11 @@
+//! Prepares the Tauri build. Listing the commands here turns each one into a permission, so the
+//! window can only call what `capabilities/` allows.
+
+fn main() {
+    let commands = tauri_build::AppManifest::new().commands(&["app_info"]);
+    if let Err(error) =
+        tauri_build::try_build(tauri_build::Attributes::new().app_manifest(commands))
+    {
+        println!("cargo::error={error:#}");
+    }
+}

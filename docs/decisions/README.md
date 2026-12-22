@@ -9,6 +9,6 @@ Each major decision is recorded as `NNNN-title.md` with context, decision, alter
 | [0002](0002-individual-copyright-ownership.md) | Individual copyright ownership | Accepted (legal name pending) |
 | [0003](0003-contribution-policy-dco.md) | Contribution policy: DCO | Proposed (owner review) |
 | [0004](0004-final-design-approval.md) | Approval of the final design | Accepted |
-| [0005](0005-component-library-react-aria.md) | Component library: React Aria Components | Accepted (not installed yet) |
+| [0005](0005-component-library-react-aria.md) | Component library: React Aria Components | Accepted |
 | [0006](0006-phase-1a-results-and-platforms.md) | Phase 1A results, platform requirements and technical choices | Accepted |
 | [0007](0007-english-first-1-0.md) | English first: 1.0 has an English interface only | Accepted |
