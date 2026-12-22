@@ -72,8 +72,8 @@
   },
   "reason": {
     "notBuilt": "Not built yet",
-    "homeStays": "Home stays open",
-    "oneTab": "Only one tab is open"
+    "noTabHere": "No tab to close here",
+    "noTab": "No tab is open"
   },
   "system": {
     "app": "Ph Reader",

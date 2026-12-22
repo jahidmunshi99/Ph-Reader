@@ -6,7 +6,7 @@ Chosen by the owner: **A, in the hybrid shell** ([alternatives](../../phase-0.5/
 
 ## Layout
 
-Title bar (save, undo, redo, file name) · menu bar with command search · Home tab and document tabs · workspace rail on the left · toolbar of the active workspace · page area · one context panel on the right.
+Title bar (save, undo, redo, file name) · menu bar with command search · workspace rail on the left · tabs of the open documents next to it · toolbar of the active workspace · page area · one context panel on the right.
 
 ## Behaviour
 
@@ -19,6 +19,10 @@ Title bar (save, undo, redo, file name) · menu bar with command search · Home 
 
 - Active workspace colour on the dark rail is brighter (7.6:1, was 2.8:1).
 - Numbered callouts appear only in the `anatomy` frame.
+
+## Changed after approval
+
+- 2026-12-22, by the owner: the title bar and the menu bar have the dark colour of the rail in both themes, with 10 px free below the menus. Home is only on the rail, without a second icon in the tab row; the tabs begin next to the rail and the row is hidden while nothing is open. Chosen from [four pictures](../changes/2026-12-22-home/README.md). The pictures still show the earlier version.
 
 ## Components
 

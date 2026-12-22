@@ -105,6 +105,34 @@ test.describe('on Windows', () => {
     await expect(page.getByRole('dialog')).toHaveCount(0);
   });
 
+  test('All tools opens the palette in the middle, and it stays there', async ({ page }) => {
+    await page.getByRole('button', { name: 'All tools' }).click();
+    const palette = page.getByRole('dialog', { name: 'Search commands' });
+    const middle = async () => {
+      const box = await palette.boundingBox();
+      const size = page.viewportSize();
+      if (!box || !size) throw new Error('nothing to measure');
+      return [box.x + box.width / 2 - size.width / 2, box.y + box.height / 2 - size.height / 2];
+    };
+    for (const text of ['', 'zoom']) {
+      await page.keyboard.type(text);
+      for (const distance of await middle()) expect(Math.abs(distance)).toBeLessThan(2);
+    }
+  });
+
+  test('the top bar has the colour of the rail', async ({ page }) => {
+    const colorOf = (/** @type {import('@playwright/test').Locator} */ part) =>
+      part.evaluate((element) => {
+        let at = /** @type {Element | null} */ (element);
+        while (at && getComputedStyle(at).backgroundColor === 'rgba(0, 0, 0, 0)') {
+          at = at.parentElement;
+        }
+        return at && getComputedStyle(at).backgroundColor;
+      });
+    const rail = await colorOf(page.getByRole('navigation', { name: 'Workspaces' }));
+    expect(await colorOf(page.getByRole('menubar'))).toBe(rail);
+  });
+
   test('Jobs opens and closes in the right panel', async ({ page }) => {
     const jobs = page.getByRole('button', { name: 'Jobs' });
     await jobs.click();
@@ -119,8 +147,22 @@ test.describe('on Windows', () => {
     await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Welcome to Ph Reader' })).toBeHidden();
     await expect(page).toHaveTitle('Settings — Ph Reader');
+    const tabs = page.getByRole('toolbar', { name: 'Open tabs' });
+    const settings = tabs.getByRole('button', { name: 'Settings', exact: true });
+    await expect(settings).toHaveAttribute('aria-current', 'page');
+
+    await page.keyboard.press('Control+1');
+    await expect(page.getByRole('heading', { name: 'Welcome to Ph Reader' })).toBeVisible();
+    await expect(settings).not.toHaveAttribute('aria-current');
+    await page.keyboard.press('Control+Tab');
+    await expect(settings).toHaveAttribute('aria-current', 'page');
+
     await page.keyboard.press('Control+w');
     await expect(page.getByRole('heading', { name: 'Welcome to Ph Reader' })).toBeVisible();
+    await expect(tabs).toHaveCount(0);
+    await page.keyboard.press('Control+,');
+    await tabs.getByRole('button', { name: 'Close Settings' }).click();
+    await expect(tabs).toHaveCount(0);
   });
 
   test('Settings changes the theme at once, saves it and can be searched', async ({ page }) => {
@@ -173,12 +215,17 @@ test.describe('on Windows', () => {
           region.contains(document.activeElement),
         ),
       );
-    for (const region of [0, 1, 2, 3, 0]) {
+    for (const region of [0, 1, 2, 0]) {
       await page.keyboard.press('F6');
       expect(await at()).toBe(region);
     }
     await page.keyboard.press('Shift+F6');
-    expect(await at()).toBe(3);
+    expect(await at()).toBe(2);
+    await page.keyboard.press('Control+,');
+    await page.keyboard.press('F6');
+    await page.keyboard.press('F6');
+    await page.keyboard.press('F6');
+    await expect(page.getByRole('toolbar', { name: 'Open tabs' }).locator(':focus')).toHaveCount(1);
   });
 
   test('the window buttons reach the native window', async ({ page }) => {

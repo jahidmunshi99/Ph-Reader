@@ -51,15 +51,15 @@ Apart from a password request or a choice about unsaved work, nothing opens over
 
 | Component | Rules |
 |---|---|
-| Title bar | Save, undo, redo, file name. Native buttons of each system |
-| Menu bar | All commands. In the system bar on macOS |
-| Tabs | Home first. Active has a line on top, unsaved a dot. Ctrl+Tab moves, Ctrl+W closes |
+| Title bar | Save, undo, redo, file name. Native buttons of each system. Same dark colour as the rail |
+| Menu bar | All commands. In the system bar on macOS. Same dark colour as the rail |
+| Tabs | Documents and Settings; Home is only on the rail. No tabs, no tab bar. Active has a line on top, unsaved a dot. Ctrl+Tab moves, Ctrl+W closes |
 | Rail | Seven workspaces, then Jobs and Settings. Dark in both themes |
 | Toolbar | Only tools of this workspace. What does not fit goes to a More menu |
 | Right panel | One at a time, 300 to 400 px, can be resized and closed |
 | Navigator | Headings tree with thumbnails inside |
 | Floating toolbar | Next to selected text. Does not take focus by itself |
-| Command palette | Current workspace first; unavailable commands show the reason |
+| Command palette | In the middle of the window, with a height that does not change. Current workspace first; unavailable commands show the reason |
 | Card, list row | Whole row is the target; rows 38 to 54 px |
 
 ## PDF page

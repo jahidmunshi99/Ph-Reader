@@ -44,7 +44,7 @@ it('never runs a command that is not built or not possible', () => {
   expect(runCommand('open')).toBe(false);
   expect(unavailableReason(getCommand('open'))).toBe('notBuilt');
   expect(runCommand('closeTab')).toBe(false);
-  expect(unavailableReason(getCommand('closeTab'))).toBe('homeStays');
+  expect(unavailableReason(getCommand('closeTab'))).toBe('noTabHere');
 });
 
 it('opens and closes Settings and keeps the workspace', () => {

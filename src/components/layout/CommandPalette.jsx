@@ -50,7 +50,8 @@ export function groupCommands(commands, query, workspace) {
 }
 
 /**
- * Draws the palette when it is open.
+ * Draws the palette in the middle of the window when it is open. Its height stays the same, so that
+ * the field does not move while the list gets shorter.
  *
  * @returns {import('react').JSX.Element} The palette.
  */
@@ -61,9 +62,9 @@ export function CommandPalette() {
       isOpen={isOpen}
       isDismissable
       onOpenChange={(open) => !open && showDialog(null)}
-      className="fixed inset-0 z-50 flex items-start justify-center bg-scrim p-2 transition-opacity duration-150 data-entering:opacity-0"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-scrim p-2 transition-opacity duration-150 data-entering:opacity-0"
     >
-      <Modal className="flex max-h-[70vh] w-full max-w-165 flex-col overflow-hidden rounded-card border border-line-divider bg-surface-raised shadow-popover">
+      <Modal className="flex h-[min(31rem,80vh)] w-full max-w-165 flex-col overflow-hidden rounded-card border border-line-divider bg-surface-raised shadow-popover">
         <PaletteContent />
       </Modal>
     </ModalOverlay>
@@ -94,7 +95,7 @@ function PaletteContent() {
   };
 
   return (
-    <Dialog aria-label={t('palette.title')} className="flex min-h-0 flex-col outline-none">
+    <Dialog aria-label={t('palette.title')} className="flex min-h-0 flex-1 flex-col outline-none">
       <Autocomplete inputValue={query} onInputChange={setQuery}>
         <SearchField
           aria-label={t('palette.title')}

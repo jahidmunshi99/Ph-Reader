@@ -18,6 +18,10 @@ Menu bar, workspace toolbar, floating toolbar next to selected text, command pal
 
 - Palette results match the typed text.
 
+## Changed after approval
+
+- 2026-12-22, by the owner: the command palette, also opened by All tools, is in the middle of the window instead of at the top. The pictures still show the earlier version.
+
 ## Components
 
 Menu bar, menu, floating toolbar, command palette, tooltip. Rules: [COMPONENTS.md](../COMPONENTS.md).

@@ -1,90 +1,66 @@
 /**
- * @file The tabs: Home first, then Settings when it is open. Documents get their tabs here later.
- * `WindowTabs` goes around the whole window, because the content of a tab is not next to its name.
+ * @file The open tabs, above the content and next to the rail. Today only Settings has one;
+ * documents get theirs here later. Home has none, because it is the first place on the rail, so
+ * without tabs the bar is not there. These are places to go to, like those on the rail, and not
+ * ARIA tabs: on Home none of them is the current one.
  */
-import { Home, Plus, Settings, X } from 'lucide-react';
-import { Tab, TabList, Tabs } from 'react-aria-components';
+import { Plus, Settings, X } from 'lucide-react';
+import { Button, Toolbar } from 'react-aria-components';
 import { useTranslation } from 'react-i18next';
 import { runCommand } from '../../app/commands/registry.js';
 import { useCommandView } from '../../app/commands/use-command.js';
-import {
-  closeSettings,
-  openSettings,
-  openWorkspace,
-  useWindowStore,
-} from '../../stores/window-store.js';
+import { closeSettings, openSettings, useWindowStore } from '../../stores/window-store.js';
 import { classNames } from '../../utils/class-names.js';
 import { IconButton } from '../common/Button.jsx';
 
-const TAB =
-  'focus-ring flex h-full items-center gap-2 border-t-3 border-transparent px-3.5 outline-offset-[-3px] ' +
-  'data-hovered:bg-surface-hover data-selected:border-accent-base data-selected:bg-surface-raised data-selected:font-semibold';
-
 /**
- * Connects the tabs with the content of the active one, which must be in a `TabPanel`.
+ * Draws the tab bar when a tab is open.
  *
- * @param {object} props
- * @param {import('react').ReactNode} props.children The window.
- * @returns {import('react').JSX.Element} The window with working tabs.
- */
-export function WindowTabs({ children }) {
-  const tab = useWindowStore((state) => state.tab);
-  const workspace = useWindowStore((state) => state.workspace);
-  return (
-    <Tabs
-      selectedKey={tab}
-      onSelectionChange={(key) => {
-        if (key === 'settings') openSettings();
-        else openWorkspace(tab === 'settings' ? workspace : 'home');
-      }}
-      keyboardActivation="manual"
-      className="flex h-screen flex-col overflow-hidden"
-    >
-      {children}
-    </Tabs>
-  );
-}
-
-/**
- * Draws the names of the tabs.
- *
- * @returns {import('react').JSX.Element} The tab bar.
+ * @returns {import('react').JSX.Element | null} The tab bar.
  */
 export function TabBar() {
   const { t } = useTranslation();
   const view = useCommandView();
-  const isSettingsOpen = useWindowStore((state) => state.isSettingsOpen);
-  const settings = view('settings').name;
+  const isOpen = useWindowStore((state) => state.isSettingsOpen);
+  const isCurrent = useWindowStore((state) => state.tab === 'settings');
+  if (!isOpen) return null;
+  const { name } = view('settings');
   return (
-    <div className="flex h-8.5 shrink-0 items-center gap-1 border-b border-line-divider pl-2">
-      <TabList aria-label={t('window.tabs')} className="flex h-full">
-        <Tab id="workspace" aria-label={view('workspace.home').name} className={TAB}>
-          <Home size={16} aria-hidden="true" />
-        </Tab>
-        {isSettingsOpen && (
-          <Tab id="settings" className={classNames(TAB, 'pr-2')}>
+    <nav data-region aria-label={t('window.tabs')}>
+      <Toolbar
+        aria-label={t('window.tabs')}
+        className="flex h-8.5 shrink-0 items-center gap-1 border-b border-line-divider px-2"
+      >
+        <div
+          className={classNames(
+            'flex h-full items-center border-t-3 pr-1.5',
+            isCurrent ? 'border-accent-base bg-surface-raised font-semibold' : 'border-transparent',
+          )}
+        >
+          <Button
+            aria-current={isCurrent ? 'page' : undefined}
+            onPress={() => openSettings()}
+            className="focus-ring state-overlay flex h-full items-center gap-2 px-3.5 outline-offset-[-3px]"
+          >
             <Settings size={16} aria-hidden="true" />
-            {settings}
-            {/* For the mouse only: with the keyboard it is Ctrl+W, which the File menu shows. */}
-            <span
-              aria-hidden="true"
-              data-testid="close-settings"
-              onPointerDown={(event) => event.stopPropagation()}
-              onClick={closeSettings}
-              className="grid size-6 place-content-center rounded-control hover:bg-surface-hover"
-            >
-              <X size={14} />
-            </span>
-          </Tab>
-        )}
-      </TabList>
-      <IconButton
-        name={t('window.newTab')}
-        icon={Plus}
-        shortcut={view('open').keys}
-        unavailableReason={view('open').reason}
-        onPress={() => runCommand('open')}
-      />
-    </div>
+            {name}
+          </Button>
+          <IconButton
+            name={t('window.closeTab', { name })}
+            icon={X}
+            shortcut={view('closeTab').keys}
+            onPress={closeSettings}
+            className="size-6"
+          />
+        </div>
+        <IconButton
+          name={t('window.newTab')}
+          icon={Plus}
+          shortcut={view('open').keys}
+          unavailableReason={view('open').reason}
+          onPress={() => runCommand('open')}
+        />
+      </Toolbar>
+    </nav>
   );
 }
