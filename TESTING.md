@@ -106,6 +106,25 @@ first-launch Gatekeeper flow, and in-app update behaviour; verify
 Windows signing status. Test PDF.js rendering in both WebView2 and
 WKWebView.
 
+### Hand test of the foundation (Phase 1B)
+
+Use the test builds that CI keeps for a pull request, on a real Mac and a
+real Windows 11 PC. Write pass or fail, the system version and what
+happened instead.
+
+| No. | Do | Expected |
+|---|---|---|
+| 1 | Install and open the app | The Home page appears; the first-launch warning is the documented one |
+| 2 | Move, resize, maximize, minimize and restore the window | It behaves like other apps; nothing is cut off at the smallest size |
+| 3 | Open every menu with the mouse, then with the keyboard only | Every item can be reached; "Not built yet" items do nothing |
+| 4 | Press Ctrl+K (Cmd+K), type `settings`, press Enter | Settings opens |
+| 5 | Choose Dark, close the app, open it again | It is still dark |
+| 6 | Choose the system's theme and change the theme of the system | The app follows at once |
+| 7 | Windows: turn on a contrast theme | All text and borders can be seen |
+| 8 | Windows: turn on NVDA, then go through the menus, the rail, the tabs and Settings | It says the name, the kind and the state of each part |
+| 9 | Close the app, fill `ph-reader.db` with other text, open the app | It opens and says that the settings were damaged |
+| 10 | Turn off the network and open the app | Nothing is different |
+
 ## 8. Definition of Test Completion
 
 A test result must include command, environment, fixture, expected
