@@ -23,9 +23,36 @@ pub fn run() -> tauri::Result<()> {
                 eprintln!("The log cannot be written: {error}");
             }
             log::info!("Started version {}", env!("CARGO_PKG_VERSION"));
+            open_window(app.handle())?;
             Ok(())
         })
         .run(context())
+}
+
+/// Opens the window from `tauri.conf.json`. When the app is opened again right after it was closed,
+/// Windows may still hold the folder of the old web view for a moment, so it tries for a while.
+fn open_window(app: &tauri::AppHandle) -> tauri::Result<()> {
+    const TRIES: u32 = 40;
+    const PAUSE: std::time::Duration = std::time::Duration::from_millis(250);
+
+    let config = &app.config().app.windows[0];
+    let mut tried = 1;
+    loop {
+        match tauri::WebviewWindowBuilder::from_config(app, config)?.build() {
+            Ok(_) => return Ok(()),
+            Err(error) if tried < TRIES => {
+                if tried == 1 {
+                    log::warn!("The window did not open, trying again: {error}");
+                }
+                tried += 1;
+                std::thread::sleep(PAUSE);
+            }
+            Err(error) => {
+                log::error!("The window cannot be opened: {error}");
+                return Err(error);
+            }
+        }
+    }
 }
 
 /// The settings from `tauri.conf.json` and the permissions. The macro may be used only once, because
