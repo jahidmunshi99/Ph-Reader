@@ -1,7 +1,7 @@
 // Builds qpdf and Tesseract from source with vcpkg, as programs that need nothing else installed.
 // Usage: node build.mjs <win32-x64|darwin-arm64|darwin-x64>
 import { execFileSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
@@ -37,3 +37,11 @@ run("cmake", ["--build", build, "--config", "Release"]);
 mkdirSync(`${here}out/bin`, { recursive: true });
 cpSync(windows ? `${build}/Release/qpdf.exe` : `${build}/qpdf`, `${here}out/bin/qpdf${exe}`);
 cpSync(`${installed}/${triplet}/tools/tesseract/tesseract${exe}`, `${here}out/bin/tesseract${exe}`);
+
+// Tesseract handles file names in the system's old code page, so it stops when it is
+// installed in a folder with a Bengali name. This tells Windows to give it UTF-8.
+if (windows) {
+  const kits = "C:/Program Files (x86)/Windows Kits/10/bin";
+  const version = readdirSync(kits).filter((name) => existsSync(`${kits}/${name}/x64/mt.exe`)).sort().at(-1);
+  run(`${kits}/${version}/x64/mt.exe`, ["-nologo", "-manifest", `${here}utf8.manifest`, `-outputresource:${here}out/bin/tesseract.exe;#1`]);
+}
