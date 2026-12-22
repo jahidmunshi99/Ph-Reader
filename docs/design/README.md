@@ -1,6 +1,6 @@
 # Ph Reader: approved design
 
-- **Approved by the owner:** 2026-12-22, the complete design system and all 24 screens ([decision 0004](../decisions/0004-final-design-approval.md)). The accent was changed from orange to blue at the owner's request just after, and the blue waits for confirmation.
+- **Approved by the owner:** 2026-12-22, the complete design system and all 24 screens ([decision 0004](../decisions/0004-final-design-approval.md)). The accent was changed from orange to blue at the owner's request and approved the same day.
 - **This folder is the reference for building the app.** The pictures stay in [`docs/phase-0.5/final-design/`](../phase-0.5/final-design/README.md).
 
 | Document | Content |

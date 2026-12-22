@@ -1,6 +1,6 @@
 # Ph Reader design system
 
-- **Status:** approved by the owner on 2026-12-22 ([decision 0004](../decisions/0004-final-design-approval.md)). The blue accent, asked for just after, waits for the owner's confirmation.
+- **Status:** approved by the owner on 2026-12-22 ([decision 0004](../decisions/0004-final-design-approval.md)). The blue accent was approved the same day.
 - **Date:** 2026-12-22
 - **Also here:** [components](COMPONENTS.md) · [accessibility and keyboard](ACCESSIBILITY.md) · [component library](../decisions/0005-component-library-react-aria.md)
 

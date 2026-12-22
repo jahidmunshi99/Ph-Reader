@@ -1,7 +1,7 @@
 # 0004 — Approval of the final design
 
 - **Date:** 2026-12-22
-- **Status:** Accepted, accent colour waiting for confirmation
+- **Status:** Accepted
 - **Decision owner:** Project owner
 
 ## Context
@@ -10,7 +10,7 @@ No application code may be written before the owner approves the complete design
 
 ## Decision
 
-The owner approved the design system and all 24 screens together, at that time with burnt orange as the accent. Right after, the owner asked for another accent: a standard, professional colour as used in desktop software. The design was redrawn in blue with neutral greys, and information messages became grey. **The blue waits for the owner's confirmation.** The approved text is in [`docs/design/`](../design/README.md).
+The owner approved the design system and all 24 screens together, at that time with burnt orange as the accent. Right after, the owner asked for another accent: a standard, professional colour as used in desktop software. The design was redrawn in blue with neutral greys, and information messages became grey. The owner approved the blue version the same day. The approved text is in [`docs/design/`](../design/README.md).
 
 These points were proposals and were approved with it:
 

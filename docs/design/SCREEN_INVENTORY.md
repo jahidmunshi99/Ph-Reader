@@ -1,6 +1,6 @@
 # Screen inventory
 
-- **Status:** approved by the owner on 2026-12-22 ([decision 0004](../decisions/0004-final-design-approval.md)). The blue accent, asked for just after, waits for the owner's confirmation.
+- **Status:** approved by the owner on 2026-12-22 ([decision 0004](../decisions/0004-final-design-approval.md)). The blue accent was approved the same day.
 
 | ID | Screen | Chosen alternative |
 |---|---|---|

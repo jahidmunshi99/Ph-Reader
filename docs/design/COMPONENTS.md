@@ -1,6 +1,6 @@
 # Component specifications
 
-- **Status:** approved by the owner on 2026-12-22 ([decision 0004](../decisions/0004-final-design-approval.md)). The blue accent, asked for just after, waits for the owner's confirmation.
+- **Status:** approved by the owner on 2026-12-22 ([decision 0004](../decisions/0004-final-design-approval.md)). The blue accent was approved the same day.
 
 Names are for the design. They do not decide any code. Pictures: [controls](../phase-0.5/design-system/sheets/05-controls-light.png) · [forms](../phase-0.5/design-system/sheets/06-forms-light.png) · [messages](../phase-0.5/design-system/sheets/07-messages-light.png) · [shell](../phase-0.5/design-system/sheets/08-shell-light.png) · [page](../phase-0.5/design-system/sheets/09-page-light.png).
 
