@@ -33,8 +33,8 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: 24 }
       - run: npm ci
-      - run: npm run vendor
       - run: rustup target add ${{ inputs.triple }}
+      - run: npm run vendor
       - run: npx tauri build --target ${{ inputs.triple }} --bundles ${{ inputs.bundles }}
       - name: Check the signatures inside the macOS app
         if: runner.os == 'macOS'
