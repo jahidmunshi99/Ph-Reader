@@ -1,7 +1,9 @@
 // THROWAWAY Phase 1A spike, not application code.
 import { invoke } from "@tauri-apps/api/core";
-import * as pdfjs from "pdfjs-dist";
-import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
+// The legacy build: the modern one needs Map.getOrInsertComputed, which the web view of
+// macOS 15 does not have, and then draws nothing.
+import * as pdfjs from "pdfjs-dist/legacy/build/pdf.mjs";
+import workerUrl from "pdfjs-dist/legacy/build/pdf.worker.min.mjs?url";
 
 pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
 const list = document.getElementById("results");
