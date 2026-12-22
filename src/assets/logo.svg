@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="24 24 464 464">
+  <!-- The Ph Reader logo, see docs/design/LOGO.md. icon.svg in src-tauri/icons is the same drawing with a margin. -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#14306B"/>
+      <stop offset="1" stop-color="#071633"/>
+    </linearGradient>
+    <linearGradient id="left-back" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5B8CFF"/>
+      <stop offset="1" stop-color="#1C5BFF"/>
+    </linearGradient>
+    <linearGradient id="left-middle" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#A9C6FF"/>
+      <stop offset="1" stop-color="#6C9BFF"/>
+    </linearGradient>
+    <linearGradient id="left-front" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#DCE7F8"/>
+    </linearGradient>
+    <linearGradient id="right-back" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#A5F3CF"/>
+      <stop offset="1" stop-color="#2FCB9A"/>
+    </linearGradient>
+    <linearGradient id="right-middle" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6DE6E6"/>
+      <stop offset="1" stop-color="#12B8C9"/>
+    </linearGradient>
+    <linearGradient id="right-front" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#58C8FF"/>
+      <stop offset="1" stop-color="#0F9BF5"/>
+    </linearGradient>
+  </defs>
+  <rect x="24" y="24" width="464" height="464" rx="106" fill="url(#tile)"/>
+  <path d="M256 258L300.4 105.2Q306.0 86.0 306.0 106.0V238.0Q306.0 258.0 300.4 277.2L256 430Z" fill="url(#right-back)"/>
+  <path d="M256 258L350.0 132.0Q362.0 116.0 362.0 136.0V268.0Q362.0 288.0 350.0 304.0L256 430Z" fill="url(#right-middle)"/>
+  <path d="M256 258L390.7 180.0Q408.0 170.0 408.0 190.0V322.0Q408.0 342.0 390.7 352.0L256 430Z" fill="url(#right-front)"/>
+  <path d="M256 258L211.6 105.2Q206.0 86.0 206.0 106.0V238.0Q206.0 258.0 211.6 277.2L256 430Z" fill="url(#left-back)"/>
+  <path d="M256 258L162.0 132.0Q150.0 116.0 150.0 136.0V268.0Q150.0 288.0 162.0 304.0L256 430Z" fill="url(#left-middle)"/>
+  <path d="M256 258L121.3 180.0Q104.0 170.0 104.0 190.0V322.0Q104.0 342.0 121.3 352.0L256 430Z" fill="url(#left-front)"/>
+</svg>

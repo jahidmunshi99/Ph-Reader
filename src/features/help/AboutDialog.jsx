@@ -2,6 +2,7 @@
  * @file The About dialog (S22). It says plainly that the app is not signed or notarized.
  */
 import { useTranslation } from 'react-i18next';
+import logo from '../../assets/logo.svg';
 import { usePlatform } from '../../app/platform.js';
 import { Button } from '../../components/common/Button.jsx';
 import { Dialog } from '../../components/common/Dialog.jsx';
@@ -40,8 +41,13 @@ export function AboutDialog() {
         </Button>
       }
     >
-      <p>{t('about.tagline')}</p>
-      <p className="font-semibold">{t('about.testBuild')}</p>
+      <div className="flex items-center gap-4">
+        <img src={logo} alt="" className="size-16" />
+        <div>
+          <p>{t('about.tagline')}</p>
+          <p className="font-semibold">{t('about.testBuild')}</p>
+        </div>
+      </div>
       <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
         {rows.map(({ name, value }) => (
           <div key={name} className="contents">

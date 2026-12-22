@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="src-tauri/icons/icon.svg" width="96" height="96" alt="Ph Reader icon">
+<img src="src/assets/logo.svg" width="96" height="96" alt="Ph Reader logo">
 
 # Ph Reader
 

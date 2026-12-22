@@ -161,6 +161,10 @@ Bengali keeps the same size with about 25 % more line height. Labels may be 30 %
 | Standard, 1440 × 900 | Right panel open, 300 to 400 px |
 | Wider | Extra width goes to the page area |
 
+## Logo
+
+An open book on a dark blue tile. Files and rules: [LOGO.md](LOGO.md).
+
 ## Icons
 
 Lucide (ISC licence) is the base: 24-unit grid, one line width. Icons for redaction, text recognition and page insertion are drawn for Ph Reader. 16 px in toolbars and menus, 20 px in the rail. The mockup icons are close drawings, not the final files.
