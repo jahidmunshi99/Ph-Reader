@@ -43,6 +43,22 @@ cpSync(
   `${files}/pdf-helper-${target.triple}${target.exe}`,
 );
 
+// qpdf and Tesseract: built by ../native, or the system's own on a Linux developer machine.
+for (const tool of ["qpdf", "tesseract"]) {
+  const built = process.platform === "linux" ? `/usr/bin/${tool}` : `${here}../native/out/bin/${tool}${target.exe}`;
+  cpSync(built, `${files}/${tool}-${target.triple}${target.exe}`, { dereference: true });
+}
+const tessdata = JSON.parse(readFileSync(`${here}tessdata.json`, "utf8"));
+mkdirSync(`${files}/tessdata`);
+for (const [language, { url, sha256 }] of Object.entries(tessdata)) {
+  const model = await fetch(url);
+  if (!model.ok) throw new Error(`${url}: ${model.status}`);
+  const bytes = Buffer.from(await model.arrayBuffer());
+  const found = createHash("sha256").update(bytes).digest("hex");
+  if (found !== sha256) throw new Error(`${language} has SHA-256 ${found}, expected ${sha256}`);
+  writeFileSync(`${files}/tessdata/${language}.traineddata`, bytes);
+}
+
 rmSync(`${here}public`, { recursive: true, force: true });
 for (const folder of ["cmaps", "standard_fonts", "wasm", "iccs"]) {
   cpSync(`${here}node_modules/pdfjs-dist/${folder}`, `${here}public/pdfjs/${folder}`, { recursive: true });

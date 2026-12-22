@@ -74,6 +74,21 @@ function darkPixels(canvas) {
   return dark;
 }
 
+/** How many letters must be added, removed or changed to turn one text into the other. */
+function editDistance(a, b) {
+  let row = b.map((_, i) => i + 1);
+  a.forEach((letter, i) => {
+    let diagonal = i;
+    let left = i + 1;
+    row = row.map((above, j) => {
+      left = Math.min(above + 1, left + 1, diagonal + (letter === b[j] ? 0 : 1));
+      diagonal = above;
+      return left;
+    });
+  });
+  return row.at(-1) ?? a.length;
+}
+
 const saveCanvas = (canvas, name) => invoke("save", { name, base64: canvas.toDataURL("image/png").split(",")[1] });
 
 async function pageText(page) {
@@ -250,6 +265,98 @@ async function runChecks() {
     await saveCanvas(canvas, "pdfjs-bengali.png");
     const wrong = wrongLines(selected);
     expect(wrong.length === 0, `${wrong.length} of ${lines.length} lines are wrong: ${wrong.join(" | ")}`);
+  });
+
+  // Round 2: qpdf.
+  const qpdf = (job, from, out = "none.pdf", password = "") => invoke("qpdf", { job, from, out, password });
+  const pageCount = async (path) => (await helper({ op: "info", path })).pages;
+
+  await check("qpdf-accepts-pdfium-file", () => qpdf("check", "output:bengali.pdf"));
+  await check("qpdf-merges-and-splits", async () => {
+    await qpdf("merge", "mixed.pdf", "merged.pdf");
+    await qpdf("split", "long.pdf", "split.pdf");
+    const counts = [await pageCount("output:merged.pdf"), await pageCount("output:split.pdf")];
+    expect(counts.join() === "2,2", `page counts ${counts}`);
+  });
+  await check("qpdf-password", async () => {
+    const password = "গোপন pass-১২৩";
+    await qpdf("encrypt", "mixed.pdf", "locked.pdf", password);
+    const without = await pageCount("output:locked.pdf").then(() => "opened", String);
+    expect(without.includes("error 4"), `without a password: ${without}`);
+    const wrong = await qpdf("decrypt", "output:locked.pdf", "wrong.pdf", "wrong").then(() => "opened", String);
+    expect(wrong.includes("invalid password"), `with a wrong password: ${wrong}`);
+    await qpdf("decrypt", "output:locked.pdf", "unlocked.pdf", password);
+    expect((await pageCount("output:unlocked.pdf")) === 1, "the unlocked file is not right");
+    const data = new Uint8Array(await invoke("written_file", { name: "locked.pdf" }));
+    const locked = await pdfjs.getDocument({ data, password }).promise;
+    expect(locked.numPages === 1, "PDF.js could not open it with the password");
+  });
+
+  // Round 2: Tesseract. The scan is drawn at 300 dpi first.
+  await check("tesseract-reads-bengali-scan", async () => {
+    await helper({ op: "render", path: "scan.pdf", page: 0, scale: 300 / 72, out: "scan.ppm" });
+    const started = performance.now();
+    const text = await invoke("ocr", { picture: "scan.ppm", languages: "ben" });
+    const ms = Math.round(performance.now() - started);
+    const squash = (value) => [...clean(value).replace(/ /g, "")];
+    const [truth, read] = [squash(expected), squash(text)];
+    const errorRate = editDistance(truth, read) / truth.length;
+    expect(errorRate < 0.25, `${(errorRate * 100).toFixed(1)} % of the letters are wrong: ${text.slice(0, 200)}`);
+    return { ms, wrongLettersPercent: Number((errorRate * 100).toFixed(1)) };
+  });
+
+  // Round 2: what a hostile file, or a script that got into the page, could reach.
+  await check("hostile-pdf-runs-nothing", async () => {
+    const document_ = await open(await invoke("fixture", { name: "hostile.pdf" }));
+    const { page, canvas } = await draw(document_, 1);
+    expect(darkPixels(canvas) > 500, "the page itself was not drawn");
+    const links = (await page.getAnnotations()).map(({ subtype, url }) => ({ subtype, url }));
+    expect(!links.some((link) => link.url), `a dangerous link was offered: ${JSON.stringify(links)}`);
+    await helper({ op: "render", path: "hostile.pdf", page: 0, scale: 1, out: "hostile.ppm" });
+    expect(globalThis.PH_PWNED === undefined, "a script from the file ran");
+    return links;
+  });
+  await check("page-cannot-run-text-as-code", async () => {
+    let ran = true;
+    try { new Function("return 1")(); } catch { ran = false; }
+    expect(!ran, "text was run as code");
+    const script = document.createElement("script");
+    script.textContent = "globalThis.PH_INLINE = 1";
+    document.head.append(script);
+    script.remove();
+    expect(globalThis.PH_INLINE === undefined, "an inline script ran");
+  });
+  await check("page-cannot-reach-the-internet", async () => {
+    // Each must be stopped by the security policy itself, not by a missing connection.
+    const blocked = [];
+    const listen = (event) => blocked.push(event.effectiveDirective);
+    document.addEventListener("securitypolicyviolation", listen);
+    const reached = await fetch("https://example.com/").then(() => true, () => false);
+    const image = new Image();
+    await new Promise((done) => { image.onload = image.onerror = done; image.src = "https://example.com/a.png"; setTimeout(done, 3000); });
+    await new Promise((done) => setTimeout(done, 200));
+    document.removeEventListener("securitypolicyviolation", listen);
+    expect(!reached && blocked.includes("connect-src") && blocked.includes("img-src"), `blocked: ${blocked}`);
+    return blocked;
+  });
+  await check("page-cannot-use-other-commands", async () => {
+    const attempts = {
+      "leave the fixtures folder": () => invoke("fixture", { name: "../fonts/OFL.txt" }),
+      "read any file": () => invoke("fixture", { name: "/etc/hosts" }),
+      "write elsewhere": () => invoke("save", { name: "../escape.txt", base64: "" }),
+      "make a window": () => invoke("plugin:webview|create_webview_window", { options: { label: "x", url: "https://example.com" } }),
+      "close the window": () => invoke("plugin:window|close", { label: "main" }),
+      "list files": () => invoke("plugin:fs|read_dir", { path: "/" }),
+      "run a program": () => invoke("plugin:shell|execute", { program: "sh", args: [] }),
+      "make up a qpdf job": () => qpdf("--help", "mixed.pdf"),
+    };
+    const answers = {};
+    for (const [name, attempt] of Object.entries(attempts)) {
+      answers[name] = await attempt().then(() => "ALLOWED", (error) => String(error).slice(0, 60));
+    }
+    const allowed = Object.keys(answers).filter((name) => answers[name] === "ALLOWED");
+    expect(allowed.length === 0, `allowed: ${allowed}`);
+    return answers;
   });
 
   const passed = results.every((result) => result.passed || result.known);

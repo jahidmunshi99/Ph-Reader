@@ -14,8 +14,8 @@
     "active": true,
     "targets": ["app", "dmg", "nsis", "deb"],
     "icon": ["icons/icon.png", "icons/icon.icns", "icons/icon.ico"],
-    "externalBin": ["gen/bundle/pdf-helper"],
-    "resources": { "gen/bundle/fixtures/": "fixtures/", "gen/bundle/fonts/": "fonts/" },
+    "externalBin": ["gen/bundle/pdf-helper", "gen/bundle/qpdf", "gen/bundle/tesseract"],
+    "resources": { "gen/bundle/fixtures/": "fixtures/", "gen/bundle/fonts/": "fonts/", "gen/bundle/tessdata/": "tessdata/" },
     "windows": { "nsis": { "installMode": "currentUser" } }
   }
 }

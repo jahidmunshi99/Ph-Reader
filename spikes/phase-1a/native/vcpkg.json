@@ -1,0 +1,11 @@
+{
+  "name": "ph-spike-native-tools",
+  "version": "0.0.1",
+  "description": "Throwaway Phase 1A spike: the qpdf and Tesseract programs, with no optional extras.",
+  "builtin-baseline": "0cd8f102740ded67d1f23db399054666f3b95c90",
+  "dependencies": [
+    "qpdf",
+    { "name": "leptonica", "default-features": false },
+    { "name": "tesseract", "default-features": false }
+  ]
+}

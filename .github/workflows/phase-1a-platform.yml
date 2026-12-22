@@ -24,7 +24,7 @@ jobs:
   build:
     name: Build
     runs-on: ${{ inputs.os }}
-    timeout-minutes: 40
+    timeout-minutes: 90
     env:
       SPIKE_TARGET: ${{ inputs.target }}
     steps:
@@ -34,7 +34,26 @@ jobs:
         with: { node-version: 24 }
       - run: npm ci
       - run: rustup target add ${{ inputs.triple }}
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/vcpkg-cache
+          key: vcpkg-${{ inputs.triple }}-${{ hashFiles('spikes/phase-1a/native/vcpkg.json', 'spikes/phase-1a/native/triplets/**') }}
+      - name: Install build tools for the native programs
+        if: runner.os == 'macOS'
+        run: brew install --quiet nasm autoconf automake libtool pkgconf
+      - name: Build qpdf and Tesseract
+        run: |
+          export VCPKG_DEFAULT_BINARY_CACHE="${{ runner.temp }}/vcpkg-cache"
+          mkdir -p "$VCPKG_DEFAULT_BINARY_CACHE"
+          node ../native/build.mjs ${{ inputs.target }}
+          ls -l ../native/out/bin
       - run: npm run vendor
+      - name: List the libraries each program needs from the system
+        run: |
+          for file in src-tauri/gen/bundle/*-${{ inputs.triple }}* src-tauri/gen/bundle/lib/*; do
+            echo "NEEDS $file"
+            if [ "$RUNNER_OS" = macOS ]; then otool -L "$file" | tail -n +2; else objdump -p "$file" | grep "DLL Name"; fi
+          done
       - run: npx tauri build --target ${{ inputs.triple }} --bundles ${{ inputs.bundles }}
       - name: Check the signatures inside the macOS app
         if: runner.os == 'macOS'

@@ -9,10 +9,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: phase-1a-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   windows:
     uses: ./.github/workflows/phase-1a-platform.yml

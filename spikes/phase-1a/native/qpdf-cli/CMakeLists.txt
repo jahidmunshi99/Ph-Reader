@@ -1,0 +1,10 @@
+cmake_minimum_required(VERSION 3.24)
+project(qpdf_cli LANGUAGES C CXX)
+find_package(qpdf CONFIG REQUIRED)
+add_executable(qpdf main.c)
+# The library is C++, so the final link has to be too.
+set_target_properties(qpdf PROPERTIES LINKER_LANGUAGE CXX)
+target_link_libraries(qpdf PRIVATE qpdf::libqpdf)
+if(WIN32)
+  target_link_options(qpdf PRIVATE /ENTRY:wmainCRTStartup)
+endif()
