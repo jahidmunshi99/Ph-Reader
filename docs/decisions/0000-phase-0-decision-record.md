@@ -24,7 +24,7 @@ Where this record differs from the feasibility report, this record wins. Where t
 | D11 | Apple Developer Program | **Rejected (no enrolment)** | Do not enrol or pay. Keep macOS supported. Use ad-hoc signing and direct download. Document Gatekeeper warnings and manual steps honestly. See [ADR 0001](0001-macos-signing-and-distribution.md). |
 | D12 | Automatic update checks | **Approved** | Ask on first launch. Disclose network activity. Changeable in Settings at any time. |
 | D13 | Annotation source of truth | **Approved** | The saved PDF is the source of truth for annotations. SQLite holds only drafts, indexes and metadata. |
-| D14 | Accessible UI primitives | **Open (deferred to Phase 0.5)** | Evaluate Radix UI and React Aria during design. Do not adopt either until the design is approved. Accessibility target: WCAG 2.2 AA. |
+| D14 | Accessible UI primitives | **Resolved 2026-12-22** | React Aria Components, see [ADR 0005](0005-component-library-react-aria.md). Accessibility target: WCAG 2.2 AA. |
 | D15 | Documentation and roadmap updates | **Approved** | Documentation-only changes: Phase 0.5, ADRs, roadmap corrections and missing module specs. No application code. |
 | D16 | Copyright holder | **Approved with conditions** | Individually owned, not company-owned. Legal name is a placeholder `[LEGAL NAME TO BE CONFIRMED]` until the owner provides it. See [ADR 0002](0002-individual-copyright-ownership.md). |
 
@@ -82,7 +82,8 @@ Where this record differs from the feasibility report, this record wins. Where t
 - **Decision:** The saved PDF is the source of truth for saved annotations. SQLite may hold unsaved drafts, search indexes and metadata.
 
 ### D14 — Accessible UI primitives
-- **Decision:** Deferred. Phase 0.5 must present Radix UI and React Aria with accessibility coverage, licence, JavaScript compatibility and design implications. No dependency is adopted before design approval.
+- **Decision (2026-12-22):** React Aria Components, see [ADR 0005](0005-component-library-react-aria.md).
+- **Earlier:** Deferred. Phase 0.5 must present Radix UI and React Aria with accessibility coverage, licence, JavaScript compatibility and design implications. No dependency is adopted before design approval.
 
 ### D15 — Documentation updates
 - **Decision:** Approved as documentation-only work. Delivered on a review branch; nothing merges to `main` without owner review.
@@ -101,7 +102,7 @@ Resolved by the owner on 2026-12-21 (PR #1 review), unless marked open.
 | O3 | Minimum Windows 11 build | Determined in Phase 1A after validation. | Open (Phase 1A) |
 | O4 | Windows ARM64 timing | Evaluated separately; documented before implementation. | Open |
 | O5 | Windows signing for early releases | Unsigned Preview/Beta allowed if needed for SignPath eligibility; signing before stable 1.0; no paid certificate without approval. | Resolved |
-| O6 | Radix UI vs React Aria | Evaluated in Phase 0.5; decided with design approval. | Open (Phase 0.5) |
+| O6 | Radix UI vs React Aria | React Aria Components, see [ADR 0005](0005-component-library-react-aria.md). | Resolved |
 | O7 | Mockup format | Static, non-functional mockups; PNG and SVG exports preferred; static HTML/CSS sources allowed, no JavaScript/React/application code; sources kept outside application source directories. | Resolved |
 | O8 | Accessibility target | WCAG 2.2 AA, including keyboard navigation, visible focus, screen-reader support, high contrast and reduced motion. | Resolved |
 | O9 | Contributor terms | DCO recommended over a CLA; policy proposed in [ADR 0003](0003-contribution-policy-dco.md) for owner review before it takes effect. | Proposed |

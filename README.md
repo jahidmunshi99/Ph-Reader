@@ -14,11 +14,10 @@ documents.
 Ph Reader is a planned project. Features must not be described as
 implemented until code, tests, and documentation verify them.
 
-Current phase: **Phase 0.5 — UI/UX design preparation** (Phase 0
-feasibility complete; see `docs/decisions/0000-phase-0-decision-record.md`).
-No application code may be written until the complete UI/UX design is
-explicitly approved by the project owner. The final design is in
-`docs/phase-0.5/final-design/` and waits for that approval.
+Phase 0 (feasibility) and Phase 0.5 (UI/UX design) are complete. The
+owner approved the complete design on 2026-12-22; it is in
+`docs/design/`. No application code exists yet. Phase 1 starts when the
+owner says so.
 
 ## Core Principles
 
@@ -59,8 +58,7 @@ explicitly approved by the project owner. The final design is in
     (not bundled in 1.0)
 -   Local metadata: SQLite
 -   Styling: Tailwind CSS
--   Accessible UI primitives: Radix UI or React Aria, evaluated in
-    Phase 0.5 (not yet adopted)
+-   Accessible UI primitives: React Aria Components (not installed yet)
 -   Tests: Vitest, Playwright, Rust tests
 -   CI/CD: GitHub Actions
 

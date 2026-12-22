@@ -14,6 +14,9 @@ The project follows Semantic Versioning.
 -   MIT `LICENSE` and `NOTICE` with a placeholder copyright holder.
 -   Phase 0.5 UI/UX design plan and screen inventory (`docs/phase-0.5/`).
 -   Proposed DCO contribution policy (ADR 0003, not yet in effect).
+-   Approved design: design system, navigation, components,
+    accessibility and 24 screen specifications (`docs/design/`), ADRs
+    0004--0005.
 
 ### Changed
 

@@ -1,6 +1,8 @@
 # Component specifications
 
-Names are for the design. They do not decide any code. Pictures: [controls](sheets/05-controls-light.png) · [forms](sheets/06-forms-light.png) · [messages](sheets/07-messages-light.png) · [shell](sheets/08-shell-light.png) · [page](sheets/09-page-light.png).
+- **Status:** approved by the owner on 2026-12-22 ([decision 0004](../decisions/0004-final-design-approval.md)). The blue accent, asked for just after, waits for the owner's confirmation.
+
+Names are for the design. They do not decide any code. Pictures: [controls](../phase-0.5/design-system/sheets/05-controls-light.png) · [forms](../phase-0.5/design-system/sheets/06-forms-light.png) · [messages](../phase-0.5/design-system/sheets/07-messages-light.png) · [shell](../phase-0.5/design-system/sheets/08-shell-light.png) · [page](../phase-0.5/design-system/sheets/09-page-light.png).
 
 Every control has normal, hover, pressed, keyboard focus and unavailable states. Hover moves the surface 9 % towards black (light) or white (dark), pressed 18 %. Focus is a 2 px ring outside the control. An unavailable control says why, in a tooltip or a line below.
 
@@ -67,7 +69,7 @@ Apart from a password request or a choice about unsaved work, nothing opens over
 | Page | White, soft shadow, 18 px above the first, 16 px between pages |
 | Selection | Blue in every theme |
 | Highlight | Marker colour under black text |
-| Search match | Yellow; the current one orange with an edge |
+| Search match | Yellow; the current one orange with a blue edge |
 | Selected object | `accent/on-page` edge, 8 px handles (24 px target) |
 | Marked for redaction | Red edge over readable text; black only after Apply |
 | Thumbnail | Current has an edge; selected has fill and a check; scanned has a badge |
