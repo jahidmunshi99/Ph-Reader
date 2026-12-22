@@ -1,5 +1,7 @@
 # S20 — Settings and preferences (Batch 4)
 
+**Owner's choice (2026-12-22): 2**
+
 All three alternatives sit inside the hybrid shell. For owner review; not an approved design.
 
 ## 1 — Classic preferences dialog (`1-preferences-dialog/`)

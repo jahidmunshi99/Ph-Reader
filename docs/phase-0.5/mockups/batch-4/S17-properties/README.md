@@ -1,5 +1,7 @@
 # S17 — Document properties and metadata (Batch 4)
 
+**Owner's choice (2026-12-22): 2**
+
 All three alternatives sit inside the hybrid shell. For owner review; not an approved design.
 
 ## 1 — Tabbed properties dialog (`1-tabbed-dialog/`)

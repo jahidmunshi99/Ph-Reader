@@ -6,6 +6,17 @@
 - **Format:** static PNG and SVG only. No JavaScript, no React, no HTML prototype, no application code, no packages added.
 - **Scope:** S17–S20, as offered to and accepted by the owner. The design plan's Batch 4 row also lists S02 and S21–S24; those five screens are **not** in this batch and need their own authorisation.
 
+## Owner's choices (2026-12-22)
+
+| Screen | Chosen | Design |
+|---|---|---|
+| S17 | **2** | Properties side panel (right) |
+| S18 | **1** | One dialog per format |
+| S19 | **1** | Classic print dialog |
+| S20 | **2** | Settings page with search |
+
+This is a review choice, not final design approval.
+
 ## How this batch works
 
 Same as Batches 2 and 3: the **hybrid app frame** (title bar, menu bar, document tabs, workspace rail on the left, panels on the right) is identical in every frame, and the three alternatives (**1, 2, 3**) are different designs of each screen's own content. They follow [`../../UI_UX_DESIGN_PLAN.md`](../../UI_UX_DESIGN_PLAN.md). Context panels are on the right, as the owner chose in Batch 3; the left side is for navigation.
@@ -57,7 +68,7 @@ batch-4/<screen>/<1|2|3>-<name>/<screen>-<1|2|3>-<light|dark|hc>-<compact|standa
 
 ## Open questions for the owner
 
-1. Pick 1, 2 or 3 for each screen.
+1. ~~Pick 1, 2 or 3 for each screen~~ (answered 2026-12-22: S17 2, S18 1, S19 1, S20 2).
 2. **OCR language downloads:** the Privacy page shows “OCR language downloads — on request”. May Ph Reader download extra OCR languages when the user presses Download, or should 1.0 contain only the languages that ship with it?
 3. **Changing keyboard shortcuts:** S20-1 shows users reassigning shortcuts, with conflict warnings. Should this be in 1.0, or is a read-only shortcut list enough?
 

@@ -1,5 +1,7 @@
 # S19 — Print and print preview (Batch 4)
 
+**Owner's choice (2026-12-22): 1**
+
 All three alternatives sit inside the hybrid shell. For owner review; not an approved design.
 
 ## 1 — Classic print dialog (`1-classic-dialog/`)
