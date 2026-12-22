@@ -11,8 +11,8 @@ operating-system prerequisites.
 
 ## 2. Local Development
 
-Not applicable yet: no application code may exist until the complete
-UI/UX design is approved (see `ROADMAP.md`, Phase 0.5). After approval,
+Not applicable yet: no application code may exist until the owner starts
+Phase 1B (see `ROADMAP.md`). After that,
 the typical workflow, subject to the generated project configuration,
 will be:
 
@@ -33,15 +33,14 @@ the resulting artifacts on a clean test machine before release.
 
 Planned distribution:
 
--   Windows 11 x64: NSIS per-user installer (no administrator rights
+-   Windows 11 25H2 or later, x64: NSIS per-user installer (no administrator rights
     required). MSI optional for managed environments. Windows 10 is not
     promised.
 -   Windows 11 ARM64: evaluated separately; decision documented before
     implementation.
 -   macOS: ad-hoc signed DMG and/or ZIP, direct download from GitHub
-    Releases. Apple Silicon first; Intel Macs are not permanently
-    excluded. The minimum macOS version and Intel support are
-    researched in Phase 1A and presented to the owner for approval.
+    Releases. macOS 15 or later. Separate builds for Apple Silicon and
+    Intel; the Intel build is labelled Preview (ADR 0006).
 -   Not planned: Mac App Store (requires the Apple Developer Program),
     Homebrew Cask (Homebrew disables casks that fail Gatekeeper
     checks), Microsoft Store (not evaluated).
@@ -94,8 +93,12 @@ D11, ADR 0001).
     **System Settings → Privacy & Security → Open Anyway** (macOS 15+
     no longer allows Control-click → Open).
 -   Never instruct users to disable Gatekeeper or SIP globally.
--   Test first launch and in-app update behaviour on a clean Mac
-    (Phase 1A).
+-   Sign the PDF helper in a separate step: only it gets the
+    `com.apple.security.cs.disable-library-validation` entitlement
+    (ADR 0006).
+-   Test first launch and in-app updates on a real Mac. GitHub's Mac
+    machines run with System Integrity Protection off and do not show
+    signing problems.
 
 ### macOS --- possible future notarized distribution (not planned)
 
@@ -112,7 +115,8 @@ code signing. Keep the private updater key outside GitHub source code,
 with an offline backup; losing it prevents all future automatic updates
 for existing installs. Store only required secrets in protected CI
 environments with required reviewers. Verify signatures before
-installation and fail closed. Automatic update checks are enabled only
+installation and fail closed. Sign the version number together with the
+package and require it in the app (ADR 0006). Automatic update checks are enabled only
 if the user agrees on first launch (decision D12).
 
 ## 7. GitHub Releases

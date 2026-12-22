@@ -14,6 +14,6 @@ Use React Aria Components (Apache-2.0). The approved design needs a tree, a grid
 
 ## Consequences
 
-- To test early in Phase 1: Bengali screen-reader messages, which are not built in, bundle size, and behaviour with NVDA and VoiceOver.
+- Phase 1A (2026-12-22): the test page worked, there is no ready-made menu bar, and the NVDA and VoiceOver test is repeated on the real navigator ([0006](0006-phase-1a-results-and-platforms.md)). Bengali screen-reader messages are not built in and are not needed for 1.0 ([0007](0007-english-first-1-0.md)).
 - If a test fails badly, the choice returns to the owner.
 - Dependency and licence review happens before it is installed.

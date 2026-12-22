@@ -26,16 +26,16 @@ owner says so.
     telemetry; automatic update checks only if the user agrees on first
     launch.
 -   Protect original documents during editing.
--   Windows 11 (x64) and macOS support (Apple Silicon first; Intel not
-    excluded). Windows 10 is not promised.
+-   Windows 11 25H2 or later (x64) and macOS 15 or later (Apple Silicon
+    first; Intel as a Preview build). Windows 10 is not promised.
 -   macOS builds are ad-hoc signed and are **not notarized or verified
     by Apple** (see `docs/decisions/0001-macos-signing-and-distribution.md`).
 -   Public source repository and MIT license for Ph Reader's own code.
 -   Third-party dependencies retain their respective licenses.
 -   Every source module and public API must be documented.
 -   Never claim universal PDF compatibility without testing.
--   English and Bengali interfaces (Bengali by default on Bengali-locale
-    systems); WCAG 2.2 AA accessibility target.
+-   English interface in 1.0, Bengali interface after 1.0; WCAG 2.2 AA
+    accessibility target.
 -   Realistic 1.0 scope: existing-text editing, digital signature
     creation, XFA, and Office round-tripping are post-1.0 (see
     `ROADMAP.md`).
@@ -48,12 +48,13 @@ owner says so.
     TypeScript.
 -   Native backend: Rust
 -   PDF viewing (display, text layer, search, links): Mozilla PDF.js
+    (legacy build)
 -   Native PDF content engine: PDFium (non-XFA build) via
     `pdfium-render`, running in a separate helper process
 -   PDF structure, encryption, repair, validation: qpdf
--   Complex-script (Bengali) text shaping: rustybuzz
+-   Complex-script (Bengali) text shaping: HarfRust (after 1.0)
 -   OCR: Tesseract command-line tool as a helper process (English and
-    Bengali first)
+    Bengali data included, English preselected)
 -   Office conversion: an externally installed LibreOffice, if present
     (not bundled in 1.0)
 -   Local metadata: SQLite
@@ -90,8 +91,8 @@ All dependencies require a technical and license review before adoption.
 ## Development
 
 Read `AGENTS.md` and the relevant documentation before changing
-anything. The UI/UX target is WCAG 2.2 AA, with English and Bengali
-interfaces.
+anything. The UI/UX target is WCAG 2.2 AA. The 1.0 interface is in
+English.
 Build incrementally. A feature is complete only when implemented,
 tested, documented, and verified on supported platforms.
 

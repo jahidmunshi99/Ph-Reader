@@ -31,7 +31,8 @@ bundled assets, and distribution obligations before release.
                     repair, validation                          (LGPL); verify bundled
                                                                 zlib/libjpeg
 
-  rustybuzz         Bengali text shaping      MIT               Verify exact version
+  HarfRust          Bengali text shaping,     MIT               Verify exact version
+                    after 1.0                                   when it is added
 
   Tesseract         OCR (CLI helper)          Apache-2.0        Verify language data
                                                                 separately

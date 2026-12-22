@@ -12,6 +12,10 @@
 | [SCREEN_INVENTORY.md](SCREEN_INVENTORY.md) | The 24 screens and what is still to draw |
 | [SCREENS/](SCREENS/) | One specification for each screen |
 
+## Language in 1.0
+
+1.0 has an English interface only ([decision 0007](../decisions/0007-english-first-1-0.md)). The Bengali pictures show the later Bengali interface.
+
 ## Changing the design
 
 A significant change is written here and approved by the owner before it is built. When a picture and a text differ, the text here wins and the difference is reported.

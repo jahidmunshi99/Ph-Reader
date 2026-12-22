@@ -65,6 +65,12 @@ Do not disable Gatekeeper or System Integrity Protection globally. If
 your Mac is managed by an organisation, its policy may prevent
 installation.
 
+## macOS Update Fails with "Read-only file system"
+
+macOS can run a newly downloaded app from a temporary read-only copy.
+Quit Ph Reader, move it to the Applications folder with Finder, open it
+again, and repeat the update.
+
 ## Windows SmartScreen Warning
 
 Until Windows code signing is in place, Windows may show a SmartScreen

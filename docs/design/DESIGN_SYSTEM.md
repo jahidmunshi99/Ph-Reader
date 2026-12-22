@@ -25,7 +25,7 @@
 2. Left is for getting around, right is for one panel about the document.
 3. The original file is never overwritten without being asked. Results are new files.
 4. Say what happened, whether the file is safe, and what to do now.
-5. Bengali and English are equal. Every part is designed with both.
+5. 1.0 is in English ([0007](../decisions/0007-english-first-1-0.md)). Every part is designed so that Bengali fits later.
 
 ## Colour
 
@@ -129,7 +129,7 @@ Screens use the names, never raw values. The PDF page stays white in every theme
 
 ## Type
 
-Latin text uses the system fonts (Segoe UI Variable, SF Pro). Noto Sans Bengali is bundled (SIL Open Font License).
+Latin text uses the system fonts (Segoe UI Variable, SF Pro). Noto Sans Bengali (SIL Open Font License) is bundled when the Bengali interface is added, after 1.0.
 
 | Role | Size / weight | Line, Latin | Line, Bengali | Used for |
 |---|---|---|---|---|

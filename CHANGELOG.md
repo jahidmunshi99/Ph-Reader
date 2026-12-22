@@ -17,9 +17,15 @@ The project follows Semantic Versioning.
 -   Approved design: design system, navigation, components,
     accessibility and 24 screen specifications (`docs/design/`), ADRs
     0004--0005.
+-   Phase 1A results: platform requirements and technical choices (ADR
+    0006).
 
 ### Changed
 
+-   English first: 1.0 has an English interface only, Bengali follows
+    after 1.0 (ADR 0007).
+-   HarfRust replaces rustybuzz; PDF.js legacy build; minimum Windows 11
+    25H2 and macOS 15; Intel Mac as a Preview (ADR 0006).
 -   Documentation updated for Phase 0 decisions: Windows 11 x64 target,
     ad-hoc signed macOS distribution, pdf-lib replaced by qpdf, PDFium
     helper process, rustybuzz, Tesseract helper, external LibreOffice,

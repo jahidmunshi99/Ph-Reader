@@ -99,8 +99,8 @@ arbitrary performance promises.
 
 ## 7. Platform Matrix
 
-Test on Windows 11 x64 and the supported macOS versions and
-architectures (set in Phase 1A), clean installs, upgrades, and
+Test on Windows 11 25H2 or later (x64) and macOS 15 or later on Apple
+Silicon, with automatic checks on Intel (ADR 0006), clean installs, upgrades, and
 uninstall/reinstall scenarios. Verify the macOS ad-hoc signature,
 first-launch Gatekeeper flow, and in-app update behaviour; verify
 Windows signing status. Test PDF.js rendering in both WebView2 and

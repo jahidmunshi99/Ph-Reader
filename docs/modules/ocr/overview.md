@@ -8,7 +8,7 @@ Recognize text in scanned PDF pages and make documents searchable.
 
 Tesseract OCR command-line tool, run as a helper process (decision
 D6), subject to platform packaging and language-data review. English
-and Bengali first; other languages later as optional, checksum-verified
+and Bengali data included, English preselected; other languages later as optional, checksum-verified
 downloads.
 
 ## Capabilities

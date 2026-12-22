@@ -35,7 +35,8 @@ Items marked **(post-1.0)** are outside the proposed 1.0 scope (see
 
 ## Editing
 
--   [ ] Add text (including shaped Bengali text)
+-   [ ] Add text
+-   [ ] Add shaped Bengali text **(post-1.0)**
 -   [ ] Edit existing text objects where supported **(post-1.0)**
 -   [ ] Insert, replace, resize, crop, and remove images
 -   [ ] Select and manipulate supported objects
@@ -125,7 +126,8 @@ Items marked **(post-1.0)** are outside the proposed 1.0 scope (see
 -   [ ] macOS ad-hoc signed DMG/ZIP with documented manual install
 -   [ ] Keyboard shortcuts
 -   [ ] Light, dark, and system theme
--   [ ] English and Bengali localization
+-   [ ] English interface with all text in language files
+-   [ ] Bengali interface **(post-1.0)**
 -   [ ] GitHub Releases
 -   [ ] Signed update artifacts
 -   [ ] First-launch consent for automatic update checks

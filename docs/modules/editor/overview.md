@@ -6,8 +6,8 @@ Provide safe, clearly described PDF editing operations.
 
 ## Editing Categories
 
-1.  Add new text or image objects (Bengali text shaped with
-    rustybuzz).
+1.  Add new text or image objects (Bengali text
+    after 1.0, shaped with HarfRust).
 2.  Modify existing PDF objects where the engine supports it (moving,
     resizing, deleting added objects in 1.0; editing existing text
     objects is post-1.0, decision D8).

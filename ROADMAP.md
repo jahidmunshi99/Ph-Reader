@@ -70,9 +70,13 @@ the others.
 
 ## Phase 1 --- Technical Validation and Foundation
 
-Phase 0.5 was approved on 2026-12-22. Starts when the owner says so.
+Phase 0.5 was approved on 2026-12-22. Phase 1A is complete. Phase 1B
+starts when the owner approves its plan.
 
-### Phase 1A --- Technical validation
+### Phase 1A --- Technical validation (complete)
+
+**Done 2026-12-22:** results and platform requirements are in ADR 0006,
+the language decision in ADR 0007. The test code was not merged.
 
 -   Validate Tauri 2 on Windows 11 x64 and macOS.
 -   Research the minimum Windows 11 build, the minimum macOS version,
@@ -117,7 +121,7 @@ corpus.
 -   Working-copy model and mandatory operation log (undo/redo by replay).
 -   Save As and atomic save workflow.
 -   Capability detection.
--   Insert text (with Bengali shaping), images, and shapes.
+-   Insert text (Latin script in 1.0), images, and shapes.
 -   Annotation creation and editing (saved PDF is the source of truth).
 -   Reopen and validate saved output.
 
@@ -143,7 +147,7 @@ both platforms.
 ## Phase 6 --- OCR and Conversion
 
 -   Tesseract helper integration.
--   English and Bengali language packs.
+-   English and Bengali language data, English preselected.
 -   Searchable PDF generation.
 -   Image export and text extraction.
 -   Detection of an installed LibreOffice for office conversion.
@@ -201,7 +205,7 @@ attachment list, properties, print), annotations, page management,
 merge/split, add text/images/shapes, form filling, password open and
 encrypt/decrypt, OCR (English and Bengali) with searchable output,
 image/text export, scoped redaction, signature verification and visual
-signature annotations, light/dark themes, English and Bengali UI,
+signature annotations, light/dark themes, English UI,
 installers and signed updates.
 
 ## Post-1.0
@@ -209,6 +213,9 @@ installers and signed updates.
 Not in 1.0 unless separately approved: existing-text editing, digital
 signature creation, XFA, and Office round-tripping.
 
+-   Bengali interface and Bengali digits (ADR 0007).
+-   Inserting Bengali text, shaped with HarfRust (ADR 0007).
+-   Correct search and copy of Bengali text in browser-made PDFs.
 -   Editing existing text objects (decision D8).
 -   Digital signature creation (decision D8).
 -   Form field designer.

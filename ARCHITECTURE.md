@@ -19,8 +19,8 @@ development, and testability.
     validation.
 3.  **PDF domain layer:** document model, page model, edit operations,
     annotations, capability detection.
-4.  **Engine adapters:** PDF.js, PDFium, qpdf, rustybuzz, Tesseract,
-    and an optional external LibreOffice (roles in section 3).
+4.  **Engine adapters:** PDF.js, PDFium, qpdf, Tesseract, HarfRust
+    (after 1.0), and an optional external LibreOffice (roles in section 3).
 5.  **Native services:** Rust filesystem access, helper-process
     management, printing integration, update integration.
 6.  **Persistence layer:** SQLite metadata, preferences, history, and
@@ -37,7 +37,8 @@ development, and testability.
                for native tasks; forms; annotations
   qpdf         Merge/split structure, encryption,         Separate helper process
                repair, structural validation
-  rustybuzz    Shaping inserted complex-script text       Main Rust process (pure Rust)
+  HarfRust     Shaping inserted complex-script text,      Main Rust process (pure Rust)
+               after 1.0
   Tesseract    OCR                                        Separate helper process (CLI)
   LibreOffice  Office conversion, only if user-installed  External process (never bundled)
   SQLite       Metadata, preferences, drafts, indexes     Main Rust process
@@ -173,14 +174,18 @@ src-tauri/src/
 
 ## 11. Platform Targets
 
--   Windows 11 x64 first. Windows 10 is not promised. Windows ARM64 is
+-   Windows 11 25H2 x64 is the minimum. Windows 10 is not promised. Windows ARM64 is
     evaluated separately.
--   macOS: Apple Silicon first; Intel not permanently excluded. Minimum
-    macOS version and Intel support are researched in Phase 1A and
-    approved by the owner.
+-   macOS 15 is the minimum. Apple Silicon first; Intel is a separate
+    build labelled Preview (ADR 0006).
+-   Only the PDF helper has the entitlement to load its own library on
+    macOS. The build signs it in a separate step.
 -   macOS distribution is ad-hoc signed and not notarized (ADR 0001).
 -   WebView2 (Chromium) and WKWebView (WebKit) behave differently;
-    PDF.js 6.x requires Safari/WebKit 18 or later on macOS.
+    use the PDF.js legacy build, because the modern build draws nothing
+    on macOS 15.
+-   Menu bar: the system menu on macOS, the app's own menu bar on
+    Windows.
 
 ## 12. Performance
 

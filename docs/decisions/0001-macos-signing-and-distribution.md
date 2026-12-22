@@ -57,7 +57,17 @@ No document, build configuration or workflow may assume the future column until 
 | Homebrew Cask | Casks that fail Gatekeeper are disabled from September 2026. |
 | Drop macOS | Owner requires macOS to stay supported. |
 
-## Verification required (Phase 1A, no code before design approval)
+## Verification results (Phase 1A, 2026-12-22)
+
+Details are in [0006](0006-phase-1a-results-and-platforms.md).
+
+- An ad-hoc signed app with the hardened runtime cannot load PDFium unless the PDF helper has the library-validation entitlement.
+- In-app update worked on an Apple M2 Mac with macOS 26.4.1 after the app was moved to Applications. Before that it failed, because macOS ran the app from a read-only copy.
+- The Documents permission survived that one update. This is not proof for every update.
+- Apple Silicon and Intel get separate builds. Intel is a Preview.
+- Still open: the exact first-launch warnings, on macOS 15 and on the latest macOS.
+
+## Verification that was required (Phase 1A)
 
 - First-launch flow on the minimum supported macOS and on the latest macOS.
 - In-app update of an ad-hoc signed build, including quarantine and re-approval behaviour.
