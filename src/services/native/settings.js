@@ -1,0 +1,42 @@
+/**
+ * @file Reads and saves the settings, which the native side keeps in SQLite.
+ */
+import * as v from 'valibot';
+import { callNative } from './call.js';
+
+/** In step with `Settings` in `src-tauri/src/database/settings.rs`. */
+const settingsSchema = v.object({
+  theme: v.picklist(['system', 'light', 'dark']),
+  reduceMotion: v.boolean(),
+});
+
+const startSchema = v.object({
+  settings: settingsSchema,
+  notice: v.nullable(v.picklist(['DATABASE_REPLACED', 'DATABASE_NEWER', 'DATABASE_UNAVAILABLE'])),
+  dataFolder: v.string(),
+  logFile: v.string(),
+});
+
+/** @typedef {v.InferOutput<typeof settingsSchema>} Settings */
+/** @typedef {v.InferOutput<typeof startSchema>} SettingsStart */
+
+/**
+ * Reads the settings. A damaged database is replaced; the notice says so.
+ *
+ * @returns {Promise<SettingsStart>} The settings, what happened to the database, and where it is.
+ * @throws {import('./call.js').NativeError} When the settings cannot be read.
+ */
+export function loadSettings() {
+  return callNative('load_settings', {}, startSchema);
+}
+
+/**
+ * Saves all settings.
+ *
+ * @param {Settings} settings The settings.
+ * @returns {Promise<null>} Resolves when they are on the disk.
+ * @throws {import('./call.js').NativeError} `STORAGE` when they cannot be written.
+ */
+export function saveSettings(settings) {
+  return callNative('save_settings', { settings }, v.null());
+}

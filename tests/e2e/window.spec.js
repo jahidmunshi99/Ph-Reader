@@ -123,6 +123,49 @@ test.describe('on Windows', () => {
     await expect(page.getByRole('heading', { name: 'Welcome to Ph Reader' })).toBeVisible();
   });
 
+  test('Settings changes the theme at once, saves it and can be searched', async ({ page }) => {
+    await page.keyboard.press('Control+,');
+    await page.getByText('Dark', { exact: true }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await page.keyboard.press('Control+f');
+    const field = page.getByRole('searchbox', { name: 'Search all settings' });
+    await expect(field).toBeFocused();
+    await page.keyboard.type('motion');
+    await expect(page.getByText('1 setting matches “motion”')).toBeVisible();
+    await expect(page.getByRole('radio')).toHaveCount(0);
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Space');
+    await expect(page.getByRole('switch', { name: 'Reduce motion' })).toBeChecked();
+    await expect(page.locator('html')).toHaveAttribute('data-reduce-motion');
+    await expect
+      .poll(async () =>
+        (await nativeCalls(page))
+          .filter((call) => call.command === 'save_settings')
+          .map((call) => call.args.settings),
+      )
+      .toEqual([
+        { theme: 'dark', reduceMotion: false },
+        { theme: 'dark', reduceMotion: true },
+      ]);
+  });
+
+  test('Ctrl+/ shows the shortcuts, from the search as well', async ({ page }) => {
+    await page.keyboard.press('Control+/');
+    const heading = page.getByRole('heading', { name: 'Keyboard shortcuts' });
+    await expect(heading).toBeFocused();
+    await expect(heading).toBeInViewport();
+    const sections = page.getByRole('navigation', { name: 'Sections of Settings' });
+    await expect(sections.getByRole('button', { name: 'Keyboard shortcuts' })).toHaveAttribute(
+      'aria-current',
+      'true',
+    );
+    await page.keyboard.press('Control+f');
+    await page.keyboard.type('zzz');
+    await expect(page.getByText('0 settings match “zzz”')).toBeVisible();
+    await page.keyboard.press('Control+/');
+    await expect(heading).toBeFocused();
+  });
+
   test('F6 goes through the parts of the window and back', async ({ page }) => {
     const at = () =>
       page.evaluate(() =>
@@ -178,6 +221,9 @@ test.describe('on Windows', () => {
         expect(result.violations).toEqual([]);
       };
       await check();
+      await page.keyboard.press('Control+,');
+      await expect(page.getByRole('heading', { name: 'Appearance' })).toBeVisible();
+      await check();
       await page.keyboard.press('Control+3');
       await page.getByRole('button', { name: 'Jobs' }).click();
       await check();
@@ -210,6 +256,34 @@ test.describe('on macOS', () => {
       ...['Window', 'Help'],
     ]);
   });
+});
+
+test('starts with the saved settings and says that the old ones were damaged', async ({ page }) => {
+  await pretendNative(page, windows, {
+    settings: { theme: 'dark', reduceMotion: false },
+    notice: 'DATABASE_REPLACED',
+  });
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  const message = page.getByText('Your settings were damaged and are back to the defaults');
+  await expect(message).toBeVisible();
+  const result = await new AxeBuilder({ page }).analyze();
+  expect(result.violations).toEqual([]);
+  await page.getByRole('main').locator('..').getByRole('button', { name: 'Close' }).click();
+  await expect(message).toBeHidden();
+});
+
+test('a problem in the interface goes to the log', async ({ page }) => {
+  await pretendNative(page, windows);
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Welcome to Ph Reader' })).toBeVisible();
+  await page.evaluate(() => void setTimeout(() => Promise.reject(new Error('boom'))));
+  await expect
+    .poll(
+      async () =>
+        (await nativeCalls(page)).find((call) => call.command === 'log_problem')?.args.message,
+    )
+    .toContain('window: Error: boom');
 });
 
 test('says so when the native side is missing', async ({ page }) => {

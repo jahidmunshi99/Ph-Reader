@@ -6,17 +6,25 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './app/App.jsx';
 import { detectPlatform, PlatformProvider } from './app/platform.js';
+import { CrashBoundary } from './features/problems/CrashScreen.jsx';
 import { startLocalization } from './locales/index.js';
+import { logProblem } from './services/native/log.js';
+import { startSettings } from './stores/settings-store.js';
 import './styles/index.css';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('index.html has no #root element');
 
-const [platform] = await Promise.all([detectPlatform(), startLocalization()]);
+window.addEventListener('error', (event) => void logProblem('window', event.error));
+window.addEventListener('unhandledrejection', (event) => void logProblem('window', event.reason));
+
+const [platform] = await Promise.all([detectPlatform(), startLocalization(), startSettings()]);
 createRoot(root).render(
   <StrictMode>
-    <PlatformProvider value={platform}>
-      <App />
-    </PlatformProvider>
+    <CrashBoundary>
+      <PlatformProvider value={platform}>
+        <App />
+      </PlatformProvider>
+    </CrashBoundary>
   </StrictMode>,
 );

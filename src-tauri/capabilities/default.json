@@ -5,6 +5,9 @@
   "windows": ["main"],
   "permissions": [
     "allow-app-info",
+    "allow-load-settings",
+    "allow-log-problem",
+    "allow-save-settings",
     "core:window:allow-close",
     "core:window:allow-is-fullscreen",
     "core:window:allow-minimize",

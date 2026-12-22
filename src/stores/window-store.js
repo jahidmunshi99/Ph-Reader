@@ -10,6 +10,8 @@ import { create } from 'zustand';
  * @typedef {object} WindowState
  * @property {'workspace' | 'settings'} tab The active tab. Documents add their own tabs later.
  * @property {boolean} isSettingsOpen Whether the Settings tab exists.
+ * @property {import('../features/settings/sections.js').SectionId | 'search' | null} settingsTarget
+ *   Where Settings should go next; the page sets it back to null.
  * @property {WorkspaceId} workspace The workspace the rail shows outside Settings.
  * @property {'jobs' | null} panel The one right panel.
  * @property {'palette' | 'about' | null} dialog The one open dialog.
@@ -19,6 +21,7 @@ import { create } from 'zustand';
 export const INITIAL_WINDOW = {
   tab: 'workspace',
   isSettingsOpen: false,
+  settingsTarget: null,
   workspace: 'home',
   panel: null,
   dialog: null,
@@ -37,9 +40,13 @@ export function openWorkspace(workspace) {
   set({ tab: 'workspace', workspace });
 }
 
-/** Opens the Settings tab, or goes to it. */
-export function openSettings() {
-  set({ tab: 'settings', isSettingsOpen: true });
+/**
+ * Opens the Settings tab, or goes to it.
+ *
+ * @param {WindowState['settingsTarget']} [target] A section, or the search field.
+ */
+export function openSettings(target = null) {
+  set({ tab: 'settings', isSettingsOpen: true, settingsTarget: target });
 }
 
 /** Closes the Settings tab and goes back to the workspace. */

@@ -17,7 +17,8 @@
   "error": {
     "NATIVE_UNAVAILABLE": "The app window could not reach the rest of Ph Reader. Close the app and open it again.",
     "INVALID_RESPONSE": "Ph Reader got an answer it does not understand. Install the app again if this keeps happening.",
-    "INTERNAL": "Something went wrong inside Ph Reader. Your files were not changed."
+    "INTERNAL": "Something went wrong inside Ph Reader. Your files were not changed.",
+    "STORAGE": "The settings could not be read or written."
   },
   "window": {
     "minimize": "Minimize",
@@ -65,7 +66,50 @@
   },
   "settings": {
     "title": "Settings",
-    "notYet": "There is nothing to set yet. The app follows the theme of your computer."
+    "sections": "Sections of Settings",
+    "search": "Search all settings",
+    "savesItself": "Changes save by themselves",
+    "found_one": "1 setting matches “{{query}}”",
+    "found_other": "{{count}} settings match “{{query}}”",
+    "notBuilt": "Not built yet",
+    "unknown": "Unknown",
+    "section": {
+      "general": "General",
+      "appearance": "Appearance",
+      "reading": "Reading",
+      "editing": "Editing",
+      "ocr": "OCR languages",
+      "privacy": "Privacy and network",
+      "storage": "Storage and history",
+      "updates": "Updates",
+      "shortcuts": "Keyboard shortcuts",
+      "advanced": "Advanced"
+    },
+    "theme": {
+      "name": "Theme",
+      "text": "A contrast theme of the system is always used",
+      "system": "Same as {{os}}",
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "reduceMotion": {
+      "name": "Reduce motion",
+      "text": "Turns off sliding and fading"
+    },
+    "staysHere": "Everything stays on this computer",
+    "staysHereText": "This test build does not use the network.",
+    "network": {
+      "name": "Features that use the network",
+      "text": "Each one will be listed here with its own switch",
+      "value": "None"
+    },
+    "log": {
+      "name": "Error log",
+      "text": "Keeps times, versions and error messages, no document text",
+      "value": "Never sent"
+    },
+    "dataFolder": "Folder of the settings",
+    "logFile": "Error log file"
   },
   "palette": {
     "title": "Search commands",
@@ -90,5 +134,32 @@
     "licenceValue": "MIT, free and open source",
     "unknown": "Unknown",
     "testBuild": "Test build only"
+  },
+  "settingsProblem": {
+    "DATABASE_REPLACED": {
+      "title": "Your settings were damaged and are back to the defaults",
+      "text": "Your PDF files are not affected. The damaged file was kept next to the new one."
+    },
+    "DATABASE_NEWER": {
+      "title": "Your settings were made by a newer version of Ph Reader",
+      "text": "They were not changed. This version uses the defaults, and what you change now lasts until you close the app."
+    },
+    "DATABASE_UNAVAILABLE": {
+      "title": "Your settings cannot be opened",
+      "text": "Your PDF files are not affected. What you change now lasts until you close the app. Check that the disk is not full or read-only."
+    },
+    "NOT_LOADED": {
+      "title": "Your settings cannot be read",
+      "text": "Your PDF files are not affected. The app uses the defaults. Close it and open it again."
+    },
+    "NOT_SAVED": {
+      "title": "Your change was not saved",
+      "text": "It lasts until you close the app. Check that the disk is not full, then change it again."
+    }
+  },
+  "crash": {
+    "title": "Ph Reader stopped working",
+    "text": "The problem was written to the error log on this computer.",
+    "reload": "Start again"
   }
 }

@@ -100,6 +100,22 @@ jobs:
             screencapture -x out/screen.png
           fi
           kill "$pid"
+      - name: Start it again with a damaged database
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then
+            app="src-tauri/target/release/ph-reader.exe"
+            data="$(cygpath "$APPDATA")/io.github.jahidmunshi99.phreader"
+          else
+            app="src-tauri/target/release/bundle/macos/Ph Reader.app/Contents/MacOS/ph-reader"
+            data="$HOME/Library/Application Support/io.github.jahidmunshi99.phreader"
+          fi
+          test -f "$data/ph-reader.db"
+          printf 'this is not a database%.0s' {1..500} > "$data/ph-reader.db"
+          "$app" & pid=$!
+          sleep 10
+          kill -0 "$pid"
+          kill "$pid"
+          ls "$data"/ph-reader.db.damaged-*
       - name: Pack the test build
         run: |
           name="Ph-Reader-TEST-BUILD-ONLY-${{ matrix.file }}"

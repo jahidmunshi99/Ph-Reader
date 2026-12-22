@@ -55,7 +55,7 @@ export const MENUS = [
           run: closeSettings,
           unavailable: () => (useWindowStore.getState().tab === 'settings' ? null : 'homeStays'),
         },
-        { id: 'settings', shortcut: 'Mod+,', run: openSettings },
+        { id: 'settings', shortcut: 'Mod+,', run: () => openSettings() },
       ],
       [{ id: 'exit', run: () => controlWindow('close') }],
     ],
@@ -71,7 +71,16 @@ export const MENUS = [
         { id: 'editText', workspace: 'edit' },
         { id: 'editImages', workspace: 'edit' },
       ],
-      [{ id: 'find', shortcut: 'Mod+F', workspace: 'read' }],
+      [
+        {
+          // In a document this searches the text; that is not built yet.
+          id: 'find',
+          shortcut: 'Mod+F',
+          workspace: 'read',
+          run: () => openSettings('search'),
+          unavailable: () => (useWindowStore.getState().tab === 'settings' ? null : 'notBuilt'),
+        },
+      ],
     ],
   },
   {
@@ -180,7 +189,7 @@ export const MENUS = [
     groups: [
       [
         { id: 'help', shortcut: 'F1' },
-        { id: 'shortcuts', shortcut: 'Mod+/' },
+        { id: 'shortcuts', shortcut: 'Mod+/', run: () => openSettings('shortcuts') },
       ],
       [{ id: 'checkUpdates' }, { id: 'reportProblem' }],
       [{ id: 'licences' }, { id: 'about', run: () => showDialog('about') }],

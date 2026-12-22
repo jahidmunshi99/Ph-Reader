@@ -6,7 +6,7 @@ import { invoke, isTauri } from '@tauri-apps/api/core';
 import * as v from 'valibot';
 
 /** Codes the native side can return, in step with `src-tauri/src/errors/mod.rs`. */
-const NATIVE_CODES = /** @type {const} */ (['INTERNAL']);
+const NATIVE_CODES = /** @type {const} */ (['INTERNAL', 'STORAGE']);
 
 const nativeErrorSchema = v.object({ code: v.picklist(NATIVE_CODES), message: v.string() });
 

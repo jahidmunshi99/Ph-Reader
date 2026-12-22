@@ -2,7 +2,11 @@
 //! it only through the commands in [`commands`].
 
 pub mod commands;
+pub mod database;
 pub mod errors;
+pub mod logging;
+
+use tauri::Manager;
 
 /// Opens the main window and runs until the user quits.
 ///
@@ -10,7 +14,18 @@ pub mod errors;
 ///
 /// Returns the Tauri error when the window or the web view cannot be created.
 pub fn run() -> tauri::Result<()> {
-    with_commands(tauri::Builder::default()).run(context())
+    with_commands(tauri::Builder::default())
+        .setup(|app| {
+            // Without a log the app still works, so a problem here must not stop the start.
+            if let Err(error) =
+                logging::start(&app.path().app_log_dir()?, app.path().home_dir().ok())
+            {
+                eprintln!("The log cannot be written: {error}");
+            }
+            log::info!("Started version {}", env!("CARGO_PKG_VERSION"));
+            Ok(())
+        })
+        .run(context())
 }
 
 /// The settings from `tauri.conf.json` and the permissions. The macro may be used only once, because
@@ -21,7 +36,14 @@ fn context<R: tauri::Runtime>() -> tauri::Context<R> {
 
 /// Adds every command. The tests use the same list as the app.
 fn with_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Builder<R> {
-    builder.invoke_handler(tauri::generate_handler![commands::app_info::app_info])
+    builder
+        .manage(commands::settings::Store::default())
+        .invoke_handler(tauri::generate_handler![
+            commands::app_info::app_info,
+            commands::log_problem::log_problem,
+            commands::settings::load_settings,
+            commands::settings::save_settings,
+        ])
 }
 
 #[cfg(test)]
@@ -64,6 +86,12 @@ mod tests {
         let info = call("app_info").unwrap();
         assert_eq!(info["version"], env!("CARGO_PKG_VERSION"));
         assert_eq!(info["os"], std::env::consts::OS);
+    }
+
+    #[test]
+    fn the_window_can_write_to_the_log() {
+        call("log_problem").unwrap_err(); // Allowed, but the message is missing.
+        assert!(format!("{:?}", call("log_problem")).contains("missing required key message"));
     }
 
     #[test]
