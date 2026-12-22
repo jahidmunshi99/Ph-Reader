@@ -1,4 +1,5 @@
 // THROWAWAY Phase 1A spike, not application code.
+import { showScreenReaderPage } from "./screen-reader.jsx";
 import { invoke } from "@tauri-apps/api/core";
 // The legacy build: the modern one needs Map.getOrInsertComputed, which the web view of
 // macOS 15 does not have, and then draws nothing.
@@ -268,6 +269,7 @@ async function runChecks() {
   const qpdf = (job, from, out = "none.pdf", password = "") => invoke("qpdf", { job, from, out, password });
   const pageCount = async (path) => (await helper({ op: "info", path })).pages;
 
+  await check("screen-reader-page", checkScreenReaderPage);
   await check("qpdf-accepts-pdfium-file", () => qpdf("check", "output:bengali.pdf"));
   await check("qpdf-merges-and-splits", async () => {
     await qpdf("merge", "mixed.pdf", "merged.pdf");
@@ -361,6 +363,39 @@ async function runChecks() {
 
 const encode = (value) => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(value, null, 2))));
 
+const press = (key) => {
+  for (const type of ["keydown", "keyup"]) {
+    document.activeElement.dispatchEvent(new KeyboardEvent(type, { key, bubbles: true, cancelable: true }));
+  }
+  return new Promise((done) => setTimeout(done, 100));
+};
+
+/** What a program can check of the screen reader page. What is really spoken needs a person. */
+async function checkScreenReaderPage() {
+  const place = document.createElement("div");
+  document.body.append(place);
+  const remove = showScreenReaderPage(place);
+  try {
+    const rows = () => [...place.querySelectorAll('[aria-label="নেভিগেটর"] [role="row"]')];
+    const describe = (row) => `${row.getAttribute("aria-label")} level ${row.getAttribute("aria-level")} ${row.getAttribute("aria-posinset")}/${row.getAttribute("aria-setsize")} ${row.getAttribute("aria-expanded") ?? "leaf"}`;
+    const closed = rows().map(describe);
+    rows()[0].focus();
+    await press("ArrowRight");
+    const opened = rows().map(describe);
+    expect(opened.length === closed.length + 1, `${closed} then ${opened}`);
+    await press("ArrowDown");
+    expect(document.activeElement.getAttribute("aria-label") === "পৃষ্ঠা ১", document.activeElement.outerHTML.slice(0, 300));
+    await press("Enter");
+    expect(place.querySelector('[role="status"]').textContent === "পৃষ্ঠা ১ দেখানো হচ্ছে", "Enter did not go to the page");
+    const english = [...place.querySelectorAll("[aria-label]")].map((e) => e.getAttribute("aria-label")).filter((l) => /[a-z]{2}/i.test(l));
+    expect(english.length === 0, `English labels: ${english}`);
+    return opened;
+  } finally {
+    remove();
+    place.remove();
+  }
+}
+
 async function report(name) {
   const environment = { ...(await invoke("environment")), userAgent: navigator.userAgent, pdfjs: pdfjs.version };
   const passed = results.every((result) => result.passed || result.known);
@@ -417,5 +452,9 @@ document.getElementById("version").textContent = environment.version;
 addButton("পরীক্ষা চালান", runChecks);
 addButton("Documents ফোল্ডার দেখুন", async () => `${await invoke("count_documents")} items`);
 addButton("এই কপির পরিচয় দেখান", () => invoke("identity"));
+addButton("স্ক্রিন রিডার পরীক্ষা খুলুন", () => {
+  document.body.replaceChildren();
+  showScreenReaderPage(document.body.appendChild(document.createElement("div")));
+});
 if (environment.hasUpdate) addButton("0.0.2-এ আপডেট করুন", () => invoke("install_update", { damaged: false }));
 if (environment.selfTest) await (environment.updateTest ? runUpdateChecks(environment) : runChecks());

@@ -11,3 +11,21 @@ body { font: 16px/1.5 system-ui, sans-serif; margin: 24px; }
   --scale-x: 1; --rotate: 0deg; transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
 }
 .textLayer .markedContent { display: contents; }
+
+/* Screen reader page: approved blue, a focus ring that contrast themes keep, targets of at least 24 px. */
+.screen-reader section { border-top: 1px solid #767676; padding: 8px 0; }
+.screen-reader .two-lists { display: flex; gap: 32px; }
+.screen-reader :is([role="row"], [role="option"]) { padding: 4px 8px; padding-inline-start: calc(8px + (var(--tree-item-level, 1) - 1) * 24px); }
+.react-aria-Button { min-width: 24px; min-height: 24px; }
+.react-aria-MenuItem, .react-aria-ListBoxItem { padding: 4px 8px; }
+.thumbnail { display: inline-block; width: 32px; height: 44px; border: 1px solid; text-align: center; }
+[data-focus-visible], :focus-visible { outline: 3px solid #1557b0; outline-offset: 2px; }
+[data-selected] { background: #dbe8f8; }
+.react-aria-Popover, .react-aria-Dialog, .react-aria-Toast { background: #fff; border: 1px solid #767676; padding: 8px; }
+.react-aria-ModalOverlay { position: fixed; inset: 0; display: grid; place-items: center; background: rgb(0 0 0 / 0.4); }
+.react-aria-ToastRegion { position: fixed; inset: auto 24px 24px auto; }
+[slot="errorMessage"], .react-aria-FieldError { color: #b3261e; }
+@media (forced-colors: active) {
+  [data-focus-visible], :focus-visible { outline-color: Highlight; }
+  [data-selected] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+}
