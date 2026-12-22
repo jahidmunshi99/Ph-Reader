@@ -8,7 +8,6 @@ on:
       os: { type: string, required: true }
       triple: { type: string, required: true }
       target: { type: string, required: true }
-      bundles: { type: string, required: true }
       # JSON list of { name, os } to try the installer on.
       machines: { type: string, required: true }
 
@@ -48,7 +47,7 @@ jobs:
           node ../native/build.mjs ${{ inputs.target }}
           ls -l ../native/out/bin
       - name: Build both versions
-        run: node build-installers.mjs ${{ inputs.triple }} ${{ inputs.bundles }}
+        run: node build-installers.mjs ${{ inputs.triple }}
       - name: List the libraries each program needs from the system
         run: |
           for file in src-tauri/gen/bundle/*-${{ inputs.triple }}* src-tauri/gen/bundle/lib/*; do

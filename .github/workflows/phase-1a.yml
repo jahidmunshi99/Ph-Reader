@@ -17,7 +17,6 @@ jobs:
       os: windows-2025
       triple: x86_64-pc-windows-msvc
       target: win32-x64
-      bundles: nsis
       # windows-11-arm is the only real Windows 11 that GitHub offers. It runs the x64 build through emulation.
       machines: '[{"name":"windows-server-2025-x64","os":"windows-2025"},{"name":"windows-11-arm-emulated","os":"windows-11-arm"}]'
 
@@ -29,7 +28,6 @@ jobs:
       os: macos-15-intel
       triple: aarch64-apple-darwin
       target: darwin-arm64
-      bundles: app,dmg
       machines: '[{"name":"macos-15-arm64","os":"macos-15"},{"name":"macos-26-arm64","os":"macos-26"}]'
 
   macos-intel:
@@ -39,5 +37,4 @@ jobs:
       os: macos-15-intel
       triple: x86_64-apple-darwin
       target: darwin-x64
-      bundles: app,dmg
       machines: '[{"name":"macos-15-intel","os":"macos-15-intel"},{"name":"macos-26-intel","os":"macos-26-intel"}]'

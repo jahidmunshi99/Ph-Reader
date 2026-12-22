@@ -1,15 +1,16 @@
 // Builds version 0.0.2, then 0.0.1 with the 0.0.2 update package inside it.
 // The signing key is made here, used once and thrown away. It is never the real key.
-// Usage: node build-installers.mjs <rust target> <bundles for 0.0.1>
+// Usage: node build-installers.mjs <rust target>
 import { execFileSync } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
-const [triple, bundles] = process.argv.slice(2);
+const triple = process.argv[2];
 const mac = triple.includes("apple");
+const bundles = mac ? "app" : "nsis";
 const tauri = `${here}node_modules/@tauri-apps/cli/tauri.js`;
 const run = (args, env = {}) => execFileSync(process.execPath, args, { cwd: here, stdio: "inherit", env: { ...process.env, ...env } });
 
@@ -28,7 +29,7 @@ function build(version, wanted, extra, env) {
 const output = `${here}src-tauri/target/${triple}/release/bundle`;
 run([`${here}vendor.mjs`], { SPIKE_VERSION: "0.0.2" });
 rmSync(output, { recursive: true, force: true });
-build("0.0.2", mac ? "app" : "nsis", { createUpdaterArtifacts: true }, signing);
+build("0.0.2", bundles, { createUpdaterArtifacts: true }, signing);
 
 const folder = `${output}/${mac ? "macos" : "nsis"}`;
 const signature = readdirSync(folder).find((name) => name.endsWith(".sig"));
@@ -49,3 +50,14 @@ const config = join(publicHalf, "0.0.1.json");
 writeFileSync(config, JSON.stringify({ version: "0.0.1", plugins: updater, bundle: { resources: { "gen/bundle/update/": "update/" } } }));
 run([tauri, "build", "--target", triple, "--bundles", bundles, "--config", config]);
 rmSync(publicHalf, { recursive: true, force: true });
+
+// Tauri's own disk image step mounts the image, and on busy machines macOS then
+// refuses to eject it ("Resource busy"). Packing the folder directly needs no mount.
+if (mac) {
+  const image = mkdtempSync(join(tmpdir(), "spike-dmg-"));
+  const app = readdirSync(folder).find((name) => name.endsWith(".app"));
+  execFileSync("ditto", [join(folder, app), join(image, app)]);
+  symlinkSync("/Applications", join(image, "Applications"));
+  mkdirSync(`${output}/dmg`, { recursive: true });
+  execFileSync("hdiutil", ["create", "-volname", "Ph Reader Test Build", "-srcfolder", image, "-format", "UDZO", `${output}/dmg/ph-reader-test-build.dmg`], { stdio: "inherit" });
+}
