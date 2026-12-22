@@ -69,8 +69,8 @@ batch-4/<screen>/<1|2|3>-<name>/<screen>-<1|2|3>-<light|dark|hc>-<compact|standa
 ## Open questions for the owner
 
 1. ~~Pick 1, 2 or 3 for each screen~~ (answered 2026-12-22: S17 2, S18 1, S19 1, S20 2).
-2. **OCR language downloads:** the Privacy page shows “OCR language downloads — on request”. May Ph Reader download extra OCR languages when the user presses Download, or should 1.0 contain only the languages that ship with it?
-3. **Changing keyboard shortcuts:** S20-1 shows users reassigning shortcuts, with conflict warnings. Should this be in 1.0, or is a read-only shortcut list enough?
+2. **OCR language downloads:** the Privacy page shows “OCR language downloads — on request”. May Ph Reader download extra OCR languages when the user presses Download, or should 1.0 contain only the languages that ship with it? **Working assumption (2026-12-22, not yet an owner decision):** extra languages are downloaded only when the user asks.
+3. **Changing keyboard shortcuts:** S20-1 shows users reassigning shortcuts, with conflict warnings. Should this be in 1.0, or is a read-only shortcut list enough? **Working assumption (2026-12-22, not yet an owner decision):** 1.0 has a view-only list; changing shortcuts comes after 1.0. The chosen S20-2 frames show no shortcut editing; `S20-1-dark-standard-state-shortcuts` does, and belongs to an alternative that was not chosen.
 
 ## Files index
 
