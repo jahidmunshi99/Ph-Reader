@@ -53,7 +53,7 @@ Apart from a password request or a choice about unsaved work, nothing opens over
 |---|---|
 | Title bar | Save, undo, redo, file name. Native buttons of each system. Same dark colour as the rail |
 | Menu bar | All commands. In the system bar on macOS. Same dark colour as the rail |
-| Tabs | Home first. Active has a line on top, unsaved a dot. Ctrl+Tab moves, Ctrl+W closes |
+| Tabs | Documents and Settings; Home is only on the rail. No tabs, no tab bar. Active has a line on top, unsaved a dot. Ctrl+Tab moves, Ctrl+W closes |
 | Rail | Seven workspaces, then Jobs and Settings. Dark in both themes |
 | Toolbar | Only tools of this workspace. What does not fit goes to a More menu |
 | Right panel | One at a time, 300 to 400 px, can be resized and closed |

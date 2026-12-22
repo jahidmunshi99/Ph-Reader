@@ -147,8 +147,22 @@ test.describe('on Windows', () => {
     await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Welcome to Ph Reader' })).toBeHidden();
     await expect(page).toHaveTitle('Settings — Ph Reader');
+    const tabs = page.getByRole('toolbar', { name: 'Open tabs' });
+    const settings = tabs.getByRole('button', { name: 'Settings', exact: true });
+    await expect(settings).toHaveAttribute('aria-current', 'page');
+
+    await page.keyboard.press('Control+1');
+    await expect(page.getByRole('heading', { name: 'Welcome to Ph Reader' })).toBeVisible();
+    await expect(settings).not.toHaveAttribute('aria-current');
+    await page.keyboard.press('Control+Tab');
+    await expect(settings).toHaveAttribute('aria-current', 'page');
+
     await page.keyboard.press('Control+w');
     await expect(page.getByRole('heading', { name: 'Welcome to Ph Reader' })).toBeVisible();
+    await expect(tabs).toHaveCount(0);
+    await page.keyboard.press('Control+,');
+    await tabs.getByRole('button', { name: 'Close Settings' }).click();
+    await expect(tabs).toHaveCount(0);
   });
 
   test('Settings changes the theme at once, saves it and can be searched', async ({ page }) => {
@@ -201,12 +215,17 @@ test.describe('on Windows', () => {
           region.contains(document.activeElement),
         ),
       );
-    for (const region of [0, 1, 2, 3, 0]) {
+    for (const region of [0, 1, 2, 0]) {
       await page.keyboard.press('F6');
       expect(await at()).toBe(region);
     }
     await page.keyboard.press('Shift+F6');
-    expect(await at()).toBe(3);
+    expect(await at()).toBe(2);
+    await page.keyboard.press('Control+,');
+    await page.keyboard.press('F6');
+    await page.keyboard.press('F6');
+    await page.keyboard.press('F6');
+    await expect(page.getByRole('toolbar', { name: 'Open tabs' }).locator(':focus')).toHaveCount(1);
   });
 
   test('the window buttons reach the native window', async ({ page }) => {

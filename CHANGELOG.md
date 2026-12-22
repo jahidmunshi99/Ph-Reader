@@ -38,6 +38,8 @@ The project follows Semantic Versioning.
 
 -   The title bar and menu bar have the dark colour of the workspace rail,
     and the command palette opens in the middle of the window.
+-   Home is only on the rail. The tab row begins next to the rail and is
+    hidden while no tab is open.
 -   English first: 1.0 has an English interface only, Bengali follows
     after 1.0 (ADR 0007).
 -   HarfRust replaces rustybuzz; PDF.js legacy build; minimum Windows 11

@@ -2,13 +2,13 @@
  * @file The main window (S01): title bar, menu bar, tabs, rail, content and one right panel.
  */
 import { useEffect } from 'react';
-import { I18nProvider, TabPanel } from 'react-aria-components';
+import { I18nProvider } from 'react-aria-components';
 import { useTranslation } from 'react-i18next';
 import { Banner } from '../components/common/Message.jsx';
 import { CommandPalette } from '../components/layout/CommandPalette.jsx';
 import { MenuBar } from '../components/layout/MenuBar.jsx';
 import { Rail } from '../components/layout/Rail.jsx';
-import { TabBar, WindowTabs } from '../components/layout/TabBar.jsx';
+import { TabBar } from '../components/layout/TabBar.jsx';
 import { CommandSearch, TitleBar } from '../components/layout/TitleBar.jsx';
 import { AboutDialog } from '../features/help/AboutDialog.jsx';
 import { Home } from '../features/home/Home.jsx';
@@ -52,26 +52,25 @@ export function App() {
 
   return (
     <I18nProvider locale={i18n.language}>
-      <WindowTabs>
-        <header>
-          <div className="on-rail">
-            <TitleBar title={title} />
-            {os !== 'macos' && (
-              <div data-region className="flex h-7 shrink-0 items-center justify-between pl-1.5">
-                <MenuBar />
-                <CommandSearch />
-              </div>
-            )}
-          </div>
-          <div data-region>
-            <TabBar />
-          </div>
+      <div className="flex h-screen flex-col overflow-hidden">
+        <header className="on-rail">
+          <TitleBar title={title} />
+          {os !== 'macos' && (
+            <div
+              data-region
+              className="flex h-9.5 shrink-0 items-center justify-between pb-2.5 pl-1.5"
+            >
+              <MenuBar />
+              <CommandSearch />
+            </div>
+          )}
         </header>
         <div className="flex min-h-0 flex-1">
           <div data-region className="flex">
             <Rail />
           </div>
           <div className="flex min-w-0 flex-1 flex-col">
+            <TabBar />
             {errorCode && (
               <Banner
                 tone="danger"
@@ -86,13 +85,11 @@ export function App() {
               aria-label={place}
               className="min-h-0 flex-1 overflow-y-auto outline-none"
             >
-              <TabPanel key={tab} id={tab} className="h-full outline-none">
-                {tab === 'settings' && <SettingsScreen />}
-                {tab !== 'settings' && workspace === 'home' && <Home />}
-                {tab !== 'settings' && workspace !== 'home' && (
-                  <EmptyWorkspace workspace={workspace} />
-                )}
-              </TabPanel>
+              {tab === 'settings' && <SettingsScreen />}
+              {tab !== 'settings' && workspace === 'home' && <Home />}
+              {tab !== 'settings' && workspace !== 'home' && (
+                <EmptyWorkspace workspace={workspace} />
+              )}
             </main>
           </div>
           {panel === 'jobs' && <JobsPanel />}
@@ -100,7 +97,7 @@ export function App() {
         <p role="status" className="sr-only">
           {t('window.shown', { name: place })}
         </p>
-      </WindowTabs>
+      </div>
       <CommandPalette />
       <AboutDialog />
     </I18nProvider>

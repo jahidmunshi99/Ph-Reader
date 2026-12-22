@@ -7,7 +7,7 @@ Target: WCAG 2.2 AA for the app's own interface. Colour contrast is calculated i
 ## Rules
 
 - Everything works with the keyboard. Dragging always has a menu or key instead.
-- F6 and Shift+F6 move between: menu bar, tabs, rail, toolbar, banner, page, panel.
+- F6 and Shift+F6 move between: menu bar, rail, tabs, toolbar, banner, page, panel.
 - Esc closes only the top layer. Focus goes into a dialog and returns to where it was.
 - The focus ring is always visible and never hidden behind a banner or bar.
 - Changing workspace, results of a search, job progress and errors are spoken without moving focus.
