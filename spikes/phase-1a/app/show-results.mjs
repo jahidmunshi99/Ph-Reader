@@ -5,7 +5,7 @@ const [file, label] = process.argv.slice(2);
 const { environment, results } = JSON.parse(readFileSync(file, "utf8"));
 const lines = results.map((r) => {
   const state = r.passed ? "PASS" : r.known ? "FAIL (known)" : "FAIL";
-  return `${state} ${r.name} ${r.ms} ms ${JSON.stringify(r.detail).slice(0, 220)}`;
+  return `${state} ${r.name} ${r.ms} ms ${JSON.stringify(r.detail).slice(0, 900)}`;
 });
 const text = [`webview ${environment.webview} ${environment.arch} ${environment.userAgent}`, ...lines];
 console.log(text.join("\n"));

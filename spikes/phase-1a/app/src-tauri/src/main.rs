@@ -7,6 +7,7 @@
 
 mod helper;
 mod tools;
+mod update;
 
 use base64::{engine::general_purpose::STANDARD, Engine};
 use serde_json::{json, Value};
@@ -15,6 +16,7 @@ use tauri::{ipc::Response, path::BaseDirectory, AppHandle, Manager, State};
 
 struct Spike {
     output: Option<PathBuf>,
+    update_test: bool,
     helper: Mutex<helper::Supervisor>,
 }
 
@@ -35,6 +37,8 @@ fn environment(app: AppHandle, spike: State<Spike>) -> Value {
         "selfTest": spike.output.is_some(),
         "os": std::env::consts::OS,
         "arch": std::env::consts::ARCH,
+        "updateTest": spike.update_test,
+        "hasUpdate": update::package_folder(&app).is_some(),
         "webview": tauri::webview_version().unwrap_or_default(),
         "version": app.package_info().version.to_string(),
     })
@@ -122,6 +126,13 @@ fn output_path(spike: &Spike, name: &str) -> Result<PathBuf, String> {
     Ok(folder.join(plain_name(name)?))
 }
 
+/// Looks into the Documents folder, which macOS guards with a permission question.
+#[tauri::command(async)]
+fn count_documents(app: AppHandle) -> Result<usize, String> {
+    let folder = app.path().document_dir().map_err(|e| e.to_string())?;
+    Ok(std::fs::read_dir(folder).map_err(|e| e.to_string())?.count())
+}
+
 #[tauri::command(async)]
 fn save(spike: State<Spike>, name: String, base64: String) -> Result<(), String> {
     let bytes = STANDARD.decode(base64).map_err(|e| e.to_string())?;
@@ -137,19 +148,22 @@ fn finish(app: AppHandle, spike: State<Spike>, passed: bool) {
 
 fn main() {
     let mut arguments = std::env::args().skip(1);
-    let output = match arguments.next().as_deref() {
-        Some("--self-test") => arguments.next().map(PathBuf::from),
+    let mode = arguments.next().unwrap_or_default();
+    let update_test = mode == "--update-test";
+    let output = match mode.as_str() {
+        "--self-test" | "--update-test" => arguments.next().map(PathBuf::from),
         _ => None,
     };
     if let Some(folder) = &output {
         std::fs::create_dir_all(folder).expect("the output folder could not be made");
     }
     tauri::Builder::default()
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .setup(move |app| {
-            app.manage(Spike { output, helper: Mutex::new(helper::Supervisor::new(app.handle())?) });
+            app.manage(Spike { output, update_test, helper: Mutex::new(helper::Supervisor::new(app.handle())?) });
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![environment, fixture, written_file, helper, qpdf, ocr, save, finish])
+        .invoke_handler(tauri::generate_handler![environment, fixture, written_file, helper, qpdf, ocr, count_documents, update::install_update, update::identity, save, finish])
         .run(tauri::generate_context!())
         .expect("the window could not be opened");
 }

@@ -115,9 +115,6 @@ async function selectPageOne(document_) {
 }
 
 async function runChecks() {
-  const environment = await invoke("environment");
-  environment.userAgent = navigator.userAgent;
-  environment.pdfjs = pdfjs.version;
   const expected = new TextDecoder().decode(await invoke("fixture", { name: "bengali.txt" })).trim();
   const lines = expected.split("\n").map(clean);
 
@@ -359,14 +356,66 @@ async function runChecks() {
     return answers;
   });
 
+  await report("results.json");
+}
+
+const encode = (value) => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(value, null, 2))));
+
+async function report(name) {
+  const environment = { ...(await invoke("environment")), userAgent: navigator.userAgent, pdfjs: pdfjs.version };
   const passed = results.every((result) => result.passed || result.known);
-  const report = new TextEncoder().encode(JSON.stringify({ passed, environment, results }, null, 2));
-  await invoke("save", { name: "results.json", base64: btoa(String.fromCharCode(...report)) });
+  await invoke("save", { name, base64: encode({ passed, environment, results }) });
   await invoke("finish", { passed });
 }
 
-document.getElementById("run").addEventListener("click", (event) => {
-  event.target.disabled = true;
-  runChecks();
-});
-if ((await invoke("environment")).selfTest) document.getElementById("run").click();
+/** Runs in 0.0.1, which updates itself, and then again in the 0.0.2 that replaces it. */
+async function runUpdateChecks({ version }) {
+  if (version === "0.0.1") {
+    await check("damaged-update-is-refused", async () => {
+      const answer = await invoke("install_update", { damaged: true }).then(() => "installed", String);
+      expect(answer.startsWith("refused"), answer);
+      return answer;
+    });
+    const before = { results, helper: await helper({ op: "ping" }), identity: await invoke("identity") };
+    await invoke("save", { name: "before-update.json", base64: encode(before) });
+    await invoke("install_update", { damaged: false }).catch(async (error) => {
+      await check("update-installs", () => Promise.reject(error));
+      await report("update.json");
+    });
+    return;
+  }
+  const before = JSON.parse(new TextDecoder().decode(await invoke("written_file", { name: "before-update.json" })));
+  results.push(...before.results);
+  await check("new-version-is-running", async () => {
+    expect(version === "0.0.2", version);
+    return { before: before.identity, after: await invoke("identity") };
+  });
+  await check("helper-was-replaced-too", async () => {
+    const { build } = await helper({ op: "ping" });
+    expect(before.helper.build === "0.0.1" && build === "0.0.2", `${before.helper.build} then ${build}`);
+    return { before: before.helper.build, after: build };
+  });
+  await check("updater-requests", async () =>
+    JSON.parse(new TextDecoder().decode(await invoke("written_file", { name: "updater-requests.json" }))));
+  await report("update.json");
+}
+
+/** One button per step, for a person trying the test build by hand. */
+function addButton(label, work) {
+  const button = document.createElement("button");
+  button.textContent = label;
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    await check(label, work);
+    button.disabled = false;
+  });
+  document.getElementById("buttons").append(button);
+}
+
+const environment = await invoke("environment");
+document.getElementById("version").textContent = environment.version;
+addButton("পরীক্ষা চালান", runChecks);
+addButton("Documents ফোল্ডার দেখুন", async () => `${await invoke("count_documents")} items`);
+addButton("এই কপির পরিচয় দেখান", () => invoke("identity"));
+if (environment.hasUpdate) addButton("0.0.2-এ আপডেট করুন", () => invoke("install_update", { damaged: false }));
+if (environment.selfTest) await (environment.updateTest ? runUpdateChecks(environment) : runChecks());

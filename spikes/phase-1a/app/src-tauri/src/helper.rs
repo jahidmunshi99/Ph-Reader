@@ -47,6 +47,11 @@ impl Supervisor {
         })
     }
 
+    /// Ends the helper now, so that its file can be replaced.
+    pub fn stop(&mut self) {
+        self.running = None;
+    }
+
     fn start(&self) -> Result<Running, String> {
         let mut command = Command::new(&self.program);
         command.arg(&self.library).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null());

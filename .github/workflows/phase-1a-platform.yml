@@ -47,14 +47,14 @@ jobs:
           mkdir -p "$VCPKG_DEFAULT_BINARY_CACHE"
           node ../native/build.mjs ${{ inputs.target }}
           ls -l ../native/out/bin
-      - run: npm run vendor
+      - name: Build both versions
+        run: node build-installers.mjs ${{ inputs.triple }} ${{ inputs.bundles }}
       - name: List the libraries each program needs from the system
         run: |
           for file in src-tauri/gen/bundle/*-${{ inputs.triple }}* src-tauri/gen/bundle/lib/*; do
             echo "NEEDS $file"
             if [ "$RUNNER_OS" = macOS ]; then otool -L "$file" | tail -n +2; else objdump -p "$file" | grep "DLL Name"; fi
           done
-      - run: npx tauri build --target ${{ inputs.triple }} --bundles ${{ inputs.bundles }}
       - name: Check the signatures inside the macOS app
         if: runner.os == 'macOS'
         run: |
@@ -102,6 +102,10 @@ jobs:
           $app | Wait-Process -Timeout 300
           "exit code $($app.ExitCode)"
           if (Get-Process pdf-helper -ErrorAction SilentlyContinue) { throw 'a helper process was left running' }
+          Start-Process (Join-Path $folder 'ph-spike-app.exe') -ArgumentList '--update-test', "`"$out`""
+          foreach ($i in 1..120) { if (Test-Path "$out/update.json") { break }; Start-Sleep 1 }
+          Start-Sleep 2
+          if (Get-Process ph-spike-app, pdf-helper -ErrorAction SilentlyContinue) { throw 'a process was left running after the update' }
           Start-Process (Join-Path $folder 'uninstall.exe') -ArgumentList '/S' -Wait
       - name: Install and run on macOS
         if: runner.os == 'macOS'
@@ -112,8 +116,18 @@ jobs:
           perl -e 'alarm 300; exec @ARGV' "/Applications/Ph Reader Test Build.app/Contents/MacOS/ph-spike-app" --self-test "$PWD/results" || echo "exit code $?"
           sleep 1
           if pgrep -x pdf-helper; then echo "a helper process was left running"; exit 1; fi
+      - name: Update from 0.0.1 to 0.0.2 on macOS
+        if: runner.os == 'macOS'
+        run: |
+          "/Applications/Ph Reader Test Build.app/Contents/MacOS/ph-spike-app" --update-test "$PWD/results" &
+          for i in $(seq 120); do [ -f results/update.json ] && break; sleep 1; done
+          sleep 2
+          ls -l results
+          if pgrep -x pdf-helper; then echo "a helper process was left running"; exit 1; fi
       - name: Show the results
-        run: node show-results.mjs results/results.json "${{ matrix.machine.name }}"
+        run: |
+          node show-results.mjs results/results.json "${{ matrix.machine.name }}"
+          node show-results.mjs results/update.json "${{ matrix.machine.name }} update"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -126,4 +140,4 @@ jobs:
           done
       - name: Fail if a check failed
         run: |
-          node -e 'process.exit(JSON.parse(require("fs").readFileSync("results/results.json")).passed ? 0 : 1)'
+          node -e 'for (const name of ["results", "update"]) if (!JSON.parse(require("fs").readFileSync(`results/${name}.json`)).passed) process.exit(1)'

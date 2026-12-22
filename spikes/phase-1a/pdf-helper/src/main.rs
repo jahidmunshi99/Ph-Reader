@@ -47,7 +47,7 @@ fn text<'a>(request: &'a Value, key: &str) -> Result<&'a str, String> {
 
 fn handle(engine: &pdfium::Engine, request: &Value) -> Result<Value, String> {
     match request["op"].as_str().unwrap_or("") {
-        "ping" => Ok(json!({ "pid": std::process::id(), "arch": std::env::consts::ARCH })),
+        "ping" => Ok(json!({ "pid": std::process::id(), "arch": std::env::consts::ARCH, "build": option_env!("SPIKE_VERSION").unwrap_or("0.0.1") })),
         "info" => engine.info(text(request, "path")?),
         "text" => engine.page_text(text(request, "path")?, request["page"].as_i64().unwrap_or(0) as i32),
         "statedText" => engine.stated_text(text(request, "path")?, request["page"].as_i64().unwrap_or(0) as i32),

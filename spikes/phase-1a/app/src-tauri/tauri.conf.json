@@ -10,6 +10,9 @@
       "csp": "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' data: blob:; connect-src 'self' ipc: http://ipc.localhost"
     }
   },
+  "plugins": {
+    "updater": { "pubkey": "", "endpoints": [], "dangerousInsecureTransportProtocol": true, "windows": { "installMode": "quiet" } }
+  },
   "bundle": {
     "active": true,
     "targets": ["app", "dmg", "nsis", "deb"],
