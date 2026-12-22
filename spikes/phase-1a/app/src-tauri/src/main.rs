@@ -88,7 +88,7 @@ fn qpdf(app: AppHandle, spike: State<Spike>, job: String, from: String, out: Str
     } else {
         (vec!["@-".into()], lines.join("\n"))
     };
-    tools::run("qpdf", &arguments, input.into_bytes(), Duration::from_secs(30)).map(|_| ())
+    tools::run("qpdf", &arguments, &std::env::temp_dir(), input.into_bytes(), Duration::from_secs(30)).map(|_| ())
 }
 
 /// Reads the text of a picture that the PDFium helper drew.
@@ -97,11 +97,11 @@ fn ocr(app: AppHandle, spike: State<Spike>, picture: String, languages: String) 
     if !matches!(languages.as_str(), "ben" | "eng" | "ben+eng") {
         return Err("unknown language".into());
     }
-    let data = app.path().resolve("tessdata", BaseDirectory::Resource).map_err(|e| e.to_string())?;
+    let folder = app.path().resource_dir().map_err(|e| e.to_string())?;
     let picture = std::fs::read(output_path(&spike, &picture)?).map_err(|e| e.to_string())?;
     // "-" reads the picture from the pipe, so no copy of the page is left on disk.
-    let arguments = ["-".into(), "-".into(), "--tessdata-dir".into(), data.into(), "-l".into(), languages.into()];
-    let text = tools::run("tesseract", &arguments, picture, Duration::from_secs(60))?;
+    let arguments = ["-".into(), "-".into(), "--tessdata-dir".into(), "tessdata".into(), "-l".into(), languages.into()];
+    let text = tools::run("tesseract", &arguments, &folder, picture, Duration::from_secs(60))?;
     String::from_utf8(text).map_err(|e| e.to_string())
 }
 

@@ -3,18 +3,21 @@
 use std::{
     ffi::OsString,
     io::{Read, Write},
+    path::Path,
     process::{Command, Stdio},
     time::{Duration, Instant},
 };
 
 /// Starts a program that sits next to this one, feeds it `input`, and returns
-/// what it printed. A program that runs too long is stopped.
-pub fn run(name: &str, arguments: &[OsString], input: Vec<u8>, timeout: Duration) -> Result<Vec<u8>, String> {
+/// what it printed. It runs in `folder`, so that it can be given short plain
+/// paths: Tesseract cannot open some full Windows paths.
+/// A program that runs too long is stopped.
+pub fn run(name: &str, arguments: &[OsString], folder: &Path, input: Vec<u8>, timeout: Duration) -> Result<Vec<u8>, String> {
     let program = std::env::current_exe()
         .map_err(|e| e.to_string())?
         .with_file_name(format!("{name}{}", std::env::consts::EXE_SUFFIX));
     let mut command = Command::new(program);
-    command.args(arguments).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped());
+    command.args(arguments).current_dir(folder).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped());
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;

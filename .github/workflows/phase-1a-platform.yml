@@ -94,17 +94,20 @@ jobs:
           $os = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
           "$($os.ProductName) build $($os.CurrentBuild)"
           $installer = Get-ChildItem installer -Recurse -Filter *.exe | Select-Object -First 1
-          Start-Process $installer.FullName -ArgumentList '/S' -Wait
-          $folder = Join-Path $env:LOCALAPPDATA 'Ph Reader Test Build'
+          # A Bengali folder name with a space: the hardest path a user is likely to have.
+          $folder = 'C:\পরীক্ষা ফোল্ডার'
+          Start-Process $installer.FullName -ArgumentList '/S', "/D=$folder" -Wait
           Get-ChildItem $folder -Recurse -File | Select-Object -ExpandProperty FullName
-          $out = Join-Path $PWD 'results'
+          $out = 'C:\ফলাফল ১'
           $app = Start-Process (Join-Path $folder 'ph-spike-app.exe') -ArgumentList '--self-test', "`"$out`"" -PassThru
           $app | Wait-Process -Timeout 300
           "exit code $($app.ExitCode)"
+          Start-Sleep 2
           if (Get-Process pdf-helper -ErrorAction SilentlyContinue) { throw 'a helper process was left running' }
           Start-Process (Join-Path $folder 'ph-spike-app.exe') -ArgumentList '--update-test', "`"$out`""
           foreach ($i in 1..120) { if (Test-Path "$out/update.json") { break }; Start-Sleep 1 }
           Start-Sleep 2
+          Copy-Item $out (Join-Path $PWD 'results') -Recurse
           if (Get-Process ph-spike-app, pdf-helper -ErrorAction SilentlyContinue) { throw 'a process was left running after the update' }
           Start-Process (Join-Path $folder 'uninstall.exe') -ArgumentList '/S' -Wait
       - name: Install and run on macOS
