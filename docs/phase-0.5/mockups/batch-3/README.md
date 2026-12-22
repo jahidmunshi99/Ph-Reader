@@ -75,7 +75,7 @@ batch-3/<screen>/<1|2|3>-<name>/<screen>-<1|2|3>-<light|dark|hc>-<compact|standa
 1. ~~Pick per screen~~ (answered 2026-12-22: S12 1, S13 1, S14 1, S15 1, S16 3).
 2. ~~Visual signature in 1.0~~ (answered 2026-12-22: **keep in 1.0**, always labelled "Visual signature — not a digital signature"; digital signature creation stays post-1.0).
 3. ~~OCR quality presets~~ (answered 2026-12-22: **Fast / Balanced / Best is enough**).
-4. ~~Form data import/export~~ (answered 2026-12-22: **keep FDF/XFDF import and export in 1.0**, as shown in S13-1).
+4. ~~Form data import/export~~ (answered 2026-12-22: **FDF/XFDF import and export moves to after 1.0**; the Import data… / Export data… buttons were removed from S13-1). Fill, print and save filled copy stay in 1.0.
 
 ## Files index
 
