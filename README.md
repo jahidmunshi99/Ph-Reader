@@ -1,109 +1,163 @@
+<div align="center">
+
+<img src="src-tauri/icons/icon.svg" width="96" height="96" alt="Ph Reader icon">
+
 # Ph Reader
 
-**Ph Reader** is a free, open-source, privacy-focused desktop PDF reader
-and editor for Windows 11 and macOS.
+**A free, open-source PDF reader and editor for Windows 11 and macOS.**
 
-## Vision
+Read, comment on, edit, organize and protect your PDF files.<br>
+Your documents stay on your own computer.
 
-Provide a professional desktop workspace for reading, creating, editing,
-annotating, organizing, converting, securing, and managing PDF
-documents.
+[![Status: in development](https://img.shields.io/badge/status-in_development-1557B0)](#project-status)
+[![License: MIT](https://img.shields.io/badge/license-MIT-1557B0)](LICENSE)
 
-## Project Status
+<br>
 
-Ph Reader is a planned project. Features must not be described as
-implemented until code, tests, and documentation verify them.
+<a href="#download"><img src="docs/images/download-windows.svg" alt="Coming soon for Windows 11" height="56"></a>
+&nbsp;
+<a href="#download"><img src="docs/images/download-macos.svg" alt="Coming soon for macOS, Apple silicon" height="56"></a>
+&nbsp;
+<a href="#download"><img src="docs/images/download-macos-intel.svg" alt="Coming soon for macOS, Intel" height="56"></a>
 
-Phase 0 (feasibility) and Phase 0.5 (UI/UX design) are complete. The
-owner approved the complete design on 2026-12-22; it is in
-`docs/design/`. No application code exists yet. Phase 1 starts when the
-owner says so.
+<sub>Free · No account · No subscription · No telemetry</sub>
 
-## Core Principles
+<sub>Created by <a href="https://github.com/jahidmunshi99"><b>Jahid Munshi</b></a></sub>
 
--   Free to use; no mandatory subscription or account.
--   Offline-first and local document processing by default. No
-    telemetry; automatic update checks only if the user agrees on first
-    launch.
--   Protect original documents during editing.
--   Windows 11 25H2 or later (x64) and macOS 15 or later (Apple Silicon
-    first; Intel as a Preview build). Windows 10 is not promised.
--   macOS builds are ad-hoc signed and are **not notarized or verified
-    by Apple** (see `docs/decisions/0001-macos-signing-and-distribution.md`).
--   Public source repository and MIT license for Ph Reader's own code.
--   Third-party dependencies retain their respective licenses.
--   Every source module and public API must be documented.
--   Never claim universal PDF compatibility without testing.
--   English interface in 1.0, Bengali interface after 1.0; WCAG 2.2 AA
-    accessibility target.
--   Realistic 1.0 scope: existing-text editing, digital signature
-    creation, XFA, and Office round-tripping are post-1.0 (see
-    `ROADMAP.md`).
+<br>
 
-## Planned Technology
+<img src="docs/images/home.png" alt="The Ph Reader home screen in the current development build" width="860">
 
--   Desktop: Tauri 2
--   UI: React and JavaScript (ES2022+) only, with JSDoc types checked
-    by `checkJs` and runtime schema validation at IPC boundaries. No
-    TypeScript.
--   Native backend: Rust
--   PDF viewing (display, text layer, search, links): Mozilla PDF.js
-    (legacy build)
--   Native PDF content engine: PDFium (non-XFA build) via
-    `pdfium-render`, running in a separate helper process
--   PDF structure, encryption, repair, validation: qpdf
--   Complex-script (Bengali) text shaping: HarfRust (after 1.0)
--   OCR: Tesseract command-line tool as a helper process (English and
-    Bengali data included, English preselected)
--   Office conversion: an externally installed LibreOffice, if present
-    (not bundled in 1.0)
--   Local metadata: SQLite
--   Styling: Tailwind CSS
--   Accessible UI primitives: React Aria Components
--   Tests: Vitest, Playwright, Rust tests
--   CI/CD: GitHub Actions
+<sub>The home screen of the current development build</sub>
 
-All dependencies require a technical and license review before adoption.
+</div>
 
-## Repository Guide
+> [!IMPORTANT]
+> Ph Reader is still being built and **cannot open PDF files yet**. There is no release to download today.
+> The buttons above will become direct downloads when the first version is published.
 
--   `AGENTS.md`: mandatory AI development instructions.
--   `ARCHITECTURE.md`: system boundaries and architecture.
--   `FEATURES.md`: feature inventory and implementation status.
--   `ROADMAP.md`: phased development plan.
--   `DATABASE.md`: local database design.
--   `PDF_ENGINE.md`: PDF engine strategy and limitations.
--   `SECURITY.md`: security and privacy requirements.
--   `TESTING.md`: test strategy and release gates.
--   `API_REFERENCE.md`: native command and service documentation.
--   `BUILD_AND_RELEASE.md`: local builds, signing, and releases.
--   `CONTRIBUTING.md`: contribution workflow.
--   `TROUBLESHOOTING.md`: common development and user issues.
--   `THIRD_PARTY_LICENSES.md`: dependency license inventory.
--   `CHANGELOG.md`: release history.
--   `docs/modules/`: detailed feature specifications.
--   `docs/decisions/`: architecture decision records (ADRs).
--   `docs/phase-0/`: Phase 0 feasibility report.
--   `docs/phase-0.5/`: UI/UX design plan and screen inventory.
--   `LICENSE`, `NOTICE`: MIT licence and notices (copyright holder name
-    pending confirmation).
+## Download
 
-## Development
+| Your computer | Needs | Download |
+|---|---|---|
+| **Windows** (64-bit, x64) | Windows 11 25H2 or later | Coming soon |
+| **Mac with Apple silicon** (M1 or newer) | macOS 15 or later | Coming soon |
+| **Mac with an Intel processor** (Preview) | macOS 15 or later | Coming soon |
 
-Phase 1B (foundation) is under way. The app starts but cannot open
-documents yet. How to build and test it is in `BUILD_AND_RELEASE.md`.
+**Want to know when it is ready?** At the top of this page choose **Watch › Custom › Releases**, and GitHub will tell you.
+Every version will appear on the [Releases page](https://github.com/jahidmunshi99/Ph-Reader/releases).
 
-Read `AGENTS.md` and the relevant documentation before changing
-anything. The UI/UX target is WCAG 2.2 AA. The 1.0 interface is in
-English.
-Build incrementally. A feature is complete only when implemented,
-tested, documented, and verified on supported platforms.
+## What Ph Reader will do
+
+These features are planned for version 1.0. None of them is ready to use yet; [FEATURES.md](FEATURES.md) shows the exact state of each one.
+
+| Feature | What you will get |
+|---|---|
+| 📖 **Read** | Tabs, thumbnails, outline, search, zoom and page views, printing. |
+| 💬 **Comment** | Highlight, underline, notes, drawing, shapes and stamps, saved in the PDF itself. |
+| ✏️ **Edit** | Add text, images and shapes to a page. |
+| 🗂️ **Organize pages** | Reorder, rotate, crop, insert and delete pages. Merge and split files. |
+| 📝 **Fill forms** | Fill in, save and print supported PDF forms. |
+| 🔒 **Protect** | Passwords, redaction that really removes the content, and signature checking. |
+| 🔎 **Recognize text (OCR)** | Turn scanned pages into searchable PDFs, offline, in English and Bengali. |
+| 🔄 **Convert** | Export pages as images, extract text, and make PDFs from images. |
+
+Changing text that is already in a PDF and creating digital signatures are planned for after 1.0.
+
+<details>
+<summary><b>See the approved design</b></summary>
+<br>
+
+These pictures are designs, not screenshots of a finished app.
+
+| Reading | Comments |
+|---|---|
+| <img src="docs/phase-0.5/final-design/S04-reader/S04-light-standard.png" alt="Design of the reading view with a page and a heading list" width="420"> | <img src="docs/phase-0.5/final-design/S07-comments/S07-light-standard.png" alt="Design of the review view with comments beside the page" width="420"> |
+| **Organizing pages** | **Text recognition, dark theme** |
+| <img src="docs/phase-0.5/final-design/S09-pages/S09-light-standard.png" alt="Design of the page organizing view" width="420"> | <img src="docs/phase-0.5/final-design/S12-ocr/S12-dark-standard.png" alt="Design of the text recognition view in the dark theme" width="420"> |
+
+All 24 screens are described in [docs/design](docs/design/README.md).
+
+</details>
+
+## Our promises
+
+- **Private.** Documents are processed on your computer. The app will check for updates only if you agree.
+- **Careful with your files.** The original PDF is not overwritten by default.
+- **Usable by everyone.** Keyboard use, screen readers and high contrast are part of the design (target: WCAG 2.2 AA).
+- **Open.** The code is public under the MIT License.
+
+## Project status
+
+| Step | State |
+|---|---|
+| Research and planning | ✅ Done |
+| Design of all 24 screens | ✅ Done |
+| App foundation: window, menus, themes, settings | 🔨 In progress |
+| Opening and reading PDFs | Next |
+| Comments, editing, pages, printing, OCR, forms, protection | Planned |
+| First public release | Planned, no date yet |
+
+The full plan is in the [roadmap](ROADMAP.md), and finished work is in the [changelog](CHANGELOG.md).
+
+## Help and feedback
+
+Found a problem or have an idea? [Open an issue](https://github.com/jahidmunshi99/Ph-Reader/issues/new). Please do not attach private documents.
+
+## For developers
+
+Ph Reader is built with Tauri 2, Rust, React (JavaScript only) and Tailwind CSS.
+You need Node.js 24, pnpm, Rust, and Microsoft C++ Build Tools on Windows or Xcode Command Line Tools on macOS.
+
+```bash
+git clone https://github.com/jahidmunshi99/Ph-Reader.git
+cd Ph-Reader
+pnpm install
+pnpm tauri dev    # run the app
+pnpm check        # format, lint, types, unit tests and licences
+```
+
+[BUILD_AND_RELEASE.md](BUILD_AND_RELEASE.md) has the full setup. Outside code contributions are not accepted yet;
+see [CONTRIBUTING.md](CONTRIBUTING.md). Read [AGENTS.md](AGENTS.md) before changing anything.
+
+<details>
+<summary><b>Project documents</b></summary>
+<br>
+
+| Document | What it covers |
+|---|---|
+| [Architecture](ARCHITECTURE.md) | System parts and boundaries |
+| [Features](FEATURES.md) | Every feature and its state |
+| [Roadmap](ROADMAP.md) | Phases and the 1.0 scope |
+| [PDF engine](PDF_ENGINE.md) | PDF.js, PDFium and qpdf, and their limits |
+| [Database](DATABASE.md) | Local SQLite data |
+| [API reference](API_REFERENCE.md) | Native commands |
+| [Security](SECURITY.md) | Security and privacy requirements |
+| [Testing](TESTING.md) | Test strategy and release gates |
+| [Build and release](BUILD_AND_RELEASE.md) | Local builds, signing, releases |
+| [Troubleshooting](TROUBLESHOOTING.md) | Common problems |
+| [Contributing](CONTRIBUTING.md) | Contribution rules |
+| [Agent rules](AGENTS.md) | Rules for AI development |
+| [Third-party licences](THIRD_PARTY_LICENSES.md) | Dependencies and their licences |
+| [Design](docs/design/README.md) | Design system and all screens |
+| [Decisions](docs/decisions/) | Architecture decision records |
+| [Module specifications](docs/modules/) | Detailed feature specifications |
+| [Phase 0](docs/phase-0/) and [Phase 0.5](docs/phase-0.5/) | Feasibility report and design work |
+
+</details>
+
+## Credits
+
+Ph Reader is created and maintained by **[Jahid Munshi](https://github.com/jahidmunshi99)**, full-stack developer and UI/UX designer.
+It builds on open-source work such as Tauri, React and PDF.js; see [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+
+## ☕ Buy me a cup of tea
+
+Ph Reader is free, and I build it because I enjoy it.
+If you would like to treat me to a cup of tea, [send me a message](https://linkedin.com/in/ebookformattingexpert). Thank you! ধন্যবাদ!
 
 ## License
 
-The Ph Reader project code is released under the MIT License (see
-`LICENSE`). The project is individually owned. The copyright holder's
-legal name is a placeholder (`[LEGAL NAME TO BE CONFIRMED]`) and must be
-replaced before any public distribution. This does not relicense
-third-party dependencies, which keep their own licences (see
-`THIRD_PARTY_LICENSES.md` and `NOTICE`).
+Ph Reader's own code is released under the [MIT License](LICENSE). Third-party components keep their own licences.
+
+<div align="center"><sub>Ph Reader · Made by <a href="https://github.com/jahidmunshi99">Jahid Munshi</a></sub></div>

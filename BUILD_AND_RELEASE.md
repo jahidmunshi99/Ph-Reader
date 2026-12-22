@@ -173,4 +173,6 @@ backward-compatible functionality - PATCH: backward-compatible fixes
 -   [ ] Upgrade and recovery tested
 -   [ ] Changelog prepared
 -   [ ] Documentation updated
+-   [ ] `README.md` download buttons and table changed from "Coming soon"
+    to direct links to the release assets
 -   [ ] Release assets checked
