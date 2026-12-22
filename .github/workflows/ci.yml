@@ -106,11 +106,6 @@ jobs:
           if [ "$RUNNER_OS" = Windows ]; then
             app="src-tauri/target/release/ph-reader.exe"
             data="$(cygpath "$APPDATA")/io.github.jahidmunshi99.phreader"
-            # The app was killed above, so its web view is still closing and holds its folder.
-            for _ in {1..30}; do
-              tasklist | grep -qi msedgewebview2 || break
-              sleep 1
-            done
           else
             app="src-tauri/target/release/bundle/macos/Ph Reader.app/Contents/MacOS/ph-reader"
             data="$HOME/Library/Application Support/io.github.jahidmunshi99.phreader"
@@ -118,10 +113,18 @@ jobs:
           test -f "$data/ph-reader.db"
           printf 'this is not a database%.0s' {1..500} > "$data/ph-reader.db"
           "$app" & pid=$!
-          sleep 10
+          sleep 15
           kill -0 "$pid"
           kill "$pid"
           ls "$data"/ph-reader.db.damaged-*
+      - name: Show the app's log
+        if: always()
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then
+            cat "$(cygpath "$LOCALAPPDATA")/io.github.jahidmunshi99.phreader/logs/ph-reader.log"
+          else
+            cat "$HOME/Library/Logs/io.github.jahidmunshi99.phreader/ph-reader.log"
+          fi
       - name: Pack the test build
         run: |
           name="Ph-Reader-TEST-BUILD-ONLY-${{ matrix.file }}"
