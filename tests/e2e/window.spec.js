@@ -30,6 +30,13 @@ test.describe('on Windows', () => {
     }
   });
 
+  test('the logo goes to Home', async ({ page }) => {
+    await page.keyboard.press('Control+2');
+    await expect(page.getByText('Open a file to use Read')).toBeVisible();
+    await page.getByRole('button', { name: 'Go to Home' }).click();
+    await expect(page.getByRole('heading', { name: 'Welcome to Ph Reader' })).toBeVisible();
+  });
+
   test('the menu bar works with the keyboard alone', async ({ page }) => {
     const jobs = page.getByRole('button', { name: 'Jobs' });
     await jobs.focus();

@@ -12,7 +12,7 @@ performance, accessibility, and security.
 | Unit | `src/**/*.test.js(x)`, `scripts/` | Commands, shortcuts, macOS menu, palette, native answers, settings, crash screen, licences |
 | Browser, with axe | `tests/e2e/` | Main window, Settings and design parts, in Chromium and WebKit |
 | Rust | in `src-tauri/src/` | Settings, damaged and newer databases, two copies at once, log, permissions |
-| Real app | `.github/workflows/ci.yml` | Starts on Windows and macOS and draws three documents; also with a damaged database; menu keys on Windows |
+| Real app | `.github/workflows/ci.yml` | Starts on Windows and macOS and draws three documents; also with a damaged database; menu keys and the print window on Windows |
 | Compatibility | `tests/e2e/corpus.spec.js` | The kinds of PDF in `docs/modules/reader/overview.md` |
 
 Saving, page operations, OCR, redaction and signatures are still a plan.
@@ -168,9 +168,13 @@ owner has not repeated number 3 yet.
 | 5 | Open a scanned PDF and a PDF with a password | The scan is shown; the password is asked |
 | 6 | Click a web link in a PDF | The app asks, then the browser opens |
 | 7 | Close the app and open it again | The files are on Home and open with a click |
-| 8 | Settings: switch off previews, then clear the history | Home shows no pictures, then no files |
+| 8 | Press the print button, print two pages, once to paper or to a PDF file | The pages look like on the screen |
+| 9 | Settings: switch off previews, then clear the history | Home shows no pictures, then no files |
 
-Results: not tested yet.
+The owner tested the build of CI run 51265547842 on Windows 11 on
+2026-12-23: all well, with three wishes (print button, more room between
+the buttons, larger logo that goes to Home), which are built now. Number 8
+and the Mac are not tested yet.
 
 ## 8. Definition of Test Completion
 

@@ -99,6 +99,8 @@ check that others, such as `set_size`, are refused.
     title, and move the window by its title bar. **JavaScript:**
     `controlWindow()` and `setWindowTitle()` in
     `src/services/native/window.js`.
+-   `core:webview`: open the print window; only macOS needs it, where
+    Tauri answers `window.print()` with it.
 -   `core:menu`: create a menu and make it the app menu, used only on
     macOS. **JavaScript:** `setSystemMenu()` in
     `src/services/native/menu.js`.

@@ -76,6 +76,25 @@ export function getLayerConfig(pdf) {
 }
 
 /**
+ * Gives which layers are printed: what the document says for paper, and what the person has shown or
+ * hidden here.
+ *
+ * @param {Pdf} pdf The document.
+ * @returns {Promise<LayerConfig>} The layers for printing.
+ */
+export async function getPrintLayers(pdf) {
+  const [chosen, first, printed] = await Promise.all([
+    getLayerConfig(pdf),
+    pdf.getOptionalContentConfig(),
+    pdf.getOptionalContentConfig({ intent: 'print' }),
+  ]);
+  for (const [id, { visible }] of chosen) {
+    if (visible !== first.getGroup(id)?.visible) printed.setVisibility(id, visible);
+  }
+  return printed;
+}
+
+/**
  * Lists the layers in the order the document wants.
  *
  * @param {LayerConfig} config The layers.

@@ -6,7 +6,7 @@ Provide reliable PDF viewing and navigation.
 
 ## Capabilities
 
-All are built except reading progress and print.
+All are built except reading progress.
 
 -   Open local PDF files.
 -   Render pages progressively.
@@ -48,6 +48,20 @@ whole. Only pages near the visible ones are drawn.
 
 Search is our own, on the text that PDF.js gives. It finds text over line
 breaks and marks it on the page.
+
+## Printing
+
+The owner asked for printing on 2026-12-23, before its own phase. Ph
+Reader asks only for the pages. It draws them at 200 dots per inch
+(`src/services/pdf/print.js`) and opens the print window of the system for
+printer, copies and paper. The rest of the approved dialog (S19) follows
+in Phase 5.
+
+-   Windows: each page gets paper of its own size and direction.
+-   macOS: every page is fitted to the chosen paper, upright, a little
+    smaller than A4. Wide pages are turned.
+-   A file whose author has switched printing off is not printed.
+-   Text is printed as a picture.
 
 ## Limits
 

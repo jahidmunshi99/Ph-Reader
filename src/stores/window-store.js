@@ -15,7 +15,7 @@ import { create } from 'zustand';
  *   Where Settings should go next; the page sets it back to null.
  * @property {WorkspaceId} workspace The workspace the rail shows outside Settings.
  * @property {'jobs' | 'document' | 'search' | null} panel The one right panel.
- * @property {'palette' | 'about' | null} dialog The one open dialog.
+ * @property {'palette' | 'about' | 'print' | null} dialog The one open dialog.
  */
 
 /** @type {WindowState} */

@@ -33,6 +33,7 @@
     "PDF_UNREADABLE": "It uses something that Ph Reader cannot read, or it is damaged. The file was not changed."
   },
   "window": {
+    "goHome": "Go to Home",
     "minimize": "Minimize",
     "maximize": "Maximize or restore",
     "close": "Close",
@@ -172,6 +173,27 @@
       "maybeScansOn": "They may be scanned images, which search cannot read (p. {{pages}}).",
       "recognise_one": "Recognise text on 1 page…",
       "recognise_other": "Recognise text on {{count}} pages…"
+    },
+    "print": {
+      "title": "Print",
+      "pages": "Pages",
+      "all_one": "The only page",
+      "all_other": "All {{count}} pages",
+      "current": "Current page ({{page}})",
+      "range": "Some pages",
+      "rangeLabel": "Which pages",
+      "rangeHelp": "For example 1-5, 8",
+      "rangeWrong": "Type pages from 1 to {{count}}, for example 1-5, 8",
+      "noPages": "Choose the pages first",
+      "next": "You choose the printer, copies and paper in the next window.",
+      "print_zero": "Print",
+      "print_one": "Print 1 page",
+      "print_other": "Print {{count}} pages",
+      "drawing": "Preparing page {{drawn}} of {{count}}",
+      "forbidden": "This file does not allow printing",
+      "forbiddenText": "Its author has switched printing off.",
+      "failed": "The pages were not printed",
+      "failedText": "Try fewer pages, or start Ph Reader again."
     },
     "xfa": {
       "title": "This form was made with XFA, which Ph Reader cannot show",

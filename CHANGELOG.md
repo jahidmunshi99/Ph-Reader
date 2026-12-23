@@ -42,6 +42,8 @@ The project follows Semantic Versioning.
 -   Search in one or all open documents (Ctrl+F, F3, Shift+F3).
 -   Recent files on Home with previews. Remembering and previews can be
     switched off, and the history can be cleared.
+-   Printing (Ctrl+P and a button in the toolbar): all pages, the current
+    one or some pages, then the print window of the system.
 -   Compatibility suite with Bengali, scanned, old Japanese, form, XFA,
     damaged, very large and 1,500-page documents.
 
@@ -54,6 +56,8 @@ The project follows Semantic Versioning.
 -   The logo, an open book, as the icon of the app and of the Windows
     installer, in the title bar on Windows, and in About
     (`docs/design/LOGO.md`).
+-   The logo in the title bar on Windows is larger and goes to Home, and
+    the buttons of the reading toolbar have more room.
 -   Home is only on the rail. The tab row begins next to the rail and is
     hidden while no tab is open.
 -   English first: 1.0 has an English interface only, Bengali follows

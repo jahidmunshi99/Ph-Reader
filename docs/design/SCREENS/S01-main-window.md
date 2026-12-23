@@ -22,7 +22,7 @@ Title bar (logo, save, undo, redo, file name) · menu bar with command search ·
 
 ## Changed after approval
 
-- 2026-12-23, by the owner: the logo is in the left corner of the title bar, 20 px. On macOS the close, minimize and zoom buttons of the system are in that corner, so it is not shown there.
+- 2026-12-23, by the owner: the logo is in the left corner of the title bar, 26 px, and goes to Home. On macOS the close, minimize and zoom buttons of the system are in that corner, so it is not shown there.
 - 2026-12-22, by the owner: the title bar and the menu bar have the dark colour of the rail in both themes, with 10 px free below the menus. Home is only on the rail, without a second icon in the tab row; the tabs begin next to the rail and the row is hidden while nothing is open. Chosen from [four pictures](../changes/2026-12-22-home/README.md). The pictures still show the earlier version.
 
 ## Components

@@ -135,7 +135,7 @@ export const MENUS = [
         { id: 'export', workspace: 'process' },
       ],
       [
-        { id: 'print', shortcut: 'Mod+P' },
+        forDocument({ id: 'print', shortcut: 'Mod+P', run: () => showDialog('print') }),
         { id: 'properties', shortcut: 'Mod+D', workspace: 'read' },
       ],
       [

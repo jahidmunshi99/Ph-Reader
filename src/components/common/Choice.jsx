@@ -191,7 +191,7 @@ export function SegmentedChoice({ name, options, value, onChange }) {
         const option = options.find((item) => keys.has(item.value));
         if (option) onChange(option.value);
       }}
-      className="inline-flex rounded-control border border-line-control bg-surface-raised"
+      className="inline-flex gap-0.5 rounded-control border border-line-control bg-surface-raised p-0.5"
     >
       {options.map(({ value: id, label, icon: Icon }) => {
         const button = (
@@ -200,8 +200,8 @@ export function SegmentedChoice({ name, options, value, onChange }) {
             id={id}
             aria-label={Icon ? label : undefined}
             className={classNames(
-              'focus-ring -m-px min-h-7.5 rounded-control border border-transparent text-primary data-focus-visible:z-10 data-hovered:bg-surface-hover data-selected:border-accent-base data-selected:bg-accent-soft data-selected:font-semibold data-selected:text-accent-base',
-              Icon ? 'px-2' : 'px-3',
+              'focus-ring min-h-6.5 rounded-key border border-transparent text-primary data-focus-visible:z-10 data-hovered:bg-surface-hover data-selected:border-accent-base data-selected:bg-accent-soft data-selected:font-semibold data-selected:text-accent-base',
+              Icon ? 'px-2.5' : 'px-3',
             )}
           >
             {Icon ? <Icon size={16} aria-hidden="true" /> : label}
@@ -239,8 +239,8 @@ export function IconToggle({ name, detail, icon: Icon, isOn, onChange, hasWords 
         isSelected={isOn}
         onChange={onChange}
         className={classNames(
-          'focus-ring inline-flex h-7.5 shrink-0 items-center justify-center gap-1.5 rounded-control border whitespace-nowrap data-hovered:bg-surface-hover data-selected:border-accent-base data-selected:bg-accent-soft data-selected:text-accent-base',
-          hasWords ? 'border-line-control px-2' : 'border-transparent px-1.5',
+          'focus-ring inline-flex h-8 shrink-0 items-center justify-center gap-2 rounded-control border whitespace-nowrap data-hovered:bg-surface-hover data-selected:border-accent-base data-selected:bg-accent-soft data-selected:text-accent-base',
+          hasWords ? 'border-line-control px-2.5' : 'border-transparent px-1.75',
         )}
       >
         <Icon size={16} aria-hidden="true" />

@@ -9,11 +9,12 @@ import { hasXfaForm } from '../../services/pdf/extras.js';
 import { flatten, readHeadings, toSections } from '../../services/pdf/outline.js';
 import { useDocumentsStore } from '../../stores/documents-store.js';
 import { useSearchStore } from '../../stores/search-store.js';
-import { useWindowStore } from '../../stores/window-store.js';
+import { showDialog, useWindowStore } from '../../stores/window-store.js';
 import { DocumentPanel } from './DocumentPanel.jsx';
 import { LinkDialog } from './LinkDialog.jsx';
 import { Navigator } from './Navigator.jsx';
 import { PageArea } from './PageArea.jsx';
+import { PrintDialog } from './PrintDialog.jsx';
 import { ProgressLine } from './ProgressLine.jsx';
 import { QuickJump } from './QuickJump.jsx';
 import { withViewer } from './reader-actions.js';
@@ -54,6 +55,7 @@ export default function DocumentArea({ document }) {
     () => withViewer((viewer) => viewer.showMatches(matches ?? [], match ?? null)),
     [matches, match],
   );
+  const isPrinting = useWindowStore((state) => state.dialog === 'print');
   const hasXfa = useLoaded(id, hasXfaForm, false);
   return (
     <div className="flex h-full flex-col">
@@ -74,6 +76,7 @@ export default function DocumentArea({ document }) {
         </div>
         {panel === 'search' && <SearchPanel />}
         {panel === 'document' && <DocumentPanel id={id} />}
+        {isPrinting && <PrintDialog document={document} onClose={() => showDialog(null)} />}
         {link && <LinkDialog url={link} onClose={() => setLink(null)} />}
       </div>
     </div>

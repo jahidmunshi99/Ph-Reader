@@ -11,6 +11,7 @@ import {
   PanelLeft,
   PanelRight,
   PanelTop,
+  Printer,
   RectangleVertical,
   RotateCw,
   TextCursor,
@@ -64,8 +65,9 @@ export function ReadToolbar({ document }) {
   const tool = useDocumentsStore((state) => state.tool);
   return (
     <>
-      <Toolbar aria-label={t('reader.toolbar')} className="flex items-center gap-1.5">
+      <Toolbar aria-label={t('reader.toolbar')} className="flex items-center gap-2 compact:gap-3">
         <CommandToggle id="navigator" icon={PanelLeft} />
+        <CommandButton id="print" icon={Printer} />
         <CommandChoice name={t('reader.tool')} options={TOOLS} value={tool} />
         <CommandButton id="zoomOut" icon={ZoomOut} />
         <ZoomMenu scale={document.view.scale} />
@@ -75,7 +77,7 @@ export function ReadToolbar({ document }) {
         <CommandToggle id="focusColumn" icon={PanelTop} hasWords />
         <CommandButton id="rotateView" icon={RotateCw} />
       </Toolbar>
-      <div className="ml-auto flex shrink-0 items-center gap-2">
+      <div className="ml-auto flex shrink-0 items-center gap-3">
         <PageField document={document} />
         <CommandToggle id="documentPanel" icon={PanelRight} />
       </div>
@@ -95,6 +97,7 @@ function CommandButton({ id, icon }) {
   const { name, keys, reason } = useCommandView()(id);
   return (
     <IconButton
+      size="large"
       name={name}
       icon={icon}
       shortcut={keys}
@@ -172,7 +175,7 @@ function ZoomMenu({ scale }) {
     <MenuTrigger>
       <Button
         aria-label={t('reader.zoom', { percent })}
-        className="focus-ring state-surface-raised flex min-h-7.5 min-w-19 items-center justify-center gap-1 rounded-control border border-line-control px-2"
+        className="focus-ring state-surface-raised flex min-h-8 min-w-20 items-center justify-center gap-1.5 rounded-control border border-line-control px-2"
       >
         {percent}
         <ChevronDown size={14} aria-hidden="true" />
@@ -239,7 +242,7 @@ function PageField({ document }) {
             else if (event.key === 'Escape') setDraft(null);
           }}
           style={{ width: `${Math.max(2, String(pageCount).length) + 2}ch` }}
-          className="min-h-7.5 rounded-control border border-line-control bg-surface-raised text-center font-semibold text-primary outline-2 -outline-offset-1 outline-transparent data-focused:border-accent-base data-focused:outline-accent-base"
+          className="min-h-8 rounded-control border border-line-control bg-surface-raised text-center font-semibold text-primary outline-2 -outline-offset-1 outline-transparent data-focused:border-accent-base data-focused:outline-accent-base"
         />
       </TextField>
       <span aria-hidden="true">{t('reader.pageCount', { count: pageCount })}</span>

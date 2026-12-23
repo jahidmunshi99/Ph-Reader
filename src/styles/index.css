@@ -6,6 +6,7 @@
 @layer theme, base, pdfjs, components, utilities, reader;
 @import 'tailwindcss';
 @import './tokens.css';
+@import './print.css';
 
 /* Where greys are missing, a dashed edge shows that a control is off. */
 @custom-variant strong-contrast {

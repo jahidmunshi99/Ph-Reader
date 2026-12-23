@@ -21,6 +21,7 @@
     "allow-start-documents",
     "core:event:allow-listen",
     "core:event:allow-unlisten",
+    "core:webview:allow-print",
     "core:window:allow-close",
     "core:window:allow-is-fullscreen",
     "core:window:allow-minimize",

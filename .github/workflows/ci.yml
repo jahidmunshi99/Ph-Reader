@@ -118,6 +118,10 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: ./scripts/check-menu-keys.ps1 src-tauri/target/release/ph-reader.exe out/menu-keys.png
+      - name: Open the print window
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./scripts/check-print.ps1 src-tauri/target/release/ph-reader.exe tests/fixtures/form.pdf out/print.png
       - name: Start it again with a damaged database
         run: |
           if [ "$RUNNER_OS" = Windows ]; then

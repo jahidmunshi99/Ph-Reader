@@ -31,7 +31,8 @@ Items marked **(post-1.0)** are outside the proposed 1.0 scope (see
 -   [ ] Find text and navigate results (Testing)
 -   [ ] Links and attachment listing (Testing)
 -   [ ] Metadata and document properties
--   [ ] Print and print preview
+-   [ ] Print and print preview (Testing on Windows, not tried on a Mac;
+    the print window of the system shows the preview)
 
 ## Editing
 

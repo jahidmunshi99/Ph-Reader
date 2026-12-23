@@ -148,6 +148,8 @@ corpus.
 
 ## Phase 5 --- Printing
 
+-   Built early, in Phase 2, at the owner's request: a choice of pages,
+    then the print window of the system.
 -   Native print module for Windows and macOS.
 -   Print preview, scaling, page ranges, annotations on/off.
 

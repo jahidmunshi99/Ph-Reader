@@ -12,6 +12,7 @@ import { useCommandView } from '../../app/commands/use-command.js';
 import { controlWindow } from '../../services/native/window.js';
 import { classNames } from '../../utils/class-names.js';
 import { IconButton } from '../common/Button.jsx';
+import { Tooltip } from '../common/Tooltip.jsx';
 import { Shortcut } from '../common/Shortcut.jsx';
 
 /**
@@ -35,10 +36,20 @@ export function TitleBar({ title }) {
       data-tauri-drag-region
       className={classNames(
         'relative flex shrink-0 items-center',
-        isMac ? 'h-9.5 pl-22' : 'h-8 pl-2.5',
+        isMac ? 'h-9.5 pl-22' : 'h-8 pl-2',
       )}
     >
-      {!isMac && <img src={logo} alt="" className="pointer-events-none mr-2.5 size-5" />}
+      {!isMac && (
+        <Tooltip text={t('window.goHome')}>
+          <Button
+            aria-label={t('window.goHome')}
+            onPress={() => runCommand('workspace.home')}
+            className="focus-ring mr-2 grid size-8 place-content-center rounded-control -outline-offset-2 state-overlay"
+          >
+            <img src={logo} alt="" className="size-6.5" />
+          </Button>
+        </Tooltip>
+      )}
       <div className="flex gap-1">
         {quick.map(({ id, icon, reason }) => (
           <IconButton key={id} name={view(id).name} icon={icon} unavailableReason={reason} />

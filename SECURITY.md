@@ -33,7 +33,8 @@ today:
     number, never a path, and can only read.
 -   PDF.js runs in a worker without scripts and without `eval`. The policy
     allows WebAssembly (`'wasm-unsafe-eval'`) for the picture decoders and
-    `data:` pictures for previews.
+    `data:` and `blob:` pictures for previews and
+    printing.
 -   A link opens only after a question that shows its address, and only
     for `https`, `http` and `mailto`. Links that start a program do
     nothing.

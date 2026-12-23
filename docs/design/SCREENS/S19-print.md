@@ -14,6 +14,10 @@ Preview on the left, printer, pages, copies, sides, paper, size and comments on 
 - Use the Windows print dialog is always available.
 - No printer: a notice, a link to system settings and Check again.
 
+## Notes from building (2026-12-23)
+
+- Built early at the owner's request: only the choice of pages. Printer, copies, sides, paper and preview are in the print window of the system, which opens next. The rest comes in Phase 5.
+
 ## Components
 
 Dialog, list, stepper, radio, segmented choice, notice. Rules: [COMPONENTS.md](../COMPONENTS.md).
