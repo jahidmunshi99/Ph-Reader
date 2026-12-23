@@ -9,16 +9,16 @@
 Read, comment on, edit, organize and protect your PDF files.<br>
 Your documents stay on your own computer.
 
-[![Status: in development](https://img.shields.io/badge/status-in_development-1557B0)](#project-status)
+[![Status: preview](https://img.shields.io/badge/status-preview-1557B0)](#project-status)
 [![License: MIT](https://img.shields.io/badge/license-MIT-1557B0)](LICENSE)
 
 <br>
 
-<a href="#download"><img src="docs/images/download-windows.svg" alt="Coming soon for Windows 11" height="56"></a>
+<a href="https://github.com/jahidmunshi99/Ph-Reader/releases/download/v0.1.0/Ph-Reader-0.1.0-windows-x64.exe"><img src="docs/images/download-windows.svg" alt="Download for Windows 11" height="56"></a>
 &nbsp;
-<a href="#download"><img src="docs/images/download-macos.svg" alt="Coming soon for macOS, Apple silicon" height="56"></a>
+<a href="https://github.com/jahidmunshi99/Ph-Reader/releases/download/v0.1.0/Ph-Reader-0.1.0-mac-apple-silicon.dmg"><img src="docs/images/download-macos.svg" alt="Download for macOS, Apple silicon" height="56"></a>
 &nbsp;
-<a href="#download"><img src="docs/images/download-macos-intel.svg" alt="Coming soon for macOS, Intel" height="56"></a>
+<a href="https://github.com/jahidmunshi99/Ph-Reader/releases/download/v0.1.0/Ph-Reader-0.1.0-mac-intel-preview.dmg"><img src="docs/images/download-macos-intel.svg" alt="Download for macOS, Intel" height="56"></a>
 
 <sub>Free · No account · No subscription · No telemetry</sub>
 
@@ -26,26 +26,27 @@ Your documents stay on your own computer.
 
 <br>
 
-<img src="docs/images/home.png" alt="The Ph Reader home screen in the current development build" width="860">
+<img src="docs/images/reading.png" alt="Ph Reader with an open PDF, its headings on the left and the search on the right" width="860">
 
-<sub>The home screen of the current development build</sub>
+<sub>Reading and searching in Ph Reader 0.1.0</sub>
 
 </div>
 
 > [!IMPORTANT]
-> Ph Reader is still being built. It can already open and read PDF files, but there is no release to download today.
-> The buttons above will become direct downloads when the first version is published.
+> This is a first **Preview**. It opens, reads, searches and prints PDF files; it cannot change them yet.
+> It is not signed, so Windows and macOS show a warning at the first start.
+> The [release notes](https://github.com/jahidmunshi99/Ph-Reader/releases/tag/v0.1.0) show what to click, the checksums and the known limits.
 
 ## Download
 
 | Your computer | Needs | Download |
 |---|---|---|
-| **Windows** (64-bit, x64) | Windows 11 25H2 or later | Coming soon |
-| **Mac with Apple silicon** (M1 or newer) | macOS 15 or later | Coming soon |
-| **Mac with an Intel processor** (Preview) | macOS 15 or later | Coming soon |
+| **Windows** (64-bit, x64) | Windows 11 25H2 or later | [Download 0.1.0](https://github.com/jahidmunshi99/Ph-Reader/releases/download/v0.1.0/Ph-Reader-0.1.0-windows-x64.exe) |
+| **Mac with Apple silicon** (M1 or newer) | macOS 15 or later | [Download 0.1.0](https://github.com/jahidmunshi99/Ph-Reader/releases/download/v0.1.0/Ph-Reader-0.1.0-mac-apple-silicon.dmg) |
+| **Mac with an Intel processor** (Preview) | macOS 15 or later | [Download 0.1.0](https://github.com/jahidmunshi99/Ph-Reader/releases/download/v0.1.0/Ph-Reader-0.1.0-mac-intel-preview.dmg) |
 
-**Want to know when it is ready?** At the top of this page choose **Watch › Custom › Releases**, and GitHub will tell you.
-Every version will appear on the [Releases page](https://github.com/jahidmunshi99/Ph-Reader/releases).
+**Want to hear about new versions?** At the top of this page choose **Watch › Custom › Releases**, and GitHub will tell you.
+Every version appears on the [Releases page](https://github.com/jahidmunshi99/Ph-Reader/releases).
 
 ## What Ph Reader will do
 
@@ -94,9 +95,9 @@ All 24 screens are described in [docs/design](docs/design/README.md).
 | Research and planning | ✅ Done |
 | Design of all 24 screens | ✅ Done |
 | App foundation: window, menus, themes, settings | ✅ Done |
-| Opening and reading PDFs | ✅ Done, not released yet |
+| Opening and reading PDFs | ✅ Done |
 | Comments, editing, pages, printing, OCR, forms, protection | Planned |
-| First public release (Preview) | 🔨 Being prepared |
+| First public release (Preview 0.1.0) | ✅ Done |
 
 The full plan is in the [roadmap](ROADMAP.md), and finished work is in the [changelog](CHANGELOG.md).
 
