@@ -268,3 +268,21 @@ for (const scheme of /** @type {const} */ (['light', 'dark'])) {
     expect(result.violations).toEqual([]);
   });
 }
+
+test('zooming right after a jump stays on the new page', async ({ page }) => {
+  await openFiles(page, report);
+  await expect(page.getByText('Page 1 of the report')).toBeVisible();
+  await pages(page).focus();
+  for (const number of [12, 1, 12]) {
+    await pageField(page).fill(String(number));
+    // Both within one frame, faster than PDF.js notices the jump.
+    await pageField(page).evaluate((field) => {
+      const press = (/** @type {KeyboardEventInit} */ init) =>
+        field.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, ...init }));
+      press({ key: 'Enter', code: 'Enter' });
+      press({ key: '-', code: 'Minus', ctrlKey: true });
+    });
+    await expect(page.getByText(`Page ${number} of the report`)).toBeInViewport();
+    await expect(pageField(page)).toHaveValue(String(number));
+  }
+});

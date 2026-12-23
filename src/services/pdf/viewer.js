@@ -76,7 +76,13 @@ export function createViewer({ container, pdf, view, onChange, onLink }) {
     viewer.scrollMode = layout === 'single' ? ScrollMode.PAGE : ScrollMode.VERTICAL;
     viewer.spreadMode = layout === 'two' ? SpreadMode.ODD : SpreadMode.NONE;
   };
+  // PDF.js learns only a moment later where the pages were scrolled to, and goes back to the place it
+  // knows when the size changes. Without this, a jump just before zooming would be lost.
+  const keepPlace = () => {
+    if (isReady) viewer.update();
+  };
   const applyZoom = (/** @type {Zoom} */ zoom) => {
+    keepPlace();
     if (typeof zoom === 'number') {
       viewer.currentScale = Math.min(LARGEST_SCALE, Math.max(SMALLEST_SCALE, zoom));
     } else {
@@ -182,6 +188,7 @@ export function createViewer({ container, pdf, view, onChange, onLink }) {
         event.preventDefault();
         const pixels =
           event.deltaMode === WheelEvent.DOM_DELTA_PIXEL ? event.deltaY : event.deltaY * 30;
+        keepPlace();
         const factor = Math.exp(-Math.max(-100, Math.min(100, pixels)) / 400);
         viewer.updateScale({
           scaleFactor: factor,
@@ -257,12 +264,19 @@ export function createViewer({ container, pdf, view, onChange, onLink }) {
     showMatches,
     nextPage: () => void viewer.nextPage(),
     previousPage: () => void viewer.previousPage(),
-    zoomIn: () => viewer.increaseScale(),
-    zoomOut: () => viewer.decreaseScale(),
+    zoomIn: () => {
+      keepPlace();
+      viewer.increaseScale();
+    },
+    zoomOut: () => {
+      keepPlace();
+      viewer.decreaseScale();
+    },
     setZoom: applyZoom,
     setLayout,
     // Turns the view of all pages by a quarter to the right. The file does not change.
     rotate: () => {
+      keepPlace();
       viewer.pagesRotation = (viewer.pagesRotation + 90) % 360;
     },
     focus: () => container.focus(),
