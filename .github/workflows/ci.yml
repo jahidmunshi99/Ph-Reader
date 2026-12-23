@@ -1,16 +1,23 @@
 # Checks every change: the interface, the native side, the licences, and a build for each system.
+# release.yml runs the same checks and gets its files from here.
 name: CI
 
 on:
   pull_request:
   push:
     branches: [main]
+  workflow_call:
+    inputs:
+      version:
+        description: Version of a release. Without it the files are named as test builds.
+        type: string
+        default: ''
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ${{ github.workflow }}-ci-${{ github.ref }}
   cancel-in-progress: true
 
 defaults:
@@ -66,6 +73,8 @@ jobs:
       - uses: Swatinem/rust-cache@2201cc584a476d1b508be977bbe4b7d1c7a52e9c # v2.9.3
         with: { workspaces: src-tauri }
       - run: pnpm install --frozen-lockfile
+      - name: See that the licence texts belong to the packages
+        run: node scripts/make-licences.js --check
       - run: pnpm build
       - run: cargo clippy --locked --all-targets -- -D warnings
         working-directory: src-tauri
@@ -154,20 +163,22 @@ jobs:
           else
             cat "$HOME/Library/Logs/io.github.jahidmunshi99.phreader/ph-reader.log"
           fi
-      - name: Pack the test build
+      - name: Pack the build
+        env:
+          VERSION: ${{ inputs.version }}
         run: |
-          name="Ph-Reader-TEST-BUILD-ONLY-${{ matrix.file }}"
+          name="Ph-Reader-${VERSION:-TEST-BUILD-ONLY}-${{ matrix.file }}"
           if [ "$RUNNER_OS" = Windows ]; then
             cp src-tauri/target/release/bundle/nsis/*-setup.exe "out/$name.exe"
           else
             mkdir dmg
             ditto "src-tauri/target/release/bundle/macos/Ph Reader.app" "dmg/Ph Reader.app"
             ln -s /Applications dmg/Applications
-            hdiutil create -volname "Ph Reader TEST BUILD" -srcfolder dmg -format UDZO "out/$name.dmg"
+            hdiutil create -volname "Ph Reader ${VERSION:-TEST BUILD}" -srcfolder dmg -format UDZO "out/$name.dmg"
           fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: test-build-${{ matrix.file }}
+          name: ${{ inputs.version && 'release' || 'test-build' }}-${{ matrix.file }}
           path: out/
           retention-days: 14
           if-no-files-found: error

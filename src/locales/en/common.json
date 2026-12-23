@@ -311,7 +311,45 @@
     "licence": "Licence",
     "licenceValue": "MIT, free and open source",
     "unknown": "Unknown",
-    "testBuild": "Test build only"
+    "preview": "Preview: some tools are not built yet",
+    "copyright": "Copyright",
+    "copyrightValue": "© 2026 Jahid Munshi",
+    "sourceCode": "Source code",
+    "privacy": "Privacy",
+    "sourceCodeText": "The source code of Ph Reader is on GitHub. Your browser opens this page.",
+    "reportProblemText": "Your browser opens this page, where you can describe the problem. Everyone can read it, so do not attach private documents. Ph Reader itself sends nothing."
+  },
+  "licences": {
+    "title": "Open-source licences",
+    "search": "Search components",
+    "nothing": "Nothing found",
+    "own": "Ph Reader itself uses the MIT licence.",
+    "copy": "Copy text",
+    "copied": "Copied",
+    "copyFailed": "The text was not copied",
+    "tryAgain": "Try again, or select the text and copy it with the keyboard.",
+    "save": "Save all as text…",
+    "saved": "Saved",
+    "saveFailed": "The file was not saved",
+    "fileName": "Ph Reader licences.txt",
+    "text": "Licence text of {{name}}",
+    "use": {
+      "pdfjs-dist": "Shows pages",
+      "react": "Interface",
+      "react-aria-components": "Accessible controls",
+      "lucide-react": "Icons",
+      "SQLite": "Local storage",
+      "tailwindcss": "Styling",
+      "tauri": "Window and system",
+      "i18next": "Texts of the interface",
+      "Liberation Sans": "Font for pages",
+      "Foxit fonts": "Fonts for pages",
+      "Adobe character maps": "Asian text in pages",
+      "OpenJPEG": "Pictures in pages",
+      "PDFium JBIG2 decoder": "Scans in pages",
+      "qcms": "Colours in pages",
+      "CGATS001 colour profile": "Colours in pages"
+    }
   },
   "settingsProblem": {
     "DATABASE_REPLACED": {

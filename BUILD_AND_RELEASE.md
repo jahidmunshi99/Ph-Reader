@@ -85,8 +85,25 @@ actions:
 GitHub often has no free Apple Silicon machine and then cancels that job
 after about 15 minutes. Run it again later.
 
-Still to be made, before the first release: a separate, protected
-workflow for release packaging with checksums and update signatures.
+`.github/workflows/release.yml` makes a release:
+
+1.  Set the version in `package.json` and `src-tauri/Cargo.toml`, write
+    `docs/releases/<version>.md` and the section in `CHANGELOG.md`, and
+    merge that to `main`.
+2.  Start **Release draft** by hand on `main` (Actions page, *Run
+    workflow*). It repeats all checks of `ci.yml`, builds the three
+    installers and makes a **draft** with checksums, the licence texts and
+    the list of components. A draft is seen only by people who may write
+    to the repository, and makes no tag yet.
+3.  The owner reads the draft, tries the files and publishes it. Only
+    this step makes the release public.
+4.  Merge the change that points the download buttons in `README.md` to
+    the new files.
+
+Update signatures are not made yet, because the app has no updater yet.
+
+After a change of the dependencies run `node scripts/make-licences.js`;
+CI stops when `src/assets/licences.json` is old.
 
 ## 6. Signing
 
@@ -167,8 +184,6 @@ backward-compatible functionality - PATCH: backward-compatible fixes
 
 ## 9. Release Checklist
 
--   [ ] `LICENSE`/`NOTICE` copyright placeholder replaced with the
-    confirmed legal name
 -   [ ] macOS release notes state builds are not notarized
 -   [ ] CI passes
 -   [ ] Tests pass
@@ -178,7 +193,8 @@ backward-compatible functionality - PATCH: backward-compatible fixes
 -   [ ] macOS installer tested
 -   [ ] Windows signing verified (or unsigned status disclosed)
 -   [ ] macOS ad-hoc signature and Gatekeeper flow verified
--   [ ] Updater metadata verified
+-   [ ] Updater metadata verified (once there is an updater)
+-   [ ] Private vulnerability reporting is on (repository settings)
 -   [ ] Upgrade and recovery tested
 -   [ ] Changelog prepared
 -   [ ] Documentation updated

@@ -189,6 +189,10 @@ both platforms.
 
 ## Phase 9 --- Release Engineering
 
+The parts that the first Preview needs were built early, after Phase 2,
+at the owner's request: checksums, licence texts, and a workflow that
+makes a draft of a release (`BUILD_AND_RELEASE.md`).
+
 -   GitHub Actions build matrix (Windows 11 x64, macOS).
 -   Windows packaging (NSIS per-user installer). Unsigned Preview/Beta
     releases allowed if needed for SignPath Foundation eligibility;

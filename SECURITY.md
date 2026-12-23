@@ -155,8 +155,10 @@ digital signatures. Digital signature creation is post-1.0.
 
 ## 7. Vulnerability Reporting
 
-Private vulnerability reporting is not switched on in the repository yet;
-it must be before the first public release. Do not ask users to publish exploit details in public issues.
+Report a security problem privately: open the
+[Security page](https://github.com/jahidmunshi99/Ph-Reader/security) of
+the repository and choose **Report a vulnerability**. Only the owner sees
+the report. The owner switched this on on 2026-12-23. Do not ask users to publish exploit details in public issues.
 Define response and disclosure procedures before the first stable
 release.
 

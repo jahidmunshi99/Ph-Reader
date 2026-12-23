@@ -203,6 +203,17 @@ Numbers 8 and 10 are not tested on the owner's Windows PC yet; CI checks
 that the print window opens and that the installer sets the icon. Numbers 6 and 9 were not reported
 separately.
 
+### Hand test of a release draft
+
+| No. | Do | Expected |
+|---|---|---|
+| 1 | Windows: download the installer from the draft with the browser, install and open it | Only the documented SmartScreen warning; the app opens a PDF |
+| 2 | Mac: the same with the DMG, following the notes of the release | Only the documented warning; Open Anyway works; the app opens a PDF |
+| 3 | Help > Open-source licences: search a part, copy its text, save all | The text is on the clipboard; the file holds all texts |
+| 4 | Help > Report a problem | A question, then the page on GitHub |
+
+Not done yet.
+
 ## 8. Definition of Test Completion
 
 A test result must include command, environment, fixture, expected

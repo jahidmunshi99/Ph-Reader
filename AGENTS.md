@@ -178,8 +178,8 @@ unresolved critical failures.
 -   Do not add AGPL or other incompatible/undesired dependencies without
     explicit project-owner approval.
 -   Never copy proprietary Adobe code, assets, or branding.
--   Never invent or assume the copyright holder's legal name; use the
-    placeholder `[LEGAL NAME TO BE CONFIRMED]` until confirmed.
+-   The copyright holder is written `Jahid Munshi` (ADR 0002). Do not
+    change it without the owner.
 
 ## Git Rules
 

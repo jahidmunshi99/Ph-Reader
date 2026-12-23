@@ -6,6 +6,10 @@ The project follows Semantic Versioning.
 
 ## \[Unreleased\]
 
+## \[0.1.0\] --- Preview, not published yet
+
+Notes for users: `docs/releases/0.1.0.md`.
+
 ### Added
 
 -   Initial project documentation package.
@@ -21,7 +25,7 @@ The project follows Semantic Versioning.
     0006).
 -   First application code: Tauri 2 window, React interface, checked
     native calls, English texts in language files, and automatic checks
-    and builds for Windows and macOS. It cannot open documents yet.
+    and builds for Windows and macOS.
 -   Design parts from the approved design system: colours for the light,
     dark and high-contrast themes, buttons, choices, fields, messages,
     dialog and progress.
@@ -46,6 +50,10 @@ The project follows Semantic Versioning.
     one or some pages, then the print window of the system.
 -   An own icon for PDF files on Windows when Ph Reader is the default app,
     and an entry in the "Open with" list (`docs/design/LOGO.md`).
+-   Open-source licences window with the full text of everything in the
+    app, links in About, and Report a problem, which opens GitHub in the
+    browser after a question.
+-   Release workflow that makes a draft with checksums.
 -   Compatibility suite with Bengali, scanned, old Japanese, form, XFA,
     damaged, very large and 1,500-page documents.
 
@@ -80,6 +88,8 @@ The project follows Semantic Versioning.
 
 -   Alt with the left and right arrow keys now goes to the menu bar on
     Windows, and the menu that has the focus can be seen.
+-   The search field stays in view while going through many matches, and
+    macOS no longer lays spelling suggestions over the results.
 
 ### Security
 

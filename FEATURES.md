@@ -137,12 +137,12 @@ Items marked **(post-1.0)** are outside the proposed 1.0 scope (see
 -   [ ] Light, dark, and system theme (Testing)
 -   [ ] English interface with all text in language files (Testing)
 -   [ ] Bengali interface **(post-1.0)**
--   [ ] GitHub Releases
+-   [ ] GitHub Releases (Testing; a workflow makes a draft)
 -   [ ] Signed update artifacts
 -   [ ] First-launch consent for automatic update checks
 -   [ ] Update verification and failure recovery
--   [ ] Dependency license inventory (In Progress; checked for every pull
-    request)
+-   [ ] Dependency license inventory (Testing; checked for every pull
+    request, full texts in the app)
 -   [ ] Automated CI and release tests (In Progress; CI works, release
     tests are Planned)
 
