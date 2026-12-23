@@ -2,12 +2,13 @@
 
 - **Status:** approved by the owner on 2026-12-22 ([decision 0004](../decisions/0004-final-design-approval.md)). The blue accent was approved the same day.
 
-Target: WCAG 2.2 AA for the app's own interface. Colour contrast is calculated in the [design system](DESIGN_SYSTEM.md#contrast-calculated). The automatic tests check the built parts with axe, the keyboard and F6. Tests with NVDA and VoiceOver are still to be done, so the rest is a rule, not a test result.
+Target: WCAG 2.2 AA for the app's own interface. Colour contrast is calculated in the [design system](DESIGN_SYSTEM.md#contrast-calculated). The automatic tests check the built parts with axe, the keyboard and F6. The owner heard the menus, the rail and Settings read properly by NVDA on 2026-12-23. VoiceOver is still to be tested; the rest is a rule, not a test result.
 
 ## Rules
 
 - Everything works with the keyboard. Dragging always has a menu or key instead.
 - F6 and Shift+F6 move between: menu bar, rail, tabs, toolbar, banner, page, panel.
+- Alt or F10 goes to the menu bar and back. While Alt is held, the left and right arrows also go there.
 - Esc closes only the top layer. Focus goes into a dialog and returns to where it was.
 - The focus ring is always visible and never hidden behind a banner or bar.
 - Changing workspace, results of a search, job progress and errors are spoken without moving focus.

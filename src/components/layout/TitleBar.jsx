@@ -1,10 +1,11 @@
 /**
  * @file The title bar: save, undo, redo and the name of what is open. On Windows it also draws the
- * window buttons; on macOS the system draws them and leaves room on the left.
+ * logo and the window buttons; on macOS the buttons of the system are in the place of the logo.
  */
 import { Command, Minus, Redo2, Save, Square, Undo2, X } from 'lucide-react';
 import { Button } from 'react-aria-components';
 import { useTranslation } from 'react-i18next';
+import logo from '../../assets/logo.svg';
 import { usePlatform } from '../../app/platform.js';
 import { runCommand } from '../../app/commands/registry.js';
 import { useCommandView } from '../../app/commands/use-command.js';
@@ -34,9 +35,10 @@ export function TitleBar({ title }) {
       data-tauri-drag-region
       className={classNames(
         'relative flex shrink-0 items-center',
-        isMac ? 'h-9.5 pl-22' : 'h-8 pl-2',
+        isMac ? 'h-9.5 pl-22' : 'h-8 pl-2.5',
       )}
     >
+      {!isMac && <img src={logo} alt="" className="pointer-events-none mr-2.5 size-5" />}
       <div className="flex gap-1">
         {quick.map(({ id, icon, reason }) => (
           <IconButton key={id} name={view(id).name} icon={icon} unavailableReason={reason} />
