@@ -1,0 +1,36 @@
+/*
+ * The page area: the style sheet of PDF.js below the design system, and what the design changes.
+ */
+@import 'pdfjs-dist/legacy/web/pdf_viewer.css' layer(pdfjs);
+
+@layer reader {
+  .pdfViewer {
+    padding: 18px 16px 2px;
+  }
+
+  .pdfViewer.removePageBorders .page {
+    margin: 0 auto 16px;
+    background-color: var(--page-paper);
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.2),
+      0 0 0 1px rgb(0 0 0 / 0.06);
+  }
+
+  .pdfViewer.removePageBorders .spread .page {
+    margin-inline: 8px;
+  }
+
+  .pdfViewer .textLayer {
+    user-select: text;
+    cursor: text;
+  }
+
+  .hand-tool .textLayer {
+    user-select: none;
+    cursor: inherit;
+  }
+
+  .pdfViewer .page.loadingIcon::after {
+    background-image: none;
+  }
+}

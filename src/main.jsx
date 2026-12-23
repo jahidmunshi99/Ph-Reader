@@ -9,6 +9,7 @@ import { detectPlatform, PlatformProvider } from './app/platform.js';
 import { CrashBoundary } from './features/problems/CrashScreen.jsx';
 import { startLocalization } from './locales/index.js';
 import { logProblem } from './services/native/log.js';
+import { openStartFiles } from './stores/documents-store.js';
 import { startSettings } from './stores/settings-store.js';
 import './styles/index.css';
 
@@ -17,6 +18,11 @@ if (!root) throw new Error('index.html has no #root element');
 
 window.addEventListener('error', (event) => void logProblem('window', event.error));
 window.addEventListener('unhandledrejection', (event) => void logProblem('window', event.reason));
+
+// A file that is dropped where nothing takes it would replace the app in the web view.
+for (const type of /** @type {const} */ (['dragover', 'drop'])) {
+  window.addEventListener(type, (event) => event.preventDefault());
+}
 
 const [platform] = await Promise.all([detectPlatform(), startLocalization(), startSettings()]);
 createRoot(root).render(
@@ -28,3 +34,4 @@ createRoot(root).render(
     </CrashBoundary>
   </StrictMode>,
 );
+if (platform.info) void openStartFiles();

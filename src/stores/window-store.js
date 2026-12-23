@@ -8,7 +8,8 @@ import { create } from 'zustand';
  * @typedef {import('../app/workspaces.js').WorkspaceId} WorkspaceId
  *
  * @typedef {object} WindowState
- * @property {'workspace' | 'settings'} tab The active tab. Documents add their own tabs later.
+ * @property {'workspace' | 'settings'} tab The active tab. For documents see
+ *   `documents-store.js`; they are shown in the workspaces.
  * @property {boolean} isSettingsOpen Whether the Settings tab exists.
  * @property {import('../features/settings/sections.js').SectionId | 'search' | null} settingsTarget
  *   Where Settings should go next; the page sets it back to null.
@@ -52,13 +53,6 @@ export function openSettings(target = null) {
 /** Closes the Settings tab and goes back to the workspace. */
 export function closeSettings() {
   set({ tab: 'workspace', isSettingsOpen: false });
-}
-
-/** Goes to the other tab, when there is one. */
-export function showNextTab() {
-  set((state) =>
-    state.isSettingsOpen ? { tab: state.tab === 'settings' ? 'workspace' : 'settings' } : state,
-  );
 }
 
 /**

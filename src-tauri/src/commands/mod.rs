@@ -2,5 +2,6 @@
 //! schema in `src/services/native/`, and allowed in `capabilities/default.json`.
 
 pub mod app_info;
+pub mod documents;
 pub mod log_problem;
 pub mod settings;

@@ -1,0 +1,296 @@
+/**
+ * @file Opening and reading documents in a real browser, with PDFs made by the tests.
+ */
+import { readFileSync } from 'node:fs';
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+import { makePdf, numberedPdf } from '../pdf-builder.js';
+import { chooseFiles, nativeCalls, openFiles, pretendNative } from './native-mock.js';
+
+const report = { name: 'Report.pdf', bytes: numberedPdf(12) };
+const letter = { name: 'Letter.pdf', bytes: numberedPdf(3, 'letter') };
+const secret = {
+  name: 'Secret.pdf',
+  bytes: readFileSync('tests/fixtures/password-is-open-sesame.pdf'),
+};
+
+/** @typedef {import('@playwright/test').Page} Page */
+
+const pages = (/** @type {Page} */ page) => page.getByRole('region', { name: /^Pages of/ });
+const pageField = (/** @type {Page} */ page) => page.getByRole('textbox', { name: /^Page, of/ });
+const tabs = (/** @type {Page} */ page) => page.getByRole('toolbar', { name: 'Open tabs' });
+
+/**
+ * Tells how much of a drawn page is not white.
+ *
+ * @param {Page} page The browser page.
+ * @param {number} number The page of the document.
+ * @returns {Promise<number>} Number of dark pixels.
+ */
+function inkOn(page, number) {
+  return page
+    .locator(`.page[data-page-number="${number}"] canvas`)
+    .first()
+    .evaluate((element) => {
+      const canvas = /** @type {HTMLCanvasElement} */ (element);
+      const copy = document.createElement('canvas');
+      copy.width = canvas.width;
+      copy.height = canvas.height;
+      const context = /** @type {CanvasRenderingContext2D} */ (copy.getContext('2d'));
+      context.fillStyle = 'white';
+      context.fillRect(0, 0, copy.width, copy.height);
+      context.drawImage(canvas, 0, 0);
+      const { data } = context.getImageData(0, 0, copy.width, copy.height);
+      let dark = 0;
+      for (let at = 0; at < data.length; at += 4) if ((data[at] ?? 255) < 128) dark++;
+      return dark;
+    });
+}
+
+test.beforeEach(async ({ page }) => {
+  await pretendNative(page, { os: 'windows', arch: 'x86_64' });
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Welcome to Ph Reader' })).toBeVisible();
+});
+
+test('opens a file, draws its pages and names it', async ({ page }) => {
+  await openFiles(page, report);
+  await expect(pages(page)).toBeFocused();
+  await expect(page.getByText('Page 1 of the report')).toBeVisible();
+  await expect.poll(() => inkOn(page, 1)).toBeGreaterThan(200);
+  await expect(page).toHaveTitle('Report.pdf — Ph Reader');
+  await expect(page.getByRole('status').first()).toHaveText('Read, Report.pdf is open');
+  await expect(pageField(page)).toHaveValue('1');
+  await expect(page.getByText('/ 12')).toBeVisible();
+  const problems = (await nativeCalls(page)).filter(({ command }) => command === 'log_problem');
+  expect(problems).toEqual([]);
+});
+
+test('goes to pages with the field, the keys and by scrolling', async ({ page }) => {
+  await openFiles(page, report);
+  await expect(page.getByText('Page 1 of the report')).toBeVisible();
+  await pageField(page).fill('9');
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('Page 9 of the report')).toBeInViewport();
+  await pageField(page).fill('99');
+  await page.keyboard.press('Enter');
+  await expect(pageField(page)).toHaveValue('9');
+  await pages(page).focus();
+  await page.keyboard.press('Home');
+  await expect(pageField(page)).toHaveValue('1');
+  await pages(page).evaluate((area) => area.scrollTo(0, area.scrollHeight));
+  await expect(pageField(page)).toHaveValue('12');
+  await expect(page.getByText('Page 12 of the report')).toBeVisible();
+});
+
+test('zooms with the keys, the list and the window', async ({ page }) => {
+  await openFiles(page, report);
+  await expect(page.getByText('Page 1 of the report')).toBeVisible();
+  const zoom = page.getByRole('button', { name: /^Zoom, / });
+  await zoom.click();
+  await page.getByRole('menuitem', { name: '100 %' }).click();
+  await expect(zoom).toHaveText('100 %');
+  await page.keyboard.press('Control+=');
+  await expect(zoom).toHaveText('110 %');
+  await page.keyboard.press('Control+-');
+  await expect(zoom).toHaveText('100 %');
+  await page.keyboard.press('Control+Shift++');
+  await expect(zoom).toHaveText('110 %');
+
+  await page.getByRole('button', { name: 'Fit width' }).click();
+  const widthOf = async () => (await page.locator('.page').first().boundingBox())?.width ?? 0;
+  const wide = await widthOf();
+  await page.setViewportSize({ width: 1000, height: 700 });
+  await expect.poll(widthOf).toBeLessThan(wide - 100);
+});
+
+test('shows one page, all pages or two, and turns the view', async ({ page }) => {
+  await openFiles(page, report);
+  await expect(page.getByText('Page 1 of the report')).toBeVisible();
+  await page.getByRole('radio', { name: 'Single page' }).click();
+  await expect(page.locator('.page')).toHaveCount(1);
+  await pages(page).focus();
+  await expect(async () => {
+    await page.keyboard.press('PageDown');
+    await expect(pageField(page)).toHaveValue('2', { timeout: 200 });
+  }).toPass();
+  await page.keyboard.press('End');
+  await expect(page.getByText('Page 12 of the report')).toBeVisible();
+
+  await page.getByRole('radio', { name: 'Two pages' }).click();
+  await expect(page.locator('.spread')).toHaveCount(6);
+  await expect(page.getByText('Page 12 of the report')).toBeInViewport();
+  await page.getByRole('radio', { name: 'Continuous' }).click();
+  await expect(page.locator('.page')).toHaveCount(12);
+
+  const box = await page.locator('.page').first().boundingBox();
+  await page.getByRole('button', { name: 'Rotate view' }).click();
+  await expect
+    .poll(async () => {
+      const turned = await page.locator('.page').first().boundingBox();
+      return (turned?.width ?? 0) > (turned?.height ?? 0);
+    })
+    .toBe(true);
+  expect(box?.height).toBeGreaterThan(box?.width ?? 0);
+});
+
+test('text can be selected, and the hand moves the page instead', async ({ page }) => {
+  await openFiles(page, report);
+  const line = page.getByText('Page 1 of the report');
+  await line.dblclick({ position: { x: 10, y: 8 } });
+  expect(await page.evaluate(() => String(getSelection()).trim())).toBe('Page');
+  await page.getByRole('radio', { name: 'Move the page (hand)' }).click();
+  const box = await pages(page).boundingBox();
+  if (!box) throw new Error('nothing to drag');
+  await page.mouse.move(box.x + 300, box.y + 400);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 300, box.y + 100, { steps: 5 });
+  await page.mouse.up();
+  await expect.poll(() => pages(page).evaluate((area) => area.scrollTop)).toBeGreaterThan(250);
+});
+
+test('several documents keep their own page in their own tab', async ({ page }) => {
+  await openFiles(page, report, letter);
+  await expect(page.getByText('Page 1 of the letter')).toBeVisible();
+  const tab = (/** @type {string} */ name) => tabs(page).getByRole('button', { name, exact: true });
+  await tab('Report.pdf').click();
+  await expect(page.getByText('Page 1 of the report')).toBeVisible();
+  await pageField(page).fill('7');
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('Page 7 of the report')).toBeInViewport();
+  await page.keyboard.press('Control+Tab');
+  await expect(page.getByText('Page 1 of the letter')).toBeVisible();
+  await page.keyboard.press('Control+Shift+Tab');
+  await expect(page.getByText('Page 7 of the report')).toBeInViewport();
+  await expect(pageField(page)).toHaveValue('7');
+
+  // Opening it again only goes to it.
+  await tab('Letter.pdf').click();
+  await openFiles(page, report);
+  await expect(tab('Report.pdf')).toHaveCount(1);
+  await expect(tab('Report.pdf')).toHaveAttribute('aria-current', 'page');
+
+  await page.keyboard.press('Control+1');
+  await expect(tab('Report.pdf')).not.toHaveAttribute('aria-current');
+  await tab('Report.pdf').click();
+  await page.keyboard.press('Control+w');
+  await expect(tab('Letter.pdf')).toHaveAttribute('aria-current', 'page');
+  await tabs(page).getByRole('button', { name: 'Close Letter.pdf' }).click();
+  await expect(page.getByRole('heading', { name: 'Welcome to Ph Reader' })).toBeVisible();
+  await expect
+    .poll(
+      async () => (await nativeCalls(page)).filter((c) => c.command === 'close_document').length,
+    )
+    .toBe(2);
+});
+
+test('another workspace keeps the document and its page', async ({ page }) => {
+  await openFiles(page, report);
+  await expect(page.getByText('Page 1 of the report')).toBeVisible();
+  await pageField(page).fill('5');
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('Page 5 of the report')).toBeInViewport();
+  await page.keyboard.press('Control+3');
+  await expect(page.getByText('The tools of this workspace are not built yet')).toBeVisible();
+  await expect(page.getByText('Page 5 of the report')).toBeInViewport();
+});
+
+test('asks for a password until it fits, and never logs it', async ({ page }) => {
+  await openFiles(page, secret);
+  const dialog = page.getByRole('dialog', { name: 'This file is protected' });
+  await expect(dialog.getByLabel('Password', { exact: true })).toBeFocused();
+  await page.keyboard.type('wrong');
+  await page.keyboard.press('Enter');
+  await expect(dialog.getByText('That password didn’t open the file. Try again.')).toBeVisible();
+  const result = await new AxeBuilder({ page }).analyze();
+  expect(result.violations).toEqual([]);
+  await page.keyboard.type('open sesame');
+  await dialog.getByRole('button', { name: 'Show the password' }).click();
+  await expect(dialog.getByLabel('Password', { exact: true })).toHaveAttribute('type', 'text');
+  await dialog.getByRole('button', { name: 'Open' }).click();
+  await expect(page.getByText('Page 1 of the secret')).toBeVisible();
+  expect(JSON.stringify(await nativeCalls(page))).not.toContain('sesame');
+});
+
+test('cancelling the password closes the document', async ({ page }) => {
+  await openFiles(page, secret);
+  await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click();
+  await expect(page.getByRole('heading', { name: 'Welcome to Ph Reader' })).toBeVisible();
+  await expect(tabs(page)).toHaveCount(0);
+});
+
+test('says what is wrong with files that cannot be shown', async ({ page }) => {
+  await openFiles(page, { name: 'Notes.pdf', bytes: Buffer.from('only some words\n'.repeat(99)) });
+  await expect(page.getByRole('alert')).toContainText('Notes.pdf cannot be shown');
+  await expect(page.getByRole('alert')).toContainText('It is not a PDF');
+  await openFiles(page, { name: 'Empty.pdf', bytes: Buffer.alloc(0) });
+  await expect(page.getByRole('alert')).toContainText('Empty.pdf cannot be shown');
+
+  await chooseFiles(
+    page,
+    [],
+    [
+      { name: 'A.pdf', code: 'FILE_NOT_FOUND' },
+      { name: 'B.pdf', code: 'PERMISSION_DENIED' },
+    ],
+  );
+  await page.keyboard.press('Control+o');
+  const message = page.getByRole('alert').filter({ hasText: '2 files were not opened' });
+  await expect(message).toContainText('A.pdf and B.pdf');
+  await message.getByRole('button', { name: 'Close' }).click();
+  await expect(message).toBeHidden();
+});
+
+test('opens files that are dropped on the window', async ({ page }) => {
+  const opened = await chooseFiles(page, [letter]);
+  await page.evaluate(
+    (opened) => /** @type {any} */ (window).sendNativeEvent('documents-dropped', opened),
+    opened,
+  );
+  await expect(page.getByText('Page 1 of the letter')).toBeVisible();
+});
+
+test('shows pages of different sizes and directions', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 1000 });
+  const bytes = makePdf({
+    pages: [
+      { lines: ['Tall page'] },
+      { lines: ['Wide page'], size: [1191, 842] },
+      { lines: ['Turned page'], rotate: 90 },
+      { lines: ['Tiny page'], size: [200, 200] },
+    ],
+  });
+  await openFiles(page, { name: 'Mixed.pdf', bytes });
+  await expect(page.getByText('Tall page')).toBeVisible();
+  for (const [index, words] of ['Tall', 'Wide', 'Turned', 'Tiny'].entries()) {
+    await pageField(page).fill(String(index + 1));
+    await page.keyboard.press('Enter');
+    await expect(page.getByText(`${words} page`)).toBeVisible();
+    await expect(pageField(page)).toHaveValue(String(index + 1));
+    const box = await page.locator('.page').nth(index).boundingBox();
+    if (index === 1 || index === 2) expect(box?.width).toBeGreaterThan(box?.height ?? 0);
+  }
+});
+
+test('the reader works in the smallest window and with F6', async ({ page }) => {
+  await page.setViewportSize({ width: 960, height: 600 });
+  await openFiles(page, report);
+  await expect(page.getByText('Page 1 of the report')).toBeVisible();
+  for (const control of [pageField(page), page.getByRole('button', { name: 'Rotate view' })]) {
+    await expect(control).toBeInViewport({ ratio: 1 });
+  }
+  await page.keyboard.press('Shift+F6');
+  await expect(page.getByRole('radio', { name: 'Move the page (hand)' })).toBeFocused();
+  await page.keyboard.press('F6');
+  await expect(pages(page)).toBeFocused();
+});
+
+for (const scheme of /** @type {const} */ (['light', 'dark'])) {
+  test(`the reader has no accessibility problems in the ${scheme} theme`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: scheme });
+    await openFiles(page, report);
+    await expect(page.getByText('Page 1 of the report')).toBeVisible();
+    const result = await new AxeBuilder({ page }).analyze();
+    expect(result.violations).toEqual([]);
+  });
+}

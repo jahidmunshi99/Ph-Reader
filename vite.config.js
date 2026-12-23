@@ -2,12 +2,45 @@
  * @file Vite and Vitest settings. Tauri loads the dev server on a fixed port and the built files
  * from `dist/`.
  */
+import { readdirSync, readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import path from 'node:path';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
 
+/**
+ * Puts the files that PDF.js loads by itself at `/pdfjs/`: character maps, standard fonts, colour
+ * profile and image decoders, with their licences. The script engine for forms stays out.
+ *
+ * @returns {import('vite').Plugin} The plugin.
+ */
+function pdfjsAssets() {
+  const root = path.dirname(createRequire(import.meta.url).resolve('pdfjs-dist/package.json'));
+  const files = ['cmaps', 'standard_fonts', 'iccs', 'wasm']
+    .flatMap((folder) => readdirSync(path.join(root, folder)).map((name) => `${folder}/${name}`))
+    .filter((name) => !name.toLowerCase().includes('quickjs'));
+  return {
+    name: 'pdfjs-assets',
+    configureServer(server) {
+      server.middlewares.use('/pdfjs/', (request, response, next) => {
+        const name = (request.url ?? '').slice(1);
+        if (!files.includes(name)) return next();
+        if (name.endsWith('.wasm')) response.setHeader('Content-Type', 'application/wasm');
+        return response.end(readFileSync(path.join(root, name)));
+      });
+    },
+    generateBundle() {
+      for (const name of files) {
+        const source = readFileSync(path.join(root, name));
+        this.emitFile({ type: 'asset', fileName: `pdfjs/${name}`, source });
+      }
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), pdfjsAssets()],
   clearScreen: false,
   server: {
     port: 1420,

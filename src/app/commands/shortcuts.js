@@ -51,11 +51,13 @@ export function matchesShortcut(event, shortcut, os) {
   const isMac = os === 'macos';
   const needsControl = modifiers.includes('Ctrl') || (modifiers.includes('Mod') && !isMac);
   const needsCommand = modifiers.includes('Mod') && isMac;
+  // On most keyboards the plus sign shares its key with `=`; both mean plus, with Shift or without.
+  const isPlus = key === '+' && (event.key === '+' || event.key === '=');
   return (
-    event.key.toLowerCase() === key.toLowerCase() &&
+    (isPlus || event.key.toLowerCase() === key.toLowerCase()) &&
     event.ctrlKey === needsControl &&
     event.metaKey === needsCommand &&
     event.altKey === modifiers.includes('Alt') &&
-    event.shiftKey === modifiers.includes('Shift')
+    (isPlus || event.shiftKey === modifiers.includes('Shift'))
   );
 }

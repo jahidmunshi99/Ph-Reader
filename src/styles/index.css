@@ -2,6 +2,8 @@
  * Styles for the whole app: Tailwind with only the names of the design system, so a colour or text
  * size outside it cannot be written by accident.
  */
+/* PDF.js brings its own style sheet with the reader; the design system wins over it. */
+@layer theme, base, pdfjs, components, utilities, reader;
 @import 'tailwindcss';
 @import './tokens.css';
 
@@ -138,6 +140,16 @@
   --shade: var(--text-on-rail);
   background-color: var(--surface-rail);
   color: var(--text-on-rail);
+}
+
+/* For words that would only flicker when something is quick. */
+@utility appear-late {
+  animation: appear 0.1s 0.4s both;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
 }
 
 @layer base {

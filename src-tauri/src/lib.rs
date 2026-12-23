@@ -3,6 +3,7 @@
 
 pub mod commands;
 pub mod database;
+pub mod documents;
 pub mod errors;
 pub mod logging;
 
@@ -26,6 +27,7 @@ pub fn run() -> tauri::Result<()> {
             open_window(app.handle())?;
             Ok(())
         })
+        .on_window_event(commands::documents::open_dropped)
         .run(context())
 }
 
@@ -43,7 +45,9 @@ fn open_window(app: &tauri::AppHandle) -> tauri::Result<()> {
     let mut tried = 0;
     loop {
         let folder = tried / TRIES_PER_FOLDER;
-        let mut window = tauri::WebviewWindowBuilder::from_config(app, config)?;
+        // The window only ever shows the app itself, whatever a link in a document asks for.
+        let mut window =
+            tauri::WebviewWindowBuilder::from_config(app, config)?.on_navigation(is_app_page);
         if folder > 0 {
             let name = format!("web-view-{folder}");
             window = window.data_directory(app.path().app_local_data_dir()?.join(name));
@@ -66,6 +70,13 @@ fn open_window(app: &tauri::AppHandle) -> tauri::Result<()> {
     }
 }
 
+/// Tells if an address is a page of the app: its own in a release, the Vite server while developing.
+fn is_app_page(url: &tauri::Url) -> bool {
+    let is_dev_server =
+        cfg!(debug_assertions) && url.host_str() == Some("localhost") && url.port() == Some(1420);
+    url.scheme() == "tauri" || url.host_str() == Some("tauri.localhost") || is_dev_server
+}
+
 /// The settings from `tauri.conf.json` and the permissions. The macro may be used only once, because
 /// on macOS it also defines a symbol; the app and the tests share this function.
 fn context<R: tauri::Runtime>() -> tauri::Context<R> {
@@ -75,9 +86,15 @@ fn context<R: tauri::Runtime>() -> tauri::Context<R> {
 /// Adds every command. The tests use the same list as the app.
 fn with_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Builder<R> {
     builder
+        .plugin(tauri_plugin_dialog::init())
         .manage(commands::settings::Store::default())
+        .manage(documents::Documents::default())
         .invoke_handler(tauri::generate_handler![
             commands::app_info::app_info,
+            commands::documents::pick_documents,
+            commands::documents::start_documents,
+            commands::documents::read_document,
+            commands::documents::close_document,
             commands::log_problem::log_problem,
             commands::settings::load_settings,
             commands::settings::save_settings,
@@ -139,8 +156,27 @@ mod tests {
     }
 
     #[test]
+    fn the_window_can_close_and_read_documents() {
+        call("start_documents").unwrap();
+        for command in ["read_document", "close_document"] {
+            let error = format!("{:?}", call(command));
+            assert!(error.contains("missing required key id"), "{error}");
+        }
+    }
+
+    #[test]
+    fn a_link_cannot_replace_the_app() {
+        let is_app = |url: &str| is_app_page(&url.parse().unwrap());
+        assert!(is_app("tauri://localhost/"));
+        assert!(is_app("http://tauri.localhost/"));
+        assert!(!is_app("https://example.com/tauri.localhost"));
+        assert!(!is_app("file:///etc/passwd"));
+    }
+
+    #[test]
     fn the_window_cannot_call_what_is_not_allowed() {
         assert!(call("plugin:app|version").is_err());
+        assert!(call("plugin:dialog|open").is_err());
         assert!(call("plugin:window|set_size").is_err());
         assert!(call("plugin:webview|create_webview_window").is_err());
         assert!(call("no_such_command").is_err());

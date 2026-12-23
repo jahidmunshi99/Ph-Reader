@@ -13,10 +13,11 @@ import {
 } from 'react-aria-components';
 import { useTranslation } from 'react-i18next';
 import { classNames } from '../../utils/class-names.js';
+import { Tooltip } from './Tooltip.jsx';
 
 /**
  * @template {string} Value
- * @typedef {{ value: Value, label: string }} Option
+ * @typedef {{ value: Value, label: string, icon?: import('lucide-react').LucideIcon }} Option
  */
 
 /**
@@ -168,7 +169,8 @@ export function RadioGroup({
 }
 
 /**
- * Up to four choices side by side. One is always chosen.
+ * Up to four choices side by side. One is always chosen. An option with an icon shows only that; its
+ * label is spoken and in the tooltip.
  *
  * @template {string} Value
  * @param {object} props
@@ -191,15 +193,28 @@ export function SegmentedChoice({ name, options, value, onChange }) {
       }}
       className="inline-flex rounded-control border border-line-control bg-surface-raised"
     >
-      {options.map((option) => (
-        <ToggleButton
-          key={option.value}
-          id={option.value}
-          className="focus-ring -m-px min-h-7.5 rounded-control border border-transparent px-3 text-primary data-focus-visible:z-10 data-hovered:bg-surface-hover data-selected:border-accent-base data-selected:bg-accent-soft data-selected:font-semibold data-selected:text-accent-base"
-        >
-          {option.label}
-        </ToggleButton>
-      ))}
+      {options.map(({ value: id, label, icon: Icon }) => {
+        const button = (
+          <ToggleButton
+            key={id}
+            id={id}
+            aria-label={Icon ? label : undefined}
+            className={classNames(
+              'focus-ring -m-px min-h-7.5 rounded-control border border-transparent text-primary data-focus-visible:z-10 data-hovered:bg-surface-hover data-selected:border-accent-base data-selected:bg-accent-soft data-selected:font-semibold data-selected:text-accent-base',
+              Icon ? 'px-2' : 'px-3',
+            )}
+          >
+            {Icon ? <Icon size={16} aria-hidden="true" /> : label}
+          </ToggleButton>
+        );
+        return Icon ? (
+          <Tooltip key={id} text={label}>
+            {button}
+          </Tooltip>
+        ) : (
+          button
+        );
+      })}
     </ToggleButtonGroup>
   );
 }

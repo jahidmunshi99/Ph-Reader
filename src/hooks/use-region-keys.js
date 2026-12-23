@@ -8,7 +8,8 @@ const FOCUSABLE =
 
 /**
  * Moves the focus to the next element with `data-region`, in the order of the page. A region gets
- * the focus on its first control, or on itself when it has none (it then needs `tabIndex={-1}`).
+ * the focus on itself when Tab stops there, otherwise on its first control. One without controls needs
+ * `tabIndex={-1}`.
  */
 export function useRegionKeys() {
   useEffect(() => {
@@ -20,7 +21,7 @@ export function useRegionKeys() {
       const step = event.shiftKey ? -1 : 1;
       const start = now === -1 && event.shiftKey ? 0 : now;
       const next = regions[(start + step + regions.length) % regions.length];
-      const target = next?.querySelector(FOCUSABLE) ?? next;
+      const target = next?.matches(FOCUSABLE) ? next : (next?.querySelector(FOCUSABLE) ?? next);
       if (target instanceof HTMLElement) target.focus();
     };
     window.addEventListener('keydown', onKeyDown);

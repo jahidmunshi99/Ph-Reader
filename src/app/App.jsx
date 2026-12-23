@@ -14,11 +14,15 @@ import { AboutDialog } from '../features/help/AboutDialog.jsx';
 import { Home } from '../features/home/Home.jsx';
 import { JobsPanel } from '../features/jobs/JobsPanel.jsx';
 import { SettingsProblem } from '../features/problems/SettingsProblem.jsx';
+import { FailedFiles } from '../features/reader/FailedFiles.jsx';
+import { Reader } from '../features/reader/Reader.jsx';
 import { SettingsScreen } from '../features/settings/SettingsScreen.jsx';
 import { EmptyWorkspace } from '../features/workspaces/EmptyWorkspace.jsx';
 import { useRegionKeys } from '../hooks/use-region-keys.js';
 import { useReducedMotion, useTheme } from '../hooks/use-theme.js';
 import { setWindowTitle } from '../services/native/window.js';
+import { watchDroppedDocuments } from '../services/native/documents.js';
+import { activeDocument, addDocuments, useDocumentsStore } from '../stores/documents-store.js';
 import { useSettingsStore } from '../stores/settings-store.js';
 import { useWindowStore } from '../stores/window-store.js';
 import { useCommandView } from './commands/use-command.js';
@@ -39,7 +43,9 @@ export function App() {
   const workspace = useWindowStore((state) => state.workspace);
   const panel = useWindowStore((state) => state.panel);
   const place = view(tab === 'settings' ? 'settings' : `workspace.${workspace}`).name;
-  const title = t('app.title', { view: place });
+  const active = useDocumentsStore(activeDocument);
+  const document = tab === 'workspace' && workspace !== 'home' ? active : null;
+  const title = t('app.title', { view: document?.name ?? place });
 
   const settings = useSettingsStore((state) => state.settings);
 
@@ -49,6 +55,7 @@ export function App() {
   useSystemMenu();
   useRegionKeys();
   useEffect(() => void setWindowTitle(title), [title]);
+  useEffect(() => watchDroppedDocuments(addDocuments), []);
 
   return (
     <I18nProvider locale={i18n.language}>
@@ -79,23 +86,26 @@ export function App() {
               />
             )}
             <SettingsProblem />
+            <FailedFiles />
+            {/* The reader has parts of its own for F6. */}
             <main
-              data-region
+              data-region={document ? undefined : true}
               tabIndex={-1}
               aria-label={place}
               className="min-h-0 flex-1 overflow-y-auto outline-none"
             >
               {tab === 'settings' && <SettingsScreen />}
               {tab !== 'settings' && workspace === 'home' && <Home />}
-              {tab !== 'settings' && workspace !== 'home' && (
+              {tab !== 'settings' && workspace !== 'home' && !document && (
                 <EmptyWorkspace workspace={workspace} />
               )}
+              {document && <Reader document={document} workspace={workspace} />}
             </main>
           </div>
           {panel === 'jobs' && <JobsPanel />}
         </div>
         <p role="status" className="sr-only">
-          {t('window.shown', { name: place })}
+          {t('window.shown', { name: document ? `${place}, ${document.name}` : place })}
         </p>
       </div>
       <CommandPalette />

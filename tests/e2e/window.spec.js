@@ -59,10 +59,11 @@ test.describe('on Windows', () => {
     page,
   }) => {
     await page.getByRole('menuitem', { name: 'File' }).click();
-    const open = page.getByRole('menu').getByRole('menuitem', { name: 'Open file…' });
-    await expect(open).toBeFocused();
-    await expect(open).toHaveAttribute('aria-disabled', 'true');
-    await expect(open).toContainText('Not built yet');
+    const save = page.getByRole('menu').getByRole('menuitem', { name: /^Save(?! a)/ });
+    await page.keyboard.press('ArrowDown');
+    await expect(save).toBeFocused();
+    await expect(save).toHaveAttribute('aria-disabled', 'true');
+    await expect(save).toContainText('Not built yet');
     await page.keyboard.press('Enter');
     await expect(page.getByRole('menu')).toBeVisible();
     await page.keyboard.press('Escape');
@@ -88,7 +89,8 @@ test.describe('on Windows', () => {
     const field = page.getByRole('searchbox', { name: 'Search commands' });
     await expect(field).toBeFocused();
     await page.keyboard.type('zoom');
-    await expect(page.getByRole('option', { name: /Zoom in/ })).toContainText('Not built yet');
+    const zoomIn = page.getByRole('option', { name: /Zoom in/ });
+    await expect(zoomIn).toContainText('Open a document first');
     await page.keyboard.press('Enter');
     await expect(field).toBeVisible();
     await field.fill('');
