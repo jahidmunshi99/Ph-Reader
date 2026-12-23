@@ -1,22 +1,31 @@
 /**
- * @file The toolbar of the Read workspace: tool, zoom, how the pages are placed, rotation and the
- * page number. Every control runs a command of the menus.
+ * @file The toolbar of a document, the same in every workspace: file, pages, zoom and how the pages
+ * are placed. Every control runs a command of the menus. In a small window the last ones are in the
+ * menu "More tools".
  */
 import {
   ChevronDown,
+  CircleArrowDown,
+  CircleArrowUp,
+  CircleMinus,
+  CirclePlus,
   Columns2,
+  Ellipsis,
   GalleryVertical,
   Hand,
+  MousePointer2,
   MoveHorizontal,
   PanelLeft,
-  PanelRight,
   PanelTop,
+  Paperclip,
   Printer,
   RectangleVertical,
+  Redo2,
   RotateCw,
-  TextCursor,
-  ZoomIn,
-  ZoomOut,
+  Save,
+  Search,
+  Star,
+  Undo2,
 } from 'lucide-react';
 import { useState } from 'react';
 import {
@@ -34,14 +43,17 @@ import { runCommand } from '../../app/commands/registry.js';
 import { useCommandView } from '../../app/commands/use-command.js';
 import { IconButton } from '../../components/common/Button.jsx';
 import { IconToggle, SegmentedChoice } from '../../components/common/Choice.jsx';
+import { CommandItem } from '../../components/common/CommandItem.jsx';
+import { StarToggle } from '../../components/common/StarToggle.jsx';
+import { Tooltip } from '../../components/common/Tooltip.jsx';
 import { useDocumentsStore } from '../../stores/documents-store.js';
 import { withViewer } from './reader-actions.js';
 
 /** @typedef {import('../../stores/documents-store.js').OpenDocument} OpenDocument */
 
 const TOOLS = /** @type {const} */ ([
+  { value: 'select', command: 'selectTool', icon: MousePointer2 },
   { value: 'hand', command: 'handTool', icon: Hand },
-  { value: 'select', command: 'selectTool', icon: TextCursor },
 ]);
 
 const LAYOUTS = /** @type {const} */ ([
@@ -52,6 +64,14 @@ const LAYOUTS = /** @type {const} */ ([
 
 /** Zoom factors to choose from, besides the rules. */
 const ZOOMS = [0.5, 0.75, 1, 1.25, 1.5, 2, 4];
+
+/** Commands without a button in a small window. */
+const MORE = ['undo', 'redo', 'rotateView', 'focusColumn', 'documentPanel'];
+
+const POPOVER =
+  'min-w-44 rounded-notification border border-line-divider bg-surface-raised p-1 shadow-popover';
+const ITEM =
+  'flex min-h-7.5 items-center rounded-control px-3 text-primary outline-none data-focused:bg-accent-soft';
 
 /**
  * Draws the tools of a document that can be seen.
@@ -64,24 +84,120 @@ export function ReadToolbar({ document }) {
   const { t } = useTranslation();
   const tool = useDocumentsStore((state) => state.tool);
   return (
-    <>
-      <Toolbar aria-label={t('reader.toolbar')} className="flex items-center gap-2 compact:gap-3">
-        <CommandToggle id="navigator" icon={PanelLeft} />
-        <CommandButton id="print" icon={Printer} />
-        <CommandChoice name={t('reader.tool')} options={TOOLS} value={tool} />
-        <CommandButton id="zoomOut" icon={ZoomOut} />
-        <ZoomMenu scale={document.view.scale} />
-        <CommandButton id="zoomIn" icon={ZoomIn} />
-        <CommandButton id="fitWidth" icon={MoveHorizontal} />
-        <CommandChoice name={t('reader.layout')} options={LAYOUTS} value={document.view.layout} />
-        <CommandToggle id="focusColumn" icon={PanelTop} hasWords />
+    <Toolbar
+      aria-label={t('reader.toolbar')}
+      className="flex min-w-0 flex-1 items-center gap-0.5 compact:gap-1"
+    >
+      <CommandToggle id="navigator" icon={PanelLeft} />
+      <Line />
+      <CommandButton id="save" icon={Save} />
+      <StarButton />
+      <CommandButton id="print" icon={Printer} />
+      <span className="contents max-compact:hidden">
+        <Line />
+        <CommandButton id="undo" icon={Undo2} />
+        <CommandButton id="redo" icon={Redo2} />
+      </span>
+      <CommandButton id="find" icon={Search} />
+      <span className="ml-auto max-compact:hidden" />
+      <CommandButton id="previousPage" icon={CircleArrowUp} />
+      <CommandButton id="nextPage" icon={CircleArrowDown} />
+      <PageField document={document} />
+      <Line />
+      <CommandChoice name={t('reader.tool')} options={TOOLS} value={tool} />
+      <Line />
+      <CommandButton id="zoomOut" icon={CircleMinus} />
+      <CommandButton id="zoomIn" icon={CirclePlus} />
+      <ZoomMenu scale={document.view.scale} />
+      <Line />
+      <CommandButton id="fitWidth" icon={MoveHorizontal} />
+      <LayoutMenu layout={document.view.layout} />
+      <span className="contents max-compact:hidden">
         <CommandButton id="rotateView" icon={RotateCw} />
-      </Toolbar>
-      <div className="ml-auto flex shrink-0 items-center gap-3">
-        <PageField document={document} />
-        <CommandToggle id="documentPanel" icon={PanelRight} />
-      </div>
-    </>
+        <CommandToggle id="focusColumn" icon={PanelTop} />
+        <span className="ml-auto" />
+        <CommandToggle id="documentPanel" icon={Paperclip} />
+      </span>
+      <span className="contents compact:hidden">
+        <CommandMenu name={t('reader.more')} commands={MORE}>
+          <Ellipsis size={18} aria-hidden="true" />
+        </CommandMenu>
+      </span>
+    </Toolbar>
+  );
+}
+
+/**
+ * A thin line between groups.
+ *
+ * @returns {import('react').JSX.Element} The line.
+ */
+function Line() {
+  return <span className="mx-1 h-5.5 shrink-0 border-l border-line-divider compact:mx-1.5" />;
+}
+
+/**
+ * The star of the document. Where it cannot have one, the button says why.
+ *
+ * @returns {import('react').JSX.Element} The button.
+ */
+function StarButton() {
+  const { name, reason, isCurrent } = useCommandView()('star');
+  if (reason) return <IconButton size="large" name={name} icon={Star} unavailableReason={reason} />;
+  return <StarToggle name={name} isOn={Boolean(isCurrent)} onChange={() => runCommand('star')} />;
+}
+
+/**
+ * How the pages are placed: one, all below each other, or two.
+ *
+ * @param {object} props
+ * @param {OpenDocument['view']['layout']} props.layout The way that is used.
+ * @returns {import('react').JSX.Element} The button with its menu.
+ */
+function LayoutMenu({ layout }) {
+  const { t } = useTranslation();
+  const view = useCommandView();
+  const chosen = LAYOUTS.find(({ value }) => value === layout) ?? LAYOUTS[0];
+  return (
+    <CommandMenu
+      name={t('reader.layout', { name: view(chosen.command).name })}
+      commands={LAYOUTS.map(({ command }) => command)}
+    >
+      <chosen.icon size={18} aria-hidden="true" />
+      <ChevronDown size={14} aria-hidden="true" />
+    </CommandMenu>
+  );
+}
+
+/**
+ * A button that opens a menu with some commands.
+ *
+ * @param {object} props
+ * @param {string} props.name Spoken name of the button and the menu.
+ * @param {readonly string[]} props.commands The commands.
+ * @param {import('react').ReactNode} props.children The icon.
+ * @returns {import('react').JSX.Element} The button with its menu.
+ */
+function CommandMenu({ name, commands, children }) {
+  const view = useCommandView();
+  return (
+    <MenuTrigger>
+      <Tooltip text={name}>
+        <Button
+          aria-label={name}
+          className="focus-ring state-overlay flex h-8 shrink-0 items-center gap-1 rounded-control px-1.75"
+        >
+          {children}
+        </Button>
+      </Tooltip>
+      <Popover offset={4} className={POPOVER}>
+        <Menu aria-label={name} className="outline-none">
+          {commands.map((id) => (
+            <CommandItem key={id} command={view(id)} onRun={() => runCommand(id)} />
+          ))}
+        </Menu>
+      </Popover>
+    </MenuTrigger>
   );
 }
 
@@ -113,19 +229,12 @@ function CommandButton({ id, icon }) {
  * @param {object} props
  * @param {string} props.id The command.
  * @param {import('lucide-react').LucideIcon} props.icon The icon.
- * @param {boolean} [props.hasWords] Shows the name too, when there is room.
  * @returns {import('react').JSX.Element} The button.
  */
-function CommandToggle({ id, icon, hasWords }) {
+function CommandToggle({ id, icon }) {
   const { name, isCurrent } = useCommandView()(id);
   return (
-    <IconToggle
-      name={name}
-      icon={icon}
-      isOn={Boolean(isCurrent)}
-      onChange={() => runCommand(id)}
-      hasWords={hasWords}
-    />
+    <IconToggle name={name} icon={icon} isOn={Boolean(isCurrent)} onChange={() => runCommand(id)} />
   );
 }
 
@@ -143,6 +252,7 @@ function CommandChoice({ name, options, value }) {
   const view = useCommandView();
   return (
     <SegmentedChoice
+      isPlain
       name={name}
       value={value}
       options={options.map(({ value, command, icon }) => ({
@@ -169,21 +279,16 @@ function ZoomMenu({ scale }) {
   const { t } = useTranslation();
   const view = useCommandView();
   const percent = t('reader.percent', { value: Math.round(scale * 100) });
-  const item =
-    'flex min-h-7.5 items-center rounded-control px-3 text-primary outline-none data-focused:bg-accent-soft';
   return (
     <MenuTrigger>
       <Button
         aria-label={t('reader.zoom', { percent })}
-        className="focus-ring state-surface-raised flex min-h-8 min-w-20 items-center justify-center gap-1.5 rounded-control border border-line-control px-2"
+        className="focus-ring state-surface-raised mx-1 flex min-h-8 min-w-20 shrink-0 items-center justify-center gap-1.5 rounded-control border border-line-control px-2"
       >
         {percent}
         <ChevronDown size={14} aria-hidden="true" />
       </Button>
-      <Popover
-        offset={4}
-        className="min-w-44 rounded-notification border border-line-divider bg-surface-raised p-1 shadow-popover"
-      >
+      <Popover offset={4} className={POPOVER}>
         <Menu
           className="outline-none"
           onAction={(key) => {
@@ -192,12 +297,12 @@ function ZoomMenu({ scale }) {
           }}
         >
           {['fitWidth', 'fitPage'].map((id) => (
-            <MenuItem key={id} id={id} className={item}>
+            <MenuItem key={id} id={id} className={ITEM}>
               {view(id).name}
             </MenuItem>
           ))}
           {ZOOMS.map((zoom) => (
-            <MenuItem key={zoom} id={zoom} className={item}>
+            <MenuItem key={zoom} id={zoom} className={ITEM}>
               {t('reader.percent', { value: zoom * 100 })}
             </MenuItem>
           ))}
@@ -224,10 +329,7 @@ function PageField({ document }) {
     setDraft(null);
   };
   return (
-    <div className="flex items-center gap-2 text-secondary">
-      <span aria-hidden="true" className="max-compact:hidden">
-        {t('reader.page')}
-      </span>
+    <div className="ml-1 flex shrink-0 items-center gap-2 text-secondary">
       <TextField
         aria-label={t('reader.pageOf', { count: pageCount })}
         value={draft ?? String(view.page)}

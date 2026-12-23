@@ -16,6 +16,7 @@
     "save": "Save",
     "saveCopy": "Save a copy…",
     "export": "Export…",
+    "star": "Star this file",
     "print": "Print…",
     "properties": "Properties",
     "closeTab": "Close tab",
@@ -72,6 +73,7 @@
     "redact": "Redact…",
     "visualSignature": "Add visual signature…",
     "verifySignatures": "Verify signatures",
+    "allTools": "All tools",
     "commandPalette": "Search commands…",
     "recogniseText": "Recognise text…",
     "convert": "Convert…",
@@ -91,7 +93,8 @@
     "notBuilt": "Not built yet",
     "noTabHere": "No tab to close here",
     "noTab": "No tab is open",
-    "noDocument": "Open a document first"
+    "noDocument": "Open a document first",
+    "notRemembered": "Switch on “Remember recent files” in Settings first"
   },
   "system": {
     "app": "Ph Reader",

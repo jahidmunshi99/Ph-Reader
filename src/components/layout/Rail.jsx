@@ -1,5 +1,6 @@
 /**
- * @file The dark rail on the left: seven workspaces, then Jobs and Settings. One stop with Tab,
+ * @file The dark rail on the left: the workspaces for a document, then Jobs and
+ * Settings. Home is in the tab row. One stop with Tab,
  * arrows move inside it. In a small window only the icons are left.
  */
 import { Clock3, Settings } from 'lucide-react';
@@ -11,6 +12,9 @@ import { WORKSPACES } from '../../app/workspaces.js';
 import { useWindowStore } from '../../stores/window-store.js';
 import { classNames } from '../../utils/class-names.js';
 import { Tooltip } from '../common/Tooltip.jsx';
+
+/** Home is a place of its own, beside Tools in the tab row. */
+const PLACES = WORKSPACES.filter(({ id }) => id !== 'home');
 
 /**
  * Draws the rail.
@@ -28,7 +32,7 @@ export function Rail() {
         aria-label={t('window.rail')}
         className="flex w-12 flex-col gap-1.5 overflow-y-auto py-2 compact:w-17"
       >
-        {WORKSPACES.map(({ id, icon }) => (
+        {PLACES.map(({ id, icon }) => (
           <RailButton key={id} commandId={`workspace.${id}`} icon={icon} />
         ))}
         <span className="mx-3 mt-auto border-t border-line-control" />

@@ -15,8 +15,9 @@ Every control has normal, hover, pressed, keyboard focus and unavailable states.
 | Soft button | `accent/soft` | Adding to a list |
 | Danger button | `danger/base` | Only for removing content for good; focus starts on Cancel |
 | Quiet button | No edge until hover | Toolbars |
-| Icon button | 28 px, 16 px icon | Always a tooltip and a spoken name |
+| Icon button | 28 px with a 16 px icon; 32 and 18 in the toolbar of the document | Always a tooltip and a spoken name |
 | Toggle, segmented choice | Selected has soft fill and an edge | Up to four choices; more use a list |
+| Star | Outline, or filled with an edge in `warning/base` | Marks a file |
 | Switch | Check mark when on, On or Off beside it | Takes effect at once |
 | Checkbox, radio | 16 px, label is part of the target | Takes effect with the dialog's button |
 | Stepper, slider | Value always written | Arrow keys change by one step |
@@ -51,11 +52,11 @@ Apart from a password request or a choice about unsaved work, nothing opens over
 
 | Component | Rules |
 |---|---|
-| Title bar | Save, undo, redo, file name. Native buttons of each system. Same dark colour as the rail |
+| Title bar | Logo, file name, Ph Reader. Native buttons of each system. Same dark colour as the rail |
 | Menu bar | All commands. In the system bar on macOS. Same dark colour as the rail |
-| Tabs | Documents and Settings; Home is only on the rail. No tabs, no tab bar. Active has a line on top, unsaved a dot. Ctrl+Tab moves, Ctrl+W closes |
-| Rail | Seven workspaces, then Jobs and Settings. Dark in both themes |
-| Toolbar | Only tools of this workspace. What does not fit goes to a More menu |
+| Tabs | Home and Tools, then documents and Settings, on `surface/strip`. Active has a line on top, unsaved a dot. Ctrl+Tab moves, Ctrl+W closes |
+| Rail | The six workspaces for a document, then Jobs and Settings. Dark in both themes |
+| Toolbar | The document's tools, then a row with only the tools of this workspace. What does not fit goes to a More menu |
 | Right panel | One at a time, 300 to 400 px, can be resized and closed |
 | Navigator | Headings tree with thumbnails inside |
 | Floating toolbar | Next to selected text. Does not take focus by itself |

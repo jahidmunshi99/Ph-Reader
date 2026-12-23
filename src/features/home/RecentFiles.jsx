@@ -1,5 +1,5 @@
 /**
- * @file The recent files on Home (S03), as cards with previews or as a list.
+ * @file The files on Home (S03), those with a star first, as cards with previews or as a list.
  */
 import { FileText, LayoutGrid, List, Lock, TriangleAlert } from 'lucide-react';
 import { useEffect } from 'react';
@@ -7,7 +7,14 @@ import { Button as AriaButton } from 'react-aria-components';
 import { useTranslation } from 'react-i18next';
 import { LinkButton } from '../../components/common/Button.jsx';
 import { SegmentedChoice, Switch } from '../../components/common/Choice.jsx';
-import { loadRecent, locateRecent, openRecent, useRecentStore } from '../../stores/recent-store.js';
+import { StarToggle } from '../../components/common/StarToggle.jsx';
+import {
+  loadRecent,
+  locateRecent,
+  openRecent,
+  toggleFileStar,
+  useRecentStore,
+} from '../../stores/recent-store.js';
 import { changeSettings, useSettingsStore } from '../../stores/settings-store.js';
 import { classNames } from '../../utils/class-names.js';
 import { formatOpened } from './format-opened.js';
@@ -15,7 +22,7 @@ import { formatOpened } from './format-opened.js';
 /** @typedef {import('../../stores/recent-store.js').RecentFile} RecentFile */
 
 /**
- * Draws the section.
+ * Draws the files with a star, when there are any, and the others.
  *
  * @returns {import('react').JSX.Element} The files, or what will be here.
  */
@@ -26,64 +33,112 @@ export function RecentFiles() {
   // Files can move while the app runs, so every visit looks again.
   useEffect(() => void loadRecent(), []);
   const hasFiles = files !== null && files.length > 0;
+  const starred = files?.filter(({ isStarred }) => isStarred) ?? [];
+  const others = files?.filter(({ isStarred }) => !isStarred) ?? [];
   return (
-    <section aria-labelledby="home-recent" className="flex flex-1 flex-col">
-      <div className="mb-2 flex min-h-7.5 flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <h2 id="home-recent" className="text-title-s font-semibold">
-          {t('home.recent')}
-        </h2>
-        {hasFiles && (
-          <div className="flex items-center gap-4">
-            <SegmentedChoice
-              name={t('home.look')}
-              value={recentAsList ? 'list' : 'cards'}
-              options={[
-                { value: 'cards', label: t('home.cards'), icon: LayoutGrid },
-                { value: 'list', label: t('home.list'), icon: List },
-              ]}
-              onChange={(look) => void changeSettings({ recentAsList: look === 'list' })}
-            />
-            <div className="flex items-center gap-2">
-              <span aria-hidden="true" className="text-secondary">
-                {t('home.previews')}
-              </span>
-              <Switch
-                name={t('home.previews')}
-                isOn={showPreviews}
-                onChange={async (showPreviews) => {
-                  // The native side removes the pictures when they are switched off.
-                  await changeSettings({ showPreviews });
-                  await loadRecent();
-                }}
+    <>
+      {starred.length > 0 && (
+        <section aria-labelledby="home-starred">
+          <h2 id="home-starred" className="mb-2 text-title-s font-semibold">
+            {t('home.starred')}
+          </h2>
+          <Files files={starred} isList={recentAsList} />
+        </section>
+      )}
+      <section aria-labelledby="home-recent" className="flex flex-1 flex-col">
+        <div className="mb-2 flex min-h-7.5 flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <h2 id="home-recent" className="text-title-s font-semibold">
+            {t('home.recent')}
+          </h2>
+          {hasFiles && (
+            <div className="flex items-center gap-4">
+              <SegmentedChoice
+                name={t('home.look')}
+                value={recentAsList ? 'list' : 'cards'}
+                options={[
+                  { value: 'cards', label: t('home.cards'), icon: LayoutGrid },
+                  { value: 'list', label: t('home.list'), icon: List },
+                ]}
+                onChange={(look) => void changeSettings({ recentAsList: look === 'list' })}
               />
+              <div className="flex items-center gap-2">
+                <span aria-hidden="true" className="text-secondary">
+                  {t('home.previews')}
+                </span>
+                <Switch
+                  name={t('home.previews')}
+                  isOn={showPreviews}
+                  onChange={async (showPreviews) => {
+                    // The native side removes the pictures when they are switched off.
+                    await changeSettings({ showPreviews });
+                    await loadRecent();
+                  }}
+                />
+              </div>
             </div>
+          )}
+        </div>
+        {files?.length === 0 && (
+          <div className="grid min-h-40 flex-1 place-content-center rounded-card border border-dashed border-line-control p-6 text-center">
+            <p className="text-title-m font-semibold">
+              {t(rememberFiles ? 'home.emptyTitle' : 'home.offTitle')}
+            </p>
+            <p className="mt-1 text-secondary">
+              {t(rememberFiles ? 'home.emptyText' : 'home.offText')}
+            </p>
           </div>
         )}
-      </div>
-      {files?.length === 0 && (
-        <div className="grid min-h-40 flex-1 place-content-center rounded-card border border-dashed border-line-control p-6 text-center">
-          <p className="text-title-m font-semibold">
-            {t(rememberFiles ? 'home.emptyTitle' : 'home.offTitle')}
-          </p>
-          <p className="mt-1 text-secondary">
-            {t(rememberFiles ? 'home.emptyText' : 'home.offText')}
-          </p>
-        </div>
+        {others.length > 0 && <Files files={others} isList={recentAsList} />}
+        {hasFiles && others.length === 0 && (
+          <p className="text-secondary">{t('home.allStarred')}</p>
+        )}
+      </section>
+    </>
+  );
+}
+
+/**
+ * Some of the files.
+ *
+ * @param {object} props
+ * @param {RecentFile[]} props.files The files.
+ * @param {boolean} props.isList As lines instead of cards.
+ * @returns {import('react').JSX.Element} The list.
+ */
+function Files({ files, isList }) {
+  return (
+    <ul
+      className={
+        isList
+          ? 'overflow-hidden rounded-card border border-line-divider bg-surface-raised'
+          : 'grid grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] gap-3 compact:grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] compact:gap-4.5'
+      }
+    >
+      {files.map((file) =>
+        isList ? <Row key={file.id} file={file} /> : <Card key={file.id} file={file} />,
       )}
-      {hasFiles && (
-        <ul
-          className={
-            recentAsList
-              ? 'overflow-hidden rounded-card border border-line-divider bg-surface-raised'
-              : 'grid grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] gap-3 compact:grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] compact:gap-4.5'
-          }
-        >
-          {files.map((file) =>
-            recentAsList ? <Row key={file.id} file={file} /> : <Card key={file.id} file={file} />,
-          )}
-        </ul>
-      )}
-    </section>
+    </ul>
+  );
+}
+
+/**
+ * The star of a file. It is beside the button that opens the file, because a button cannot hold
+ * another one.
+ *
+ * @param {object} props
+ * @param {RecentFile} props.file The file.
+ * @param {string} [props.className] Extra classes for the layout only.
+ * @returns {import('react').JSX.Element} The star.
+ */
+function FileStar({ file, className }) {
+  const { t } = useTranslation();
+  return (
+    <StarToggle
+      name={t('home.star', { name: file.name })}
+      isOn={file.isStarred}
+      onChange={() => void toggleFileStar(file)}
+      className={className}
+    />
   );
 }
 
@@ -143,7 +198,7 @@ function Card({ file }) {
   );
   const look = 'flex w-full flex-col rounded-card border border-line-divider text-left';
   return (
-    <li>
+    <li className="relative">
       {isMissing ? (
         <div className={classNames(look, 'bg-surface-raised')}>{content}</div>
       ) : (
@@ -154,6 +209,10 @@ function Card({ file }) {
           {content}
         </AriaButton>
       )}
+      <FileStar
+        file={file}
+        className="absolute top-2 right-2 border border-line-divider bg-surface-raised"
+      />
     </li>
   );
 }
@@ -225,9 +284,9 @@ function Row({ file }) {
       <About file={file} />
     </>
   );
-  const look = 'flex min-h-9.5 w-full items-center gap-3 px-3.5 text-left';
+  const look = 'flex min-h-9.5 min-w-0 flex-1 items-center gap-3 px-3.5 text-left';
   return (
-    <li className="border-b border-line-divider last:border-b-0">
+    <li className="flex items-center border-b border-line-divider pr-2 last:border-b-0">
       {isMissing ? (
         <div className={look}>
           {content}
@@ -241,6 +300,7 @@ function Row({ file }) {
           {content}
         </AriaButton>
       )}
+      <FileStar file={file} />
     </li>
   );
 }

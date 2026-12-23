@@ -61,6 +61,7 @@
   --color-surface-canvas: var(--surface-canvas);
   --color-surface-hover: var(--surface-hover);
   --color-surface-rail: var(--surface-rail);
+  --color-surface-strip: var(--surface-strip);
   --color-accent-base: var(--accent-base);
   --color-accent-soft: var(--accent-soft);
   --color-accent-on-rail: var(--accent-on-rail);

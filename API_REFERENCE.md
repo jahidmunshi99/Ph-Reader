@@ -77,9 +77,10 @@ ids.
 
 | Command | Input | Output | Notes |
 |---|---|---|---|
-| `recent_documents` | none | List of files | Says which are missing |
+| `recent_documents` | none | List of files | Says which are missing, which have a star, and the number of those that are open |
 | `remember_document` | `{ id, pageCount, isProtected, previews }` | `null` | Previews are small JPEG `data:` URLs, checked in Rust |
 | `open_recent` | `{ id }` | `Opened` | |
+| `star_recent` | `{ id, isStarred }` | `null` | Files with a star are never pushed off the list |
 | `locate_recent` | `{ id }` | `Opened` | Asks where a moved file is |
 | `clear_recent` | none | `null` | Forgets all files |
 

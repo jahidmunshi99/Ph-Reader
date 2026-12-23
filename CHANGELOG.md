@@ -6,6 +6,18 @@ The project follows Semantic Versioning.
 
 ## \[Unreleased\]
 
+### Added
+
+-   Tools page with every tool, beside Home in the tab row.
+-   Stars: a file with a star comes first on Home and stays on the list.
+-   Previous and next page in the toolbar.
+
+### Changed
+
+-   New top bar: logo, file name and app name in the title bar; Home, Tools
+    and the open files in one row; one toolbar for the document in every
+    workspace.
+
 ## \[0.1.0\] --- 2026-12-23 (Preview)
 
 Notes for users: `docs/releases/0.1.0.md`.

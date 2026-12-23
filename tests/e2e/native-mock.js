@@ -31,6 +31,7 @@ export async function pretendNative(page, system, start = {}, recent = []) {
     /** @type {{ documents: object[], failures: object[] }} */
     let chosen = { documents: [], failures: [] };
     let nextId = 1;
+    let listed = /** @type {any[]} */ (recent).map((item) => ({ isStarred: false, ...item }));
     const answers = /** @type {Record<string, unknown>} */ ({
       app_info: { version: '0.1.0', ...info },
       load_settings: {
@@ -46,13 +47,20 @@ export async function pretendNative(page, system, start = {}, recent = []) {
         logFile: '/logs/ph-reader.log',
         ...start,
       },
-      recent_documents: recent,
       start_documents: { documents: [], failures: [] },
       'plugin:menu|new': [1, 'menu'],
       'plugin:window|is_fullscreen': false,
     });
     /** @type {Record<string, (args: any) => unknown>} */
     const commands = {
+      recent_documents: () => {
+        const open = new Map([...files].map(([id, { name }]) => [name, id]));
+        return listed.map((item) => ({ ...item, documentId: open.get(item.name) ?? null }));
+      },
+      star_recent: ({ id, isStarred }) => {
+        listed = listed.map((item) => (item.id === id ? { ...item, isStarred } : item));
+        return null;
+      },
       pick_documents: () => chosen,
       read_document: ({ id, begin, end }) => {
         const file = files.get(id);
@@ -66,36 +74,35 @@ export async function pretendNative(page, system, start = {}, recent = []) {
       save_attachment: () => true,
       remember_document: ({ id, pageCount, isProtected, previews }) => {
         const name = files.get(id)?.name ?? '';
-        const recent = /** @type {any[]} */ (answers.recent_documents);
         const openedAt = new Date().toISOString();
         const isMissing = false;
-        const known = recent.find((item) => item.name === name);
+        const known = listed.find((item) => item.name === name);
         const file = {
           id: known?.id ?? nextId++,
           name,
           pageCount,
           isProtected,
           isMissing,
+          isStarred: known?.isStarred ?? false,
           previews,
         };
-        const others = recent.filter((item) => item !== known);
-        answers.recent_documents = [{ ...file, openedAt }, ...others];
+        const others = listed.filter((item) => item !== known);
+        listed = [{ ...file, openedAt }, ...others];
         return null;
       },
       open_recent: ({ id }) => {
-        const { name } = /** @type {any[]} */ (answers.recent_documents).find((f) => f.id === id);
+        const { name } = listed.find((item) => item.id === id);
         const [key, file] = [...files].find(([, file]) => file.name === name) ?? [];
         return key && file
           ? { documents: [{ id: key, name, size: file.bytes.length }], failures: [] }
           : { documents: [], failures: [{ name, code: 'FILE_NOT_FOUND' }] };
       },
       locate_recent: ({ id }) => {
-        const recent = /** @type {any[]} */ (answers.recent_documents);
-        answers.recent_documents = recent.filter((item) => item.id !== id);
+        listed = listed.filter((item) => item.id !== id);
         return chosen;
       },
       clear_recent: () => {
-        answers.recent_documents = [];
+        listed = [];
         return null;
       },
       'plugin:event|listen': ({ event, handler }) => {

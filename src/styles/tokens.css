@@ -12,6 +12,7 @@
   --surface-canvas: #d9dce1;
   --surface-hover: #e9ebee;
   --surface-rail: #1e2227;
+  --surface-strip: #e9ebee;
   --text-primary: #111418;
   --text-secondary: #4a525d;
   --text-tertiary: #5f6772;
@@ -50,6 +51,7 @@
   --surface-canvas: #0e1013;
   --surface-hover: #262b32;
   --surface-rail: #0b0d10;
+  --surface-strip: #101317;
   --text-primary: #f1f3f5;
   --text-secondary: #a3acb7;
   --text-tertiary: #8a939e;
@@ -87,6 +89,7 @@
   --surface-canvas: #000000;
   --surface-hover: #1a1a1a;
   --surface-rail: #000000;
+  --surface-strip: #000000;
   --text-primary: #ffffff;
   --text-secondary: #ffffff;
   --text-tertiary: #d9d9d9;
@@ -126,6 +129,7 @@
     --surface-canvas: Canvas;
     --surface-hover: Canvas;
     --surface-rail: Canvas;
+    --surface-strip: Canvas;
     --text-primary: CanvasText;
     --text-secondary: CanvasText;
     --text-tertiary: CanvasText;

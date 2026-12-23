@@ -25,6 +25,8 @@ Page in a focus column, progress line at the right edge with headings, quick jum
 - The pencil button comes with editing.
 - 2026-12-23, by the owner after the first test: a print button after the Navigator, and more room in and between the buttons (32 px high, 12 px apart, 8 px in a small window).
 
+- 2026-12-23, by the owner: a new toolbar, the same in every workspace: Navigator · save, star, print · undo, redo, find · previous and next page, page number · select, hand · zoom · fit width, page view, rotate, focus column · attachments. Below 1120 px the last ones are in More tools. Chosen from [three pictures](../changes/2026-12-23-top-bar/README.md).
+
 ## Components
 
 Page, toolbar, focus column, search field, thumbnail. Rules: [COMPONENTS.md](../COMPONENTS.md).

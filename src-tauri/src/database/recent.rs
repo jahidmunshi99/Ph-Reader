@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 
 use rusqlite::{Connection, OptionalExtension, params};
 
-/// Files that are kept; the oldest are forgotten first.
+/// Files without a star that are kept; the oldest are forgotten first.
 pub const KEPT: u32 = 24;
 
 /// What is known about a file from opening it.
@@ -20,13 +20,15 @@ pub struct RecentFile {
     pub page_count: u32,
     /// Whether it needs a password.
     pub is_protected: bool,
+    /// Whether the person marked it with a star.
+    pub is_starred: bool,
     /// Pictures of the first pages as data URLs.
     pub previews: Vec<String>,
     /// When it was opened, in UTC as ISO 8601.
     pub opened_at: String,
 }
 
-/// Puts a file at the top of the list.
+/// Puts a file at the top of the list. A star it has already stays.
 ///
 /// # Errors
 ///
@@ -57,8 +59,9 @@ pub fn remember(
         params![path, name, page_count, is_protected, previews],
     )?;
     transaction.execute(
-        "DELETE FROM recent_files WHERE id NOT IN
-           (SELECT id FROM recent_files ORDER BY opened_at DESC, id DESC LIMIT ?1)",
+        "DELETE FROM recent_files WHERE is_starred = 0 AND id NOT IN
+           (SELECT id FROM recent_files WHERE is_starred = 0
+            ORDER BY opened_at DESC, id DESC LIMIT ?1)",
         [KEPT],
     )?;
     transaction.commit()
@@ -71,7 +74,8 @@ pub fn remember(
 /// Returns the SQLite error when the table cannot be read.
 pub fn list(connection: &Connection) -> rusqlite::Result<Vec<RecentFile>> {
     let mut query = connection.prepare(
-        "SELECT id, file_path, file_name, page_count, is_protected, previews_json, opened_at
+        "SELECT id, file_path, file_name, page_count, is_protected, previews_json, opened_at,
+                is_starred
          FROM recent_files ORDER BY opened_at DESC, id DESC",
     )?;
     let files = query.query_map([], |row| {
@@ -85,6 +89,7 @@ pub fn list(connection: &Connection) -> rusqlite::Result<Vec<RecentFile>> {
             is_protected: row.get(4)?,
             previews: serde_json::from_str(&previews).unwrap_or_default(),
             opened_at: row.get(6)?,
+            is_starred: row.get(7)?,
         })
     })?;
     files.collect()
@@ -106,14 +111,51 @@ pub fn path_of(connection: &Connection, id: i64) -> rusqlite::Result<Option<Path
         .map(|path| path.map(PathBuf::from))
 }
 
-/// Takes one file off the list.
+/// Marks a file with a star, or takes the star away.
 ///
 /// # Errors
 ///
 /// Returns the SQLite error when it cannot be written.
-pub fn forget(connection: &Connection, id: i64) -> rusqlite::Result<()> {
-    connection.execute("DELETE FROM recent_files WHERE id = ?1", [id])?;
+pub fn star(connection: &Connection, id: i64, is_starred: bool) -> rusqlite::Result<()> {
+    connection.execute(
+        "UPDATE recent_files SET is_starred = ?2 WHERE id = ?1",
+        params![id, is_starred],
+    )?;
     Ok(())
+}
+
+/// Writes down where a moved file is now. It keeps its star, and so does a file that was on the
+/// list with the new place already; the two become one.
+///
+/// # Errors
+///
+/// Returns the SQLite error when it cannot be written. The list is unchanged then.
+pub fn relocate(
+    connection: &mut Connection,
+    id: i64,
+    path: &Path,
+    name: &str,
+) -> rusqlite::Result<()> {
+    let transaction = connection.transaction()?;
+    if let Some(path) = path.to_str() {
+        transaction.execute(
+            "UPDATE recent_files SET is_starred = 1 WHERE id = ?1 AND EXISTS
+               (SELECT 1 FROM recent_files WHERE file_path = ?2 AND is_starred = 1)",
+            params![id, path],
+        )?;
+        transaction.execute(
+            "DELETE FROM recent_files WHERE file_path = ?2 AND id <> ?1",
+            params![id, path],
+        )?;
+        transaction.execute(
+            "UPDATE recent_files SET file_path = ?2, file_name = ?3 WHERE id = ?1",
+            params![id, path, name],
+        )?;
+    } else {
+        // Such a path cannot be stored, see `remember`.
+        transaction.execute("DELETE FROM recent_files WHERE id = ?1", [id])?;
+    }
+    transaction.commit()
 }
 
 /// Takes all files off the list and frees their space, so that nothing of them stays in the file.
@@ -176,6 +218,56 @@ mod tests {
     }
 
     #[test]
+    fn a_star_stays_until_it_is_taken_away() {
+        let folder = tempfile::tempdir().unwrap();
+        let mut connection = open(folder.path()).unwrap().connection;
+        add(&mut connection, "starred.pdf", &[]);
+        let id = list(&connection).unwrap()[0].id;
+        star(&connection, id, true).unwrap();
+        for number in 0..=KEPT {
+            add(&mut connection, &format!("{number}.pdf"), &[]);
+        }
+        let files = list(&connection).unwrap();
+        assert_eq!(files.len(), KEPT as usize + 1);
+        assert!(files.iter().all(|file| file.is_starred == (file.id == id)));
+        add(&mut connection, "starred.pdf", &[]);
+        let find = |connection: &Connection| {
+            let files = list(connection).unwrap();
+            files.into_iter().find(|file| file.id == id).unwrap()
+        };
+        assert!(find(&connection).is_starred);
+        star(&connection, id, false).unwrap();
+        assert!(!find(&connection).is_starred);
+    }
+
+    #[test]
+    fn a_moved_file_keeps_its_star_and_is_listed_once() {
+        let folder = tempfile::tempdir().unwrap();
+        let mut connection = open(folder.path()).unwrap().connection;
+        add(&mut connection, "old.pdf", &[]);
+        let id = list(&connection).unwrap()[0].id;
+        add(&mut connection, "new.pdf", &[]);
+        star(&connection, id, true).unwrap();
+        relocate(&mut connection, id, Path::new("/files/new.pdf"), "new.pdf").unwrap();
+        let files = list(&connection).unwrap();
+        assert_eq!(files.len(), 1);
+        assert_eq!(files[0].path, Path::new("/files/new.pdf"));
+        assert!(files[0].is_starred);
+        // The star of the other one counts as well.
+        add(&mut connection, "third.pdf", &[]);
+        let third = list(&connection).unwrap()[0].id;
+        relocate(
+            &mut connection,
+            third,
+            Path::new("/files/new.pdf"),
+            "new.pdf",
+        )
+        .unwrap();
+        let files = list(&connection).unwrap();
+        assert_eq!((files.len(), files[0].is_starred), (1, true));
+    }
+
+    #[test]
     fn nothing_stays_after_clearing() {
         let folder = tempfile::tempdir().unwrap();
         let mut connection = open(folder.path()).unwrap().connection;
@@ -184,8 +276,7 @@ mod tests {
         assert!(list(&connection).unwrap()[0].previews.is_empty());
         add(&mut connection, "other.pdf", &[]);
         let id = list(&connection).unwrap()[0].id;
-        forget(&connection, id).unwrap();
-        assert_eq!(names(&connection), ["private.pdf"]);
+        star(&connection, id, true).unwrap();
         clear(&connection).unwrap();
         assert!(names(&connection).is_empty());
         assert_eq!(path_of(&connection, 1).unwrap(), None);
