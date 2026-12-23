@@ -88,12 +88,15 @@ jobs:
             log="$HOME/Library/Logs/io.github.jahidmunshi99.phreader/ph-reader.log"
           fi
           "$app" tests/fixtures/{scan,japanese,bengali}.pdf & pid=$!
-          sleep 15
-          kill -0 "$pid"
-          # Written once the first page of a document was drawn.
-          for pages in 1 3; do
-            grep -E "A document was opened: $pages pages, [1-9][0-9]* previews drawn" "$log"
+          # Written once the first page of a document was drawn. The Intel machines are slow.
+          drawn() { grep -cE "A document was opened: [13] pages, [1-9][0-9]* previews drawn" "$log"; }
+          for _ in {1..30}; do
+            sleep 2
+            if [ "$(drawn)" = 3 ]; then break; fi
           done
+          test "$(drawn)" = 3
+          sleep 5
+          kill -0 "$pid"
           mkdir -p out
           if [ "$RUNNER_OS" = Windows ]; then
             pwsh -NoProfile -Command '
