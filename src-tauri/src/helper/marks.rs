@@ -70,8 +70,14 @@ pub struct Reply {
 pub struct Mark {
     /// Unique in the document.
     pub id: String,
+    /// Name of its object as PDF.js writes it, such as `12R`, which changes when a file is saved.
+    #[serde(default)]
+    pub object: Option<String>,
     /// Page from 1.
     pub page: u32,
+    /// How often the page is turned to the right by a quarter when it is shown. Only read.
+    #[serde(default)]
+    pub turns: u32,
     /// What it is.
     pub kind: Kind,
     /// The space it takes.

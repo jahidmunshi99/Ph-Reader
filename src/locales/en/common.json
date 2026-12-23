@@ -30,7 +30,11 @@
     "FILE_NOT_SAVED": "The file was not saved. Check that the disk is not full and that you may write to the folder, then try again.",
     "LINK_NOT_ALLOWED": "Ph Reader opens only web and mail addresses.",
     "NOT_A_PDF": "It is not a PDF, or it is too damaged to be read. The file was not changed.",
-    "PDF_UNREADABLE": "It uses something that Ph Reader cannot read, or it is damaged. The file was not changed."
+    "PDF_UNREADABLE": "It uses something that Ph Reader cannot read, or it is damaged. The file was not changed.",
+    "FILE_CHANGED": "Another program changed this file after you opened it. Save a copy, so that nothing is lost.",
+    "PDF_NOT_EDITABLE": "Ph Reader can show this file but cannot change it, because a part of it is damaged or unusual. The file was not changed.",
+    "ENGINE_FAILED": "The part of Ph Reader that changes PDFs did not answer. The file was not changed. Try again.",
+    "OUTPUT_NOT_VALID": "The new file was not as it should be, so Ph Reader threw it away. Your file was not changed."
   },
   "window": {
     "goHome": "Go to Home",
@@ -44,11 +48,9 @@
     "closeTab": "Close {{name}}",
     "page": "Content",
     "shown": "{{name}} is open",
-    "unsavedNone": "Nothing to save",
-    "undoNone": "Nothing to undo",
-    "redoNone": "Nothing to redo",
     "current": "current",
-    "nativeProblem": "Ph Reader is not working correctly"
+    "nativeProblem": "Ph Reader is not working correctly",
+    "unsaved": "not saved"
   },
   "home": {
     "welcome": "Welcome to Ph Reader",
@@ -210,9 +212,135 @@
       "text": "Enter the password to open {{name}}.",
       "label": "Password",
       "wrong": "That password didn’t open the file. Try again.",
-      "notKept": "Ph Reader never stores or remembers this password.",
+      "notKept": "Ph Reader forgets this password when you close the file.",
       "open": "Open"
     }
+  },
+  "review": {
+    "toolbar": "Review tools",
+    "commentTool": "Comment",
+    "shapes": "Shapes",
+    "stamps": "Stamps",
+    "stampTool": "Stamp: {{word}}",
+    "page": "Page {{page}} / {{count}}",
+    "stream": "Comments",
+    "chosenWords": "Tools for the chosen words",
+    "highlight": "Highlight",
+    "comment": "Comment",
+    "notShown": "Not shown",
+    "stamp": {
+      "approved": "Approved",
+      "notApproved": "Not approved",
+      "draft": "Draft",
+      "final": "Final",
+      "confidential": "Confidential",
+      "forComment": "For comment"
+    },
+    "stampWord": {
+      "approved": "APPROVED",
+      "notApproved": "NOT APPROVED",
+      "draft": "DRAFT",
+      "final": "FINAL",
+      "confidential": "CONFIDENTIAL",
+      "forComment": "FOR COMMENT"
+    },
+    "kind": {
+      "highlight": "Highlight",
+      "underline": "Underline",
+      "strikeThrough": "Strike through",
+      "note": "Sticky note",
+      "textBox": "Text box",
+      "drawing": "Drawing",
+      "rectangle": "Rectangle",
+      "ellipse": "Ellipse",
+      "line": "Line",
+      "arrow": "Arrow",
+      "stamp": "Stamp",
+      "other": "Annotation",
+      "hidden": "Read-only annotation"
+    },
+    "frame": "{{kind}} on page {{page}}",
+    "frameMovable": "{{kind}} on page {{page}}. Arrow keys move it, Ctrl and arrow keys change its size, Delete removes it.",
+    "textBoxWords": "Words on the page",
+    "textBoxHelp": "Click beside the box when you are done · Esc to cancel",
+    "foreignSign": "“{{sign}}” cannot be written on a page yet, only Western letters. Use a comment for other scripts.",
+    "filter": {
+      "name": "Which comments",
+      "all": "All {{count}}",
+      "open": "Open {{count}}",
+      "mine": "Mine {{count}}",
+      "resolved": "Resolved {{count}}"
+    },
+    "order": {
+      "name": "Order of the comments",
+      "page": "By page",
+      "newest": "Newest first"
+    },
+    "empty": "No comments yet",
+    "emptyText": "Choose words on the page, or take a tool above. Comments from other apps are listed here too.",
+    "nothing": "No comment fits this choice",
+    "reading": "Reading the comments…",
+    "failed": "The comments cannot be shown",
+    "again": "Try again",
+    "forbidden": "This file does not allow comments",
+    "forbiddenText": "Its author has switched changes off. You can read what is there.",
+    "nobody": "Unknown",
+    "at": "{{time}} · p. {{page}}",
+    "onPage": "p. {{page}}",
+    "replies_one": "1 reply",
+    "replies_other": "{{count}} replies",
+    "isOpen": "Open",
+    "isResolved": "Resolved",
+    "resolve": "Resolve",
+    "reopen": "Open again",
+    "reply": "Reply…",
+    "replyLabel": "Reply to {{name}}",
+    "send": "Send",
+    "write": "Write a comment…",
+    "writeLabel": "Comment",
+    "sendHint": "Ctrl+Enter to send · Esc to cancel",
+    "sendHintMac": "⌘ Enter to send · Esc to cancel",
+    "addComment": "Add a comment",
+    "editComment": "Edit the comment",
+    "editWords": "Edit the words",
+    "move": "Move with the arrow keys",
+    "remove": "Delete",
+    "removeReply": "Delete this reply",
+    "color": "Colour",
+    "colors": {
+      "#ffe36e": "Yellow",
+      "#b9eba0": "Green",
+      "#a9d2ff": "Blue",
+      "#ffc2da": "Pink",
+      "#d92d20": "Red",
+      "#1557b0": "Blue",
+      "#1e7a3e": "Green",
+      "#111418": "Black"
+    },
+    "width": "Line width",
+    "widths": {
+      "1": "Thin",
+      "2": "Medium",
+      "4": "Thick"
+    },
+    "readOnly": "Read-only annotation · page {{page}}",
+    "readOnlyText": "An annotation made in another app, such as a 3D model or a video. Ph Reader keeps it in the file unchanged but cannot show or edit it.",
+    "you": "You comment as {{name}}",
+    "youNobody": "You comment without a name",
+    "change": "Change"
+  },
+  "saving": {
+    "failed": "{{name}} was not saved",
+    "copy": "Save a copy…",
+    "askTitle": "How do you want to save?",
+    "askText": "{{name}} is still as it was when you opened it. A copy keeps it that way.",
+    "signedTitle": "This file is signed",
+    "signedText": "Changes make its digital signature invalid, so Ph Reader saves them only as a copy. The signed file stays as it is.",
+    "replace": "Replace the original",
+    "closeTitle": "Save the changes to {{name}}?",
+    "closeText": "They are lost if you do not save them.",
+    "discard": "Don’t save",
+    "save": "Save"
   },
   "jobs": {
     "title": "Jobs",
@@ -250,6 +378,11 @@
     "reduceMotion": {
       "name": "Reduce motion",
       "text": "Turns off sliding and fading"
+    },
+    "commentName": {
+      "name": "Your name in comments",
+      "text": "It is written into the PDF with every comment you make, so everyone who gets the file can read it. Empty uses {{name}}, the name of your account on this computer",
+      "textNobody": "It is written into the PDF with every comment you make, so everyone who gets the file can read it"
     },
     "staysHere": "Everything stays on this computer",
     "staysHereText": "This test build does not use the network.",

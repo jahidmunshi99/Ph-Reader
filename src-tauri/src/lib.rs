@@ -30,7 +30,13 @@ pub fn run() -> tauri::Result<()> {
             Ok(())
         })
         .on_window_event(commands::documents::open_dropped)
-        .run(context())
+        .build(context())?
+        .run(|app, event| {
+            if matches!(event, tauri::RunEvent::Exit) {
+                app.state::<documents::Documents>().close_all();
+            }
+        });
+    Ok(())
 }
 
 /// Opens the window from `tauri.conf.json`.

@@ -1,13 +1,15 @@
 /**
  * @file A document in a workspace: the toolbar above and the pages, or how far opening is.
  */
-import { FolderOpen } from 'lucide-react';
+import { FolderOpen, Save } from 'lucide-react';
 import { lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { runCommand } from '../../app/commands/registry.js';
 import { useCommandView } from '../../app/commands/use-command.js';
 import { Button } from '../../components/common/Button.jsx';
 import { Banner } from '../../components/common/Message.jsx';
+import { closeSaveProblem, useEditsStore, writeDocument } from '../../stores/edits-store.js';
+import { ReviewToolbar } from '../review/ReviewToolbar.jsx';
 import { PasswordDialog } from './PasswordDialog.jsx';
 import { ReadToolbar } from './ReadToolbar.jsx';
 
@@ -33,9 +35,13 @@ export function Reader({ document, workspace }) {
         className="flex h-11 shrink-0 items-center gap-3 border-b border-line-divider bg-surface-raised px-4"
       >
         <h1 className="border-r border-line-divider pr-3 text-title-s font-bold">{place}</h1>
-        {workspace !== 'read' && <p className="text-secondary">{t('workspace.toolsNotBuilt')}</p>}
+        {workspace !== 'read' && workspace !== 'review' && (
+          <p className="text-secondary">{t('workspace.toolsNotBuilt')}</p>
+        )}
         {workspace === 'read' && state === 'ready' && <ReadToolbar document={document} />}
+        {workspace === 'review' && state === 'ready' && <ReviewToolbar document={document} />}
       </div>
+      <NotSaved id={id} name={name} />
       {state === 'failed' && (
         <Banner
           tone="danger"
@@ -58,6 +64,33 @@ export function Reader({ document, workspace }) {
         )}
       </div>
     </div>
+  );
+}
+
+/**
+ * Says that the last saving failed.
+ *
+ * @param {object} props
+ * @param {number} props.id The document.
+ * @param {string} props.name File name.
+ * @returns {import('react').JSX.Element | null} The message.
+ */
+function NotSaved({ id, name }) {
+  const { t } = useTranslation();
+  const edits = useEditsStore((state) => state[id]);
+  if (edits?.state !== 'ready' || !edits.problem) return null;
+  return (
+    <Banner
+      tone="danger"
+      title={t('saving.failed', { name })}
+      text={t(`error.${edits.problem}`)}
+      onClose={() => closeSaveProblem(id)}
+      actions={
+        <Button look="primary" icon={Save} onPress={() => void writeDocument(id, true)}>
+          {t('saving.copy')}
+        </Button>
+      }
+    />
   );
 }
 

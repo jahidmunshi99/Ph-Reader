@@ -140,7 +140,7 @@ fn work(request: &Request) -> Result<Answer, Failure> {
         Work::Read => Ok(Answer::Read(reading::read(&pdf)?)),
         Work::Write { target, operations } => {
             writing::apply(&pdf, operations)?;
-            let expected = (pages_of(&pdf)?, reading::read(&pdf)?);
+            let expected = content_of(&pdf)?;
             pdf.writer()
                 .minimum_pdf_version("1.5")
                 .write(target)
@@ -148,7 +148,7 @@ fn work(request: &Request) -> Result<Answer, Failure> {
             // What counts is what another program will find in the file.
             let written = open(target, request.password.as_deref())
                 .map_err(|failure| Failure::new(Problem::NotValid, failure.to_string()))?;
-            if (pages_of(&written)?, reading::read(&written)?) != expected {
+            if content_of(&written)? != expected {
                 return Err(Failure::new(Problem::NotValid, "the new file differs"));
             }
             Ok(Answer::Written)
@@ -170,7 +170,15 @@ fn open(path: &std::path::Path, password: Option<&str>) -> Result<QPdf, Failure>
     })
 }
 
-fn pages_of(pdf: &QPdf) -> Result<u32, Failure> {
-    pdf.get_num_pages()
-        .map_err(|error| Failure::new(Problem::Unreadable, describe(&error)))
+/// Gives what must be the same in a file that was written: its pages and marks.
+fn content_of(pdf: &QPdf) -> Result<(u32, Reading), Failure> {
+    let pages = pdf
+        .get_num_pages()
+        .map_err(|error| Failure::new(Problem::Unreadable, describe(&error)))?;
+    let mut reading = reading::read(pdf)?;
+    for mark in &mut reading.marks {
+        // Objects get new numbers.
+        mark.object = None;
+    }
+    Ok((pages, reading))
 }

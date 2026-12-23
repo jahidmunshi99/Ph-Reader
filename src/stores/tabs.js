@@ -1,13 +1,8 @@
 /**
  * @file The row of tabs: the documents in the order they were opened, then Settings. Home has no tab.
  */
-import {
-  activeDocument,
-  closeDocument,
-  showDocument,
-  useDocumentsStore,
-} from './documents-store.js';
-import { closeSettings, openSettings, useWindowStore } from './window-store.js';
+import { activeDocument, showDocument, useDocumentsStore } from './documents-store.js';
+import { openSettings, useWindowStore } from './window-store.js';
 
 /** @typedef {number | 'settings'} TabId A document's number, or Settings. */
 
@@ -62,11 +57,4 @@ export function moveToTab(step) {
   const from = current === null ? (step > 0 ? -1 : 0) : tabs.indexOf(current);
   const next = tabs[(from + step + tabs.length) % tabs.length];
   if (next !== undefined) showTab(next);
-}
-
-/** Closes the tab that is shown. */
-export function closeCurrentTab() {
-  const current = currentTab();
-  if (current === 'settings') closeSettings();
-  else if (current !== null) closeDocument(current);
 }

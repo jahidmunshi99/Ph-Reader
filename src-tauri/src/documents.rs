@@ -51,11 +51,10 @@ pub struct Opened {
 struct Entry {
     document: Document,
     path: PathBuf,
-    /// Stays open, so that the document can be read to the end even when its file is replaced. Empty
-    /// after Windows had to let go of it to put a new file in its place.
-    file: Arc<Mutex<Option<File>>>,
-    /// When the file was changed last before it was opened.
-    modified: Option<SystemTime>,
+    /// Stays open, so that the document can be read to the end even when its file is replaced.
+    file: Arc<Mutex<File>>,
+    /// The file at `path` when this app read or wrote it last.
+    stamp: Stamp,
     /// A copy of the file as it was opened. Every change starts from it, so that another program
     /// that changes the file meanwhile cannot mix with them.
     original: Option<Arc<TempPath>>,
@@ -69,10 +68,16 @@ struct List {
     entries: HashMap<u32, Entry>,
 }
 
+/// Size and time of a file, to notice that another program changed it.
+type Stamp = (u64, Option<SystemTime>);
+
 impl List {
     fn entry(&self, id: u32) -> Result<&Entry, AppError> {
-        let entry = self.entries.get(&id);
-        entry.ok_or_else(|| AppError::Internal("the document is not open".into()))
+        self.entries.get(&id).ok_or_else(not_open)
+    }
+
+    fn entry_mut(&mut self, id: u32) -> Result<&mut Entry, AppError> {
+        self.entries.get_mut(&id).ok_or_else(not_open)
     }
 
     fn add(
@@ -92,8 +97,8 @@ impl List {
         let entry = Entry {
             document: document.clone(),
             path,
-            file: Arc::new(Mutex::new(Some(file))),
-            modified: about.modified().ok(),
+            file: Arc::new(Mutex::new(file)),
+            stamp: stamp_of(about),
             original: None,
             _preview: preview,
         };
@@ -163,10 +168,7 @@ impl Documents {
         let length =
             usize::try_from(end - begin).map_err(|error| AppError::Internal(error.to_string()))?;
         let mut bytes = vec![0; length];
-        let mut slot = file.lock().unwrap_or_else(PoisonError::into_inner);
-        let file = slot
-            .as_mut()
-            .ok_or_else(|| AppError::FileUnreadable("a new version replaced it".into()))?;
+        let mut file = file.lock().unwrap_or_else(PoisonError::into_inner);
         file.seek(SeekFrom::Start(begin))?;
         file.read_exact(&mut bytes)?;
         Ok(bytes)
@@ -220,8 +222,8 @@ impl Documents {
         Ok(self.list().add(name, path, file, &about, Some(preview)))
     }
 
-    /// Saves a changed version of a document and opens it. The old number stays open until it is
-    /// closed.
+    /// Saves a changed version of a document. From then on the document is the file at `target`, but
+    /// what is read of it stays as it was opened, so that all changes can still be undone.
     ///
     /// The new version is written beside its final place and checked. Only then it goes there in one
     /// step, so what was there before is never half replaced.
@@ -239,75 +241,70 @@ impl Documents {
         operations: Vec<Operation>,
         target: &Path,
     ) -> Result<Document, AppError> {
+        let not_saved = |error: std::io::Error| AppError::FileNotSaved(error.kind().to_string());
         let original = self.original(id)?;
         let (path, _) = self.file_of(id)?;
         let is_same = fs::canonicalize(target).is_ok_and(|target| target == path);
         // Through a link the file behind it is replaced, not the link.
         let target = if is_same { &path } else { target };
         if !is_same && self.is_open(target) {
-            return Err(AppError::FileNotSaved(
-                "another document is open there".into(),
-            ));
+            let detail = "another document is open there";
+            return Err(AppError::FileNotSaved(detail.into()));
+        }
+        let before = fs::metadata(target).ok().map(|about| about.permissions());
+        if before.as_ref().is_some_and(fs::Permissions::readonly) {
+            return Err(AppError::FileNotSaved("the file is read-only".into()));
         }
         let folder = target.parent().unwrap_or(Path::new("."));
-        let new = new_file(folder)
-            .map_err(|error| AppError::FileNotSaved(error.kind().to_string()))?
-            .into_temp_path();
+        let new = new_file(folder).map_err(not_saved)?.into_temp_path();
         helper.write(&original, password, operations, &new)?;
-        if let Ok(before) = fs::metadata(target) {
-            fs::set_permissions(&new, before.permissions())
-                .map_err(|error| AppError::FileNotSaved(error.kind().to_string()))?;
+        if let Some(before) = before {
+            fs::set_permissions(&new, before).map_err(not_saved)?;
         }
         File::options()
             .write(true)
             .open(&new)
             .and_then(|file| file.sync_all())
-            .map_err(|error| AppError::FileNotSaved(error.kind().to_string()))?;
+            .map_err(not_saved)?;
+        let about = fs::metadata(&new).map_err(not_saved)?;
         if is_same {
             self.check_unchanged(id)?;
         }
-        self.put_in_place(&new, target, is_same.then_some(id))?;
+        if let Err(error) = fs::rename(&new, target) {
+            if !is_same {
+                return Err(not_saved(error));
+            }
+            // Windows replaces an open file only on some disks. The copy holds the same.
+            let file = Arc::clone(&self.list().entry(id)?.file);
+            *file.lock().unwrap_or_else(PoisonError::into_inner) = File::open(&*original)?;
+            fs::rename(&new, target).map_err(not_saved)?;
+        }
         // It has another name now, so there is nothing left to delete.
         let _ = new.keep();
         let path = fs::canonicalize(target)?;
-        let file = File::open(&path)?;
-        let about = file.metadata()?;
-        Ok(self.list().add(name_of(&path), path, file, &about, None))
+        let mut list = self.list();
+        let entry = list.entry_mut(id)?;
+        entry.document.name = name_of(&path);
+        entry.path = path;
+        entry.stamp = stamp_of(&about);
+        Ok(entry.document.clone())
     }
 
-    /// Renames a new file to its place.
-    fn put_in_place(&self, new: &Path, target: &Path, id: Option<u32>) -> Result<(), AppError> {
-        let not_saved = |error: std::io::Error| AppError::FileNotSaved(error.kind().to_string());
-        let Err(error) = fs::rename(new, target) else {
-            return Ok(());
-        };
-        let Some(id) = id else {
-            return Err(not_saved(error));
-        };
-        // Windows replaces an open file only on some disks, so this lets go of it for a moment.
-        let slot = Arc::clone(&self.list().entry(id)?.file);
-        let mut slot = slot.lock().unwrap_or_else(PoisonError::into_inner);
-        slot.take();
-        fs::rename(new, target).map_err(|error| {
-            *slot = File::open(target).ok();
-            not_saved(error)
-        })
-    }
-
-    /// Fails when another program changed the file after it was opened.
+    /// Fails when another program changed the file after this one read or wrote it.
     fn check_unchanged(&self, id: u32) -> Result<(), AppError> {
         let list = self.list();
         let entry = list.entry(id)?;
         match fs::metadata(&entry.path) {
-            Ok(now)
-                if now.len() == entry.document.size && now.modified().ok() == entry.modified =>
-            {
-                Ok(())
-            }
+            Ok(now) if stamp_of(&now) == entry.stamp => Ok(()),
             // It was deleted, so saving puts it back.
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
             _ => Err(AppError::FileChanged),
         }
+    }
+
+    /// Closes everything and deletes the temporary copies. For the end of the app.
+    pub fn close_all(&self) {
+        self.list().entries.clear();
     }
 
     /// Gives the copy of a file as it was opened, and makes it the first time.
@@ -322,18 +319,12 @@ impl Documents {
         };
         let mut copy = NamedTempFile::new()?;
         {
-            let mut slot = file.lock().unwrap_or_else(PoisonError::into_inner);
-            let file = slot
-                .as_mut()
-                .ok_or_else(|| AppError::FileUnreadable("a new version replaced it".into()))?;
+            let mut file = file.lock().unwrap_or_else(PoisonError::into_inner);
             file.seek(SeekFrom::Start(0))?;
-            std::io::copy(file, &mut copy)?;
+            std::io::copy(&mut *file, &mut copy)?;
         }
         let mut list = self.list();
-        let entry = list
-            .entries
-            .get_mut(&id)
-            .ok_or_else(|| AppError::Internal("the document is not open".into()))?;
+        let entry = list.entry_mut(id)?;
         // Another command may have been faster.
         let original = entry
             .original
@@ -356,6 +347,14 @@ impl Documents {
         // Every change is one call on the map, so a panic cannot leave a half-done one.
         self.0.lock().unwrap_or_else(PoisonError::into_inner)
     }
+}
+
+fn not_open() -> AppError {
+    AppError::Internal("the document is not open".into())
+}
+
+fn stamp_of(about: &fs::Metadata) -> Stamp {
+    (about.len(), about.modified().ok())
 }
 
 /// Makes an empty file with the rights that a new file normally has. Temporary files can be read only

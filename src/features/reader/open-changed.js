@@ -1,0 +1,40 @@
+/**
+ * @file Opens a document together with its changes for a moment, for printing.
+ */
+import { closeDocumentFile } from '../../services/native/documents.js';
+import { previewDocument } from '../../services/native/marks.js';
+import { closePdf, openPdf } from '../../services/pdf/engine.js';
+import { sourceOf } from '../../stores/edits-store.js';
+
+/**
+ * Makes a temporary file with all changes and opens it.
+ *
+ * @param {number} id The document.
+ * @returns {Promise<{ pdf: import('../../services/pdf/engine.js').Pdf, close: () => Promise<void> } | null>}
+ *   The changed document, which must be closed, or null when nothing was changed since it was opened.
+ * @throws {import('../../services/native/call.js').NativeError} When the file cannot be made.
+ */
+export async function openChanged(id) {
+  const source = sourceOf(id);
+  if (source.operations.length === 0) return null;
+  const file = await previewDocument(source);
+  const close = async () => {
+    await closePdf(file.id);
+    await closeDocumentFile(file.id);
+  };
+  try {
+    const pdf = await new Promise((resolve, reject) => {
+      openPdf(file, {
+        password: (give, isWrong) => {
+          if (isWrong || source.password === null) reject(new Error('password'));
+          else give(source.password);
+        },
+        lost: reject,
+      }).then(resolve, reject);
+    });
+    return { pdf, close };
+  } catch (error) {
+    await close();
+    throw error;
+  }
+}

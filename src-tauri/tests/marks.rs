@@ -61,9 +61,19 @@ impl Desk {
 
     /// Saves to a new file and gives the marks in it.
     fn after(&self, operations: Vec<Operation>) -> Vec<Mark> {
-        let saved = self.save(operations, &self.path("after.pdf")).unwrap();
-        let marks = self.marks(&saved);
-        self.documents.close(saved.id);
+        self.save(operations, &self.path("after.pdf")).unwrap();
+        self.marks_in("after.pdf")
+    }
+
+    /// Opens a file like another window would and gives its marks without the numbers of objects.
+    fn marks_in(&self, name: &str) -> Vec<Mark> {
+        let document = Documents::default();
+        let id = document.open(&[self.path(name)]).documents[0].id;
+        let reading = document.read_marks(&self.helper, id, self.password.clone());
+        let mut marks = reading.unwrap().marks;
+        for mark in &mut marks {
+            assert!(mark.object.take().is_some());
+        }
         marks
     }
 
@@ -116,7 +126,9 @@ fn mark(id: &str, kind: Kind) -> Mark {
     let has_words = matches!(kind, Kind::TextBox | Kind::Stamp);
     Mark {
         id: format!("phr-{id}"),
+        object: None,
         page: 1,
+        turns: 0,
         kind,
         rect: [100.0, 200.0, 300.0, 250.0],
         quads: is_text
@@ -177,6 +189,7 @@ fn every_kind_of_mark_is_the_same_after_saving() {
             .zip(kinds)
             .map(|(index, kind)| Mark {
                 page,
+                turns: page - 1,
                 ..mark(&format!("{index}"), kind)
             })
             .collect();
@@ -278,7 +291,11 @@ fn marks_of_other_programs_are_kept_as_they_are() {
         &annotations,
         "",
     ));
-    let marks = desk.marks(&desk.document);
+    let objects: Vec<_> = (desk.marks(&desk.document).into_iter())
+        .filter_map(|mark| mark.object)
+        .collect();
+    assert_eq!(objects, ["100R", "104R", "106R"]);
+    let marks = desk.marks_in("a.pdf");
     let ids: Vec<_> = marks.iter().map(|mark| (&*mark.id, mark.kind)).collect();
     assert_eq!(
         ids,
@@ -369,10 +386,9 @@ fn a_protected_document_stays_protected() {
     assert_eq!(desk.after(vec![add]).len(), 1);
     let bytes = fs::read(desk.path("after.pdf")).unwrap();
     assert!(String::from_utf8_lossy(&bytes).contains("/Encrypt"));
-    let copy = desk.documents.open(&[desk.path("after.pdf")]).documents[0].id;
-    desk.documents
-        .read_marks(&desk.helper, copy, None)
-        .unwrap_err();
+    let others = Documents::default();
+    let copy = others.open(&[desk.path("after.pdf")]).documents[0].id;
+    others.read_marks(&desk.helper, copy, None).unwrap_err();
 }
 
 #[test]
@@ -384,12 +400,16 @@ fn replaces_the_file_only_when_nobody_else_changed_it() {
     let path = desk.path("a.pdf");
     let before = fs::read(&path).unwrap();
     let saved = desk.save(vec![add("1")], &path).unwrap();
-    assert_ne!(saved.id, desk.document.id);
-    assert_eq!(desk.marks(&saved).len(), 1);
-    assert_ne!(fs::read(&path).unwrap(), before);
+    assert_eq!(saved, desk.document);
+    assert_eq!(desk.marks_in("a.pdf").len(), 1);
     assert_eq!(desk.files(), ["a.pdf"]);
-    // The old version still starts from what was opened.
-    assert_eq!(desk.marks(&desk.document), []);
+    // Every save starts from what was opened, so a change that was undone is gone.
+    let size = desk.document.size;
+    assert_eq!(desk.documents.read(saved.id, 0, size).unwrap(), before);
+    desk.save(vec![add("2"), add("3")], &path).unwrap();
+    assert_eq!(desk.marks_in("a.pdf").len(), 2);
+    desk.save(Vec::new(), &path).unwrap();
+    assert_eq!(desk.marks_in("a.pdf"), []);
 
     let theirs = pdf(&["", ""], &[], "");
     fs::write(&path, &theirs).unwrap();
@@ -397,12 +417,29 @@ fn replaces_the_file_only_when_nobody_else_changed_it() {
     assert_eq!(error.code(), "FILE_CHANGED");
     assert_eq!(fs::read(&path).unwrap(), theirs);
     assert_eq!(desk.files(), ["a.pdf"]);
-    desk.save(vec![add("1")], &desk.path("copy.pdf")).unwrap();
-    // It is open now, and its changes would be lost.
-    let error = desk
-        .save(vec![add("1")], &desk.path("copy.pdf"))
-        .unwrap_err();
+
+    // From now on the document is the copy.
+    let copy = desk.save(vec![add("1")], &desk.path("copy.pdf")).unwrap();
+    assert_eq!((copy.id, &*copy.name), (saved.id, "copy.pdf"));
+    desk.save(vec![add("1"), add("2")], &desk.path("copy.pdf"))
+        .unwrap();
+    let other = desk.documents.open(&[path]).documents.remove(0);
+    assert_ne!(other.id, copy.id);
+    // The other document is open there, and its changes would be lost.
+    let error = desk.save(Vec::new(), &desk.path("a.pdf")).unwrap_err();
     assert_eq!(error.code(), "FILE_NOT_SAVED");
+}
+
+#[test]
+fn a_file_that_is_read_only_stays_as_it_is() {
+    let desk = Desk::new(&pdf(&[""], &[], ""));
+    let path = desk.path("a.pdf");
+    let mut permissions = fs::metadata(&path).unwrap().permissions();
+    permissions.set_readonly(true);
+    fs::set_permissions(&path, permissions).unwrap();
+    let error = desk.save(Vec::new(), &path).unwrap_err();
+    assert_eq!(error.code(), "FILE_NOT_SAVED");
+    assert_eq!(desk.files(), ["a.pdf"]);
 }
 
 #[test]

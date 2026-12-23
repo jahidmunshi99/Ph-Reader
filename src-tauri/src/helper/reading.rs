@@ -21,8 +21,12 @@ pub(super) type ObjectId = (u32, u32);
 pub(super) struct Entry {
     pub id: String,
     pub object: ObjectId,
+    /// As in [`Mark::object`].
+    pub name: Option<String>,
     /// Page from 1.
     pub page: u32,
+    /// As in [`Mark::turns`].
+    pub turns: u32,
     pub subtype: String,
     pub dictionary: QPdfDictionary,
     /// The annotation it belongs to.
@@ -47,6 +51,7 @@ pub(super) fn entries(pdf: &QPdf) -> Result<Vec<Entry>, Failure> {
         let Some(mut list) = array(page, "/Annots") else {
             continue;
         };
+        let turns = turns_of(page);
         for index in 0..list.len() {
             let Some(mut item) = list.get(index) else {
                 continue;
@@ -54,6 +59,10 @@ pub(super) fn entries(pdf: &QPdf) -> Result<Vec<Entry>, Failure> {
             if item.get_type() != QPdfObjectType::Dictionary {
                 continue;
             }
+            let name_in_file = item.is_indirect().then(|| match item.get_generation() {
+                0 => format!("{}R", item.get_id()),
+                generation => format!("{}R{generation}", item.get_id()),
+            });
             if !item.is_indirect() {
                 item = item.into_indirect();
                 list.set(index, &item);
@@ -70,7 +79,9 @@ pub(super) fn entries(pdf: &QPdf) -> Result<Vec<Entry>, Failure> {
             entries.push(Entry {
                 id,
                 object,
+                name: name_in_file,
                 page: number,
+                turns,
                 subtype: name(&dictionary, "/Subtype"),
                 parent: dictionary
                     .get("/IRT")
@@ -81,6 +92,23 @@ pub(super) fn entries(pdf: &QPdf) -> Result<Vec<Entry>, Failure> {
         }
     }
     Ok(entries)
+}
+
+/// How often a page is turned to the right by a quarter. A page can leave that to its parents.
+pub(super) fn turns_of(page: &QPdfDictionary) -> u32 {
+    let mut above: Option<QPdfDictionary> = None;
+    for _ in 0..DEEPEST {
+        let at = above.as_ref().unwrap_or(page);
+        if let Some(angle) = at.get("/Rotate") {
+            let angle = QPdfScalar::from(angle).as_i64();
+            return u32::try_from((angle / 90).rem_euclid(4)).unwrap_or_default();
+        }
+        above = dictionary(at, "/Parent");
+        if above.is_none() {
+            break;
+        }
+    }
+    0
 }
 
 /// Lists the marks with their comments.
@@ -154,7 +182,9 @@ fn to_mark(entry: &Entry, answers: &[&Entry]) -> Mark {
     const LOCKED: i64 = 1 << 6 | 1 << 7 | 1 << 9;
     Mark {
         id: entry.id.clone(),
+        object: entry.name.clone(),
         page: entry.page,
+        turns: entry.turns,
         kind,
         rect: rect(from),
         quads: numbers(from, "/QuadPoints")

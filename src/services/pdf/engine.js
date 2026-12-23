@@ -9,7 +9,7 @@ import { readDocument } from '../native/documents.js';
 pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
 
 /** Where `vite.config.js` puts the fonts, character maps and decoders of PDF.js. */
-const ASSETS = new URL('/pdfjs/', window.location.href).href;
+export const ASSETS = new URL('/pdfjs/', window.location.href).href;
 
 /** Bytes that are read at once. Reading from the disk is fast; many small calls are not. */
 const CHUNK = 512 * 1024;
@@ -127,6 +127,17 @@ export function openPdf({ id, size }, on) {
       },
     );
   });
+}
+
+/**
+ * Tells if the author of a document allows comments.
+ *
+ * @param {Pdf} pdf The document.
+ * @returns {Promise<boolean>} False only when it is forbidden.
+ */
+export async function mayComment(pdf) {
+  const allowed = await pdf.getPermissions();
+  return !allowed || allowed.has(pdfjs.PermissionFlag.MODIFY_ANNOTATIONS);
 }
 
 /**

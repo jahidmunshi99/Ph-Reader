@@ -5,6 +5,7 @@
  * A command without `run` is part of the approved design but not built yet. It is shown as
  * unavailable with that reason, never as a button that does nothing.
  */
+import { startTool } from '../../features/review/review-actions.js';
 import { shownDocument, withViewer } from '../../features/reader/reader-actions.js';
 import {
   openFiles,
@@ -15,7 +16,10 @@ import {
   useDocumentsStore,
 } from '../../stores/documents-store.js';
 import { askForSearch, moveToMatch } from '../../stores/search-store.js';
-import { closeCurrentTab, currentTab, hasTabs, moveToTab } from '../../stores/tabs.js';
+import { canStep, hasChanges, step } from '../../stores/edits-store.js';
+import { useReviewStore } from '../../stores/review-store.js';
+import { closeCurrentTab, saveChanges, saveCopy } from '../../stores/saving.js';
+import { currentTab, hasTabs, moveToTab } from '../../stores/tabs.js';
 import {
   openPanel,
   openSettings,
@@ -107,6 +111,56 @@ function toolCommand(id, tool) {
   );
 }
 
+/**
+ * Makes the command that takes a tool for marks.
+ *
+ * @param {Pick<Command, 'id' | 'shortcut'>} command The command.
+ * @param {import('../../stores/review-store.js').Tool} tool The tool.
+ * @returns {Command} The command.
+ */
+function markCommand(command, tool) {
+  return {
+    ...command,
+    workspace: 'review',
+    run: () => startTool(tool),
+    unavailable: () => {
+      const document = shownDocument();
+      if (!document) return 'noDocument';
+      return document.mayComment ? null : 'commentsForbidden';
+    },
+    isCurrent: () => useReviewStore.getState().tool === tool,
+  };
+}
+
+/**
+ * Makes the command for undo or redo.
+ *
+ * @param {Pick<Command, 'id' | 'shortcut' | 'macShortcut'>} command The command.
+ * @param {1 | -1} direction 1 for redo, -1 for undo.
+ * @param {string} reason Key of the reason when there is nothing to do.
+ * @returns {Command} The command.
+ */
+function stepCommand(command, direction, reason) {
+  return {
+    ...command,
+    run: () => {
+      const document = shownDocument();
+      if (document) step(document.id, direction);
+    },
+    unavailable: () => (canStep(shownDocument()?.id, direction) ? null : reason),
+  };
+}
+
+/**
+ * Does something with the document on the screen.
+ *
+ * @param {(id: number) => unknown} action What to do.
+ */
+function withDocument(action) {
+  const document = shownDocument();
+  if (document) void action(document.id);
+}
+
 /** Shows the search panel and goes to its field. */
 function openSearch() {
   openPanel('search');
@@ -130,8 +184,21 @@ export const MENUS = [
     groups: [
       [{ id: 'open', shortcut: 'Mod+O', run: openFiles }],
       [
-        { id: 'save', shortcut: 'Mod+S' },
-        { id: 'saveCopy', shortcut: 'Mod+Shift+S' },
+        {
+          id: 'save',
+          shortcut: 'Mod+S',
+          run: () => withDocument(saveChanges),
+          unavailable: () => {
+            const document = shownDocument();
+            return document && hasChanges(document.id) ? null : 'nothingToSave';
+          },
+        },
+        {
+          id: 'saveCopy',
+          shortcut: 'Mod+Shift+S',
+          run: () => withDocument(saveCopy),
+          unavailable: () => (shownDocument() ? null : 'noDocument'),
+        },
         { id: 'export', workspace: 'process' },
       ],
       [
@@ -154,8 +221,12 @@ export const MENUS = [
     id: 'edit',
     groups: [
       [
-        { id: 'undo', shortcut: 'Mod+Z' },
-        { id: 'redo', shortcut: 'Mod+Y', macShortcut: 'Mod+Shift+Z' },
+        stepCommand({ id: 'undo', shortcut: 'Mod+Z' }, -1, 'nothingToUndo'),
+        stepCommand(
+          { id: 'redo', shortcut: 'Mod+Y', macShortcut: 'Mod+Shift+Z' },
+          1,
+          'nothingToRedo',
+        ),
       ],
       [
         { id: 'editText', workspace: 'edit' },
@@ -255,11 +326,19 @@ export const MENUS = [
     id: 'comment',
     groups: [
       [
-        { id: 'highlight', shortcut: 'Mod+Shift+H', workspace: 'review' },
-        { id: 'underline', workspace: 'review' },
-        { id: 'strikeThrough', workspace: 'review' },
-        { id: 'stickyNote', shortcut: 'Mod+Shift+N', workspace: 'review' },
-        { id: 'drawing', workspace: 'review' },
+        markCommand({ id: 'highlight', shortcut: 'Mod+Shift+H' }, 'highlight'),
+        markCommand({ id: 'underline' }, 'underline'),
+        markCommand({ id: 'strikeThrough' }, 'strikeThrough'),
+        markCommand({ id: 'stickyNote', shortcut: 'Mod+Shift+N' }, 'note'),
+      ],
+      [
+        markCommand({ id: 'textBox' }, 'textBox'),
+        markCommand({ id: 'drawing' }, 'drawing'),
+        markCommand({ id: 'rectangle' }, 'rectangle'),
+        markCommand({ id: 'ellipse' }, 'ellipse'),
+        markCommand({ id: 'line' }, 'line'),
+        markCommand({ id: 'arrow' }, 'arrow'),
+        markCommand({ id: 'stamp' }, 'stamp'),
       ],
       [{ id: 'exportComments', workspace: 'review' }],
     ],

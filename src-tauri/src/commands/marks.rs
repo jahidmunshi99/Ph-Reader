@@ -45,8 +45,8 @@ pub fn preview_document(
         .inspect_err(|error| log::error!("A changed document cannot be shown: {error}"))
 }
 
-/// Saves a changed document, in place of its file or where the person says, and opens the new file.
-/// Returns nothing when they cancel.
+/// Saves a changed document, in place of its file or where the person says. Returns the document,
+/// which has another name then, or nothing when they cancel.
 ///
 /// # Errors
 ///

@@ -2,11 +2,14 @@
  * @file The pages of a document (S04). PDF.js draws them; this part gives it the place and connects
  * it with the commands and the state.
  */
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getPdf } from '../../services/pdf/engine.js';
 import { createViewer } from '../../services/pdf/viewer.js';
 import { changeView, useDocumentsStore } from '../../stores/documents-store.js';
+import { FloatingToolbar } from '../review/FloatingToolbar.jsx';
+import { MarkLayers } from '../review/MarkLayers.jsx';
+import { useWindowStore } from '../../stores/window-store.js';
 import { classNames } from '../../utils/class-names.js';
 import { registerViewer } from './reader-actions.js';
 import './reader.css';
@@ -26,7 +29,11 @@ export function PageArea({ document, isFocusColumn, onLink }) {
   const container = useRef(/** @type {HTMLDivElement | null} */ (null));
   const tool = useDocumentsStore((state) => state.tool);
   const { id, view } = document;
+  const isReview = useWindowStore((state) => state.workspace === 'review');
   const firstView = useRef(view);
+  const [layers, setLayers] = useState(
+    /** @type {import('../../services/pdf/mark-layers.js').MarkLayer[]} */ ([]),
+  );
 
   useEffect(() => {
     const pdf = getPdf(id);
@@ -40,6 +47,7 @@ export function PageArea({ document, isFocusColumn, onLink }) {
         changeView(id, change);
       },
       onLink,
+      onLayers: setLayers,
     });
     const unregister = registerViewer(viewer);
     viewer.focus();
@@ -62,11 +70,14 @@ export function PageArea({ document, isFocusColumn, onLink }) {
         className={classNames(
           'peer absolute inset-0 overflow-auto bg-surface-canvas outline-none',
           isFocusColumn && 'focus-column',
+          isReview && 'review',
           tool === 'hand' && 'hand-tool cursor-grab active:cursor-grabbing',
         )}
       >
         <div className="pdfViewer" />
       </div>
+      <MarkLayers document={document} layers={layers} area={container} />
+      <FloatingToolbar area={container} />
       {/* Above the pages, which would cover an outline of the area itself. */}
       <span className="pointer-events-none absolute inset-0 border-2 border-transparent peer-focus-visible:border-accent-base" />
     </>

@@ -1,0 +1,99 @@
+/**
+ * @file What the person does with marks at the moment: the tool, the chosen mark and what the stream
+ * of comments shows. Nothing here is saved.
+ */
+import { create } from 'zustand';
+import { useDocumentsStore } from './documents-store.js';
+
+/**
+ * @typedef {'highlight' | 'underline' | 'strikeThrough'} WordTool Tools for words.
+ * @typedef {'rectangle' | 'ellipse' | 'line' | 'arrow'} ShapeTool
+ * @typedef {WordTool | ShapeTool | 'note' | 'textBox' | 'drawing' | 'stamp'} Tool
+ * @typedef {typeof STAMPS[number]} Stamp
+ *
+ * @typedef {object} ReviewState
+ * @property {Tool | null} tool What a click or drag on a page makes; null chooses marks and text.
+ * @property {Stamp} stamp The word of the next stamp.
+ * @property {string | null} selectedId The chosen mark.
+ * @property {boolean} isWriting Whether the comment of the chosen mark is being written.
+ * @property {import('../services/native/marks.js').Mark | null} newTextBox A text box that has no
+ *   words yet and is not in the document.
+ * @property {boolean} isStreamOpen Whether the comments are shown beside the pages.
+ * @property {'all' | 'open' | 'mine' | 'resolved'} filter Which comments are listed.
+ * @property {'page' | 'newest'} order How they are sorted.
+ * @property {{ marker: string, pen: string, width: number }} style Colours and width for new marks.
+ */
+
+/** Words of stamps, as keys of `review.stamp`. */
+export const STAMPS = /** @type {const} */ ([
+  'approved',
+  'notApproved',
+  'draft',
+  'final',
+  'confidential',
+  'forComment',
+]);
+
+/** Colours of highlights, light enough to read the words. They go into the file. */
+export const MARKER_COLORS = ['#ffe36e', '#b9eba0', '#a9d2ff', '#ffc2da'];
+/** Colours of everything else. */
+export const PEN_COLORS = ['#d92d20', '#1557b0', '#1e7a3e', '#111418'];
+/** Widths of lines. */
+export const WIDTHS = [1, 2, 4];
+
+/** @type {ReviewState} */
+export const INITIAL_REVIEW = {
+  tool: null,
+  stamp: 'approved',
+  selectedId: null,
+  isWriting: false,
+  newTextBox: null,
+  isStreamOpen: true,
+  filter: 'all',
+  order: 'page',
+  style: { marker: '#ffe36e', pen: '#d92d20', width: 2 },
+};
+
+export const useReviewStore = create(() => INITIAL_REVIEW);
+
+const { setState: set } = useReviewStore;
+
+// The chosen mark belongs to the document that is shown.
+useDocumentsStore.subscribe((state, before) => {
+  if (state.activeId !== before.activeId)
+    set({ selectedId: null, isWriting: false, newTextBox: null, tool: null });
+});
+
+/**
+ * Takes a tool, or puts it away.
+ *
+ * @param {Tool | null} tool Which one.
+ * @param {Stamp} [stamp] The word, for a stamp.
+ */
+export function takeTool(tool, stamp) {
+  set((state) => ({ tool, stamp: stamp ?? state.stamp, selectedId: null, isWriting: false }));
+}
+
+/**
+ * Chooses a mark.
+ *
+ * @param {string | null} selectedId The mark, or null for none.
+ * @param {boolean} [isWriting] Goes to its comment.
+ */
+export function selectMark(selectedId, isWriting = false) {
+  set({ selectedId, isWriting });
+}
+
+/**
+ * Remembers colours and widths for the next marks.
+ *
+ * @param {Partial<ReviewState['style']>} change What is different.
+ */
+export function setStyle(change) {
+  set((state) => ({ style: { ...state.style, ...change } }));
+}
+
+/** Shows or hides the comments beside the pages. */
+export function toggleStream() {
+  set((state) => ({ isStreamOpen: !state.isStreamOpen }));
+}

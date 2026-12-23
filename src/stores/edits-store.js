@@ -1,0 +1,254 @@
+/**
+ * @file What the person changed in the open documents. The file is never touched before saving: the
+ * changes are a list, undo goes back in it, and saving always starts from the file as it was opened.
+ */
+import { create } from 'zustand';
+import { logProblem } from '../services/native/log.js';
+import { readMarks, saveDocument } from '../services/native/marks.js';
+import { complete } from '../services/marks/geometry.js';
+import { isOwn, replay } from '../services/marks/replay.js';
+import { passwordOf, renameDocument, useDocumentsStore } from './documents-store.js';
+import { rememberDocument } from './recent-store.js';
+
+/**
+ * @typedef {import('../services/native/marks.js').Mark} Mark
+ * @typedef {import('../services/native/marks.js').Operation} Operation
+ * @typedef {import('../services/native/call.js').ErrorCode} ErrorCode
+ *
+ * @typedef {object} Edits
+ * @property {'reading' | 'ready' | 'failed'} state Whether the marks of the file are known.
+ * @property {ErrorCode | null} problem Why they are not, or why the last saving failed.
+ * @property {boolean} isSigned Whether the file has a digital signature, which any change breaks.
+ * @property {Mark[]} fileMarks The marks of the file as it was opened.
+ * @property {Operation[]} operations All changes, also those that were undone.
+ * @property {number} cursor How many of them are in use.
+ * @property {Operation | null} saved The last change that is in the file on the disk.
+ * @property {boolean} mayReplace Whether the person agreed to change the file itself, or it is a
+ *   copy that they made here.
+ * @property {boolean} isSaving Whether it is being written now.
+ * @property {import('../services/marks/replay.js').Marks} now The marks as they are now.
+ */
+
+/** @type {Edits} */
+const FIRST_EDITS = {
+  state: 'reading',
+  problem: null,
+  isSigned: false,
+  fileMarks: [],
+  operations: [],
+  cursor: 0,
+  saved: null,
+  mayReplace: false,
+  isSaving: false,
+  now: replay([], []),
+};
+
+export const useEditsStore = create(() => /** @type {Record<number, Edits>} */ ({}));
+
+const { setState: set, getState: get } = useEditsStore;
+
+// A closed document takes its changes with it.
+useDocumentsStore.subscribe(({ documents }) => {
+  const open = new Set(documents.map(({ id }) => id));
+  const entries = Object.entries(get());
+  const left = entries.filter(([id]) => open.has(Number(id)));
+  if (left.length < entries.length) set(Object.fromEntries(left), true);
+});
+
+/**
+ * Changes what is known about a document. Does nothing when it was closed meanwhile.
+ *
+ * @param {number} id The document.
+ * @param {Partial<Edits>} change What is different.
+ */
+function patch(id, change) {
+  set((state) => (state[id] ? { [id]: { ...state[id], ...change } } : {}));
+}
+
+/** Documents whose marks are being read. @type {Map<number, Promise<void>>} */
+const starting = new Map();
+
+/**
+ * Reads the marks of a document, the first time that they are needed. After a failure it tries again.
+ *
+ * @param {number} id The document.
+ * @returns {Promise<void>} Resolves when they are known or cannot be read.
+ */
+export function startEdits(id) {
+  const known = get()[id];
+  if (known?.state === 'ready') return Promise.resolve();
+  const running = starting.get(id);
+  if (running) return running;
+  const start = read(id).finally(() => starting.delete(id));
+  starting.set(id, start);
+  return start;
+}
+
+/**
+ * Reads the marks of a document.
+ *
+ * @param {number} id The document.
+ */
+async function read(id) {
+  set({ [id]: FIRST_EDITS });
+  try {
+    const { marks: found, isSigned } = await readMarks(id, passwordOf(id));
+    // The file does not say where the lines of a text box end.
+    const marks = found.map((mark) => (isOwn(mark) ? complete(mark) : mark));
+    patch(id, { state: 'ready', fileMarks: marks, isSigned, now: replay(marks, []) });
+  } catch (error) {
+    patch(id, { state: 'failed', problem: codeOf(error) });
+    await logProblem('marks', error);
+  }
+}
+
+/**
+ * Finds the code of an error.
+ *
+ * @param {unknown} error What was thrown.
+ * @returns {ErrorCode} The code.
+ */
+function codeOf(error) {
+  return /** @type {{ code?: ErrorCode }} */ (error).code ?? 'INTERNAL';
+}
+
+/**
+ * Uses the first changes of the list.
+ *
+ * @param {number} id The document.
+ * @param {Operation[]} operations The list.
+ * @param {number} cursor How many.
+ */
+function apply(id, operations, cursor) {
+  const edits = get()[id];
+  if (!edits) return;
+  const now = replay(edits.fileMarks, operations.slice(0, cursor));
+  patch(id, { operations, cursor, now });
+}
+
+/**
+ * Changes a document. What was undone before cannot be done again then.
+ *
+ * @param {number} id The document.
+ * @param {...Operation} changes The changes; undo takes them back one by one.
+ */
+export function edit(id, ...changes) {
+  const edits = get()[id];
+  if (edits?.state !== 'ready') return;
+  const operations = [...edits.operations.slice(0, edits.cursor), ...changes];
+  apply(id, operations, operations.length);
+}
+
+/** Changes of one mark that follow within this many milliseconds are one step for undo. */
+const ONE_STEP = 800;
+
+/**
+ * Changes how a mark looks. Quick changes after each other, as with the arrow keys, become one.
+ *
+ * @param {number} id The document.
+ * @param {Mark} mark The mark as it is afterwards.
+ */
+export function changeMark(id, mark) {
+  const edits = get()[id];
+  if (edits?.state !== 'ready') return;
+  const change = { type: /** @type {const} */ ('change'), mark, at: new Date().toISOString() };
+  const last = edits.operations[edits.cursor - 1];
+  const isSameStep =
+    last?.type === 'change' &&
+    last.mark.id === mark.id &&
+    last !== edits.saved &&
+    Date.now() - Date.parse(last.at) < ONE_STEP;
+  const operations = edits.operations.slice(0, edits.cursor - (isSameStep ? 1 : 0));
+  apply(id, [...operations, change], operations.length + 1);
+}
+
+/**
+ * Tells how far the changes can go back or forward.
+ *
+ * @param {number | undefined} id The document.
+ * @param {1 | -1} step 1 for redo, -1 for undo.
+ * @returns {boolean} True when there is something to do.
+ */
+export function canStep(id, step) {
+  const edits = id === undefined ? undefined : get()[id];
+  if (!edits) return false;
+  return step < 0 ? edits.cursor > 0 : edits.cursor < edits.operations.length;
+}
+
+/**
+ * Undoes the last change or does it again.
+ *
+ * @param {number} id The document.
+ * @param {1 | -1} step 1 for redo, -1 for undo.
+ */
+export function step(id, step) {
+  const edits = get()[id];
+  if (edits && canStep(id, step)) apply(id, edits.operations, edits.cursor + step);
+}
+
+/**
+ * Tells if a document has changes that are not in its file.
+ *
+ * @param {number} id The document.
+ * @returns {boolean} True when closing would lose something.
+ */
+export function hasChanges(id) {
+  const edits = get()[id];
+  return edits !== undefined && (edits.operations[edits.cursor - 1] ?? null) !== edits.saved;
+}
+
+/**
+ * Gives what the native side needs to make a changed version.
+ *
+ * @param {number} id The document.
+ * @returns {import('../services/native/marks.js').Source} The document and its changes.
+ */
+export function sourceOf(id) {
+  const { operations, cursor } = get()[id] ?? FIRST_EDITS;
+  return { id, password: passwordOf(id), operations: operations.slice(0, cursor) };
+}
+
+/**
+ * Writes a document. The person can go on working meanwhile.
+ *
+ * @param {number} id The document.
+ * @param {boolean} isCopy Asks where to save. The tab shows the copy then, and the file it had before
+ *   stays as it is.
+ * @returns {Promise<boolean>} False when the person cancelled or it failed; the window says why.
+ */
+export async function writeDocument(id, isCopy) {
+  const edits = get()[id];
+  if (!edits || edits.isSaving) return false;
+  const source = sourceOf(id);
+  patch(id, { isSaving: true, problem: null });
+  try {
+    const document = await saveDocument(source, isCopy);
+    if (document) {
+      renameDocument(id, document.name);
+      patch(id, { saved: source.operations.at(-1) ?? null, mayReplace: true });
+      const about = useDocumentsStore.getState().documents.find((item) => item.id === id);
+      if (isCopy && about) {
+        void rememberDocument(id, {
+          pageCount: about.pageCount,
+          isProtected: source.password !== null,
+        });
+      }
+    }
+    return document !== null;
+  } catch (error) {
+    patch(id, { problem: codeOf(error) });
+    await logProblem('save', error);
+    return false;
+  } finally {
+    patch(id, { isSaving: false });
+  }
+}
+
+/**
+ * Hides the message that saving failed.
+ *
+ * @param {number} id The document.
+ */
+export function closeSaveProblem(id) {
+  patch(id, { problem: null });
+}

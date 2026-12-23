@@ -3,6 +3,7 @@
  */
 import { isTauri } from '@tauri-apps/api/core';
 import { getCurrentWindow } from '@tauri-apps/api/window';
+import { logProblem } from './log.js';
 
 /** @type {Record<'minimize' | 'toggleMaximize' | 'close' | 'toggleFullscreen', (w: import('@tauri-apps/api/window').Window) => Promise<void>>} */
 const ACTIONS = {
@@ -31,4 +32,23 @@ export async function controlWindow(action) {
 export async function setWindowTitle(title) {
   document.title = title;
   if (isTauri()) await getCurrentWindow().setTitle(title);
+}
+
+/**
+ * Asks before the window closes, whoever closes it.
+ *
+ * @param {() => boolean} mustAsk Tells if there is something to ask.
+ * @param {() => Promise<boolean>} ask Asks, and tells if the window can close.
+ * @returns {() => void} Stops asking.
+ */
+export function watchClosing(mustAsk, ask) {
+  if (!isTauri()) return () => {};
+  const window = getCurrentWindow();
+  const stop = window.onCloseRequested(async (event) => {
+    if (!mustAsk()) return;
+    event.preventDefault();
+    if (await ask()) await window.destroy();
+  });
+  stop.catch((error) => logProblem('closing', error));
+  return () => void stop.then((unlisten) => unlisten()).catch(() => {});
 }

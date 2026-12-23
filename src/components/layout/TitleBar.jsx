@@ -27,9 +27,9 @@ export function TitleBar({ title }) {
   const isMac = usePlatform().os === 'macos';
   const view = useCommandView();
   const quick = [
-    { id: 'save', icon: Save, reason: t('window.unsavedNone') },
-    { id: 'undo', icon: Undo2, reason: t('window.undoNone') },
-    { id: 'redo', icon: Redo2, reason: t('window.redoNone') },
+    { id: 'save', icon: Save },
+    { id: 'undo', icon: Undo2 },
+    { id: 'redo', icon: Redo2 },
   ];
   return (
     <div
@@ -51,8 +51,15 @@ export function TitleBar({ title }) {
         </Tooltip>
       )}
       <div className="flex gap-1">
-        {quick.map(({ id, icon, reason }) => (
-          <IconButton key={id} name={view(id).name} icon={icon} unavailableReason={reason} />
+        {quick.map(({ id, icon }) => (
+          <IconButton
+            key={id}
+            name={view(id).name}
+            icon={icon}
+            shortcut={view(id).keys}
+            unavailableReason={view(id).reason}
+            onPress={() => runCommand(id)}
+          />
         ))}
       </div>
       <p className="pointer-events-none absolute inset-x-0 truncate px-72 text-center">{title}</p>

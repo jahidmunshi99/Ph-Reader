@@ -4,15 +4,13 @@ use qpdf::{QPdf, QPdfArray, QPdfDictionary, QPdfObject, QPdfObjectLike};
 
 use super::appearance::{Drawing, draw};
 use super::marks::{Kind, Mark, OWN_ID, Operation, Reply, color_parts};
-use super::reading::{Entry, ObjectId, array, dictionary, entries};
+use super::reading::{Entry, ObjectId, array, entries, turns_of};
 use super::{Failure, Problem};
 
 /// Marks are printed with the page.
 const PRINTED: i64 = 1 << 2;
 /// For entries that only carry a state.
 const HIDDEN: i64 = 1 << 1;
-/// Longest way up to the page that says how all are turned.
-const DEEPEST: usize = 100;
 
 /// Does all changes in order.
 pub(super) fn apply(pdf: &QPdf, operations: &[Operation]) -> Result<(), Failure> {
@@ -125,7 +123,9 @@ impl Document<'_> {
         self.entries.push(Entry {
             id,
             object: (object.get_id(), object.get_generation()),
+            name: None,
             page: number,
+            turns: 0,
             subtype: String::new(),
             dictionary: object.into(),
             parent,
@@ -271,7 +271,7 @@ impl Document<'_> {
         if mark.kind == Kind::Note {
             to.set("/Name", pdf.new_name("/Note"));
         }
-        let turns = self.turns(mark.page)?;
+        let turns = turns_of(&self.page(mark.page)?);
         let drawing = draw(mark, turns).map_err(|_| wrong("a sign is not in the fonts"))?;
         self.set_drawing(to, &drawing);
         Ok(())
@@ -319,22 +319,6 @@ impl Document<'_> {
         let normal = pdf.new_dictionary();
         normal.set("/N", &stream);
         to.set("/AP", &normal);
-    }
-
-    /// How often a page is turned to the right by a quarter. A page can leave that to its parents.
-    fn turns(&self, number: u32) -> Result<u32, Failure> {
-        let mut at = self.page(number)?;
-        for _ in 0..DEEPEST {
-            if let Some(angle) = at.get("/Rotate") {
-                let angle = qpdf::QPdfScalar::from(angle).as_i64();
-                return Ok(u32::try_from((angle / 90).rem_euclid(4)).unwrap_or_default());
-            }
-            match dictionary(&at, "/Parent") {
-                Some(parent) => at = parent,
-                None => break,
-            }
-        }
-        Ok(0)
     }
 
     fn numbers(&self, numbers: &[f64]) -> QPdfArray {

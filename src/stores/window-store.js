@@ -15,7 +15,8 @@ import { create } from 'zustand';
  *   Where Settings should go next; the page sets it back to null.
  * @property {WorkspaceId} workspace The workspace the rail shows outside Settings.
  * @property {'jobs' | 'document' | 'search' | null} panel The one right panel.
- * @property {'palette' | 'about' | 'print' | 'licences' | 'sourceCode' | 'reportProblem' | null} dialog The one open dialog.
+ * @property {'palette' | 'about' | 'print' | 'licences' | 'sourceCode' | 'reportProblem' | 'question' | null} dialog
+ *   The one open dialog. For the question see `saving.js`.
  */
 
 /** @type {WindowState} */
@@ -67,7 +68,7 @@ export function togglePanel(panel) {
 /**
  * Shows a right panel in place of the one that was there.
  *
- * @param {NonNullable<WindowState['panel']>} panel Which one.
+ * @param {WindowState['panel']} panel Which one, or null for none.
  */
 export function openPanel(panel) {
   set({ panel });

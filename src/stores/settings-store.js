@@ -15,6 +15,7 @@ import { loadSettings, saveSettings } from '../services/native/settings.js';
  * @property {StartNotice | 'NOT_LOADED' | 'NOT_SAVED' | null} problem What the person should know.
  * @property {string | null} dataFolder Where the settings are, or null when it is not known.
  * @property {string | null} logFile Where the log is, or null when it is not known.
+ * @property {string} accountName Name of the person's account on this computer; can be empty.
  */
 
 /** @type {SettingsState} */
@@ -25,10 +26,12 @@ export const INITIAL_SETTINGS = {
     rememberFiles: true,
     showPreviews: true,
     recentAsList: false,
+    commentName: '',
   },
   problem: null,
   dataFolder: null,
   logFile: null,
+  accountName: '',
 };
 
 export const useSettingsStore = create(() => INITIAL_SETTINGS);
@@ -45,8 +48,8 @@ let lastSave = Promise.resolve();
  */
 export async function startSettings() {
   try {
-    const { settings, notice, dataFolder, logFile } = await loadSettings();
-    set({ settings, problem: notice, dataFolder, logFile });
+    const { settings, notice, dataFolder, logFile, accountName } = await loadSettings();
+    set({ settings, problem: notice, dataFolder, logFile, accountName });
   } catch (error) {
     // Without a native side there is nothing to load, and the window already says that.
     if (error instanceof NativeError && error.code === 'NATIVE_UNAVAILABLE') return;
@@ -74,6 +77,16 @@ export function changeSettings(change) {
     }
   });
   return lastSave;
+}
+
+/**
+ * Gives the name that is written into comments: the chosen one, or that of the account.
+ *
+ * @param {SettingsState} state The state.
+ * @returns {string} The name; empty when none is known.
+ */
+export function commentName({ settings, accountName }) {
+  return settings.commentName.trim() || accountName;
 }
 
 /** Hides the message about the settings. */
