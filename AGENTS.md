@@ -53,9 +53,10 @@ trade-offs and wait for approval before major changes.
 -   Phase 1A (technical validation) is complete (ADR 0006). Its test
     code is not merged and is never reused as application code.
 -   Phase 1B (foundation) was started by the owner on 2026-12-22. It is
-    built and merged; its hand test on a Mac is still to be done.
--   Phase 2 (reader) was started by the owner on 2026-12-23. It is built;
-    the owner's hand test is still to be done. Application
+    built, merged and tested by hand on Windows 11 and an M2 Mac.
+-   Phase 2 (reader) was started by the owner on 2026-12-23. It is built
+    and tested by hand on Windows 11 and an M2 Mac; what was not tried is
+    in `TESTING.md`, section 7. Application
     code is allowed for the scope of Phases 1B and 2 in `ROADMAP.md` only.
     Phase 3 has not been approved.
 -   Documentation, desk research, architecture analysis, and

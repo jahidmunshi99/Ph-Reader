@@ -151,11 +151,15 @@ Results:
 | Date | Computer | Build | Passed | Failed | Not tested |
 |---|---|---|---|---|---|
 | 2026-12-23 | Windows 11 PC (exact version not told) | CI run 51145022377 | 1, 2, 4, 5, 8 | 3: Alt with the arrow keys did not move through the menus | 6, 7, 9, 10 |
-| | Apple M2 Mac | | | | all |
+| 2026-12-23 | The same Windows 11 PC | CI run 51260952127 | 3, and the logo in the title bar | none | 6, 7, 9, 10 |
+| 2026-12-23 | Apple M2 Mac | CI run 51271019536 | 1, 4, 5, and resizing from 2 | none | the rest of 2, 3, 6, 9, 10 |
 
-After this test, Alt with an arrow was made to work and CI checks the
-menu keys in the real app on Windows (`scripts/check-menu-keys.ps1`). The
-owner has not repeated number 3 yet.
+The owner did the tests on Windows. After the first one, Alt with an arrow
+was made to work, and CI checks the menu keys in the real app on Windows
+(`scripts/check-menu-keys.ps1`). At the owner's request, Claude did the
+test on the owner's Mac. That build came from the pull request for opening
+PDFs and contains the same foundation. The owner allowed the first launch
+with Open Anyway in the system settings.
 
 ### Hand test of the reader (Phase 2)
 
@@ -180,8 +184,8 @@ Claude tested the build of CI run 51271019536 on the owner's MacBook Air
 (M2, macOS 26.4.1) on 2026-12-23, at the owner's request:
 
 -   Passed: opening with Cmd+O and by dropping, scrolling, zoom, the
-    Navigator, search with Cmd+F, a scanned PDF, recent files after a
-    restart, and printing with the button and Cmd+P (all 12 pages saved as
+    Navigator, search with Cmd+F, a scanned PDF, recent files, and
+    printing with the button and Cmd+P (all 12 pages saved as
     a PDF file).
 -   The password dialog and its Cancel button work. After the owner typed
     the password, the log showed that the file was opened; nobody
@@ -195,7 +199,8 @@ Claude tested the build of CI run 51271019536 on the owner's MacBook Air
 -   The app does not remember the size of its window; it opens at
     1280 x 720 again.
 
-Number 8 is not tested on Windows yet. Numbers 6 and 9 were not reported
+Numbers 8 and 10 are not tested on the owner's Windows PC yet; CI checks
+that the print window opens and that the installer sets the icon. Numbers 6 and 9 were not reported
 separately.
 
 ## 8. Definition of Test Completion
