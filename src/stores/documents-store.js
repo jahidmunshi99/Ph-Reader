@@ -6,6 +6,7 @@ import { create } from 'zustand';
 import { closeDocumentFile, pickDocuments, startDocuments } from '../services/native/documents.js';
 import { logProblem } from '../services/native/log.js';
 import { FIRST_VIEW } from '../services/pdf/view.js';
+import { rememberDocument } from './recent-store.js';
 import { INITIAL_WINDOW, openWorkspace, useWindowStore } from './window-store.js';
 
 /**
@@ -154,17 +155,20 @@ async function load(file) {
     const cause = error instanceof Error ? (error.cause ?? error) : error;
     void logProblem(`document (${code})`, cause);
   };
+  let isProtected = false;
   try {
     const { openPdf } = await loadEngine();
     if (!get().documents.some((item) => item.id === id)) return;
     const pdf = await openPdf(file, {
       password: (give, isWrong) => {
+        isProtected = true;
         passwordTakers.set(id, give);
         patch(id, { state: 'locked', isPasswordWrong: isWrong });
       },
       lost: fail,
     });
     patch(id, { state: 'ready', pageCount: pdf.numPages });
+    void rememberDocument(id, { pageCount: pdf.numPages, isProtected });
   } catch (error) {
     fail(error);
   }

@@ -101,6 +101,11 @@ fn with_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Builde
             commands::attachments::save_attachment,
             commands::links::open_link,
             commands::log_problem::log_problem,
+            commands::recent::recent_documents,
+            commands::recent::remember_document,
+            commands::recent::open_recent,
+            commands::recent::locate_recent,
+            commands::recent::clear_recent,
             commands::settings::load_settings,
             commands::settings::save_settings,
         ])

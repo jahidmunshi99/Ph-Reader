@@ -134,6 +134,19 @@ impl Documents {
         Ok(bytes)
     }
 
+    /// Gives the path and the name of a document.
+    ///
+    /// # Errors
+    ///
+    /// `INTERNAL` when it is not open.
+    pub fn file_of(&self, id: u32) -> Result<(PathBuf, String), AppError> {
+        let list = self.list();
+        let entry = list.entries.get(&id);
+        entry
+            .map(|entry| (entry.path.clone(), entry.document.name.clone()))
+            .ok_or_else(|| AppError::Internal("the document is not open".into()))
+    }
+
     /// Tells if a path is the file of an open document, so that it is not overwritten.
     pub fn is_open(&self, path: &Path) -> bool {
         fs::canonicalize(path)

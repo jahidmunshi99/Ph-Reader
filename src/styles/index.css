@@ -164,6 +164,11 @@
     cursor: default;
   }
 
+  /* Only parts of the window scroll. Hidden parts of controls must not move the window itself. */
+  html {
+    overflow: clip;
+  }
+
   [data-reduce-motion] *,
   [data-reduce-motion] ::before,
   [data-reduce-motion] ::after {

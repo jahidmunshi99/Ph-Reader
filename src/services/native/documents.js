@@ -11,7 +11,7 @@ import { logProblem } from './log.js';
 const count = v.pipe(v.number(), v.integer(), v.minValue(0));
 
 /** In step with `Opened` in `src-tauri/src/documents.rs`. */
-const openedSchema = v.object({
+export const openedSchema = v.object({
   documents: v.array(v.object({ id: count, name: v.string(), size: count })),
   failures: v.array(
     v.object({

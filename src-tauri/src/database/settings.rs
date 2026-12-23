@@ -20,13 +20,31 @@ pub enum Theme {
 
 /// Everything the person can set. In step with `settingsSchema` in
 /// `src/services/native/settings.js`.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Settings {
     /// Which colours the app uses.
     pub theme: Theme,
     /// Turns off sliding and fading, also when the system does not ask for it.
     pub reduce_motion: bool,
+    /// Lists the files that were opened on Home.
+    pub remember_files: bool,
+    /// Keeps small pictures of the first pages of those files.
+    pub show_previews: bool,
+    /// Shows the recent files as a list instead of cards.
+    pub recent_as_list: bool,
+}
+
+impl Default for Settings {
+    fn default() -> Self {
+        Self {
+            theme: Theme::System,
+            reduce_motion: false,
+            remember_files: true,
+            show_previews: true,
+            recent_as_list: false,
+        }
+    }
 }
 
 /// Reads all settings.
@@ -35,9 +53,13 @@ pub struct Settings {
 ///
 /// Returns the SQLite error when the table cannot be read.
 pub fn load(connection: &Connection) -> rusqlite::Result<Settings> {
+    let default = Settings::default();
     Ok(Settings {
-        theme: read(connection, "theme")?,
-        reduce_motion: read(connection, "reduceMotion")?,
+        theme: read(connection, "theme", default.theme)?,
+        reduce_motion: read(connection, "reduceMotion", default.reduce_motion)?,
+        remember_files: read(connection, "rememberFiles", default.remember_files)?,
+        show_previews: read(connection, "showPreviews", default.show_previews)?,
+        recent_as_list: read(connection, "recentAsList", default.recent_as_list)?,
     })
 }
 
@@ -50,10 +72,17 @@ pub fn save(connection: &mut Connection, settings: &Settings) -> rusqlite::Resul
     let transaction = connection.transaction()?;
     write(&transaction, "theme", &settings.theme)?;
     write(&transaction, "reduceMotion", &settings.reduce_motion)?;
+    write(&transaction, "rememberFiles", &settings.remember_files)?;
+    write(&transaction, "showPreviews", &settings.show_previews)?;
+    write(&transaction, "recentAsList", &settings.recent_as_list)?;
     transaction.commit()
 }
 
-fn read<T: DeserializeOwned + Default>(connection: &Connection, key: &str) -> rusqlite::Result<T> {
+fn read<T: DeserializeOwned>(
+    connection: &Connection,
+    key: &str,
+    default: T,
+) -> rusqlite::Result<T> {
     let json: Option<String> = connection
         .query_row(
             "SELECT value_json FROM app_settings WHERE key = ?1",
@@ -62,11 +91,11 @@ fn read<T: DeserializeOwned + Default>(connection: &Connection, key: &str) -> ru
         )
         .optional()?;
     let Some(json) = json else {
-        return Ok(T::default());
+        return Ok(default);
     };
     Ok(serde_json::from_str(&json).unwrap_or_else(|error| {
         log::warn!("The setting {key} is not understood, using its default: {error}");
-        T::default()
+        default
     }))
 }
 
@@ -97,6 +126,9 @@ mod tests {
         let changed = Settings {
             theme: Theme::Dark,
             reduce_motion: true,
+            remember_files: false,
+            show_previews: false,
+            recent_as_list: true,
         };
         save(&mut database.connection, &changed).unwrap();
         drop(database);
@@ -133,6 +165,9 @@ mod tests {
         let changed = Settings {
             theme: Theme::Dark,
             reduce_motion: true,
+            remember_files: false,
+            show_previews: false,
+            recent_as_list: true,
         };
         save(&mut database.connection, &changed).unwrap_err();
         assert_eq!(load(&database.connection).unwrap(), Settings::default());

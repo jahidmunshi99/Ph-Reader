@@ -1,5 +1,5 @@
 /**
- * @file Home (S03): open a file, popular tools and recent files. Recent files come with the reader.
+ * @file Home (S03): open a file, popular tools and recent files.
  */
 import {
   ArrowRight,
@@ -18,7 +18,9 @@ import { runCommand } from '../../app/commands/registry.js';
 import { useCommandView } from '../../app/commands/use-command.js';
 import { Button, LinkButton } from '../../components/common/Button.jsx';
 import { Shortcut } from '../../components/common/Shortcut.jsx';
+import { useRecentStore } from '../../stores/recent-store.js';
 import { openWorkspace } from '../../stores/window-store.js';
+import { RecentFiles } from './RecentFiles.jsx';
 
 /** The popular tools and the workspace each one opens. */
 const TOOLS = /** @type {const} */ ([
@@ -39,11 +41,14 @@ const TOOLS = /** @type {const} */ ([
 export function Home() {
   const { t } = useTranslation();
   const open = useCommandView()('open');
+  const isBack = useRecentStore((state) => Boolean(state.files?.length));
   return (
     <div className="flex min-h-full flex-col gap-7 px-7 py-6 compact:px-10 compact:py-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-display font-bold">{t('home.welcome')}</h1>
+          <h1 className="text-display font-bold">
+            {t(isBack ? 'home.welcomeBack' : 'home.welcome')}
+          </h1>
           <p className="mt-1.5 text-secondary">{t('home.intro')}</p>
         </div>
         <div className="flex items-center gap-2.5">
@@ -84,15 +89,7 @@ export function Home() {
           ))}
         </div>
       </section>
-      <section aria-labelledby="home-recent" className="flex flex-1 flex-col">
-        <h2 id="home-recent" className="mb-2 text-title-s font-semibold">
-          {t('home.recent')}
-        </h2>
-        <div className="grid min-h-40 flex-1 place-content-center rounded-card border border-dashed border-line-control p-6 text-center">
-          <p className="text-title-m font-semibold">{t('home.emptyTitle')}</p>
-          <p className="mt-1 text-secondary">{t('home.emptyText')}</p>
-        </div>
-      </section>
+      <RecentFiles />
     </div>
   );
 }

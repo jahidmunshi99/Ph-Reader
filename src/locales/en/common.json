@@ -1,6 +1,7 @@
 {
   "app": {
     "name": "Ph Reader",
+    "dateLocale": "en-GB",
     "title": "{{view}} — Ph Reader"
   },
   "control": {
@@ -55,7 +56,21 @@
     "allTools": "All tools",
     "recent": "Recent",
     "emptyTitle": "Your recent files will appear here",
-    "emptyText": "This list is not built yet.",
+    "emptyText": "Only this computer remembers them. You can switch that off in Settings.",
+    "offTitle": "Recent files are switched off",
+    "offText": "Switch on “Remember recent files” in Settings to see them here.",
+    "welcomeBack": "Welcome back",
+    "look": "Look of the recent files",
+    "cards": "Cards",
+    "list": "List",
+    "previews": "Previews",
+    "about": "{{opened}} · {{pages}}",
+    "pages_one": "1 page",
+    "pages_other": "{{count}} pages",
+    "missing": "File moved or deleted",
+    "protected": "No preview: protected",
+    "noPreview": "No preview",
+    "locate": "Locate…",
     "tool": {
       "comment": "Comment",
       "edit": "Edit",
@@ -221,6 +236,29 @@
       "name": "Error log",
       "text": "Keeps times, versions and error messages, no document text",
       "value": "Never sent"
+    },
+    "links": {
+      "name": "Web links in documents",
+      "text": "Ph Reader shows the address and asks before your browser opens it",
+      "value": "Always asks"
+    },
+    "rememberFiles": {
+      "name": "Remember recent files",
+      "text": "Names and locations only, on this computer"
+    },
+    "history": {
+      "name": "History and previews",
+      "text": "The list on Home and its small pictures",
+      "clear": "Clear…",
+      "empty": "Nothing is stored",
+      "title": "Clear the recent files?",
+      "question": "The list on Home and its previews are removed. The files themselves stay where they are.",
+      "confirm": "Clear",
+      "failed": "The list was not cleared. Check that the disk is not full, then try again."
+    },
+    "showPreviews": {
+      "name": "Page previews",
+      "text": "Pictures of the first pages on Home, never of protected files. Switching this off removes them"
     },
     "dataFolder": "Folder of the settings",
     "logFile": "Error log file"

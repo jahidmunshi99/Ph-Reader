@@ -19,7 +19,13 @@ import { loadSettings, saveSettings } from '../services/native/settings.js';
 
 /** @type {SettingsState} */
 export const INITIAL_SETTINGS = {
-  settings: { theme: 'system', reduceMotion: false },
+  settings: {
+    theme: 'system',
+    reduceMotion: false,
+    rememberFiles: true,
+    showPreviews: true,
+    recentAsList: false,
+  },
   problem: null,
   dataFolder: null,
   logFile: null,

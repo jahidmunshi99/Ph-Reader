@@ -188,7 +188,7 @@ test.describe('on Windows', () => {
           .filter((call) => call.command === 'save_settings')
           .map((call) => call.args.settings),
       )
-      .toEqual([
+      .toMatchObject([
         { theme: 'dark', reduceMotion: false },
         { theme: 'dark', reduceMotion: true },
       ]);
@@ -310,7 +310,13 @@ test.describe('on macOS', () => {
 
 test('starts with the saved settings and says that the old ones were damaged', async ({ page }) => {
   await pretendNative(page, windows, {
-    settings: { theme: 'dark', reduceMotion: false },
+    settings: {
+      theme: 'dark',
+      reduceMotion: false,
+      rememberFiles: true,
+      showPreviews: true,
+      recentAsList: false,
+    },
     notice: 'DATABASE_REPLACED',
   });
   await page.goto('/');

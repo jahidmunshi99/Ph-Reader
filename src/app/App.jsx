@@ -92,7 +92,7 @@ export function App() {
               data-region={document ? undefined : true}
               tabIndex={-1}
               aria-label={place}
-              className="min-h-0 flex-1 overflow-y-auto outline-none"
+              className="relative min-h-0 flex-1 overflow-y-auto outline-none"
             >
               {tab === 'settings' && <SettingsScreen />}
               {tab !== 'settings' && workspace === 'home' && <Home />}

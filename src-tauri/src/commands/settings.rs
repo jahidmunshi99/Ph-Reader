@@ -7,7 +7,7 @@ use serde::Serialize;
 use tauri::{AppHandle, Manager, Runtime, State};
 
 use crate::database::settings::{self, Settings};
-use crate::database::{self, Database, StartNotice};
+use crate::database::{self, Database, StartNotice, recent};
 use crate::errors::AppError;
 use crate::logging;
 
@@ -29,6 +29,15 @@ impl Store {
             None => database::open(folder)?,
         };
         Ok(work(slot.insert(database))?)
+    }
+
+    /// Runs `work` with the database in the data folder of the app.
+    pub(super) fn open<R: Runtime, T>(
+        &self,
+        app: &AppHandle<R>,
+        work: impl FnOnce(&mut Database) -> rusqlite::Result<T>,
+    ) -> Result<T, AppError> {
+        self.with(&folder(app.path().app_data_dir())?, work)
     }
 }
 
@@ -69,7 +78,7 @@ pub fn load_settings<R: Runtime>(
     })
 }
 
-/// Saves all settings at once.
+/// Saves all settings at once. Removes the previews of the recent files when they are switched off.
 ///
 /// # Errors
 ///
@@ -80,10 +89,13 @@ pub fn save_settings<R: Runtime>(
     store: State<'_, Store>,
     settings: Settings,
 ) -> Result<(), AppError> {
-    let data = folder(app.path().app_data_dir())?;
     store
-        .with(&data, |database| {
-            settings::save(&mut database.connection, &settings)
+        .open(&app, |database| {
+            settings::save(&mut database.connection, &settings)?;
+            if !settings.show_previews {
+                recent::clear_previews(&database.connection)?;
+            }
+            Ok(())
         })
         .inspect_err(|error| log::error!("The settings were not saved: {error}"))
 }

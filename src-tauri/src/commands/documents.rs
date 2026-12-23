@@ -24,22 +24,31 @@ pub fn pick_documents<R: Runtime>(
     window: Window<R>,
     documents: State<'_, Documents>,
 ) -> Result<Opened, AppError> {
+    Ok(documents.open(&choose(&app, &window, true)))
+}
+
+/// Shows the file dialog for PDF files and waits for the answer.
+pub(super) fn choose<R: Runtime>(
+    app: &AppHandle<R>,
+    window: &Window<R>,
+    is_several: bool,
+) -> Vec<PathBuf> {
     let dialog = app.dialog().file().add_filter("PDF", &["pdf"]);
     // The dialog belongs to the window, except on Linux, where only tests run.
     #[cfg(any(windows, target_os = "macos"))]
-    let dialog = dialog.set_parent(&window);
+    let dialog = dialog.set_parent(window);
     #[cfg(not(any(windows, target_os = "macos")))]
     let _ = window;
-    let paths: Vec<PathBuf> = dialog
-        .blocking_pick_files()
-        .unwrap_or_default()
-        .into_iter()
-        .filter_map(|file| match file {
-            FilePath::Path(path) => Some(path),
-            FilePath::Url(url) => url.to_file_path().ok(),
-        })
-        .collect();
-    Ok(documents.open(&paths))
+    let files = if is_several {
+        dialog.blocking_pick_files().unwrap_or_default()
+    } else {
+        dialog.blocking_pick_file().into_iter().collect()
+    };
+    let paths = files.into_iter().filter_map(|file| match file {
+        FilePath::Path(path) => Some(path),
+        FilePath::Url(url) => url.to_file_path().ok(),
+    });
+    paths.collect()
 }
 
 /// Opens the files that were given when the app was started, as Windows does for "Open with".

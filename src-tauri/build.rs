@@ -12,6 +12,11 @@ fn main() {
         "read_document",
         "close_document",
         "save_attachment",
+        "recent_documents",
+        "remember_document",
+        "open_recent",
+        "locate_recent",
+        "clear_recent",
         "open_link",
     ]);
     if let Err(error) =

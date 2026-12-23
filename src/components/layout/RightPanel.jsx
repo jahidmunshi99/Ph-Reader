@@ -32,7 +32,7 @@ export function RightPanel({ title, onClose, children, isOverPage }) {
         <h2 className="text-title-s font-bold">{title}</h2>
         <IconButton name={t('control.close')} icon={X} onPress={onClose} />
       </header>
-      <div className="overflow-y-auto p-4">{children}</div>
+      <div className="relative overflow-y-auto p-4">{children}</div>
     </aside>
   );
 }

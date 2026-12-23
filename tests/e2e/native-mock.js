@@ -12,10 +12,11 @@
  * @param {import('@playwright/test').Page} page The page, before it is opened.
  * @param {{ os: 'windows' | 'macos', arch: string }} system The system to pretend.
  * @param {object} [start] What differs in the answer of `load_settings`.
+ * @param {object[]} [recent] The recent files.
  * @returns {Promise<void>} Resolves when the page is prepared.
  */
-export async function pretendNative(page, system, start = {}) {
-  await page.addInitScript(([info, start]) => {
+export async function pretendNative(page, system, start = {}, recent = []) {
+  await page.addInitScript(([info, start, recent]) => {
     // The app does the same, see `freezePrototype` in `tauri.conf.json`.
     Object.freeze(Object.prototype);
     /** @type {{ command: string, args: any }[]} */
@@ -32,12 +33,19 @@ export async function pretendNative(page, system, start = {}) {
     const answers = /** @type {Record<string, unknown>} */ ({
       app_info: { version: '0.1.0', ...info },
       load_settings: {
-        settings: { theme: 'system', reduceMotion: false },
+        settings: {
+          theme: 'system',
+          reduceMotion: false,
+          rememberFiles: true,
+          showPreviews: true,
+          recentAsList: false,
+        },
         notice: null,
         dataFolder: '/data',
         logFile: '/logs/ph-reader.log',
         ...start,
       },
+      recent_documents: recent,
       start_documents: { documents: [], failures: [] },
       'plugin:menu|new': [1, 'menu'],
       'plugin:window|is_fullscreen': false,
@@ -55,6 +63,40 @@ export async function pretendNative(page, system, start = {}) {
         return null;
       },
       save_attachment: () => true,
+      remember_document: ({ id, pageCount, isProtected, previews }) => {
+        const name = files.get(id)?.name ?? '';
+        const recent = /** @type {any[]} */ (answers.recent_documents);
+        const openedAt = new Date().toISOString();
+        const isMissing = false;
+        const known = recent.find((item) => item.name === name);
+        const file = {
+          id: known?.id ?? nextId++,
+          name,
+          pageCount,
+          isProtected,
+          isMissing,
+          previews,
+        };
+        const others = recent.filter((item) => item !== known);
+        answers.recent_documents = [{ ...file, openedAt }, ...others];
+        return null;
+      },
+      open_recent: ({ id }) => {
+        const { name } = /** @type {any[]} */ (answers.recent_documents).find((f) => f.id === id);
+        const [key, file] = [...files].find(([, file]) => file.name === name) ?? [];
+        return key && file
+          ? { documents: [{ id: key, name, size: file.bytes.length }], failures: [] }
+          : { documents: [], failures: [{ name, code: 'FILE_NOT_FOUND' }] };
+      },
+      locate_recent: ({ id }) => {
+        const recent = /** @type {any[]} */ (answers.recent_documents);
+        answers.recent_documents = recent.filter((item) => item.id !== id);
+        return chosen;
+      },
+      clear_recent: () => {
+        answers.recent_documents = [];
+        return null;
+      },
       'plugin:event|listen': ({ event, handler }) => {
         listeners.set(event, handler);
         return handler;
@@ -96,7 +138,7 @@ export async function pretendNative(page, system, start = {}) {
       },
       __TAURI_EVENT_PLUGIN_INTERNALS__: { unregisterListener: () => {} },
     });
-  }, /** @type {const} */ ([system, start]));
+  }, /** @type {const} */ ([system, start, recent]));
 }
 
 /**
