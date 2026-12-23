@@ -6,7 +6,7 @@ The project follows Semantic Versioning.
 
 ## \[Unreleased\]
 
-## \[0.1.0\] --- Preview, not published yet
+## \[0.1.0\] --- 2026-12-23 (Preview)
 
 Notes for users: `docs/releases/0.1.0.md`.
 
