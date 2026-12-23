@@ -131,8 +131,8 @@ corpus.
 ## Phase 3 --- Safe Editing Foundation (in progress)
 
 Started by the owner on 2026-12-23. Built: the operation log with undo,
-safe saving, and the Review workspace with marks and comments. Next: new
-text, images and shapes in the Edit workspace.
+safe saving, the Review workspace with marks and comments, and the Edit
+workspace with new text, images, shapes and overlays.
 
 -   Working-copy model and mandatory operation log (undo/redo by replay).
 -   Save As and atomic save workflow.

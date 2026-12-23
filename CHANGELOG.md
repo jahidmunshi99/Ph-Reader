@@ -14,6 +14,11 @@ The project follows Semantic Versioning.
     keyboard.
 -   Comments beside the pages with answers, resolving, filters and order.
     Comments of other programs are shown and can be answered.
+-   Edit workspace: add text in three fonts, images (PNG, JPEG, WebP, GIF,
+    BMP), rectangles, ellipses, lines, arrows, and overlays that only
+    cover. Place and size can be typed, and objects can be brought forward
+    or sent back. They become a part of the page when the file is saved.
+    Text that a file already has cannot be changed.
 -   Undo and redo, Save and Save a copy. Ph Reader asks before it replaces
     an original, and before changes are lost when a tab or the window is
     closed. A signed file is only saved as a copy.

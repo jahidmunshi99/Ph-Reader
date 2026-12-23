@@ -153,7 +153,7 @@ export function EditToolbar({ document: { id } }) {
  * @param {string} [props.className] Classes for its width.
  * @returns {import('react').JSX.Element} The list.
  */
-export function FontSelect({ value, onChange, className = 'w-26 compact:w-32' }) {
+export function FontSelect({ value, onChange, className = 'w-28 compact:w-32' }) {
   const { t } = useTranslation();
   const options = FONTS.map((font) => ({ value: font, label: t(`edit.fonts.${font}`) }));
   return (

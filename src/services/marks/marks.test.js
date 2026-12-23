@@ -148,3 +148,43 @@ describe('words', () => {
     expect(foreignSign('ok 👍')).toBe('👍');
   });
 });
+
+describe('objects', () => {
+  /** @type {Mark['rect']} */
+  const box = [0, 0, 600, 800];
+
+  it('change places with the next one on the same page only', () => {
+    const [a, other, mark, b] = [
+      markWith({ box }),
+      markWith({ box, page: 2 }),
+      markWith(),
+      markWith({ box }),
+    ];
+    const adds = [a, other, mark, b].map((item) => ({
+      type: /** @type {const} */ ('add'),
+      mark: item,
+    }));
+    const order = (/** @type {import('../native/marks.js').Operation[]} */ ...more) =>
+      replay([], [...adds, ...more])
+        .marks.filter((item) => item.box && item.page === 1)
+        .map(({ id }) => id);
+    expect(order()).toEqual([a.id, b.id]);
+    expect(order({ type: 'arrange', id: a.id, step: 1 })).toEqual([b.id, a.id]);
+    expect(order({ type: 'arrange', id: b.id, step: 1 })).toEqual([a.id, b.id]);
+    expect(order({ type: 'arrange', id: 'gone', step: -1 })).toEqual([a.id, b.id]);
+  });
+
+  it('are where the person types it, however the page is turned', () => {
+    for (const turns of [0, 1, 2, 3]) {
+      const object = markWith({ box, turns });
+      const moved = geometry.placeAt(object, { x: 50, y: 70 });
+      expect(geometry.placeOf(moved), String(turns)).toMatchObject({ x: 50, y: 70 });
+      const sized = geometry.placeAt(moved, { width: 33 });
+      expect(geometry.placeOf(sized)).toMatchObject({ x: 50, y: 70, width: 33 });
+      const outside = geometry.placeOf(geometry.placeAt(object, { x: 5000 }));
+      expect(outside.x + outside.width).toBe(turns % 2 === 0 ? 600 : 800);
+    }
+    const image = geometry.placeAt(markWith({ box, kind: 'image' }), { height: 100 });
+    expect(geometry.placeOf(image)).toMatchObject({ width: 200, height: 100 });
+  });
+});

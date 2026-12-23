@@ -28,9 +28,10 @@ writer.
 -   PDF.js (legacy build) for display, text layer, search, and links
     only
 -   PDFium (non-XFA build, via `pdfium-render`) in a separate helper
-    process; the authoritative engine for content edits and saves
--   qpdf for structure, encryption, repair, and validation, and for
-    marks and comments (ADR 0008)
+    process, for changing content that a file already has; not in the app
+    yet (ADR 0008)
+-   qpdf for structure, encryption, repair, and validation, for marks and
+    comments, and for new text, images and shapes (ADR 0008)
 -   HarfRust for complex-script (Bengali) text shaping, after 1.0
 -   SQLite
 -   Tesseract OCR command-line tool as a helper process
@@ -61,8 +62,8 @@ trade-offs and wait for approval before major changes.
     code is allowed for the scope of Phases 1B, 2 and 3 in `ROADMAP.md`
     only.
 -   Phase 3 (safe editing) was started by the owner on 2026-12-23. The
-    Review workspace comes first, then Edit. Phase 4 has not been
-    started.
+    Review and Edit workspaces are built and in testing. Phase 4 has not
+    been started.
 -   Documentation, desk research, architecture analysis, and
     non-functional visual mockups are allowed before that.
 -   Never proceed to the next phase without the owner's explicit

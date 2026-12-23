@@ -12,7 +12,7 @@ performance, accessibility, and security.
 | Unit | `src/**/*.test.js(x)`, `scripts/` | Commands, shortcuts, macOS menu, palette, native answers, settings, crash screen, licences |
 | Browser, with axe | `tests/e2e/` | Main window, Settings and design parts, in Chromium and WebKit |
 | Rust | in `src-tauri/src/` | Settings, damaged and newer databases, two copies at once, log, permissions |
-| Marks and saving | `src-tauri/tests/marks.rs`, with the real helper program | Every kind of mark, marks of other programs, protected, signed, changed and read-only files; a failure leaves the file as it was |
+| Marks and saving | `src-tauri/tests/marks.rs`, with the real helper program | Every kind of mark, new objects and pictures on shared and turned pages, marks of other programs, protected, signed, changed and read-only files; a failure leaves the file as it was |
 | Real app | `.github/workflows/ci.yml` | Starts on Windows and macOS and draws three documents; also with a damaged database; menu keys and the print window on Windows |
 | Compatibility | `tests/e2e/corpus.spec.js` | The kinds of PDF in `docs/modules/reader/overview.md` |
 
@@ -214,6 +214,19 @@ separately.
 | 4 | Open the copy in another program (Acrobat Reader, Edge, Preview) | All marks and comments are there and look the same |
 | 5 | Comment in that program, save, open the file in Ph Reader | The comment is shown and can be answered |
 | 6 | Change something and close the tab, then the window | Ph Reader asks each time |
+
+Not done yet.
+
+### Hand test of the Edit workspace (Phase 3)
+
+| No. | Do | Expected |
+|---|---|---|
+| 1 | Go to Edit, press Add text, click on the page, write, click beside the box; change font, size and colour | The words look as chosen |
+| 2 | Add a photo from a phone and a PNG with a transparent part | Both stand upright; the page is seen through the transparent part |
+| 3 | Add a rectangle with a fill and an ellipse, move them, press Send back | The order changes; Ctrl+Z (Cmd+Z) takes each step back |
+| 4 | Type numbers for X, Y and Width | The object is there and has that size |
+| 5 | Press Overlay and drag over a line | A warning says that it is not secure |
+| 6 | Save a copy and open it in Acrobat Reader, Edge or Preview | Everything is in the same place and looks the same |
 
 Not done yet.
 

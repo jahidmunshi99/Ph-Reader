@@ -37,14 +37,17 @@ Items marked **(post-1.0)** are outside the proposed 1.0 scope (see
 
 ## Editing
 
--   [ ] Add text
+-   [ ] Add text (Testing; Western letters, three fonts; until the file is
+    closed it can be changed)
 -   [ ] Add shaped Bengali text **(post-1.0)**
 -   [ ] Edit existing text objects where supported **(post-1.0)**
--   [ ] Insert, replace, resize, crop, and remove images
+-   [ ] Insert and resize new images (Testing)
+-   [ ] Replace, crop, and remove images that a file already has
 -   [ ] Select and manipulate supported objects
--   [ ] Shapes and freehand drawing
--   [ ] Undo and redo (Testing; for marks and comments)
--   [ ] Save and Save As (Testing; for marks and comments)
+-   [ ] Shapes (Testing) and freehand drawing (in Review only)
+-   [ ] Overlays that only cover, with a warning (Testing)
+-   [ ] Undo and redo (Testing; for marks, comments and new objects)
+-   [ ] Save and Save As (Testing; for marks, comments and new objects)
 -   [ ] Autosave and recovery
 -   [ ] Explicit warnings for unsupported edits
 

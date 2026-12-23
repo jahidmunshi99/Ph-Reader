@@ -75,23 +75,32 @@ Dropped files arrive as an event with an `Opened`.
 ### Marks and saving
 
 JavaScript: `src/services/native/marks.js`. Rust:
-`src-tauri/src/commands/marks.rs`. `operations` are all changes since the
-document was opened; the types `Mark` and `Operation` are in
-`src-tauri/src/helper/marks.rs`. The password is passed on and not kept.
+`src-tauri/src/commands/marks.rs`. `changes` is `{ operations, objects }`:
+all changes of marks since the document was opened, and the new objects on
+its pages, the lowest first. The types `Mark` (also used for objects) and
+`Operation` are in `src-tauri/src/helper/marks.rs`, `Changes` is in
+`src-tauri/src/helper/mod.rs`. The password is passed on and not kept.
 
 | Command | Input | Output | Notes |
 |---|---|---|---|
 | `read_marks` | `{ id, password }` | `{ marks, isSigned }` | |
-| `preview_document` | `{ id, password, operations }` | `{ id, name, size }` | A changed copy to print; closed like a document |
-| `save_document` | `{ id, password, operations, isCopy }` | The document, or `null` when cancelled | With `isCopy` the save dialog is shown and the document becomes the copy; otherwise its file is replaced |
+| `preview_document` | `{ id, password, changes }` | `{ id, name, size }` | A changed copy to print; closed like a document |
+| `save_document` | `{ id, password, changes, isCopy }` | The document, or `null` when cancelled | With `isCopy` the save dialog is shown and the document becomes the copy; otherwise its file is replaced |
+| `pick_picture` | none | Raw bytes, empty when cancelled | Shows the file dialog for pictures; at most 100 MB |
+| `add_picture` | Raw bytes: the data, then the alpha channel; the header `picture` holds `{ document, id, width, height, isJpeg, isGray, alpha }` as JSON | `null` | Keeps the picture as temporary files until the document is closed; `alpha` is the number of bytes at the end |
 
-Tests: `src-tauri/tests/marks.rs`, `tests/e2e/review.spec.js`.
+The two commands for pictures are in `src/services/native/pictures.js` and
+`src-tauri/src/commands/pictures.rs`. The data is a JPEG file or the pixels
+compressed with Deflate, made in `src/services/marks/pictures.js`.
+
+Tests: `src-tauri/tests/marks.rs`, `tests/e2e/review.spec.js`,
+`tests/e2e/edit.spec.js`.
 
 ### Helper program
 
 `ph-reader-helper` is started for one task. It gets one JSON request on
 its standard input, `{ version: 1, source, password, work }`, where `work`
-is `{ type: "read" }` or `{ type: "write", target, operations }`. It answers
+is `{ type: "read" }` or `{ type: "write", target, operations, objects, pictures }`. It answers
 with one JSON object: `read` with the marks, `written`, or `failed` with
 `problem` and `detail`. See `src-tauri/src/helper/mod.rs`.
 

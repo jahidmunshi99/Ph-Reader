@@ -106,6 +106,10 @@ Maintain a tested matrix:
   comments                        others are     and stamps:    `tests/marks.rs`
                                   kept           Western letters
 
+  New text,      qpdf             3 fonts,       Western        Tested, see
+  images and                      5 shapes,      letters; fixed `tests/marks.rs`
+  shapes                          pictures       after closing
+
   Existing text  PDFium           Post-1.0       Fonts/layout   Not planned
   edit                                           are difficult  for 1.0
 

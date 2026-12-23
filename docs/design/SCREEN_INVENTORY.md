@@ -40,6 +40,7 @@ What each screen must cover, the 18 workflows and what is left for after 1.0 are
 | S04 | Pages, toolbar, focus column, progress line, go to page | Pencil button, full screen reading |
 | S05 | Navigator, attachments, layers | Sizes of attachments, own bookmarks |
 | S07 | Tools, marks, floating toolbar, comments with answers, filters and order, read-only annotations | Exporting comments |
+| S08 | New text, images, shapes and overlays, inspector, order | Images that a file already has |
 | S11 | Search in one or all open documents | Search in comments |
 | S14 | Asking for the password of a file | Protecting a file |
 | S19 | Choice of pages, then the system's print window | The rest of the dialog |

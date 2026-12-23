@@ -73,6 +73,12 @@ applies the whole list to the file as it was opened, so undo also works
 after saving. PDF.js goes on showing the opened file; marks that changed
 are hidden in it and drawn by the interface.
 
+New objects on a page (Edit) use the same list and the same model as marks;
+they have a field `box` with the space of their page. The native side gets
+only how they are at the end and in which order. It puts each one into the
+page as a drawing of its own (`src-tauri/src/helper/objects.rs`), after the
+old content, which it does not change.
+
 ## 5. Architecture Rules
 
 -   React components must not directly manipulate arbitrary local files.

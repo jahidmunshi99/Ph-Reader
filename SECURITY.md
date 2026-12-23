@@ -55,6 +55,11 @@ today:
 -   While a document is open, its state at opening is kept in a file of
     the system's temporary folder. It is removed when the document is
     closed; after a crash it stays until the system cleans the folder.
+-   A picture for a page is known by its first bytes, not by its name, and
+    decoded only by the web view. Its copy is a temporary file that is
+    removed when the document is closed.
+-   An overlay only covers. The app says so when the tool is taken and
+    whenever an overlay is chosen.
 -   The user can switch off recent files and previews, and clear them.
 
 Redaction, signatures and updates are not built yet.

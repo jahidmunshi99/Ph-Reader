@@ -211,7 +211,7 @@ function Properties({ id, object }) {
             <FontSelect
               value={object.font}
               onChange={(font) => changeLook(id, object, { font })}
-              className="flex-1"
+              className="w-44"
             />
             <SizeSelect
               value={object.fontSize}
@@ -266,7 +266,7 @@ function Properties({ id, object }) {
       {isText && (
         <Group name={t('edit.preview')}>
           <p
-            className="w-full truncate rounded-control border border-line-divider bg-white px-3 py-2 forced-color-adjust-none"
+            className="w-full truncate rounded-control border border-line-divider bg-(--page-paper) px-3 py-2 forced-color-adjust-none"
             style={{ ...letterStyle(object), color: object.color, fontSize: 18 }}
           >
             {object.lines[0]}
