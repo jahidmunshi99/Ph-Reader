@@ -5,6 +5,7 @@ pub mod commands;
 pub mod database;
 pub mod documents;
 pub mod errors;
+pub mod helper;
 pub mod logging;
 
 use tauri::Manager;
@@ -92,6 +93,7 @@ fn with_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Builde
         .plugin(tauri_plugin_dialog::init())
         .manage(commands::settings::Store::default())
         .manage(documents::Documents::default())
+        .manage(helper::Helper::default())
         .invoke_handler(tauri::generate_handler![
             commands::app_info::app_info,
             commands::documents::pick_documents,
@@ -99,6 +101,9 @@ fn with_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Builde
             commands::documents::read_document,
             commands::documents::close_document,
             commands::attachments::save_attachment,
+            commands::marks::read_marks,
+            commands::marks::preview_document,
+            commands::marks::save_document,
             commands::links::open_link,
             commands::log_problem::log_problem,
             commands::recent::recent_documents,
@@ -168,7 +173,14 @@ mod tests {
     #[test]
     fn the_window_can_close_and_read_documents() {
         call("start_documents").unwrap();
-        for command in ["read_document", "close_document"] {
+        let commands = [
+            "read_document",
+            "close_document",
+            "read_marks",
+            "preview_document",
+            "save_document",
+        ];
+        for command in commands {
             let error = format!("{:?}", call(command));
             assert!(error.contains("missing required key id"), "{error}");
         }

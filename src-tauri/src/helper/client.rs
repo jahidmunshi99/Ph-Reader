@@ -1,0 +1,143 @@
+//! Starts the helper and waits for its answer.
+
+use std::io::{Read, Write};
+use std::path::{Path, PathBuf};
+use std::process::{Child, Command, Stdio};
+use std::sync::mpsc;
+use std::thread;
+use std::time::Duration;
+
+use super::marks::Operation;
+use super::{Answer, Problem, Reading, Request, VERSION, Work};
+use crate::errors::AppError;
+
+/// Name of the program, which is in the folder of the app.
+const PROGRAM: &str = "ph-reader-helper";
+
+/// The longest a task may take. Large files on slow disks need a while.
+const LONGEST: Duration = Duration::from_secs(180);
+
+/// Knows where the helper program is.
+#[derive(Debug, Clone)]
+pub struct Helper {
+    program: PathBuf,
+    longest: Duration,
+}
+
+impl Default for Helper {
+    /// The program next to the running one.
+    fn default() -> Self {
+        let name = format!("{PROGRAM}{}", std::env::consts::EXE_SUFFIX);
+        let program = std::env::current_exe()
+            .ok()
+            .and_then(|app| Some(app.parent()?.join(&name)))
+            .unwrap_or_else(|| name.into());
+        Self::at(program, LONGEST)
+    }
+}
+
+impl Helper {
+    /// Uses another program or patience, for tests.
+    pub fn at(program: impl Into<PathBuf>, longest: Duration) -> Self {
+        let program = program.into();
+        Self { program, longest }
+    }
+
+    /// Lists the marks of a file.
+    ///
+    /// # Errors
+    ///
+    /// `PDF_NOT_EDITABLE` when the engine cannot read the file, `ENGINE_FAILED` when the helper is
+    /// missing, crashed or took too long.
+    pub fn read(&self, source: &Path, password: Option<String>) -> Result<Reading, AppError> {
+        match self.ask(source, password, Work::Read)? {
+            Answer::Read(reading) => Ok(reading),
+            answer => Err(unexpected(answer)),
+        }
+    }
+
+    /// Writes a file with changed marks to `target`. The source is only read.
+    ///
+    /// # Errors
+    ///
+    /// As [`Helper::read`], and `FILE_NOT_SAVED` when `target` cannot be written or
+    /// `OUTPUT_NOT_VALID` when it does not hold what it should.
+    pub fn write(
+        &self,
+        source: &Path,
+        password: Option<String>,
+        operations: Vec<Operation>,
+        target: &Path,
+    ) -> Result<(), AppError> {
+        let target = target.to_owned();
+        match self.ask(source, password, Work::Write { target, operations })? {
+            Answer::Written => Ok(()),
+            answer => Err(unexpected(answer)),
+        }
+    }
+
+    fn ask(&self, source: &Path, password: Option<String>, work: Work) -> Result<Answer, AppError> {
+        let request = Request {
+            version: VERSION,
+            source: source.to_owned(),
+            password,
+            work,
+        };
+        let request = serde_json::to_vec(&request).map_err(|error| failed(&error))?;
+        let mut command = Command::new(&self.program);
+        command
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null());
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+            command.creation_flags(CREATE_NO_WINDOW);
+        }
+        let mut child = command.spawn().map_err(|error| failed(&error.kind()))?;
+        let answer = self.wait(&mut child, request);
+        // Nothing of it is needed any more, whether it is done or stuck.
+        let _ = child.kill();
+        let _ = child.wait();
+        serde_json::from_slice(&answer?).map_err(|error| failed(&error))
+    }
+
+    /// Gives the request and reads until the helper closes its side.
+    fn wait(&self, child: &mut Child, request: Vec<u8>) -> Result<Vec<u8>, AppError> {
+        let (Some(mut input), Some(mut output)) = (child.stdin.take(), child.stdout.take()) else {
+            return Err(failed(&"no pipes"));
+        };
+        // Both sides could wait for each other when one thread did this.
+        thread::spawn(move || {
+            // A helper that stops early is noticed by its missing answer.
+            let _ = input.write_all(&request);
+        });
+        let (send, receive) = mpsc::channel();
+        thread::spawn(move || {
+            let mut answer = Vec::new();
+            let result = output.read_to_end(&mut answer).map(|_| answer);
+            let _ = send.send(result);
+        });
+        receive
+            .recv_timeout(self.longest)
+            .map_err(|_| failed(&"it took too long"))?
+            .map_err(|error| failed(&error.kind()))
+    }
+}
+
+fn failed(detail: &impl ToString) -> AppError {
+    AppError::EngineFailed(detail.to_string())
+}
+
+fn unexpected(answer: Answer) -> AppError {
+    let Answer::Failed { problem, detail } = answer else {
+        return failed(&"an answer to another question");
+    };
+    match problem {
+        Problem::Unreadable | Problem::Password => AppError::PdfNotEditable(detail),
+        Problem::Request => AppError::Internal(detail),
+        Problem::NotWritten => AppError::FileNotSaved(detail),
+        Problem::NotValid => AppError::OutputNotValid(detail),
+    }
+}
