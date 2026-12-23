@@ -159,9 +159,12 @@ test('1,500 pages stay quick', async ({ page }) => {
     await page.keyboard.press('Enter');
     await expect(page.getByText('Page 1500 of the report')).toBeInViewport();
   });
-  await measure('navigator', 4000, async () => {
+  // WebKit takes 2.3 to 2.9 s on GitHub's faster machines and up to about 4.8 s on its slower ones.
+  await measure('navigator', 10_000, async () => {
     await page.getByRole('button', { name: 'Navigator', exact: true }).click();
-    await expect(page.getByRole('treeitem', { name: 'Page 1500' }).locator('img')).toBeVisible();
+    await expect(page.getByRole('treeitem', { name: 'Page 1500' }).locator('img')).toBeVisible({
+      timeout: 10_000,
+    });
   });
   // WebKit takes 5 s on GitHub's faster machines and up to about 20 s on its slower ones.
   await measure('search', 35_000, async () => {
