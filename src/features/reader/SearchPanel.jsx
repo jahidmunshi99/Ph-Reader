@@ -68,71 +68,78 @@ export function SearchPanel() {
   const withoutText = searched.reduce((sum, item) => sum + item.withoutText.length, 0);
   const isDone = query.trim() !== '' && !isSearching;
 
+  const onKeyDownCapture = (/** @type {import('react').KeyboardEvent} */ event) => {
+    if (event.key !== 'Escape') return;
+    event.stopPropagation();
+    close();
+  };
+
   return (
-    <RightPanel title={t('reader.search.title')} onClose={close} isOverPage>
-      <div
-        className="flex flex-col gap-2.5"
-        onKeyDownCapture={(event) => {
-          if (event.key !== 'Escape') return;
-          event.stopPropagation();
-          close();
-        }}
-      >
-        <div
-          className="flex items-center gap-2"
-          onKeyDown={(event) => {
-            if (event.key !== 'Enter' || event.target !== field.current) return;
-            event.preventDefault();
-            moveToMatch(event.shiftKey ? -1 : 1);
-          }}
-        >
-          <div className="min-w-0 flex-1">
-            <SearchField
-              label={t('reader.search.label')}
-              placeholder={t('reader.search.label')}
-              value={query}
-              onChange={(query) => changeSearch({ query })}
-              inputRef={field}
+    <RightPanel
+      title={t('reader.search.title')}
+      onClose={close}
+      isOverPage
+      top={
+        <div className="flex flex-col gap-2.5" onKeyDownCapture={onKeyDownCapture}>
+          <div
+            className="flex items-center gap-2"
+            onKeyDown={(event) => {
+              if (event.key !== 'Enter' || event.target !== field.current) return;
+              event.preventDefault();
+              moveToMatch(event.shiftKey ? -1 : 1);
+            }}
+          >
+            <div className="min-w-0 flex-1">
+              <SearchField
+                label={t('reader.search.label')}
+                placeholder={t('reader.search.label')}
+                value={query}
+                onChange={(query) => changeSearch({ query })}
+                inputRef={field}
+              />
+            </div>
+            <IconToggle
+              name={t('reader.search.everywhere', { count: documents.length })}
+              detail={t('reader.search.everywhereText')}
+              icon={Files}
+              isOn={isEverywhere}
+              onChange={(isEverywhere) => changeSearch({ isEverywhere })}
             />
           </div>
-          <IconToggle
-            name={t('reader.search.everywhere', { count: documents.length })}
-            detail={t('reader.search.everywhereText')}
-            icon={Files}
-            isOn={isEverywhere}
-            onChange={(isEverywhere) => changeSearch({ isEverywhere })}
-          />
+          <div className="flex flex-wrap gap-1.5">
+            <FilterChip
+              label={t('reader.search.exactSign')}
+              name={t('reader.search.exact')}
+              isOn={isExact}
+              onChange={(isExact) => changeSearch({ isExact })}
+            />
+            <FilterChip
+              label={t('reader.search.wholeWord')}
+              isOn={isWholeWord}
+              onChange={(isWholeWord) => changeSearch({ isWholeWord })}
+            />
+          </div>
+          <div className="flex min-h-5 justify-between gap-3">
+            <p role="status" className="font-semibold">
+              {isDone && count === 0 && t('reader.search.nothing')}
+              {isDone &&
+                count > 0 &&
+                t('reader.search.found', {
+                  matches: t('reader.search.matches', { count }),
+                  pages: t('reader.search.pages', { count: pages }),
+                })}
+            </p>
+            {isSearching && (
+              <p className="appear-late text-secondary">{t('reader.search.running')}</p>
+            )}
+            {!isSearching && position > 0 && (
+              <p className="text-secondary">{t('reader.search.position', { position, count })}</p>
+            )}
+          </div>
         </div>
-        <div className="flex flex-wrap gap-1.5">
-          <FilterChip
-            label={t('reader.search.exactSign')}
-            name={t('reader.search.exact')}
-            isOn={isExact}
-            onChange={(isExact) => changeSearch({ isExact })}
-          />
-          <FilterChip
-            label={t('reader.search.wholeWord')}
-            isOn={isWholeWord}
-            onChange={(isWholeWord) => changeSearch({ isWholeWord })}
-          />
-        </div>
-        <div className="flex min-h-5 justify-between gap-3">
-          <p role="status" className="font-semibold">
-            {isDone && count === 0 && t('reader.search.nothing')}
-            {isDone &&
-              count > 0 &&
-              t('reader.search.found', {
-                matches: t('reader.search.matches', { count }),
-                pages: t('reader.search.pages', { count: pages }),
-              })}
-          </p>
-          {isSearching && (
-            <p className="appear-late text-secondary">{t('reader.search.running')}</p>
-          )}
-          {!isSearching && position > 0 && (
-            <p className="text-secondary">{t('reader.search.position', { position, count })}</p>
-          )}
-        </div>
+      }
+    >
+      <div className="flex flex-col gap-2.5" onKeyDownCapture={onKeyDownCapture}>
         {isDone && withoutText > 0 && (
           <>
             <Notice
@@ -244,7 +251,7 @@ const Results = memo(
                     aria-current={index === current || undefined}
                     onClick={() => showMatch({ id, index })}
                     className={classNames(
-                      'block min-h-9 w-full rounded-control border-2 px-2 py-1.5 text-left break-words outline-2 outline-offset-1 outline-transparent focus-visible:outline-accent-base',
+                      'block min-h-9 w-full scroll-my-2 rounded-control border-2 px-2 py-1.5 text-left break-words outline-2 outline-offset-1 outline-transparent focus-visible:outline-accent-base',
                       index === current
                         ? 'border-accent-base bg-accent-soft'
                         : 'border-transparent hover:bg-surface-hover',

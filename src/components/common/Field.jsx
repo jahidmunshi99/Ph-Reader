@@ -34,6 +34,18 @@ const BOX =
   'outline-2 -outline-offset-1 outline-transparent';
 
 /**
+ * For fields where the exact letters count, such as a search. The system must not suggest or correct
+ * anything; on macOS that would lie over the results.
+ */
+export const EXACT_LETTERS = /** @type {const} */ ({
+  autoComplete: 'off',
+  autoCorrect: 'off',
+  autoCapitalize: 'off',
+  spellCheck: false,
+  writingsuggestions: 'false',
+});
+
+/**
  * A line of text to fill in.
  *
  * @param {object} props
@@ -56,6 +68,7 @@ export function TextField({ label, value, onChange, onLeave, help, error }) {
     >
       <Label className="text-small text-secondary">{label}</Label>
       <Input
+        {...EXACT_LETTERS}
         className={classNames(
           BOX,
           'px-2.5 data-focused:border-accent-base data-focused:outline-accent-base data-invalid:border-danger-base',
@@ -165,6 +178,7 @@ export function SearchField({ label, placeholder, value, onChange, inputRef, chi
     >
       <Search size={16} aria-hidden="true" className="shrink-0 text-secondary" />
       <Input
+        {...EXACT_LETTERS}
         ref={inputRef}
         placeholder={placeholder}
         className="min-w-0 flex-1 bg-transparent text-body outline-none placeholder:text-tertiary [&::-webkit-search-cancel-button]:hidden"

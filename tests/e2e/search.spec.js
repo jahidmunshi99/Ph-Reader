@@ -126,3 +126,23 @@ for (const scheme of /** @type {const} */ (['light', 'dark'])) {
     expect(result.violations).toEqual([]);
   });
 }
+
+test('the field stays in view while going through many matches', async ({ page }) => {
+  await page.setViewportSize({ width: 1102, height: 720 });
+  const pages = Array.from({ length: 40 }, () => ({ lines: ['Ground water'] }));
+  await openFiles(page, { name: 'Many.pdf', bytes: makePdf({ pages }) });
+  await field(page).fill('water');
+  await expect(panel(page).getByText('40 matches on 40 pages')).toBeVisible();
+  // From the first match around to the last one, at the end of the list.
+  await field(page).press('Enter');
+  await expect(panel(page).getByText('1 of 40')).toBeVisible();
+  await field(page).press('Shift+Enter');
+  await expect(panel(page).getByText('40 of 40')).toBeInViewport({ ratio: 1 });
+  await expect(field(page)).toBeInViewport({ ratio: 1 });
+  await expect(panel(page).locator('[aria-current]')).toBeInViewport({ ratio: 1 });
+});
+
+test('the system does not suggest or correct words in the field', async ({ page }) => {
+  await expect(field(page)).toHaveAttribute('autocorrect', 'off');
+  await expect(field(page)).toHaveAttribute('spellcheck', 'false');
+});

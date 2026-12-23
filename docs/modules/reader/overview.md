@@ -60,6 +60,7 @@ in Phase 5.
 -   Windows: each page gets paper of its own size and direction.
 -   macOS: every page is fitted to the chosen paper, upright, a little
     smaller than A4. Wide pages are turned.
+    Tried on a Mac by saving 12 pages as a PDF file, not on paper.
 -   A file whose author has switched printing off is not printed.
 -   Text is printed as a picture.
 
@@ -70,7 +71,8 @@ in Phase 5.
 -   XFA forms show only their plain pages, with a notice.
 -   Scanned pages have no text until text recognition is built; the search
     says how many pages have none.
--   Reading progress is not kept between two starts of the app.
+-   Reading progress and the size of the window are not kept between two
+    starts of the app.
 
 ## Tests
 

@@ -16,7 +16,11 @@ import './styles/index.css';
 const root = document.getElementById('root');
 if (!root) throw new Error('index.html has no #root element');
 
-window.addEventListener('error', (event) => void logProblem('window', event.error));
+// Some events carry only a message, such as the one about a resize that needs another round.
+window.addEventListener(
+  'error',
+  (event) => void logProblem('window', event.error ?? event.message),
+);
 window.addEventListener('unhandledrejection', (event) => void logProblem('window', event.reason));
 
 // A file that is dropped where nothing takes it would replace the app in the web view.

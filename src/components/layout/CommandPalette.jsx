@@ -22,6 +22,7 @@ import { useTranslation } from 'react-i18next';
 import { COMMANDS, runCommand } from '../../app/commands/registry.js';
 import { useCommandView } from '../../app/commands/use-command.js';
 import { showDialog, useWindowStore } from '../../stores/window-store.js';
+import { EXACT_LETTERS } from '../common/Field.jsx';
 import { Shortcut } from '../common/Shortcut.jsx';
 
 /** @typedef {import('../../app/commands/use-command.js').CommandView} CommandView */
@@ -120,6 +121,7 @@ function PaletteContent() {
             </Button>
           )}
           <Input
+            {...EXACT_LETTERS}
             placeholder={t('palette.placeholder')}
             className="min-w-0 flex-1 bg-transparent text-title-m font-normal outline-none placeholder:text-tertiary [&::-webkit-search-cancel-button]:hidden"
           />

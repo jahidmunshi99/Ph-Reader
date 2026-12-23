@@ -12,11 +12,12 @@ import { IconButton } from '../common/Button.jsx';
  * @param {object} props
  * @param {string} props.title What the panel is about.
  * @param {() => void} props.onClose Closes it.
- * @param {import('react').ReactNode} props.children The content.
+ * @param {import('react').ReactNode} [props.top] What stays in place above the content.
+ * @param {import('react').ReactNode} props.children The content, which scrolls.
  * @param {boolean} [props.isOverPage] Lies over the pages when the window is narrow.
  * @returns {import('react').JSX.Element} The panel.
  */
-export function RightPanel({ title, onClose, children, isOverPage }) {
+export function RightPanel({ title, onClose, top, children, isOverPage }) {
   const { t } = useTranslation();
   return (
     <aside
@@ -32,7 +33,15 @@ export function RightPanel({ title, onClose, children, isOverPage }) {
         <h2 className="text-title-s font-bold">{title}</h2>
         <IconButton name={t('control.close')} icon={X} onPress={onClose} />
       </header>
-      <div className="relative overflow-y-auto p-4">{children}</div>
+      {top && <div className="px-4 pt-4 pb-2.5">{top}</div>}
+      <div
+        className={classNames(
+          'relative min-h-0 flex-1 overflow-y-auto px-4 pb-4',
+          top ? 'pt-1' : 'pt-4',
+        )}
+      >
+        {children}
+      </div>
     </aside>
   );
 }

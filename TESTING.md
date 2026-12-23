@@ -173,8 +173,29 @@ owner has not repeated number 3 yet.
 
 The owner tested the build of CI run 51265547842 on Windows 11 on
 2026-12-23: all well, with three wishes (print button, more room between
-the buttons, larger logo that goes to Home), which are built now. Number 8
-and the Mac are not tested yet.
+the buttons, larger logo that goes to Home), which are built now.
+
+Claude tested the build of CI run 51271019536 on the owner's MacBook Air
+(M2, macOS 26.4.1) on 2026-12-23, at the owner's request:
+
+-   Passed: opening with Cmd+O and by dropping, scrolling, zoom, the
+    Navigator, search with Cmd+F, a scanned PDF, recent files after a
+    restart, and printing with the button and Cmd+P (all 12 pages saved as
+    a PDF file).
+-   The password dialog and its Cancel button work. After the owner typed
+    the password, the log showed that the file was opened; nobody
+    checked the page on the screen.
+-   Two faults, fixed after that build and not repeated on the Mac yet:
+    the search field scrolled out of view while going through many
+    matches, and the spelling suggestion of macOS lay over the results.
+-   Not tested: zoom with two fingers, with Cmd and the wheel and with the
+    zoom menu, Fit width, the other page layouts, printing on paper,
+    printing pages of mixed sizes or on their side.
+-   The app does not remember the size of its window; it opens at
+    1280 x 720 again.
+
+Number 8 is not tested on Windows yet. Numbers 6 and 9 were not reported
+separately.
 
 ## 8. Definition of Test Completion
 
