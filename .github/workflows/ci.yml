@@ -87,6 +87,17 @@ jobs:
           app="src-tauri/target/release/bundle/macos/Ph Reader.app"
           codesign --verify --deep --strict --verbose=2 "$app"
           codesign -dvvv "$app" 2>&1 | grep -E 'flags=.*adhoc.*runtime'
+      - name: Read and write marks with the helper program of the build
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then
+            helper="src-tauri/target/release/ph-reader-helper.exe"
+          else
+            helper="src-tauri/target/release/bundle/macos/Ph Reader.app/Contents/MacOS/ph-reader-helper"
+          fi
+          ask() { echo "{\"version\":1,\"source\":\"$1\",\"password\":null,\"work\":$2}" | "$helper"; }
+          ask tests/fixtures/form.pdf '{"type":"write","target":"written.pdf","operations":[]}' | grep '"type":"written"'
+          ask written.pdf '{"type":"read"}' | grep '"type":"read"'
+          rm written.pdf
       - name: Start the app with documents and see that it draws them
         run: |
           if [ "$RUNNER_OS" = Windows ]; then

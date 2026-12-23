@@ -35,4 +35,6 @@ On macOS ⌘ replaces Ctrl and ⌥ replaces Alt, unless the system already uses 
 | Ctrl+Plus, Ctrl+Minus | Zoom | F1 | Help |
 | F11 | Full screen | Alt or F10 | Menu bar |
 
+In Review, a chosen mark moves with the arrow keys (Shift: 10 points), changes its size with Ctrl and the arrow keys, and goes away with Delete. Enter on the pages places the chosen tool in the middle of the view. Words cannot be chosen without a mouse yet, so highlighting is not possible with the keyboard alone.
+
 Conflicts with the systems, for example ⌘, and ⌘H on macOS, are checked in the hand test on a real Mac.

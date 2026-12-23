@@ -79,6 +79,7 @@ a licence is not on the approved list.
 | rusqlite_migration | Apache-2.0 | Changes of the tables |
 | pdfjs-dist | Apache-2.0 | Reading and drawing PDF files; see below |
 | tauri-plugin-dialog, tauri-plugin-opener, tempfile, percent-encoding | MIT or Apache-2.0 | File dialog, links, saving attachments |
+| qpdf, qpdf-sys | MIT or Apache-2.0 | Marks and comments; build in qpdf (Apache-2.0), zlib (Zlib) and the JPEG library of the Independent JPEG Group (IJG) |
 | tailwindcss | MIT | Styles, build time only |
 
 Tauri brings five small MPL-2.0 packages: `cssparser`,
@@ -86,7 +87,9 @@ Tauri brings five small MPL-2.0 packages: `cssparser`,
 covers only its own files. We use them unchanged, and the release notices
 must say where their source is.
 
-The full list with all texts, 280 parts on 2026-12-23, is in
+This software is based in part on the work of the Independent JPEG Group.
+
+The full list with all texts, 285 parts on 2026-12-23, is in
 `src/assets/licences.json`, made by `scripts/make-licences.js` from the
 lock files. The app shows it under Help > Open-source licences. Texts
 that a package leaves out are in `scripts/licences/`.
@@ -103,6 +106,7 @@ their licence files:
 | JBIG2 decoder, from PDFium | BSD-3-Clause |
 | qcms colours | MIT |
 | CGATS001 colour profile | CC0-1.0 |
+| Signs for notes | Apache-2.0, part of PDF.js |
 
 Test files hold parts of Noto Sans Bengali (SIL OFL 1.1).
 

@@ -43,18 +43,20 @@ Items marked **(post-1.0)** are outside the proposed 1.0 scope (see
 -   [ ] Insert, replace, resize, crop, and remove images
 -   [ ] Select and manipulate supported objects
 -   [ ] Shapes and freehand drawing
--   [ ] Undo and redo
--   [ ] Save and Save As
+-   [ ] Undo and redo (Testing; for marks and comments)
+-   [ ] Save and Save As (Testing; for marks and comments)
 -   [ ] Autosave and recovery
 -   [ ] Explicit warnings for unsupported edits
 
 ## Annotation
 
--   [ ] Highlight, underline, strikethrough
--   [ ] Sticky notes and comments
--   [ ] Freehand drawing and shapes
--   [ ] Stamps
--   [ ] Comment list and filtering
+-   [ ] Highlight, underline, strikethrough (Testing; words must be chosen
+    with the mouse)
+-   [ ] Sticky notes and comments (Testing)
+-   [ ] Freehand drawing and shapes (Testing)
+-   [ ] Text boxes (Testing; Western letters only)
+-   [ ] Stamps (Testing)
+-   [ ] Comment list and filtering (Testing)
 -   [ ] Annotation import/export where supported
 -   [ ] Flatten annotations with confirmation
 
@@ -97,7 +99,7 @@ Items marked **(post-1.0)** are outside the proposed 1.0 scope (see
 -   [ ] Digital signature creation **(post-1.0)**
 -   [ ] Visual signature annotation, labelled as not a digital signature
 -   [ ] Signature verification and trust reporting
--   [ ] Signature invalidation warnings
+-   [ ] Signature invalidation warnings (Testing; when saving)
 -   [ ] True content redaction
 -   [ ] Metadata sanitization
 -   [ ] Suspicious action/link warnings

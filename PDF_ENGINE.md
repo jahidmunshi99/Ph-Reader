@@ -29,7 +29,7 @@ path.
 Role: authoritative content engine (non-XFA build, via
 `pdfium-render`, in a separate helper process). - PDF parsing and
 rendering for native tasks. - Text extraction. - Adding text, image,
-and path objects. - Annotations and form filling. - Page operations
+and path objects. - Form filling. - Page operations
 supported by the binding.
 
 Phase 1A tested platform builds, packaging, signing and helper-process
@@ -38,7 +38,7 @@ still be reviewed when it is added to the app.
 
 ### qpdf
 
-Role: - Merge and split structure. - Linearization. - Encryption and
+Role: - Marks and comments (ADR 0008), in the app today. - Merge and split structure. - Linearization. - Encryption and
 decryption (AES-256), permissions. - Repair of damaged files. -
 Structural validation of saved output.
 
@@ -101,6 +101,10 @@ Maintain a tested matrix:
 
   Add page       PDFium/qpdf      To be verified Feature        Planned
                                                  preservation   
+
+  Marks and      qpdf             12 kinds;      Text boxes     Tested, see
+  comments                        others are     and stamps:    `tests/marks.rs`
+                                  kept           Western letters
 
   Existing text  PDFium           Post-1.0       Fonts/layout   Not planned
   edit                                           are difficult  for 1.0

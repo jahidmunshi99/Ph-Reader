@@ -26,6 +26,8 @@ exceptions = [
   { crate = "dtoa-short", allow = ["MPL-2.0"] },
   { crate = "option-ext", allow = ["MPL-2.0"] },
   { crate = "selectors", allow = ["MPL-2.0"] },
+  # Only used while building qpdf, not in the app.
+  { crate = "libloading", allow = ["ISC"] },
 ]
 
 [bans]

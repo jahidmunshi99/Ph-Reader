@@ -1,8 +1,9 @@
 # Ph Reader --- System Architecture
 
 Status on 2026-12-23: the foundation exists (window, menus, commands,
-settings, database, log) and so does reading PDF files with PDF.js.
-Editing, the other engines and helper processes are planned. Sections 6 and 7 list what exists. Binding decisions
+settings, database, log), reading PDF files with PDF.js, and marks and
+comments written by a helper program with qpdf. Other editing, PDFium and
+Tesseract are planned. Sections 6 and 7 list what exists. Binding decisions
 are recorded in `docs/decisions/` (see `0000-phase-0-decision-record.md`);
 this document must stay consistent with them.
 
@@ -35,8 +36,9 @@ development, and testability.
   ------------ ------------------------------------------ ---------------------------------
   PDF.js       Display, text layer, search, links         Webview (eval and scripting off)
   PDFium       Authoritative content edits; rendering     Separate helper process
-               for native tasks; forms; annotations
-  qpdf         Merge/split structure, encryption,         Separate helper process
+               for native tasks; forms
+  qpdf         Marks and comments (ADR 0008);             Separate helper process
+               merge/split structure, encryption,
                repair, structural validation
   HarfRust     Shaping inserted complex-script text,      Main Rust process (pure Rust)
                after 1.0
@@ -63,6 +65,13 @@ Every edit is a serialisable operation applied to a working copy. Undo
 and redo replay operations from a snapshot. Saving applies the operation
 log, writes to a temporary file, reopens and validates the output, then
 commits it. This model is mandatory for every edit.
+
+As built for marks: the native side keeps the file as it was opened, the
+interface keeps the list of changes (`src/stores/edits-store.js`) and works
+out the marks from both (`src/services/marks/replay.js`). Saving always
+applies the whole list to the file as it was opened, so undo also works
+after saving. PDF.js goes on showing the opened file; marks that changed
+are hidden in it and drawn by the interface.
 
 ## 5. Architecture Rules
 
@@ -147,9 +156,12 @@ src-tauri/
   capabilities/       what the window may call
   src/
     lib.rs            start, window, list of commands
-    commands/         app_info, settings, log_problem, documents, recent,
-                      links, attachments
-    documents.rs      open files, known to the interface by a number
+    bin/              the helper program
+    commands/         app_info, settings, log_problem, documents, marks,
+                      recent, links, attachments
+    documents.rs      open files, known to the interface by a number;
+                      saving
+    helper/           what the helper does, and how the app starts it
     database/         opening, repair, settings, recent files
     errors/           stable error codes
     logging.rs        local log

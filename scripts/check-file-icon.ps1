@@ -47,6 +47,8 @@ Start-Process $Installer -ArgumentList '/S' -Wait
 $folder = "$env:LOCALAPPDATA\Ph Reader"
 $icon = "$folder\pdf-file.ico"
 if (-not (Test-Path $icon)) { throw "'$icon' was not installed" }
+$helper = "$folder\ph-reader-helper.exe"
+if (-not (Test-Path $helper)) { throw "'$helper' was not installed" }
 if ((Get-Item "$classes\.pdf").GetValue('')) { throw 'The installer took over PDF files without asking' }
 if ((Get-Item "$classes\.pdf\OpenWithProgids").GetValueNames() -notcontains 'PhReader.pdf') { throw 'Not in the "Open with" list' }
 
@@ -76,4 +78,5 @@ Start-Process "$folder\uninstall.exe" -ArgumentList '/S', "_?=$folder" -Wait
 foreach ($entry in $entries) { if (Test-Path "$classes\$entry") { throw "'$entry' is still there after uninstalling" } }
 if ((Get-Item "$classes\.pdf\OpenWithProgids").GetValueNames() -contains 'PhReader.pdf') { throw 'Still in the "Open with" list' }
 if (Test-Path $icon) { throw 'The icon is still there after uninstalling' }
+if (Test-Path $helper) { throw 'The helper program is still there after uninstalling' }
 'Installed, shown and removed.'

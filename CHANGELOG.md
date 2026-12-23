@@ -6,6 +6,25 @@ The project follows Semantic Versioning.
 
 ## \[Unreleased\]
 
+### Added
+
+-   Review workspace: highlight, underline and strike through words,
+    notes, text boxes, drawings, shapes, arrows and stamps, with colours
+    and line widths. All can be moved, resized and removed, also with the
+    keyboard.
+-   Comments beside the pages with answers, resolving, filters and order.
+    Comments of other programs are shown and can be answered.
+-   Undo and redo, Save and Save a copy. Ph Reader asks before it replaces
+    an original, and before changes are lost when a tab or the window is
+    closed. A signed file is only saved as a copy.
+-   The name on comments can be set in Settings.
+-   A helper program with qpdf (ADR 0008) that reads and writes the files
+    apart from the app.
+
+### Changed
+
+-   Printing includes marks that are not saved yet.
+
 ## \[0.1.0\] --- 2026-12-23 (Preview)
 
 Notes for users: `docs/releases/0.1.0.md`.

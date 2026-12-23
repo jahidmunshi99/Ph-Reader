@@ -17,11 +17,35 @@ Provide safe, clearly described PDF editing operations.
 
 These categories must not be confused in the UI.
 
+## State (2026-12-23)
+
+Built: marks and comments in the Review workspace (category 3). The Edit
+workspace (categories 1 and 2) comes next.
+
 ## Engines
 
-PDFium (helper process) applies edits to a working copy through the
-operation model in `ARCHITECTURE.md` §4. PDF.js only displays the
+qpdf writes marks and comments (ADR 0008); PDFium will write new text,
+images and shapes. Both work in a helper process on a working copy, through
+the operation model in `ARCHITECTURE.md` §4. PDF.js only displays the
 result.
+
+## Marks and comments
+
+-   Marks made by Ph Reader can be changed completely. Those of other
+    programs can be answered, resolved and removed; what Ph Reader cannot
+    show is kept in the file and listed as read-only.
+-   Undo works until the document is closed, also past a save.
+-   Quick changes of one mark, as with the arrow keys, are one step.
+
+Known limits:
+
+-   Text boxes and stamps can only be written in Western letters. Comments
+    can be in any script.
+-   Words can only be chosen with the mouse, so highlighting needs one.
+    Notes, shapes, text boxes and stamps can be placed with Enter.
+-   Small pages in the Navigator show the marks as in the opened file.
+-   On a Mac, quitting from the Dock or logging off does not ask about
+    changes.
 
 ## Requirements
 
