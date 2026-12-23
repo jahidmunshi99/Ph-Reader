@@ -5,7 +5,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { makePdf, numberedPdf } from '../pdf-builder.js';
-import { nativeCalls, openFiles, pretendNative } from './native-mock.js';
+import { nativeCalls, openApp, openFiles, pretendNative } from './native-mock.js';
 
 /** @typedef {import('@playwright/test').Page} Page */
 
@@ -51,7 +51,7 @@ async function openWithNavigator(page, file) {
 test.beforeEach(async ({ page }) => {
   await pretendNative(page, { os: 'windows', arch: 'x86_64' });
   await page.setViewportSize({ width: 1280, height: 720 });
-  await page.goto('/');
+  await openApp(page);
 });
 
 test('the navigator lists headings with their pages and goes there', async ({ page }) => {

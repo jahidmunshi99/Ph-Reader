@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { numberedPdf } from '../pdf-builder.js';
-import { chooseFiles, nativeCalls, openFiles, pretendNative } from './native-mock.js';
+import { chooseFiles, nativeCalls, openApp, openFiles, pretendNative } from './native-mock.js';
 
 const report = { name: 'Report.pdf', bytes: numberedPdf(12) };
 const windows = /** @type {const} */ ({ os: 'windows', arch: 'x86_64' });
@@ -21,7 +21,7 @@ const old = {
 
 test('Home lists what was opened, with previews', async ({ page }) => {
   await pretendNative(page, windows);
-  await page.goto('/');
+  await openApp(page);
   await expect(page.getByText('Your recent files will appear here')).toBeVisible();
   await openFiles(page, report);
   await expect(page.getByText('Page 1 of the report')).toBeVisible();
@@ -41,7 +41,7 @@ test('Home lists what was opened, with previews', async ({ page }) => {
 
 test('protected files have no preview', async ({ page }) => {
   await pretendNative(page, windows);
-  await page.goto('/');
+  await openApp(page);
   const bytes = readFileSync('tests/fixtures/password-is-open-sesame.pdf');
   await openFiles(page, { name: 'Secret.pdf', bytes });
   await expect(page.getByRole('dialog').getByLabel('Password', { exact: true })).toBeFocused();
@@ -56,7 +56,7 @@ test('protected files have no preview', async ({ page }) => {
 
 test('a moved file says so and can be located', async ({ page }) => {
   await pretendNative(page, windows, {}, [old]);
-  await page.goto('/');
+  await openApp(page);
   await expect(page.getByText('File moved or deleted')).toBeVisible();
   await expect(page.getByText('14 Dec 2025 · 6 pages')).toBeVisible();
   await chooseFiles(page, [report]);
@@ -69,7 +69,7 @@ test('a moved file says so and can be located', async ({ page }) => {
 
 test('the list can be cleared and switched off', async ({ page }) => {
   await pretendNative(page, windows, {}, [old]);
-  await page.goto('/');
+  await openApp(page);
   await expect(page.getByText('File moved or deleted')).toBeVisible();
   await page.keyboard.press('Control+,');
   await page.getByRole('button', { name: 'Clear…' }).click();
@@ -97,7 +97,7 @@ for (const scheme of /** @type {const} */ (['light', 'dark'])) {
       { ...old, id: 901, name: 'Lease.pdf', isMissing: false, isProtected: true },
       { ...old, id: 902, name: 'Plain.pdf', isMissing: false },
     ]);
-    await page.goto('/');
+    await openApp(page);
     await expect(page.getByText('No preview: protected')).toBeVisible();
     for (const look of ['Cards', 'List']) {
       await page.getByRole('radio', { name: look }).click();

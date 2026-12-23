@@ -163,28 +163,26 @@ export function chooseFiles(page, files, failures = []) {
  *
  * @param {import('@playwright/test').Page} page The page.
  * @param {...TestFile} files The files.
- * @returns {Promise<void>} Resolves when the app asked for the files.
+ * @returns {Promise<void>} Resolves when the keys were pressed.
  */
 export async function openFiles(page, ...files) {
   await chooseFiles(page, files);
-  await pressOpen(page);
+  await page.keyboard.press('Control+o');
 }
 
 /**
- * Presses Ctrl+O. Keys that are pressed before the app has started are lost, so it tries again until
- * the app asks for files.
+ * Opens the app and waits until it has started. Keys and dropped files before that are lost, because
+ * nothing listens yet.
  *
- * @param {import('@playwright/test').Page} page The page.
- * @returns {Promise<void>} Resolves when the app asked for the files.
+ * @param {import('@playwright/test').Page} page The page, after `pretendNative`.
+ * @returns {Promise<void>} Resolves when the app can be used.
  */
-export async function pressOpen(page) {
-  const asked = async () =>
-    (await nativeCalls(page)).filter(({ command }) => command === 'pick_documents').length;
-  const before = await asked();
-  await expect(async () => {
-    await page.keyboard.press('Control+o');
-    expect(await asked()).toBeGreaterThan(before);
-  }).toPass({ timeout: 10_000 });
+export async function openApp(page) {
+  await page.goto('/');
+  // The app begins to listen for dropped files together with everything else.
+  await expect
+    .poll(async () => (await nativeCalls(page)).map(({ command }) => command))
+    .toContain('plugin:event|listen');
 }
 
 /**

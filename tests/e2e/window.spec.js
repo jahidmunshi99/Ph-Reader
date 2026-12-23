@@ -3,7 +3,7 @@
  */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { nativeCalls, pretendNative } from './native-mock.js';
+import { nativeCalls, openApp, pretendNative } from './native-mock.js';
 
 const windows = /** @type {const} */ ({ os: 'windows', arch: 'x86_64' });
 const mac = /** @type {const} */ ({ os: 'macos', arch: 'aarch64' });
@@ -11,7 +11,7 @@ const mac = /** @type {const} */ ({ os: 'macos', arch: 'aarch64' });
 test.describe('on Windows', () => {
   test.beforeEach(async ({ page }) => {
     await pretendNative(page, windows);
-    await page.goto('/');
+    await openApp(page);
     await expect(page.getByRole('heading', { name: 'Welcome to Ph Reader' })).toBeVisible();
   });
 
@@ -307,7 +307,7 @@ test.describe('on Windows', () => {
 test.describe('on macOS', () => {
   test('uses the system menu bar and has no menu bar of its own', async ({ page }) => {
     await pretendNative(page, mac);
-    await page.goto('/');
+    await openApp(page);
     await expect(page.getByRole('heading', { name: 'Welcome to Ph Reader' })).toBeVisible();
     await expect(page.getByRole('menubar')).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Minimize' })).toHaveCount(0);
@@ -334,7 +334,7 @@ test('starts with the saved settings and says that the old ones were damaged', a
     },
     notice: 'DATABASE_REPLACED',
   });
-  await page.goto('/');
+  await openApp(page);
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   const message = page.getByText('Your settings were damaged and are back to the defaults');
   await expect(message).toBeVisible();
@@ -346,7 +346,7 @@ test('starts with the saved settings and says that the old ones were damaged', a
 
 test('a problem in the interface goes to the log', async ({ page }) => {
   await pretendNative(page, windows);
-  await page.goto('/');
+  await openApp(page);
   await expect(page.getByRole('heading', { name: 'Welcome to Ph Reader' })).toBeVisible();
   await page.evaluate(() => void setTimeout(() => Promise.reject(new Error('boom'))));
   await expect

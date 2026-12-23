@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { makePdf, numberedPdf } from '../pdf-builder.js';
-import { nativeCalls, openFiles, pretendNative } from './native-mock.js';
+import { nativeCalls, openApp, openFiles, pretendNative } from './native-mock.js';
 import { inkOn } from './page-ink.js';
 
 /** @typedef {import('@playwright/test').Page} Page */
@@ -39,7 +39,7 @@ test.beforeEach(async ({ page }) => {
   page.on('dialog', (dialog) => problems.push(`dialog: ${dialog.message()}`));
   await pretendNative(page, { os: 'windows', arch: 'x86_64' });
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto('/');
+  await openApp(page);
 });
 
 test('Bengali and English with embedded fonts', async ({ page }) => {

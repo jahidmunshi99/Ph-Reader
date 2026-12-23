@@ -4,7 +4,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { makePdf } from '../pdf-builder.js';
-import { openFiles, pretendNative } from './native-mock.js';
+import { openApp, openFiles, pretendNative } from './native-mock.js';
 
 /** @typedef {import('@playwright/test').Page} Page */
 
@@ -32,7 +32,7 @@ const pageField = (/** @type {Page} */ page) => page.getByRole('textbox', { name
 test.beforeEach(async ({ page }) => {
   await pretendNative(page, { os: 'windows', arch: 'x86_64' });
   await page.setViewportSize({ width: 1280, height: 720 });
-  await page.goto('/');
+  await openApp(page);
   await openFiles(page, water);
   await expect(page.getByText('Contents')).toBeVisible();
   await page.keyboard.press('Control+f');

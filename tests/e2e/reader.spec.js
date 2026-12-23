@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { makePdf, numberedPdf } from '../pdf-builder.js';
-import { chooseFiles, nativeCalls, openFiles, pressOpen, pretendNative } from './native-mock.js';
+import { chooseFiles, nativeCalls, openApp, openFiles, pretendNative } from './native-mock.js';
 import { inkOn } from './page-ink.js';
 
 const report = { name: 'Report.pdf', bytes: numberedPdf(12) };
@@ -23,7 +23,7 @@ const tabs = (/** @type {Page} */ page) => page.getByRole('toolbar', { name: 'Op
 
 test.beforeEach(async ({ page }) => {
   await pretendNative(page, { os: 'windows', arch: 'x86_64' });
-  await page.goto('/');
+  await openApp(page);
   await expect(page.getByRole('heading', { name: 'Welcome to Ph Reader' })).toBeVisible();
 });
 
@@ -208,7 +208,7 @@ test('says what is wrong with files that cannot be shown', async ({ page }) => {
       { name: 'B.pdf', code: 'PERMISSION_DENIED' },
     ],
   );
-  await pressOpen(page);
+  await page.keyboard.press('Control+o');
   const message = page.getByRole('alert').filter({ hasText: '2 files were not opened' });
   await expect(message).toContainText('A.pdf and B.pdf');
   await message.getByRole('button', { name: 'Close' }).click();
