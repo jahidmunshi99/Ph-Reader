@@ -13,10 +13,11 @@ import {
 } from 'react-aria-components';
 import { useTranslation } from 'react-i18next';
 import { classNames } from '../../utils/class-names.js';
+import { Tooltip } from './Tooltip.jsx';
 
 /**
  * @template {string} Value
- * @typedef {{ value: Value, label: string }} Option
+ * @typedef {{ value: Value, label: string, icon?: import('lucide-react').LucideIcon }} Option
  */
 
 /**
@@ -168,7 +169,8 @@ export function RadioGroup({
 }
 
 /**
- * Up to four choices side by side. One is always chosen.
+ * Up to four choices side by side. One is always chosen. An option with an icon shows only that; its
+ * label is spoken and in the tooltip.
  *
  * @template {string} Value
  * @param {object} props
@@ -189,17 +191,86 @@ export function SegmentedChoice({ name, options, value, onChange }) {
         const option = options.find((item) => keys.has(item.value));
         if (option) onChange(option.value);
       }}
-      className="inline-flex rounded-control border border-line-control bg-surface-raised"
+      className="inline-flex gap-0.5 rounded-control border border-line-control bg-surface-raised p-0.5"
     >
-      {options.map((option) => (
-        <ToggleButton
-          key={option.value}
-          id={option.value}
-          className="focus-ring -m-px min-h-7.5 rounded-control border border-transparent px-3 text-primary data-focus-visible:z-10 data-hovered:bg-surface-hover data-selected:border-accent-base data-selected:bg-accent-soft data-selected:font-semibold data-selected:text-accent-base"
-        >
-          {option.label}
-        </ToggleButton>
-      ))}
+      {options.map(({ value: id, label, icon: Icon }) => {
+        const button = (
+          <ToggleButton
+            key={id}
+            id={id}
+            aria-label={Icon ? label : undefined}
+            className={classNames(
+              'focus-ring min-h-6.5 rounded-key border border-transparent text-primary data-focus-visible:z-10 data-hovered:bg-surface-hover data-selected:border-accent-base data-selected:bg-accent-soft data-selected:font-semibold data-selected:text-accent-base',
+              Icon ? 'px-2.5' : 'px-3',
+            )}
+          >
+            {Icon ? <Icon size={16} aria-hidden="true" /> : label}
+          </ToggleButton>
+        );
+        return Icon ? (
+          <Tooltip key={id} text={label}>
+            {button}
+          </Tooltip>
+        ) : (
+          button
+        );
+      })}
     </ToggleButtonGroup>
   );
+}
+
+/**
+ * An icon button that stays pressed while something is shown or on.
+ *
+ * @param {object} props
+ * @param {string} props.name What it shows or switches on.
+ * @param {string} [props.detail] A second line in the tooltip.
+ * @param {import('lucide-react').LucideIcon} props.icon The icon.
+ * @param {boolean} props.isOn Whether it is on.
+ * @param {(isOn: boolean) => void} props.onChange Called with the new state.
+ * @param {boolean} [props.hasWords] Shows the name too, when the window is wide enough.
+ * @returns {import('react').JSX.Element} The button.
+ */
+export function IconToggle({ name, detail, icon: Icon, isOn, onChange, hasWords }) {
+  return (
+    <Tooltip text={name} detail={detail}>
+      <ToggleButton
+        aria-label={name}
+        isSelected={isOn}
+        onChange={onChange}
+        className={classNames(
+          'focus-ring inline-flex h-8 shrink-0 items-center justify-center gap-2 rounded-control border whitespace-nowrap data-hovered:bg-surface-hover data-selected:border-accent-base data-selected:bg-accent-soft data-selected:text-accent-base',
+          hasWords ? 'border-line-control px-2.5' : 'border-transparent px-1.75',
+        )}
+      >
+        <Icon size={16} aria-hidden="true" />
+        {hasWords && <span className="max-compact:hidden">{name}</span>}
+      </ToggleButton>
+    </Tooltip>
+  );
+}
+
+/**
+ * A small choice above a list that makes it narrower. Chosen ones have a check mark.
+ *
+ * @param {object} props
+ * @param {string} props.label The words on it.
+ * @param {string} [props.name] Spoken name and tooltip, when the words are too short to explain it.
+ * @param {boolean} props.isOn Whether it is chosen.
+ * @param {(isOn: boolean) => void} props.onChange Called with the new state.
+ * @returns {import('react').JSX.Element} The chip.
+ */
+export function FilterChip({ label, name, isOn, onChange }) {
+  const chip = (
+    <ToggleButton
+      aria-label={name}
+      isSelected={isOn}
+      onChange={onChange}
+      className="focus-ring inline-flex min-h-6 items-center gap-1.5 rounded-full border border-line-control bg-surface-raised px-2.5 data-hovered:bg-surface-hover data-selected:border-accent-base data-selected:bg-accent-soft data-selected:text-accent-base"
+    >
+      {isOn && <Check size={14} aria-hidden="true" />}
+      {label}
+    </ToggleButton>
+  );
+  return name ? <Tooltip text={name}>{chip}</Tooltip> : chip;
 }

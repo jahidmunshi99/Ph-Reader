@@ -17,12 +17,13 @@ const WIDTHS = { small: 'max-w-120', medium: 'max-w-155', large: 'max-w-220' };
  * @param {boolean} props.isOpen Whether it is shown.
  * @param {() => void} props.onClose Called by Esc and the close button.
  * @param {string} props.title What it is about.
+ * @param {import('lucide-react').LucideIcon} [props.icon] Sign before the title.
  * @param {import('react').ReactNode} props.children The content.
  * @param {import('react').ReactNode} props.actions Cancel first, the main action last.
  * @param {'small' | 'medium' | 'large'} [props.width] 480, 620 or 880 px.
  * @returns {import('react').JSX.Element} The dialog.
  */
-export function Dialog({ isOpen, onClose, title, children, actions, width = 'small' }) {
+export function Dialog({ isOpen, onClose, title, icon: Icon, children, actions, width = 'small' }) {
   const { t } = useTranslation();
   return (
     <ModalOverlay
@@ -38,7 +39,10 @@ export function Dialog({ isOpen, onClose, title, children, actions, width = 'sma
       >
         <AriaDialog className="flex min-h-0 flex-col outline-none">
           <header className="flex items-start gap-4 px-5.5 pt-5">
-            <Heading slot="title" className="flex-1 text-title-m font-bold">
+            <Heading slot="title" className="flex flex-1 gap-2.5 text-title-m font-bold">
+              {Icon && (
+                <Icon size={20} aria-hidden="true" className="mt-0.5 shrink-0 text-accent-base" />
+              )}
               {title}
             </Heading>
             <IconButton name={t('control.close')} icon={X} onPress={onClose} />

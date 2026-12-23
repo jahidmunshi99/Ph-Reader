@@ -14,6 +14,10 @@ Left navigator: a tree of headings with page thumbnails inside, and a filter. At
 - Files without headings show a plain list of thumbnails.
 - Attachments never open by themselves; they are saved first.
 
+## Notes from building (2026-12-23)
+
+- The panel on the right has only attachments and layers. The sizes of attachments are not shown.
+
 ## Components
 
 Navigator, thumbnail, search field, right panel. Rules: [COMPONENTS.md](../COMPONENTS.md).

@@ -1,0 +1,84 @@
+/**
+ * @file Everything below the toolbar of a document: navigator, pages, what lies over them, and the
+ * right panel. It is loaded together with PDF.js, when the first document is opened.
+ */
+import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Banner } from '../../components/common/Message.jsx';
+import { hasXfaForm } from '../../services/pdf/extras.js';
+import { flatten, readHeadings, toSections } from '../../services/pdf/outline.js';
+import { useDocumentsStore } from '../../stores/documents-store.js';
+import { useSearchStore } from '../../stores/search-store.js';
+import { showDialog, useWindowStore } from '../../stores/window-store.js';
+import { DocumentPanel } from './DocumentPanel.jsx';
+import { LinkDialog } from './LinkDialog.jsx';
+import { Navigator } from './Navigator.jsx';
+import { PageArea } from './PageArea.jsx';
+import { PrintDialog } from './PrintDialog.jsx';
+import { ProgressLine } from './ProgressLine.jsx';
+import { QuickJump } from './QuickJump.jsx';
+import { withViewer } from './reader-actions.js';
+import { SearchMarks } from './SearchMarks.jsx';
+import { SearchPanel } from './SearchPanel.jsx';
+import { useLoaded } from './use-loaded.js';
+
+/**
+ * Draws the document. Use its number as the key.
+ *
+ * @param {object} props
+ * @param {import('../../stores/documents-store.js').OpenDocument} props.document A ready document.
+ * @returns {import('react').JSX.Element} The area.
+ */
+export default function DocumentArea({ document }) {
+  const { t } = useTranslation();
+  const { id, pageCount } = document;
+  const isNavigatorOpen = useDocumentsStore((state) => state.isNavigatorOpen);
+  const isFocusColumn = useDocumentsStore((state) => state.isFocusColumn);
+  const isQuickJumpOpen = useDocumentsStore((state) => state.isQuickJumpOpen);
+  const panel = useWindowStore((state) => state.panel);
+  const [link, setLink] = useState(/** @type {string | null} */ (null));
+
+  const headings = useLoaded(id, readHeadings, []);
+  const sections = useMemo(
+    () => headings && toSections(headings, pageCount),
+    [headings, pageCount],
+  );
+  const all = useMemo(() => flatten(sections ?? []), [sections]);
+
+  const isSearchOpen = panel === 'search';
+  const matches = useSearchStore((state) => (isSearchOpen ? state.found[id]?.matches : undefined));
+  const match = useSearchStore((state) =>
+    state.current?.id === id ? matches?.[state.current.index] : undefined,
+  );
+  // The pages below have made their viewer by now, because their effects run first.
+  useEffect(
+    () => withViewer((viewer) => viewer.showMatches(matches ?? [], match ?? null)),
+    [matches, match],
+  );
+  const isPrinting = useWindowStore((state) => state.dialog === 'print');
+  const hasXfa = useLoaded(id, hasXfaForm, false);
+  return (
+    <div className="flex h-full flex-col">
+      {hasXfa && (
+        <Banner tone="warning" title={t('reader.xfa.title')} text={t('reader.xfa.text')} />
+      )}
+      <div className="relative flex min-h-0 flex-1">
+        {isNavigatorOpen && <Navigator document={document} sections={sections} all={all} />}
+        <div className="relative min-w-0 flex-1">
+          <PageArea document={document} isFocusColumn={isFocusColumn} onLink={setLink} />
+          {isFocusColumn && (
+            <ProgressLine document={document} sections={sections ?? []} all={all} />
+          )}
+          {matches && (
+            <SearchMarks matches={matches} pageCount={pageCount} isFocusColumn={isFocusColumn} />
+          )}
+          {isQuickJumpOpen && <QuickJump document={document} all={all} />}
+        </div>
+        {panel === 'search' && <SearchPanel />}
+        {panel === 'document' && <DocumentPanel id={id} />}
+        {isPrinting && <PrintDialog document={document} onClose={() => showDialog(null)} />}
+        {link && <LinkDialog url={link} onClose={() => setLink(null)} />}
+      </div>
+    </div>
+  );
+}

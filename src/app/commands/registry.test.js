@@ -41,8 +41,10 @@ it('has no id and no shortcut twice', () => {
 });
 
 it('never runs a command that is not built or not possible', () => {
-  expect(runCommand('open')).toBe(false);
-  expect(unavailableReason(getCommand('open'))).toBe('notBuilt');
+  expect(runCommand('save')).toBe(false);
+  expect(unavailableReason(getCommand('save'))).toBe('notBuilt');
+  expect(runCommand('zoomIn')).toBe(false);
+  expect(unavailableReason(getCommand('zoomIn'))).toBe('noDocument');
   expect(runCommand('closeTab')).toBe(false);
   expect(unavailableReason(getCommand('closeTab'))).toBe('noTabHere');
 });
@@ -51,9 +53,10 @@ it('opens and closes Settings and keeps the workspace', () => {
   runCommand('workspace.review');
   runCommand('settings');
   expect(useWindowStore.getState()).toMatchObject({ tab: 'settings', isSettingsOpen: true });
-  runCommand('nextTab');
+  runCommand('workspace.review');
   expect(useWindowStore.getState().tab).toBe('workspace');
   runCommand('nextTab');
+  expect(useWindowStore.getState().tab).toBe('settings');
   runCommand('closeTab');
   expect(useWindowStore.getState()).toMatchObject({
     tab: 'workspace',

@@ -1,7 +1,8 @@
-//! The SQLite file with the settings. The app must always start: a damaged file is put aside and a
+//! The SQLite file with the settings and the recent files. The app must always start: a damaged file is put aside and a
 //! new one is made, and a file that cannot be used is replaced by a database in memory. What
 //! happened is returned as a [`StartNotice`], so that the interface can say it.
 
+pub mod recent;
 pub mod settings;
 
 use std::fs;
@@ -18,9 +19,10 @@ use time::macros::format_description;
 pub const FILE_NAME: &str = "ph-reader.db";
 
 /// Every change of the tables, oldest first. Never edit one that was released; add a new one.
-const MIGRATIONS: &[M<'static>] = &[M::up(include_str!(
-    "../../migrations/0001_app_settings.sql"
-))];
+const MIGRATIONS: &[M<'static>] = &[
+    M::up(include_str!("../../migrations/0001_app_settings.sql")),
+    M::up(include_str!("../../migrations/0002_recent_files.sql")),
+];
 
 /// Something the user should know about the database when the app starts.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -173,7 +175,7 @@ mod tests {
 
     fn tables(connection: &Connection) -> Vec<String> {
         let mut query = connection
-            .prepare("SELECT name FROM sqlite_schema WHERE type = 'table' ORDER BY name")
+            .prepare("SELECT name FROM sqlite_schema WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name")
             .unwrap();
         let names = query.query_map([], |row| row.get(0)).unwrap();
         names.collect::<Result<_, _>>().unwrap()
@@ -198,7 +200,10 @@ mod tests {
         let inside = folder.path().join("a/b");
         let database = open(&inside).unwrap();
         assert_eq!(database.notice, None);
-        assert_eq!(tables(&database.connection), ["app_settings"]);
+        assert_eq!(
+            tables(&database.connection),
+            ["app_settings", "recent_files"]
+        );
         assert!(inside.join(FILE_NAME).exists());
     }
 
@@ -225,7 +230,10 @@ mod tests {
         fs::write(folder.path().join(FILE_NAME), &garbage).unwrap();
         let database = open(folder.path()).unwrap();
         assert_eq!(database.notice, Some(StartNotice::DatabaseReplaced));
-        assert_eq!(tables(&database.connection), ["app_settings"]);
+        assert_eq!(
+            tables(&database.connection),
+            ["app_settings", "recent_files"]
+        );
         let kept = damaged_files(folder.path());
         assert_eq!(kept.len(), 1);
         assert_eq!(fs::read(&kept[0]).unwrap(), garbage);
@@ -273,7 +281,10 @@ mod tests {
             .collect();
         let database = open_with(folder.path(), &newer).unwrap();
         assert_eq!(database.notice, None);
-        assert_eq!(tables(&database.connection), ["app_settings", "later"]);
+        assert_eq!(
+            tables(&database.connection),
+            ["app_settings", "later", "recent_files"]
+        );
         let count: i64 = database
             .connection
             .query_row("SELECT count(*) FROM app_settings", [], |row| row.get(0))
@@ -294,7 +305,10 @@ mod tests {
         let before = fs::read(&path).unwrap();
         let database = open(folder.path()).unwrap();
         assert_eq!(database.notice, Some(StartNotice::DatabaseNewer));
-        assert_eq!(tables(&database.connection), ["app_settings"]);
+        assert_eq!(
+            tables(&database.connection),
+            ["app_settings", "recent_files"]
+        );
         assert_eq!(fs::read(&path).unwrap(), before);
     }
 
@@ -305,6 +319,9 @@ mod tests {
         fs::write(&file, "").unwrap();
         let database = open(&file).unwrap();
         assert_eq!(database.notice, Some(StartNotice::DatabaseUnavailable));
-        assert_eq!(tables(&database.connection), ["app_settings"]);
+        assert_eq!(
+            tables(&database.connection),
+            ["app_settings", "recent_files"]
+        );
     }
 }

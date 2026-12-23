@@ -1,7 +1,17 @@
 /**
- * @file Fields: text, search and list. The label is above the field and always visible.
+ * @file Fields: text, password, search and list. The label is above the field and always visible.
  */
-import { ChevronDown, Check, CircleAlert, Search, X } from 'lucide-react';
+import {
+  ChevronDown,
+  Check,
+  CircleAlert,
+  Eye,
+  EyeOff,
+  Search,
+  TriangleAlert,
+  X,
+} from 'lucide-react';
+import { useState } from 'react';
 import {
   Button as AriaButton,
   FieldError,
@@ -22,6 +32,18 @@ import { classNames } from '../../utils/class-names.js';
 const BOX =
   'min-h-8 w-full rounded-control border border-line-control bg-surface-raised text-body text-primary ' +
   'outline-2 -outline-offset-1 outline-transparent';
+
+/**
+ * For fields where the exact letters count, such as a search. The system must not suggest or correct
+ * anything; on macOS that would lie over the results.
+ */
+export const EXACT_LETTERS = /** @type {const} */ ({
+  autoComplete: 'off',
+  autoCorrect: 'off',
+  autoCapitalize: 'off',
+  spellCheck: false,
+  writingsuggestions: 'false',
+});
 
 /**
  * A line of text to fill in.
@@ -46,6 +68,7 @@ export function TextField({ label, value, onChange, onLeave, help, error }) {
     >
       <Label className="text-small text-secondary">{label}</Label>
       <Input
+        {...EXACT_LETTERS}
         className={classNames(
           BOX,
           'px-2.5 data-focused:border-accent-base data-focused:outline-accent-base data-invalid:border-danger-base',
@@ -60,6 +83,71 @@ export function TextField({ label, value, onChange, onLeave, help, error }) {
         <CircleAlert size={14} aria-hidden="true" />
         {error}
       </FieldError>
+    </AriaTextField>
+  );
+}
+
+/**
+ * A field for a password. It can be shown, pasted into, and says when Caps Lock is on.
+ *
+ * @param {object} props
+ * @param {string} props.label Name above the field.
+ * @param {string} props.value What is typed.
+ * @param {(value: string) => void} props.onChange Called on every change.
+ * @param {() => void} props.onEnter Called when Enter is pressed.
+ * @param {string} [props.error] What is wrong.
+ * @returns {import('react').JSX.Element} The field, which takes the focus when it appears.
+ */
+export function PasswordField({ label, value, onChange, onEnter, error }) {
+  const { t } = useTranslation();
+  const [isShown, setIsShown] = useState(false);
+  const [hasCapsLock, setHasCapsLock] = useState(false);
+  const readCapsLock = (/** @type {import('react').KeyboardEvent} */ event) =>
+    setHasCapsLock(event.getModifierState('CapsLock'));
+  return (
+    <AriaTextField
+      value={value}
+      onChange={onChange}
+      isInvalid={Boolean(error)}
+      type={isShown ? 'text' : 'password'}
+      autoComplete="off"
+      autoFocus
+      className="flex flex-col gap-1"
+    >
+      <Label className="text-small text-secondary">{label}</Label>
+      <span className="relative">
+        <Input
+          spellCheck={false}
+          onKeyUp={readCapsLock}
+          onKeyDown={(event) => {
+            readCapsLock(event);
+            if (event.key === 'Enter') onEnter();
+          }}
+          className={classNames(
+            BOX,
+            'pr-9 pl-2.5 data-focused:border-accent-base data-focused:outline-accent-base data-invalid:border-danger-base',
+          )}
+        />
+        <AriaButton
+          aria-label={isShown ? t('control.hidePassword') : t('control.showPassword')}
+          onPress={() => setIsShown(!isShown)}
+          className="focus-ring absolute inset-y-1 right-1 grid w-6 place-content-center rounded-control text-secondary outline-offset-0 data-hovered:bg-surface-hover"
+        >
+          {isShown ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
+        </AriaButton>
+      </span>
+      <FieldError className="flex items-center gap-1.5 text-small font-semibold text-danger-base">
+        <CircleAlert size={14} aria-hidden="true" />
+        {error}
+      </FieldError>
+      <span role="status">
+        {hasCapsLock && (
+          <span className="flex items-center gap-1.5 text-small font-semibold text-warning-base">
+            <TriangleAlert size={14} aria-hidden="true" />
+            {t('control.capsLock')}
+          </span>
+        )}
+      </span>
     </AriaTextField>
   );
 }
@@ -90,6 +178,7 @@ export function SearchField({ label, placeholder, value, onChange, inputRef, chi
     >
       <Search size={16} aria-hidden="true" className="shrink-0 text-secondary" />
       <Input
+        {...EXACT_LETTERS}
         ref={inputRef}
         placeholder={placeholder}
         className="min-w-0 flex-1 bg-transparent text-body outline-none placeholder:text-tertiary [&::-webkit-search-cancel-button]:hidden"

@@ -29,6 +29,23 @@ pnpm tauri icon src/assets/logo.svg -o /tmp/windows
 - Next to the name, the name is written "Ph Reader" in Inter, semibold.
 - In the app it is decoration beside the name, so its alternative text is empty.
 
+## Icon of PDF files on Windows
+
+![The icon of PDF files](../../src-tauri/icons/pdf-file-large.svg)
+
+When Ph Reader is the default app for PDF files, Explorer shows this icon on them, not the logo: a white page with a folded corner, a red outline, the open book in red and the word PDF. [Chosen by the owner](changes/2026-12-23-pdf-file-icon/README.md) on 2026-12-23.
+
+| File in `src-tauri/icons/` | Used for |
+|---|---|
+| `pdf-file-large.svg` | 64 px and larger |
+| `pdf-file-medium.svg` | 32 to 48 px: thicker lines, larger letters |
+| `pdf-file-small.svg` | 16 to 24 px: no letters, they cannot be read |
+| `pdf-file.ico` | Made from the three with `node scripts/make-pdf-file-icon.js` |
+
+The installer sets it (`src-tauri/windows/installer-hooks.nsh`). It never makes Ph Reader the default app; the user does that in Windows. The app itself keeps the logo everywhere. On macOS PDF files have no icon of ours.
+
+The red `#FF2116` was measured from Adobe's PDF icon at the owner's wish. The book is ours, Adobe's mark is not used. Red and white are close to Adobe's icon all the same, so include this icon in the check below.
+
 ## Is it free to use?
 
 On 2026-12-22 a web search by words found no identical logo in use and no registered mark "Ph Reader". That is not a legal clearance: no search by picture in a trademark register was made. Do that, for example in the [WIPO Global Brand Database](https://branddb.wipo.int/en/similarlogo), before the first public release.

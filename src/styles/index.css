@@ -2,8 +2,11 @@
  * Styles for the whole app: Tailwind with only the names of the design system, so a colour or text
  * size outside it cannot be written by accident.
  */
+/* PDF.js brings its own style sheet with the reader; the design system wins over it. */
+@layer theme, base, pdfjs, components, utilities, reader;
 @import 'tailwindcss';
 @import './tokens.css';
+@import './print.css';
 
 /* Where greys are missing, a dashed edge shows that a control is off. */
 @custom-variant strong-contrast {
@@ -82,6 +85,8 @@
   --text-color-on-rail: var(--text-on-rail);
   --text-color-rail-active-sign: var(--rail-active-sign);
   --text-color-window-close-sign: #ffffff;
+  /* Words under a marker, whatever the theme. */
+  --text-color-on-highlight: #1b1d20;
   --text-color-on-accent: var(--text-on-accent);
   --text-color-on-danger: var(--text-on-danger);
   --color-transparent: transparent;
@@ -140,6 +145,16 @@
   color: var(--text-on-rail);
 }
 
+/* For words that would only flicker when something is quick. */
+@utility appear-late {
+  animation: appear 0.1s 0.4s both;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
 @layer base {
   body {
     background-color: var(--surface-chrome);
@@ -148,6 +163,11 @@
     line-height: var(--text-body--line-height);
     user-select: none;
     cursor: default;
+  }
+
+  /* Only parts of the window scroll. Hidden parts of controls must not move the window itself. */
+  html {
+    overflow: clip;
   }
 
   [data-reduce-motion] *,

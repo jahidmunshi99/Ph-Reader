@@ -8,6 +8,7 @@ import { useCommandView } from '../../app/commands/use-command.js';
 import { usePlatform } from '../../app/platform.js';
 import { RadioGroup, Switch } from '../../components/common/Choice.jsx';
 import { Shortcut } from '../../components/common/Shortcut.jsx';
+import { ClearHistory } from './ClearHistory.jsx';
 import { changeSettings, useSettingsStore } from '../../stores/settings-store.js';
 
 /**
@@ -35,6 +36,26 @@ export function useSettingRows() {
     label: t(`settings.theme.${value}`, { os: t(`os.${os}`) }),
   }));
 
+  /**
+   * @param {'reduceMotion' | 'rememberFiles' | 'showPreviews'} id The setting.
+   * @param {SettingRow['section']} section Where it is.
+   * @returns {SettingRow} A row with a switch.
+   */
+  const switchRow = (id, section) => ({
+    id,
+    section,
+    name: t(`settings.${id}.name`),
+    text: t(`settings.${id}.text`),
+    control: (
+      <Switch
+        name={t(`settings.${id}.name`)}
+        descriptionId={`${id}-text`}
+        isOn={settings[id]}
+        onChange={(isOn) => void changeSettings({ [id]: isOn })}
+      />
+    ),
+  });
+
   /** @type {SettingRow[]} */
   const rows = [
     {
@@ -55,20 +76,7 @@ export function useSettingRows() {
         />
       ),
     },
-    {
-      id: 'reduceMotion',
-      section: 'appearance',
-      name: t('settings.reduceMotion.name'),
-      text: t('settings.reduceMotion.text'),
-      control: (
-        <Switch
-          name={t('settings.reduceMotion.name')}
-          descriptionId="reduceMotion-text"
-          isOn={settings.reduceMotion}
-          onChange={(reduceMotion) => void changeSettings({ reduceMotion })}
-        />
-      ),
-    },
+    switchRow('reduceMotion', 'appearance'),
     {
       id: 'network',
       section: 'privacy',
@@ -83,6 +91,22 @@ export function useSettingRows() {
       text: t('settings.log.text'),
       control: <Value>{t('settings.log.value')}</Value>,
     },
+    {
+      id: 'links',
+      section: 'privacy',
+      name: t('settings.links.name'),
+      text: t('settings.links.text'),
+      control: <Value>{t('settings.links.value')}</Value>,
+    },
+    switchRow('rememberFiles', 'privacy'),
+    {
+      id: 'history',
+      section: 'privacy',
+      name: t('settings.history.name'),
+      text: t('settings.history.text'),
+      control: <ClearHistory />,
+    },
+    switchRow('showPreviews', 'storage'),
   ];
   for (const { id } of COMMANDS) {
     const { name, keys, reason } = view(id);

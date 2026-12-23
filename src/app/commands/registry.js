@@ -5,12 +5,22 @@
  * A command without `run` is part of the approved design but not built yet. It is shown as
  * unavailable with that reason, never as a button that does nothing.
  */
+import { shownDocument, withViewer } from '../../features/reader/reader-actions.js';
 import {
-  closeSettings,
+  openFiles,
+  setQuickJump,
+  setTool,
+  toggleFocusColumn,
+  toggleNavigator,
+  useDocumentsStore,
+} from '../../stores/documents-store.js';
+import { askForSearch, moveToMatch } from '../../stores/search-store.js';
+import { closeCurrentTab, currentTab, hasTabs, moveToTab } from '../../stores/tabs.js';
+import {
+  openPanel,
   openSettings,
   openWorkspace,
   showDialog,
-  showNextTab,
   togglePanel,
   useWindowStore,
 } from '../../stores/window-store.js';
@@ -33,27 +43,107 @@ import { WORKSPACES } from '../workspaces.js';
  * @typedef {'file' | 'edit' | 'view' | 'comment' | 'pages' | 'forms' | 'protect' | 'tools' | 'window' | 'help'} MenuId
  */
 
+/**
+ * Makes a command for the document on the screen.
+ *
+ * @param {Omit<Command, 'unavailable' | 'workspace' | 'isCurrent'>} command The command.
+ * @param {(document: import('../../stores/documents-store.js').OpenDocument) => boolean} [isCurrent]
+ *   Tells if it is the chosen one of a group.
+ * @returns {Command} The command, which needs a document.
+ */
+function forDocument(command, isCurrent) {
+  return {
+    ...command,
+    workspace: 'read',
+    unavailable: () => (shownDocument() ? null : 'noDocument'),
+    isCurrent:
+      isCurrent &&
+      (() => {
+        const document = shownDocument();
+        return document !== null && isCurrent(document);
+      }),
+  };
+}
+
+/**
+ * Makes the command for one way of placing the pages.
+ *
+ * @param {string} id Its id.
+ * @param {import('../../services/pdf/view.js').Layout} layout The way.
+ * @returns {Command} The command.
+ */
+function layoutCommand(id, layout) {
+  return forDocument(
+    { id, run: () => withViewer((viewer) => viewer.setLayout(layout)) },
+    (document) => document.view.layout === layout,
+  );
+}
+
+/**
+ * Makes the command for one zoom.
+ *
+ * @param {string} id Its id.
+ * @param {import('../../services/pdf/view.js').Zoom} zoom The zoom.
+ * @returns {Command} The command.
+ */
+function zoomCommand(id, zoom) {
+  return forDocument(
+    { id, run: () => withViewer((viewer) => viewer.setZoom(zoom)) },
+    (document) => document.view.zoom === zoom,
+  );
+}
+
+/**
+ * Makes the command for what dragging on a page does.
+ *
+ * @param {string} id Its id.
+ * @param {'select' | 'hand'} tool The tool.
+ * @returns {Command} The command.
+ */
+function toolCommand(id, tool) {
+  return forDocument(
+    { id, run: () => setTool(tool) },
+    () => useDocumentsStore.getState().tool === tool,
+  );
+}
+
+/** Shows the search panel and goes to its field. */
+function openSearch() {
+  openPanel('search');
+  askForSearch();
+}
+
+/**
+ * Goes to another match, or to the search field when the panel is closed.
+ *
+ * @param {1 | -1} step The direction.
+ */
+function findAgain(step) {
+  if (useWindowStore.getState().panel === 'search') moveToMatch(step);
+  else openSearch();
+}
+
 /** @type {{ id: MenuId, groups: Command[][] }[]} */
 export const MENUS = [
   {
     id: 'file',
     groups: [
-      [{ id: 'open', shortcut: 'Mod+O' }],
+      [{ id: 'open', shortcut: 'Mod+O', run: openFiles }],
       [
         { id: 'save', shortcut: 'Mod+S' },
         { id: 'saveCopy', shortcut: 'Mod+Shift+S' },
         { id: 'export', workspace: 'process' },
       ],
       [
-        { id: 'print', shortcut: 'Mod+P' },
+        forDocument({ id: 'print', shortcut: 'Mod+P', run: () => showDialog('print') }),
         { id: 'properties', shortcut: 'Mod+D', workspace: 'read' },
       ],
       [
         {
           id: 'closeTab',
           shortcut: 'Mod+W',
-          run: closeSettings,
-          unavailable: () => (useWindowStore.getState().tab === 'settings' ? null : 'noTabHere'),
+          run: closeCurrentTab,
+          unavailable: () => (currentTab() === null ? 'noTabHere' : null),
         },
         { id: 'settings', shortcut: 'Mod+,', run: () => openSettings() },
       ],
@@ -73,13 +163,19 @@ export const MENUS = [
       ],
       [
         {
-          // In a document this searches the text; that is not built yet.
+          // In Settings this goes to its own search field.
           id: 'find',
           shortcut: 'Mod+F',
           workspace: 'read',
-          run: () => openSettings('search'),
-          unavailable: () => (useWindowStore.getState().tab === 'settings' ? null : 'notBuilt'),
+          run: () => {
+            if (useWindowStore.getState().tab === 'settings') openSettings('search');
+            else openSearch();
+          },
+          unavailable: () =>
+            useWindowStore.getState().tab === 'settings' || shownDocument() ? null : 'noDocument',
         },
+        forDocument({ id: 'findNext', shortcut: 'F3', run: () => findAgain(1) }),
+        forDocument({ id: 'findPrevious', shortcut: 'Shift+F3', run: () => findAgain(-1) }),
       ],
     ],
   },
@@ -96,10 +192,55 @@ export const MENUS = [
         },
       })),
       [
-        { id: 'zoomIn', shortcut: 'Mod++', workspace: 'read' },
-        { id: 'zoomOut', shortcut: 'Mod+-', workspace: 'read' },
-        { id: 'goToPage', shortcut: 'Mod+G', workspace: 'read' },
+        forDocument({
+          id: 'zoomIn',
+          shortcut: 'Mod++',
+          run: () => withViewer((viewer) => viewer.zoomIn()),
+        }),
+        forDocument({
+          id: 'zoomOut',
+          shortcut: 'Mod+-',
+          run: () => withViewer((viewer) => viewer.zoomOut()),
+        }),
+        zoomCommand('actualSize', 1),
+        zoomCommand('fitWidth', 'page-width'),
+        zoomCommand('fitPage', 'page-fit'),
       ],
+      [
+        layoutCommand('singlePage', 'single'),
+        layoutCommand('continuous', 'continuous'),
+        layoutCommand('twoPages', 'two'),
+        forDocument({
+          id: 'rotateView',
+          run: () => withViewer((viewer) => viewer.rotate()),
+        }),
+      ],
+      [
+        forDocument({ id: 'goToPage', shortcut: 'Mod+G', run: () => setQuickJump(true) }),
+        forDocument({
+          id: 'previousPage',
+          run: () => withViewer((viewer) => viewer.previousPage()),
+        }),
+        forDocument({
+          id: 'nextPage',
+          run: () => withViewer((viewer) => viewer.nextPage()),
+        }),
+      ],
+      [
+        forDocument(
+          { id: 'navigator', run: toggleNavigator },
+          () => useDocumentsStore.getState().isNavigatorOpen,
+        ),
+        forDocument(
+          { id: 'documentPanel', run: () => togglePanel('document') },
+          () => useWindowStore.getState().panel === 'document',
+        ),
+        forDocument(
+          { id: 'focusColumn', run: toggleFocusColumn },
+          () => useDocumentsStore.getState().isFocusColumn,
+        ),
+      ],
+      [toolCommand('selectTool', 'select'), toolCommand('handTool', 'hand')],
       [
         {
           id: 'fullScreen',
@@ -178,8 +319,14 @@ export const MENUS = [
         {
           id: 'nextTab',
           shortcut: 'Ctrl+Tab',
-          run: showNextTab,
-          unavailable: () => (useWindowStore.getState().isSettingsOpen ? null : 'noTab'),
+          run: () => moveToTab(1),
+          unavailable: () => (hasTabs() ? null : 'noTab'),
+        },
+        {
+          id: 'previousTab',
+          shortcut: 'Ctrl+Shift+Tab',
+          run: () => moveToTab(-1),
+          unavailable: () => (hasTabs() ? null : 'noTab'),
         },
       ],
     ],

@@ -26,6 +26,8 @@
     "editText": "Add text",
     "editImages": "Add image…",
     "find": "Find in document",
+    "findNext": "Next match",
+    "findPrevious": "Previous match",
     "workspace": {
       "home": "Home",
       "read": "Read",
@@ -37,7 +39,21 @@
     },
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
+    "actualSize": "Actual size (100 %)",
+    "fitWidth": "Fit width",
+    "fitPage": "Fit page",
+    "singlePage": "Single page",
+    "continuous": "Continuous",
+    "twoPages": "Two pages",
+    "rotateView": "Rotate view",
+    "previousPage": "Previous page",
+    "nextPage": "Next page",
+    "selectTool": "Select text",
+    "handTool": "Move the page (hand)",
     "goToPage": "Go to page or heading…",
+    "navigator": "Navigator",
+    "documentPanel": "Attachments and layers",
+    "focusColumn": "Focus column",
     "fullScreen": "Full screen",
     "highlight": "Highlight text",
     "underline": "Underline text",
@@ -63,6 +79,7 @@
     "minimize": "Minimize",
     "maximize": "Maximize or restore",
     "nextTab": "Next tab",
+    "previousTab": "Previous tab",
     "help": "Ph Reader help",
     "shortcuts": "Keyboard shortcuts",
     "checkUpdates": "Check for updates…",
@@ -73,7 +90,8 @@
   "reason": {
     "notBuilt": "Not built yet",
     "noTabHere": "No tab to close here",
-    "noTab": "No tab is open"
+    "noTab": "No tab is open",
+    "noDocument": "Open a document first"
   },
   "system": {
     "app": "Ph Reader",

@@ -3,6 +3,7 @@
  */
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useDocumentsStore } from '../../stores/documents-store.js';
 import { useWindowStore } from '../../stores/window-store.js';
 import { usePlatform } from '../platform.js';
 import { getCommand, shortcutOf, unavailableReason } from './registry.js';
@@ -27,8 +28,11 @@ export function useCommandView() {
   const { t } = useTranslation('commands');
   const { os } = usePlatform();
   const state = useWindowStore();
+  const documents = useDocumentsStore();
   return useMemo(() => {
-    void state; // Commands read the store themselves; a new state means new answers.
+    // Commands read the stores themselves; a new state means new answers.
+    void state;
+    void documents;
     return (id) => {
       const command = getCommand(id);
       const shortcut = shortcutOf(command, os);
@@ -42,5 +46,5 @@ export function useCommandView() {
         workspace: command.workspace,
       };
     };
-  }, [t, os, state]);
+  }, [t, os, state, documents]);
 }

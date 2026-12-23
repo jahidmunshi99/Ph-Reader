@@ -106,7 +106,11 @@ export function SettingsScreen() {
           {t('settings.savesItself')}
         </p>
       </nav>
-      <div ref={page} onScroll={followScroll} className="min-w-0 flex-1 overflow-y-auto px-8">
+      <div
+        ref={page}
+        onScroll={followScroll}
+        className="relative min-w-0 flex-1 overflow-y-auto px-8"
+      >
         <div className="mx-auto max-w-180 py-5">
           <SearchField
             label={t('settings.search')}

@@ -17,21 +17,23 @@ Items marked **(post-1.0)** are outside the proposed 1.0 scope (see
 
 ## Reader
 
--   [ ] Open local PDF
--   [ ] Multiple document tabs
--   [ ] Drag and drop
--   [ ] Recent documents
--   [ ] Page navigation and page number input
--   [ ] Single-page, continuous, and facing-page modes
--   [ ] Zoom, fit width, fit page
+-   [ ] Open local PDF (Testing)
+-   [ ] Multiple document tabs (Testing)
+-   [ ] Drag and drop (Testing)
+-   [ ] Recent documents (Testing)
+-   [ ] Page navigation and page number input (Testing)
+-   [ ] Single-page, continuous, and facing-page modes (Testing)
+-   [ ] Zoom, fit width, fit page (Testing)
 -   [ ] Full screen and presentation mode
--   [ ] Rotate view
--   [ ] Thumbnails
--   [ ] Bookmarks and outline
--   [ ] Find text and navigate results
--   [ ] Links and attachment listing
+-   [ ] Rotate view (Testing)
+-   [ ] Thumbnails (Testing)
+-   [ ] Bookmarks and outline (Testing; the outline of the file only)
+-   [ ] Find text and navigate results (Testing)
+-   [ ] Links and attachment listing (Testing)
 -   [ ] Metadata and document properties
--   [ ] Print and print preview
+-   [ ] Print and print preview (Testing; on a Mac saved as a PDF file,
+    not tried on paper;
+    the print window of the system shows the preview)
 
 ## Editing
 
@@ -90,7 +92,7 @@ Items marked **(post-1.0)** are outside the proposed 1.0 scope (see
 
 ## Security and Signatures
 
--   [ ] Password-protected PDF handling
+-   [ ] Password-protected PDF handling (Testing; opening only)
 -   [ ] Encryption and permission inspection
 -   [ ] Digital signature creation **(post-1.0)**
 -   [ ] Visual signature annotation, labelled as not a digital signature
@@ -108,7 +110,8 @@ Items marked **(post-1.0)** are outside the proposed 1.0 scope (see
 -   [ ] Save and print completed forms
 -   [ ] Import/export form data where supported
 -   [ ] Create supported form fields **(post-1.0)**
--   [ ] XFA forms **(post-1.0; reported as unsupported in 1.0)**
+-   [ ] XFA forms **(post-1.0; reported as unsupported in 1.0)** (the
+    notice is in Testing)
 
 ## Productivity
 
@@ -127,7 +130,7 @@ Items marked **(post-1.0)** are outside the proposed 1.0 scope (see
 -   [ ] macOS ad-hoc signed DMG/ZIP with documented manual install
     (Testing; test builds only)
 -   [ ] Main window with menus, tabs, workspaces and command palette
-    (Testing; tabs for documents and their commands are Planned)
+    (Testing)
 -   [ ] Keyboard shortcuts (Testing; list in Settings)
 -   [ ] Settings page and local error log (Testing; most sections wait for
     their features)

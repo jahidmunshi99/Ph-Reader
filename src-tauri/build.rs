@@ -7,6 +7,17 @@ fn main() {
         "load_settings",
         "save_settings",
         "log_problem",
+        "pick_documents",
+        "start_documents",
+        "read_document",
+        "close_document",
+        "save_attachment",
+        "recent_documents",
+        "remember_document",
+        "open_recent",
+        "locate_recent",
+        "clear_recent",
+        "open_link",
     ]);
     if let Err(error) =
         tauri_build::try_build(tauri_build::Attributes::new().app_manifest(commands))

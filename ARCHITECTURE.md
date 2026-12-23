@@ -1,8 +1,8 @@
 # Ph Reader --- System Architecture
 
 Status on 2026-12-23: the foundation exists (window, menus, commands,
-settings, database, log). Everything about documents, engines and helper
-processes is planned. Sections 6 and 7 list what exists. Binding decisions
+settings, database, log) and so does reading PDF files with PDF.js.
+Editing, the other engines and helper processes are planned. Sections 6 and 7 list what exists. Binding decisions
 are recorded in `docs/decisions/` (see `0000-phase-0-decision-record.md`);
 this document must stay consistent with them.
 
@@ -87,9 +87,10 @@ src/
   components/
     common/           buttons, choices, fields, dialog, messages, progress
     layout/           title bar, menu bar, rail, tab bar, palette, panel
-  features/           home, workspaces, settings, help, jobs, problems
+  features/           home, reader, workspaces, settings, help, jobs, problems
   services/native/    the only place that calls Rust; checks every answer
-  stores/             window and settings state
+  services/pdf/       the only place that knows PDF.js
+  stores/             window, settings, documents, search and recent files
   hooks/  utils/  styles/  assets/
   locales/en/         all texts of the interface
 ```
@@ -146,8 +147,10 @@ src-tauri/
   capabilities/       what the window may call
   src/
     lib.rs            start, window, list of commands
-    commands/         app_info, settings, log_problem
-    database/         opening, repair, settings
+    commands/         app_info, settings, log_problem, documents, recent,
+                      links, attachments
+    documents.rs      open files, known to the interface by a number
+    database/         opening, repair, settings, recent files
     errors/           stable error codes
     logging.rs        local log
 ```

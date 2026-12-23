@@ -8,6 +8,9 @@ import { callNative } from './call.js';
 const settingsSchema = v.object({
   theme: v.picklist(['system', 'light', 'dark']),
   reduceMotion: v.boolean(),
+  rememberFiles: v.boolean(),
+  showPreviews: v.boolean(),
+  recentAsList: v.boolean(),
 });
 
 const startSchema = v.object({

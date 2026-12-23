@@ -78,15 +78,24 @@ jobs:
           app="src-tauri/target/release/bundle/macos/Ph Reader.app"
           codesign --verify --deep --strict --verbose=2 "$app"
           codesign -dvvv "$app" 2>&1 | grep -E 'flags=.*adhoc.*runtime'
-      - name: Start the app and see that it keeps running
+      - name: Start the app with documents and see that it draws them
         run: |
           if [ "$RUNNER_OS" = Windows ]; then
             app="src-tauri/target/release/ph-reader.exe"
+            log="$(cygpath "$LOCALAPPDATA")/io.github.jahidmunshi99.phreader/logs/ph-reader.log"
           else
             app="src-tauri/target/release/bundle/macos/Ph Reader.app/Contents/MacOS/ph-reader"
+            log="$HOME/Library/Logs/io.github.jahidmunshi99.phreader/ph-reader.log"
           fi
-          "$app" & pid=$!
-          sleep 15
+          "$app" tests/fixtures/{scan,japanese,bengali}.pdf & pid=$!
+          # Written once the first page of a document was drawn. The Intel machines are slow.
+          drawn() { grep -cE "A document was opened: [13] pages, [1-9][0-9]* previews drawn" "$log"; }
+          for _ in {1..30}; do
+            sleep 2
+            if [ "$(drawn)" = 3 ]; then break; fi
+          done
+          test "$(drawn)" = 3
+          sleep 5
           kill -0 "$pid"
           mkdir -p out
           if [ "$RUNNER_OS" = Windows ]; then
@@ -109,6 +118,14 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: ./scripts/check-menu-keys.ps1 src-tauri/target/release/ph-reader.exe out/menu-keys.png
+      - name: Open the print window
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./scripts/check-print.ps1 src-tauri/target/release/ph-reader.exe tests/fixtures/form.pdf out/print.png
+      - name: Install it and look at the icon of PDF files
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./scripts/check-file-icon.ps1 (Get-Item src-tauri/target/release/bundle/nsis/*-setup.exe) tests/fixtures/form.pdf out/pdf-file-icon.png
       - name: Start it again with a damaged database
         run: |
           if [ "$RUNNER_OS" = Windows ]; then

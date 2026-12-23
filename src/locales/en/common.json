@@ -1,13 +1,18 @@
 {
   "app": {
     "name": "Ph Reader",
+    "dateLocale": "en-GB",
     "title": "{{view}} — Ph Reader"
   },
   "control": {
     "on": "On",
     "off": "Off",
     "clear": "Clear",
-    "close": "Close"
+    "close": "Close",
+    "cancel": "Cancel",
+    "showPassword": "Show the password",
+    "hidePassword": "Hide the password",
+    "capsLock": "Caps Lock is on"
   },
   "os": {
     "macos": "macOS",
@@ -18,9 +23,17 @@
     "NATIVE_UNAVAILABLE": "The app window could not reach the rest of Ph Reader. Close the app and open it again.",
     "INVALID_RESPONSE": "Ph Reader got an answer it does not understand. Install the app again if this keeps happening.",
     "INTERNAL": "Something went wrong inside Ph Reader. Your files were not changed.",
-    "STORAGE": "The settings could not be read or written."
+    "STORAGE": "The settings could not be read or written.",
+    "FILE_NOT_FOUND": "The file is not there any more. It may have been moved, renamed or deleted.",
+    "PERMISSION_DENIED": "This computer does not let Ph Reader read the file. Check its permissions.",
+    "FILE_UNREADABLE": "The file could not be read. Check that its disk is connected and that it was not changed, then open it again.",
+    "FILE_NOT_SAVED": "The file was not saved. Check that the disk is not full and that you may write to the folder, then try again.",
+    "LINK_NOT_ALLOWED": "Ph Reader opens only web and mail addresses.",
+    "NOT_A_PDF": "It is not a PDF, or it is too damaged to be read. The file was not changed.",
+    "PDF_UNREADABLE": "It uses something that Ph Reader cannot read, or it is damaged. The file was not changed."
   },
   "window": {
+    "goHome": "Go to Home",
     "minimize": "Minimize",
     "maximize": "Maximize or restore",
     "close": "Close",
@@ -39,12 +52,26 @@
   },
   "home": {
     "welcome": "Welcome to Ph Reader",
-    "intro": "This is a test build. It cannot open PDF files yet.",
+    "intro": "Open a PDF, or drop one anywhere in this window.",
     "tools": "Popular tools",
     "allTools": "All tools",
     "recent": "Recent",
     "emptyTitle": "Your recent files will appear here",
-    "emptyText": "Opening files is not built yet.",
+    "emptyText": "Only this computer remembers them. You can switch that off in Settings.",
+    "offTitle": "Recent files are switched off",
+    "offText": "Switch on “Remember recent files” in Settings to see them here.",
+    "welcomeBack": "Welcome back",
+    "look": "Look of the recent files",
+    "cards": "Cards",
+    "list": "List",
+    "previews": "Previews",
+    "about": "{{opened}} · {{pages}}",
+    "pages_one": "1 page",
+    "pages_other": "{{count}} pages",
+    "missing": "File moved or deleted",
+    "protected": "No preview: protected",
+    "noPreview": "No preview",
+    "locate": "Locate…",
     "tool": {
       "comment": "Comment",
       "edit": "Edit",
@@ -57,7 +84,135 @@
   },
   "workspace": {
     "needsFile": "Open a file to use {{name}}",
-    "needsFileText": "This test build cannot open PDF files yet."
+    "needsFileText": "Choose a PDF, or drop one anywhere in this window.",
+    "toolsNotBuilt": "The tools of this workspace are not built yet"
+  },
+  "reader": {
+    "pages": "Pages of {{name}}",
+    "toolbar": "Reading tools",
+    "opening": "Opening {{name}}…",
+    "failed": "{{name}} cannot be shown",
+    "openOther": "Open another file…",
+    "tool": "What dragging does",
+    "layout": "Pages",
+    "zoom": "Zoom, {{percent}}",
+    "percent": "{{value}} %",
+    "page": "Page",
+    "pageOf": "Page, of {{count}}",
+    "pageCount": "/ {{count}}",
+    "notOpened_one": "{{names}} was not opened",
+    "notOpened_other": "{{count}} files were not opened: {{names}}",
+    "pageNumber": "Page {{page}}",
+    "beginning": "Beginning of the document",
+    "untitled": "Heading without words",
+    "range": {
+      "one": "p. {{from}}",
+      "more": "p. {{from}}–{{to}}"
+    },
+    "navigator": {
+      "title": "Navigator",
+      "pages_one": "1 page",
+      "pages_other": "{{count}} pages",
+      "filter": "Filter headings and pages",
+      "tree": "Headings and pages",
+      "nothing": "No heading or page matches “{{query}}”",
+      "found_one": "1 match",
+      "found_other": "{{count}} matches",
+      "hint": "←/→ collapse or expand · Enter goes to page",
+      "expand": "Show what is inside",
+      "loading": "Reading the headings…"
+    },
+    "jump": {
+      "title": "Go to page or heading",
+      "placeholder": "Go to page or heading…",
+      "results": "Headings and pages",
+      "headings": "Headings",
+      "pages": "Pages",
+      "noHeadings": "This file has no headings",
+      "nothing": "No heading or page matches"
+    },
+    "progress": {
+      "name": "Place in the document",
+      "here": "{{title}} · p. {{page}}",
+      "place": "Page {{page}} of {{count}}",
+      "placeIn": "Page {{page}} of {{count}}, {{title}}"
+    },
+    "document": {
+      "title": "Document",
+      "attachments": "Attachments ({{count}})",
+      "layers": "Layers",
+      "save": "Save {{name}}…",
+      "saved": "{{name}} was saved",
+      "notSaved": "{{name}} was not saved",
+      "neverOpened": "Attachments never open automatically",
+      "neverOpenedText": "Save a copy, then open it yourself.",
+      "layersText": "Showing a layer only changes the view, not the file.",
+      "empty": "No attachments and no layers",
+      "emptyText": "Files that are attached to this document, and layers that can be hidden, would be listed here."
+    },
+    "search": {
+      "title": "Search",
+      "label": "Search in this document",
+      "everywhere": "Search all open documents ({{count}})",
+      "everywhereText": "Lists the results of every open file",
+      "exactSign": "Aa",
+      "exact": "Match capital letters and accents",
+      "wholeWord": "Whole word",
+      "running": "Searching…",
+      "nothing": "No matches",
+      "matches_one": "1 match",
+      "matches_other": "{{count}} matches",
+      "pages_one": "1 page",
+      "pages_other": "{{count}} pages",
+      "found": "{{matches}} on {{pages}}",
+      "position": "{{position}} of {{count}}",
+      "more": "{{count}} more are marked on the pages. Type more words to see fewer.",
+      "withoutText_one": "1 page has no text",
+      "withoutText_other": "{{count}} pages have no text",
+      "maybeScans": "They may be scanned images, which search cannot read.",
+      "maybeScansOn": "They may be scanned images, which search cannot read (p. {{pages}}).",
+      "recognise_one": "Recognise text on 1 page…",
+      "recognise_other": "Recognise text on {{count}} pages…"
+    },
+    "print": {
+      "title": "Print",
+      "pages": "Pages",
+      "all_one": "The only page",
+      "all_other": "All {{count}} pages",
+      "current": "Current page ({{page}})",
+      "range": "Some pages",
+      "rangeLabel": "Which pages",
+      "rangeHelp": "For example 1-5, 8",
+      "rangeWrong": "Type pages from 1 to {{count}}, for example 1-5, 8",
+      "noPages": "Choose the pages first",
+      "next": "You choose the printer, copies and paper in the next window.",
+      "print_zero": "Print",
+      "print_one": "Print 1 page",
+      "print_other": "Print {{count}} pages",
+      "drawing": "Preparing page {{drawn}} of {{count}}",
+      "forbidden": "This file does not allow printing",
+      "forbiddenText": "Its author has switched printing off.",
+      "failed": "The pages were not printed",
+      "failedText": "Try fewer pages, or start Ph Reader again."
+    },
+    "xfa": {
+      "title": "This form was made with XFA, which Ph Reader cannot show",
+      "text": "Only the plain pages in the file are shown. Ask for a version of the form without XFA."
+    },
+    "link": {
+      "title": "Open this link?",
+      "text": "The document wants to open an address outside Ph Reader. Open it only if you trust it.",
+      "open": "Open link",
+      "failed": "The link was not opened"
+    },
+    "password": {
+      "title": "This file is protected",
+      "text": "Enter the password to open {{name}}.",
+      "label": "Password",
+      "wrong": "That password didn’t open the file. Try again.",
+      "notKept": "Ph Reader never stores or remembers this password.",
+      "open": "Open"
+    }
   },
   "jobs": {
     "title": "Jobs",
@@ -107,6 +262,29 @@
       "name": "Error log",
       "text": "Keeps times, versions and error messages, no document text",
       "value": "Never sent"
+    },
+    "links": {
+      "name": "Web links in documents",
+      "text": "Ph Reader shows the address and asks before your browser opens it",
+      "value": "Always asks"
+    },
+    "rememberFiles": {
+      "name": "Remember recent files",
+      "text": "Names and locations only, on this computer"
+    },
+    "history": {
+      "name": "History and previews",
+      "text": "The list on Home and its small pictures",
+      "clear": "Clear…",
+      "empty": "Nothing is stored",
+      "title": "Clear the recent files?",
+      "question": "The list on Home and its previews are removed. The files themselves stay where they are.",
+      "confirm": "Clear",
+      "failed": "The list was not cleared. Check that the disk is not full, then try again."
+    },
+    "showPreviews": {
+      "name": "Page previews",
+      "text": "Pictures of the first pages on Home, never of protected files. Switching this off removes them"
     },
     "dataFolder": "Folder of the settings",
     "logFile": "Error log file"

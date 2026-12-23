@@ -1,0 +1,30 @@
+/**
+ * @file Looks at what was drawn on a page.
+ */
+
+/**
+ * Tells how much of a drawn page is dark.
+ *
+ * @param {import('@playwright/test').Page} page The browser page.
+ * @param {number} number The page of the document.
+ * @returns {Promise<number>} Number of dark pixels.
+ */
+export function inkOn(page, number) {
+  return page
+    .locator(`.page[data-page-number="${number}"] canvas`)
+    .first()
+    .evaluate((element) => {
+      const canvas = /** @type {HTMLCanvasElement} */ (element);
+      const copy = document.createElement('canvas');
+      copy.width = canvas.width;
+      copy.height = canvas.height;
+      const context = /** @type {CanvasRenderingContext2D} */ (copy.getContext('2d'));
+      context.fillStyle = 'white';
+      context.fillRect(0, 0, copy.width, copy.height);
+      context.drawImage(canvas, 0, 0);
+      const { data } = context.getImageData(0, 0, copy.width, copy.height);
+      let dark = 0;
+      for (let at = 0; at < data.length; at += 4) if ((data[at] ?? 255) < 128) dark++;
+      return dark;
+    });
+}

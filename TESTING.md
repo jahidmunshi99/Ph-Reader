@@ -12,9 +12,10 @@ performance, accessibility, and security.
 | Unit | `src/**/*.test.js(x)`, `scripts/` | Commands, shortcuts, macOS menu, palette, native answers, settings, crash screen, licences |
 | Browser, with axe | `tests/e2e/` | Main window, Settings and design parts, in Chromium and WebKit |
 | Rust | in `src-tauri/src/` | Settings, damaged and newer databases, two copies at once, log, permissions |
-| Real app | `.github/workflows/ci.yml` | Starts on Windows and macOS, also with a damaged database; menu keys on Windows |
+| Real app | `.github/workflows/ci.yml` | Starts on Windows and macOS and draws three documents; also with a damaged database; menu keys and the print window on Windows |
+| Compatibility | `tests/e2e/corpus.spec.js` | The kinds of PDF in `docs/modules/reader/overview.md` |
 
-Everything about PDF files in this document is a plan until Phase 2 has built it.
+Saving, page operations, OCR, redaction and signatures are still a plan.
 
 ## 2. Test Layers
 
@@ -105,6 +106,15 @@ latency. - Memory use on large PDFs. - Thumbnail generation. - OCR
 throughput. - Batch processing responsiveness. - Save time and file
 size.
 
+Measured on 2026-12-23 on a Linux machine with 4 cores:
+
+| What | Result |
+|---|---|
+| 1,500 pages, Chromium: first page | 1.0 s |
+| Jump to the last page | 0.1 s |
+| Search all pages | 3 to 4 s |
+| 315 MB file, real app: start until the first page is drawn | 1.9 s, with 3.7 MB read |
+
 Record machine specifications and fixture details. Do not publish
 arbitrary performance promises.
 
@@ -150,6 +160,48 @@ was made to work, and CI checks the menu keys in the real app on Windows
 test on the owner's Mac. That build came from the pull request for opening
 PDFs and contains the same foundation. The owner allowed the first launch
 with Open Anyway in the system settings.
+
+### Hand test of the reader (Phase 2)
+
+| No. | Do | Expected |
+|---|---|---|
+| 1 | Open a PDF of your own with Ctrl+O (Cmd+O), and another by dropping it on the window | Both are shown, each in its tab |
+| 2 | Scroll, zoom with Ctrl and the wheel or two fingers, try Fit width and the three layouts | Pages stay sharp and follow quickly |
+| 3 | Open the Navigator, click a heading or a small page | The right page appears |
+| 4 | Press Ctrl+F (Cmd+F), search a word, press F3 | Matches are marked and visited in order |
+| 5 | Open a scanned PDF and a PDF with a password | The scan is shown; the password is asked |
+| 6 | Click a web link in a PDF | The app asks, then the browser opens |
+| 7 | Close the app and open it again | The files are on Home and open with a click |
+| 8 | Press the print button, print two pages, once to paper or to a PDF file | The pages look like on the screen |
+| 9 | Settings: switch off previews, then clear the history | Home shows no pictures, then no files |
+| 10 | Windows: install, make Ph Reader the default app for PDF files, look at a folder with PDFs in large icons and in a list | Each file has the white page with the red book, not the logo |
+
+The owner tested the build of CI run 51265547842 on Windows 11 on
+2026-12-23: all well, with three wishes (print button, more room between
+the buttons, larger logo that goes to Home), which are built now.
+
+Claude tested the build of CI run 51271019536 on the owner's MacBook Air
+(M2, macOS 26.4.1) on 2026-12-23, at the owner's request:
+
+-   Passed: opening with Cmd+O and by dropping, scrolling, zoom, the
+    Navigator, search with Cmd+F, a scanned PDF, recent files, and
+    printing with the button and Cmd+P (all 12 pages saved as
+    a PDF file).
+-   The password dialog and its Cancel button work. After the owner typed
+    the password, the log showed that the file was opened; nobody
+    checked the page on the screen.
+-   Two faults, fixed after that build and not repeated on the Mac yet:
+    the search field scrolled out of view while going through many
+    matches, and the spelling suggestion of macOS lay over the results.
+-   Not tested: zoom with two fingers, with Cmd and the wheel and with the
+    zoom menu, Fit width, the other page layouts, printing on paper,
+    printing pages of mixed sizes or on their side.
+-   The app does not remember the size of its window; it opens at
+    1280 x 720 again.
+
+Numbers 8 and 10 are not tested on the owner's Windows PC yet; CI checks
+that the print window opens and that the installer sets the icon. Numbers 6 and 9 were not reported
+separately.
 
 ## 8. Definition of Test Completion
 

@@ -27,7 +27,8 @@ answer against a schema. A command must also be listed in
 -   **Purpose:** settings to draw the first window with.
 -   **Input:** none.
 -   **Output:** `{ settings, notice, dataFolder, logFile }`. `settings` is
-    `{ theme: "system" | "light" | "dark", reduceMotion: boolean }`.
+    `{ theme: "system" | "light" | "dark", reduceMotion, rememberFiles,
+    showPreviews, recentAsList }`, all but the first `boolean`.
     `notice` is `null`, `DATABASE_REPLACED`, `DATABASE_NEWER` or
     `DATABASE_UNAVAILABLE` (see `DATABASE.md`).
 -   **Errors:** `STORAGE`, `INTERNAL`.
@@ -53,6 +54,42 @@ answer against a schema. A command must also be listed in
 -   **Permission:** `allow-log-problem`. **JavaScript:** `logProblem()` in
     `src/services/native/log.js`.
 
+### Documents
+
+JavaScript: `src/services/native/documents.js`. Rust:
+`src-tauri/src/commands/documents.rs`. The interface never sees a path.
+`Opened` is `{ documents: [{ id, name, size }], failures: [{ name, code }] }`;
+a file that is already open keeps its `id`.
+
+| Command | Input | Output | Notes |
+|---|---|---|---|
+| `pick_documents` | none | `Opened` | Shows the system's file dialog |
+| `start_documents` | none | `Opened` | Files the app was started with |
+| `read_document` | `{ id, begin, end }` | Raw bytes | A part of the file |
+| `close_document` | `{ id }` | `null` | Lets go of the file |
+
+Dropped files arrive as an event with an `Opened`.
+
+### Recent files
+
+JavaScript: `src/services/native/recent.js`. Recent files have their own
+ids.
+
+| Command | Input | Output | Notes |
+|---|---|---|---|
+| `recent_documents` | none | List of files | Says which are missing |
+| `remember_document` | `{ id, pageCount, isProtected, previews }` | `null` | Previews are small JPEG `data:` URLs, checked in Rust |
+| `open_recent` | `{ id }` | `Opened` | |
+| `locate_recent` | `{ id }` | `Opened` | Asks where a moved file is |
+| `clear_recent` | none | `null` | Forgets all files |
+
+### Links and attachments
+
+| Command | Input | Output | Notes |
+|---|---|---|---|
+| `open_link` | `{ url }` | `null` | Only `https`, `http` and `mailto`; the interface asks first |
+| `save_attachment` | Raw bytes, name in the header `file-name` | `false` when cancelled | Shows the save dialog; refuses an open document |
+
 ### Window and menu
 
 The interface also uses these commands of Tauri itself. The Rust tests
@@ -62,6 +99,8 @@ check that others, such as `set_size`, are refused.
     title, and move the window by its title bar. **JavaScript:**
     `controlWindow()` and `setWindowTitle()` in
     `src/services/native/window.js`.
+-   `core:webview`: open the print window; only macOS needs it, where
+    Tauri answers `window.print()` with it.
 -   `core:menu`: create a menu and make it the app menu, used only on
     macOS. **JavaScript:** `setSystemMenu()` in
     `src/services/native/menu.js`.
@@ -76,6 +115,11 @@ not contain document text or personal paths.
 |---|---|---|
 | `INTERNAL` | Native side | Something the user cannot fix |
 | `STORAGE` | Native side | The settings could not be read or written |
+| `FILE_NOT_FOUND` | Native side | The file was moved or deleted |
+| `PERMISSION_DENIED` | Native side | The system does not let the app read the file |
+| `FILE_UNREADABLE` | Native side | The file cannot be read for another reason |
+| `FILE_NOT_SAVED` | Native side | A new file could not be written |
+| `LINK_NOT_ALLOWED` | Native side | This kind of link is never opened |
 | `NATIVE_UNAVAILABLE` | Interface | The native side is not there |
 | `INVALID_RESPONSE` | Interface | The answer did not match its schema |
 

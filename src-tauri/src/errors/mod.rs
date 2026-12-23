@@ -1,6 +1,8 @@
 //! Errors that cross to the interface. The code is stable and chooses the text the user sees; the
 //! message is technical detail for logs and must not contain document text or personal paths.
 
+use std::io::ErrorKind;
+
 use serde::ser::{Serialize, SerializeStruct, Serializer};
 
 /// A failure a command can return.
@@ -9,6 +11,21 @@ pub enum AppError {
     /// Something the user cannot fix, such as a broken assumption in the app.
     #[error("{0}")]
     Internal(String),
+    /// The file is not there, for example because it was moved.
+    #[error("the file is not there")]
+    FileNotFound,
+    /// The system does not let the app read the file.
+    #[error("the file may not be read")]
+    PermissionDenied,
+    /// The file cannot be read for another reason, for example a disk that was taken out.
+    #[error("the file cannot be read: {0}")]
+    FileUnreadable(String),
+    /// A new file could not be written, for example because the disk is full.
+    #[error("the file cannot be written: {0}")]
+    FileNotSaved(String),
+    /// The address of a link is of a kind that is never opened.
+    #[error("this kind of link is not opened")]
+    LinkNotAllowed,
     /// The settings could not be read or written, for example because the disk is full.
     #[error("{0}")]
     Storage(#[from] rusqlite::Error),
@@ -19,7 +36,23 @@ impl AppError {
     pub fn code(&self) -> &'static str {
         match self {
             Self::Internal(_) => "INTERNAL",
+            Self::FileNotFound => "FILE_NOT_FOUND",
+            Self::PermissionDenied => "PERMISSION_DENIED",
+            Self::FileUnreadable(_) => "FILE_UNREADABLE",
+            Self::FileNotSaved(_) => "FILE_NOT_SAVED",
+            Self::LinkNotAllowed => "LINK_NOT_ALLOWED",
             Self::Storage(_) => "STORAGE",
+        }
+    }
+}
+
+/// Keeps only the kind of the error, because its text can hold the path.
+impl From<std::io::Error> for AppError {
+    fn from(error: std::io::Error) -> Self {
+        match error.kind() {
+            ErrorKind::NotFound => Self::FileNotFound,
+            ErrorKind::PermissionDenied => Self::PermissionDenied,
+            kind => Self::FileUnreadable(kind.to_string()),
         }
     }
 }

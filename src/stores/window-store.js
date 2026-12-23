@@ -8,13 +8,14 @@ import { create } from 'zustand';
  * @typedef {import('../app/workspaces.js').WorkspaceId} WorkspaceId
  *
  * @typedef {object} WindowState
- * @property {'workspace' | 'settings'} tab The active tab. Documents add their own tabs later.
+ * @property {'workspace' | 'settings'} tab The active tab. For documents see
+ *   `documents-store.js`; they are shown in the workspaces.
  * @property {boolean} isSettingsOpen Whether the Settings tab exists.
  * @property {import('../features/settings/sections.js').SectionId | 'search' | null} settingsTarget
  *   Where Settings should go next; the page sets it back to null.
  * @property {WorkspaceId} workspace The workspace the rail shows outside Settings.
- * @property {'jobs' | null} panel The one right panel.
- * @property {'palette' | 'about' | null} dialog The one open dialog.
+ * @property {'jobs' | 'document' | 'search' | null} panel The one right panel.
+ * @property {'palette' | 'about' | 'print' | null} dialog The one open dialog.
  */
 
 /** @type {WindowState} */
@@ -54,20 +55,22 @@ export function closeSettings() {
   set({ tab: 'workspace', isSettingsOpen: false });
 }
 
-/** Goes to the other tab, when there is one. */
-export function showNextTab() {
-  set((state) =>
-    state.isSettingsOpen ? { tab: state.tab === 'settings' ? 'workspace' : 'settings' } : state,
-  );
-}
-
 /**
  * Shows a right panel in place of the one that was there, or closes it when it is already shown.
  *
- * @param {'jobs'} panel Which one.
+ * @param {NonNullable<WindowState['panel']>} panel Which one.
  */
 export function togglePanel(panel) {
   set((state) => ({ panel: state.panel === panel ? null : panel }));
+}
+
+/**
+ * Shows a right panel in place of the one that was there.
+ *
+ * @param {NonNullable<WindowState['panel']>} panel Which one.
+ */
+export function openPanel(panel) {
+  set({ panel });
 }
 
 /**

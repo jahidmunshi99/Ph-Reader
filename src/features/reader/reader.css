@@ -1,0 +1,75 @@
+/*
+ * The page area: the style sheet of PDF.js below the design system, and what the design changes.
+ */
+@import 'pdfjs-dist/legacy/web/pdf_viewer.css' layer(pdfjs);
+
+@layer reader {
+  .pdfViewer {
+    padding: 18px 0 2px;
+  }
+
+  .pdfViewer .page {
+    margin: 0 auto 16px;
+    border: 0;
+    background-color: var(--page-paper);
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.2),
+      0 0 0 1px rgb(0 0 0 / 0.06);
+  }
+
+  .pdfViewer .spread .page {
+    margin-inline: 8px;
+  }
+
+  .pdfViewer .textLayer {
+    user-select: text;
+    cursor: text;
+  }
+
+  /* What a search found, over the drawing and under the text that can be selected. */
+  .pdfViewer .search-marks {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    mix-blend-mode: multiply;
+  }
+
+  .pdfViewer .search-marks span {
+    position: absolute;
+    border-radius: 2px;
+    background-color: var(--page-highlight);
+  }
+
+  .pdfViewer .search-marks .current {
+    background-color: var(--page-match-current);
+    outline: 2px solid var(--accent-on-page);
+    outline-offset: 1px;
+  }
+
+  .hand-tool .textLayer {
+    user-select: none;
+    cursor: inherit;
+  }
+
+  /* The focus column: the pages on a light strip, everything beside it darker. */
+  .focus-column {
+    background-color: color-mix(in srgb, var(--surface-canvas), black 30%);
+    scrollbar-width: none;
+  }
+
+  .focus-column .pdfViewer {
+    width: fit-content;
+    min-height: 100%;
+    margin-inline: auto;
+    padding-inline: 20px;
+    background-color: var(--surface-chrome);
+  }
+
+  .focus-column .pdfViewer:has(.spread) {
+    padding-inline: 4px;
+  }
+
+  .pdfViewer .page.loadingIcon::after {
+    background-image: none;
+  }
+}

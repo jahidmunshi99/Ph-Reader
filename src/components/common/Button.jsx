@@ -103,10 +103,19 @@ export function Button({
  * @param {() => void} [props.onPress] What happens.
  * @param {string} [props.shortcut] Keys that do the same.
  * @param {string} [props.unavailableReason] Turns the button off and tells why.
+ * @param {'small' | 'large'} [props.size] 28 or 32 px.
  * @param {string} [props.className] Extra classes for the layout only.
  * @returns {import('react').JSX.Element} The button with its tooltip.
  */
-export function IconButton({ name, icon: Icon, onPress, shortcut, unavailableReason, className }) {
+export function IconButton({
+  name,
+  icon: Icon,
+  onPress,
+  shortcut,
+  unavailableReason,
+  size = 'small',
+  className,
+}) {
   return (
     <Tooltip text={name} detail={unavailableReason ?? shortcut}>
       <AriaButton
@@ -114,7 +123,7 @@ export function IconButton({ name, icon: Icon, onPress, shortcut, unavailableRea
         aria-label={name}
         className={classNames(
           BASE,
-          'size-7',
+          size === 'large' ? 'size-8' : 'size-7',
           unavailableReason
             ? 'border-transparent bg-transparent text-tertiary strong-contrast:border-dashed strong-contrast:border-line-divider'
             : LOOKS.quiet,

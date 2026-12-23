@@ -13,7 +13,7 @@ import {
 /** @type {{ command: string, args: any }[]} */
 let calls = [];
 const start = {
-  settings: { theme: 'dark', reduceMotion: true },
+  settings: { ...INITIAL_SETTINGS.settings, theme: 'dark', reduceMotion: true },
   notice: 'DATABASE_REPLACED',
   dataFolder: '/data',
   logFile: '/logs/ph-reader.log',
@@ -65,9 +65,12 @@ it('uses a change at once and saves quick changes in order', async () => {
   answer({});
   void changeSettings({ theme: 'light' });
   const last = changeSettings({ reduceMotion: true });
-  expect(useSettingsStore.getState().settings).toEqual({ theme: 'light', reduceMotion: true });
+  expect(useSettingsStore.getState().settings).toMatchObject({
+    theme: 'light',
+    reduceMotion: true,
+  });
   await last;
-  expect(calls.map((call) => call.args.settings)).toEqual([
+  expect(calls.map((call) => call.args.settings)).toMatchObject([
     { theme: 'light', reduceMotion: false },
     { theme: 'light', reduceMotion: true },
   ]);

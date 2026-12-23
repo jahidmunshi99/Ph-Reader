@@ -2,5 +2,9 @@
 //! schema in `src/services/native/`, and allowed in `capabilities/default.json`.
 
 pub mod app_info;
+pub mod attachments;
+pub mod documents;
+pub mod links;
 pub mod log_problem;
+pub mod recent;
 pub mod settings;

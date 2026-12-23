@@ -3,7 +3,7 @@
  */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { nativeCalls, pretendNative } from './native-mock.js';
+import { nativeCalls, openApp, pretendNative } from './native-mock.js';
 
 const windows = /** @type {const} */ ({ os: 'windows', arch: 'x86_64' });
 const mac = /** @type {const} */ ({ os: 'macos', arch: 'aarch64' });
@@ -11,7 +11,7 @@ const mac = /** @type {const} */ ({ os: 'macos', arch: 'aarch64' });
 test.describe('on Windows', () => {
   test.beforeEach(async ({ page }) => {
     await pretendNative(page, windows);
-    await page.goto('/');
+    await openApp(page);
     await expect(page.getByRole('heading', { name: 'Welcome to Ph Reader' })).toBeVisible();
   });
 
@@ -28,6 +28,13 @@ test.describe('on Windows', () => {
       );
       await expect(page).toHaveTitle(`${name} — Ph Reader`);
     }
+  });
+
+  test('the logo goes to Home', async ({ page }) => {
+    await page.keyboard.press('Control+2');
+    await expect(page.getByText('Open a file to use Read')).toBeVisible();
+    await page.getByRole('button', { name: 'Go to Home' }).click();
+    await expect(page.getByRole('heading', { name: 'Welcome to Ph Reader' })).toBeVisible();
   });
 
   test('the menu bar works with the keyboard alone', async ({ page }) => {
@@ -74,10 +81,11 @@ test.describe('on Windows', () => {
     page,
   }) => {
     await page.getByRole('menuitem', { name: 'File' }).click();
-    const open = page.getByRole('menu').getByRole('menuitem', { name: 'Open file…' });
-    await expect(open).toBeFocused();
-    await expect(open).toHaveAttribute('aria-disabled', 'true');
-    await expect(open).toContainText('Not built yet');
+    const save = page.getByRole('menu').getByRole('menuitem', { name: /^Save(?! a)/ });
+    await page.keyboard.press('ArrowDown');
+    await expect(save).toBeFocused();
+    await expect(save).toHaveAttribute('aria-disabled', 'true');
+    await expect(save).toContainText('Not built yet');
     await page.keyboard.press('Enter');
     await expect(page.getByRole('menu')).toBeVisible();
     await page.keyboard.press('Escape');
@@ -103,7 +111,8 @@ test.describe('on Windows', () => {
     const field = page.getByRole('searchbox', { name: 'Search commands' });
     await expect(field).toBeFocused();
     await page.keyboard.type('zoom');
-    await expect(page.getByRole('option', { name: /Zoom in/ })).toContainText('Not built yet');
+    const zoomIn = page.getByRole('option', { name: /Zoom in/ });
+    await expect(zoomIn).toContainText('Open a document first');
     await page.keyboard.press('Enter');
     await expect(field).toBeVisible();
     await field.fill('');
@@ -201,7 +210,7 @@ test.describe('on Windows', () => {
           .filter((call) => call.command === 'save_settings')
           .map((call) => call.args.settings),
       )
-      .toEqual([
+      .toMatchObject([
         { theme: 'dark', reduceMotion: false },
         { theme: 'dark', reduceMotion: true },
       ]);
@@ -305,7 +314,7 @@ test.describe('on Windows', () => {
 test.describe('on macOS', () => {
   test('uses the system menu bar and has no menu bar of its own', async ({ page }) => {
     await pretendNative(page, mac);
-    await page.goto('/');
+    await openApp(page);
     await expect(page.getByRole('heading', { name: 'Welcome to Ph Reader' })).toBeVisible();
     await expect(page.getByRole('menubar')).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Minimize' })).toHaveCount(0);
@@ -323,10 +332,16 @@ test.describe('on macOS', () => {
 
 test('starts with the saved settings and says that the old ones were damaged', async ({ page }) => {
   await pretendNative(page, windows, {
-    settings: { theme: 'dark', reduceMotion: false },
+    settings: {
+      theme: 'dark',
+      reduceMotion: false,
+      rememberFiles: true,
+      showPreviews: true,
+      recentAsList: false,
+    },
     notice: 'DATABASE_REPLACED',
   });
-  await page.goto('/');
+  await openApp(page);
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   const message = page.getByText('Your settings were damaged and are back to the defaults');
   await expect(message).toBeVisible();
@@ -338,7 +353,7 @@ test('starts with the saved settings and says that the old ones were damaged', a
 
 test('a problem in the interface goes to the log', async ({ page }) => {
   await pretendNative(page, windows);
-  await page.goto('/');
+  await openApp(page);
   await expect(page.getByRole('heading', { name: 'Welcome to Ph Reader' })).toBeVisible();
   await page.evaluate(() => void setTimeout(() => Promise.reject(new Error('boom'))));
   await expect

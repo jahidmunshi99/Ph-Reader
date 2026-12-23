@@ -34,6 +34,21 @@ The project follows Semantic Versioning.
     the app also starts when that file is damaged, newer or read-only.
 -   Error log on this computer only, at most 1 MB, without document text.
 
+-   Opening and reading PDF files: the system's file dialog, dropped
+    files, tabs, password dialog, three page layouts, zoom, fit, rotation,
+    focus column, keyboard navigation.
+-   Navigator with headings and small pages, go to page (Ctrl+G), links
+    after a question, saving attachments, switching layers.
+-   Search in one or all open documents (Ctrl+F, F3, Shift+F3).
+-   Recent files on Home with previews. Remembering and previews can be
+    switched off, and the history can be cleared.
+-   Printing (Ctrl+P and a button in the toolbar): all pages, the current
+    one or some pages, then the print window of the system.
+-   An own icon for PDF files on Windows when Ph Reader is the default app,
+    and an entry in the "Open with" list (`docs/design/LOGO.md`).
+-   Compatibility suite with Bengali, scanned, old Japanese, form, XFA,
+    damaged, very large and 1,500-page documents.
+
 ### Changed
 
 -   All documents say what is built and what is still a plan
@@ -43,6 +58,8 @@ The project follows Semantic Versioning.
 -   The logo, an open book, as the icon of the app and of the Windows
     installer, in the title bar on Windows, and in About
     (`docs/design/LOGO.md`).
+-   The logo in the title bar on Windows is larger and goes to Home, and
+    the buttons of the reading toolbar have more room.
 -   Home is only on the rail. The tab row begins next to the rail and is
     hidden while no tab is open.
 -   English first: 1.0 has an English interface only, Bengali follows
@@ -66,7 +83,9 @@ The project follows Semantic Versioning.
 
 ### Security
 
--   Not applicable.
+-   PDF files are only read. The interface gets a number for each file,
+    never its path. Scripts in a PDF do not run, links that would start a
+    program do nothing, and web links open only after a question.
 
 ## \[1.0.0\] --- Not released
 

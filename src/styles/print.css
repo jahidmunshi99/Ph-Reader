@@ -1,0 +1,51 @@
+/*
+ * What goes to the printer: only the pages that `services/pdf/print.js` has drawn, one on each paper.
+ */
+#print-pages {
+  display: none;
+}
+
+@page {
+  margin: 0;
+}
+
+@media print {
+  html,
+  body {
+    height: auto;
+    overflow: visible;
+    background: white;
+  }
+
+  body > :not(#print-pages) {
+    display: none !important;
+  }
+
+  #print-pages {
+    display: block;
+  }
+
+  #print-pages > div {
+    display: flex;
+    width: 100%;
+    /*
+     * For WebKit, which does not tell the size of the paper: a shape that fits on A4 and on Letter.
+     * In Chromium every page has its own size instead.
+     */
+    aspect-ratio: 100 / 129;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    break-inside: avoid;
+  }
+
+  #print-pages > div + div {
+    break-before: page;
+  }
+
+  #print-pages img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+}

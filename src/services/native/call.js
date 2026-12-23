@@ -6,7 +6,15 @@ import { invoke, isTauri } from '@tauri-apps/api/core';
 import * as v from 'valibot';
 
 /** Codes the native side can return, in step with `src-tauri/src/errors/mod.rs`. */
-const NATIVE_CODES = /** @type {const} */ (['INTERNAL', 'STORAGE']);
+const NATIVE_CODES = /** @type {const} */ ([
+  'INTERNAL',
+  'STORAGE',
+  'FILE_NOT_FOUND',
+  'PERMISSION_DENIED',
+  'FILE_UNREADABLE',
+  'FILE_NOT_SAVED',
+  'LINK_NOT_ALLOWED',
+]);
 
 const nativeErrorSchema = v.object({ code: v.picklist(NATIVE_CODES), message: v.string() });
 
@@ -33,17 +41,19 @@ export class NativeError extends Error {
  *
  * @template {v.GenericSchema} Schema
  * @param {string} command Name of the Tauri command.
- * @param {Record<string, unknown>} args Arguments, already valid for the command.
+ * @param {Record<string, unknown> | Uint8Array} args Arguments, already valid for the command, or
+ *   bytes when that is all it takes.
  * @param {Schema} schema What the answer must look like.
+ * @param {Record<string, string>} [headers] What is sent beside bytes; only ASCII.
  * @returns {Promise<v.InferOutput<Schema>>} The checked answer.
  * @throws {NativeError} When the native side is missing, refuses, or answers something else.
  */
-export async function callNative(command, args, schema) {
+export async function callNative(command, args, schema, headers) {
   if (!isTauri()) throw new NativeError('NATIVE_UNAVAILABLE', `${command}: not running in Tauri`);
 
   let answer;
   try {
-    answer = await invoke(command, args);
+    answer = await invoke(command, args, headers && { headers });
   } catch (cause) {
     const known = v.safeParse(nativeErrorSchema, cause);
     if (known.success) {

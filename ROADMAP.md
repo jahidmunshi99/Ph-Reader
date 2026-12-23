@@ -113,6 +113,11 @@ environments; CI passes.
 
 The owner started this phase on 2026-12-23.
 
+**State on 2026-12-23:** all parts below are built, and the compatibility
+suite passes (`docs/modules/reader/overview.md`). It was tested by
+hand on Windows 11 and an M2 Mac; the results and what was not tried are
+in `TESTING.md`, section 7.
+
 -   Open PDFs through native file picker.
 -   Render with PDF.js.
 -   Page navigation, zoom, scrolling, and layout modes.
@@ -145,6 +150,8 @@ corpus.
 
 ## Phase 5 --- Printing
 
+-   Built early, in Phase 2, at the owner's request: a choice of pages,
+    then the print window of the system.
 -   Native print module for Windows and macOS.
 -   Print preview, scaling, page ranges, annotations on/off.
 

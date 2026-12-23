@@ -36,3 +36,13 @@ describe('matchesShortcut', () => {
     expect(matchesShortcut(event, 'Mod+Shift+K', 'windows')).toBe(true);
   });
 });
+
+it('knows plus with and without Shift, because it shares its key with "="', () => {
+  const press = (/** @type {string} */ key, shiftKey = false) =>
+    matchesShortcut(
+      new KeyboardEvent('keydown', { key, shiftKey, ctrlKey: true }),
+      'Mod++',
+      'windows',
+    );
+  expect([press('+'), press('+', true), press('='), press('-')]).toEqual([true, true, true, false]);
+});
