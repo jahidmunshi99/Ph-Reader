@@ -4,9 +4,9 @@
 import { useTranslation } from 'react-i18next';
 import logo from '../../assets/logo.svg';
 import { usePlatform } from '../../app/platform.js';
-import { Button } from '../../components/common/Button.jsx';
+import { Button, LinkButton } from '../../components/common/Button.jsx';
 import { Dialog } from '../../components/common/Dialog.jsx';
-import { showDialog, useWindowStore } from '../../stores/window-store.js';
+import { openSettings, showDialog, useWindowStore } from '../../stores/window-store.js';
 
 /**
  * Draws the dialog when it is open.
@@ -29,6 +29,7 @@ export function AboutDialog() {
       value: os === 'macos' ? t('about.signingMac') : t('about.signingWindows'),
     },
     { name: t('about.licence'), value: t('about.licenceValue') },
+    { name: t('about.copyright'), value: t('about.copyrightValue') },
   ];
   return (
     <Dialog
@@ -45,7 +46,7 @@ export function AboutDialog() {
         <img src={logo} alt="" className="size-16" />
         <div>
           <p>{t('about.tagline')}</p>
-          <p className="font-semibold">{t('about.testBuild')}</p>
+          <p className="font-semibold">{t('about.preview')}</p>
         </div>
       </div>
       <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
@@ -56,6 +57,20 @@ export function AboutDialog() {
           </div>
         ))}
       </dl>
+      <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1">
+        <LinkButton onPress={() => showDialog('sourceCode')}>{t('about.sourceCode')}</LinkButton>
+        <LinkButton onPress={() => showDialog('licences')}>
+          {t('commands:name.licences')}
+        </LinkButton>
+        <LinkButton
+          onPress={() => {
+            close();
+            openSettings('privacy');
+          }}
+        >
+          {t('about.privacy')}
+        </LinkButton>
+      </div>
     </Dialog>
   );
 }

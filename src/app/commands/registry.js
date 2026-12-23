@@ -338,8 +338,11 @@ export const MENUS = [
         { id: 'help', shortcut: 'F1' },
         { id: 'shortcuts', shortcut: 'Mod+/', run: () => openSettings('shortcuts') },
       ],
-      [{ id: 'checkUpdates' }, { id: 'reportProblem' }],
-      [{ id: 'licences' }, { id: 'about', run: () => showDialog('about') }],
+      [{ id: 'checkUpdates' }, { id: 'reportProblem', run: () => showDialog('reportProblem') }],
+      [
+        { id: 'licences', run: () => showDialog('licences') },
+        { id: 'about', run: () => showDialog('about') },
+      ],
     ],
   },
 ];

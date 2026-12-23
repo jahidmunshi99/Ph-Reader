@@ -33,7 +33,7 @@ Your documents stay on your own computer.
 </div>
 
 > [!IMPORTANT]
-> Ph Reader is still being built and **cannot open PDF files yet**. There is no release to download today.
+> Ph Reader is still being built. It can already open and read PDF files, but there is no release to download today.
 > The buttons above will become direct downloads when the first version is published.
 
 ## Download
@@ -49,7 +49,7 @@ Every version will appear on the [Releases page](https://github.com/jahidmunshi9
 
 ## What Ph Reader will do
 
-These features are planned for version 1.0. None of them is ready to use yet; [FEATURES.md](FEATURES.md) shows the exact state of each one.
+These features are planned for version 1.0. Reading is built, the rest is not yet; [FEATURES.md](FEATURES.md) shows the exact state of each one.
 
 | Feature | What you will get |
 |---|---|
@@ -96,7 +96,7 @@ All 24 screens are described in [docs/design](docs/design/README.md).
 | App foundation: window, menus, themes, settings | ✅ Done |
 | Opening and reading PDFs | ✅ Done, not released yet |
 | Comments, editing, pages, printing, OCR, forms, protection | Planned |
-| First public release | Planned, no date yet |
+| First public release (Preview) | 🔨 Being prepared |
 
 The full plan is in the [roadmap](ROADMAP.md), and finished work is in the [changelog](CHANGELOG.md).
 

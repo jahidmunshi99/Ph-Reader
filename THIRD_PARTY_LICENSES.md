@@ -86,6 +86,11 @@ Tauri brings five small MPL-2.0 packages: `cssparser`,
 covers only its own files. We use them unchanged, and the release notices
 must say where their source is.
 
+The full list with all texts, 280 parts on 2026-12-23, is in
+`src/assets/licences.json`, made by `scripts/make-licences.js` from the
+lock files. The app shows it under Help > Open-source licences. Texts
+that a package leaves out are in `scripts/licences/`.
+
 `pdfjs-dist` brings files of others, which ship in the `pdfjs` folder with
 their licence files:
 
@@ -130,8 +135,7 @@ Ghostscript and iText (AGPL), and to Poppler and pdftk (GPL).
 
 ## Required Release Artifacts
 
-Maintain: - `LICENSE` (MIT; copyright holder name pending, see ADR
-0002) - `NOTICE` - `THIRD_PARTY_LICENSES.md` - Machine-readable
+Maintain: - `LICENSE` (MIT) - `NOTICE` - `THIRD_PARTY_LICENSES.md` - Machine-readable
 dependency inventory/SBOM - Required upstream notices and license texts
 - An in-app "Open-source licences" screen
 

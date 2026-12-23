@@ -103,6 +103,7 @@ test.describe('on Windows', () => {
     await expect(about.locator('img')).not.toHaveJSProperty('naturalWidth', 0);
     await expect(about).toContainText('Windows (x86_64)');
     await expect(about).toContainText('Not signed yet');
+    await expect(about).toContainText('© 2026');
   });
 
   test('the command palette finds, explains and runs commands', async ({ page }) => {

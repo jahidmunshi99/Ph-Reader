@@ -1,0 +1,80 @@
+# Makes the files of a release and puts them in a draft on GitHub. Nobody but the owner can see the
+# draft; the owner reads it, tries the files and publishes it by hand. Started by hand, on main.
+name: Release draft
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  version:
+    name: Version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.read.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Read the version and see that all is ready for it
+        id: read
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$GITHUB_REF" = refs/heads/main
+          version="$(jq -r .version package.json)"
+          grep -qx "version = \"$version\"" src-tauri/Cargo.toml
+          test -f "docs/releases/$version.md"
+          grep -qF "[$version" CHANGELOG.md
+          if grep -rn 'LEGAL NAME TO BE CONFIRMED' LICENSE NOTICE; then exit 1; fi
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v$version" > /dev/null 2>&1; then
+            echo "v$version was released already"; exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Checks and files
+    needs: version
+    uses: ./.github/workflows/ci.yml
+    with:
+      version: ${{ needs.version.outputs.version }}
+
+  draft:
+    name: Draft
+    needs: [version, build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: write
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Get the files of the three builds
+        run: |
+          mkdir files
+          for part in windows-x64 mac-apple-silicon mac-intel-preview; do
+            gh run download "$GITHUB_RUN_ID" --name "release-$part" --dir "parts/$part"
+            mv "parts/$part/Ph-Reader-$VERSION-$part".* files/
+          done
+          node scripts/make-licences.js --saved-text "files/Ph-Reader-$VERSION-licences.txt"
+          cp src/assets/licences.json "files/Ph-Reader-$VERSION-components.json"
+          cd files
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - name: Make the draft
+        run: |
+          gh release create "v$VERSION" files/* --draft --prerelease --target "$GITHUB_SHA" \
+            --title "Ph Reader $VERSION (Preview)" --notes-file "docs/releases/$VERSION.md"

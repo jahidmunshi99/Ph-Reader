@@ -11,6 +11,9 @@ import { Rail } from '../components/layout/Rail.jsx';
 import { TabBar } from '../components/layout/TabBar.jsx';
 import { CommandSearch, TitleBar } from '../components/layout/TitleBar.jsx';
 import { AboutDialog } from '../features/help/AboutDialog.jsx';
+import { LicencesDialog } from '../features/help/LicencesDialog.jsx';
+import { PROJECT_LINKS } from '../features/help/links.js';
+import { LinkDialog } from '../features/reader/LinkDialog.jsx';
 import { Home } from '../features/home/Home.jsx';
 import { JobsPanel } from '../features/jobs/JobsPanel.jsx';
 import { SettingsProblem } from '../features/problems/SettingsProblem.jsx';
@@ -24,7 +27,7 @@ import { setWindowTitle } from '../services/native/window.js';
 import { watchDroppedDocuments } from '../services/native/documents.js';
 import { activeDocument, addDocuments, useDocumentsStore } from '../stores/documents-store.js';
 import { useSettingsStore } from '../stores/settings-store.js';
-import { useWindowStore } from '../stores/window-store.js';
+import { showDialog, useWindowStore } from '../stores/window-store.js';
 import { useCommandView } from './commands/use-command.js';
 import { useShortcuts } from './commands/use-shortcuts.js';
 import { useSystemMenu } from './commands/use-system-menu.js';
@@ -42,6 +45,7 @@ export function App() {
   const tab = useWindowStore((state) => state.tab);
   const workspace = useWindowStore((state) => state.workspace);
   const panel = useWindowStore((state) => state.panel);
+  const dialog = useWindowStore((state) => state.dialog);
   const place = view(tab === 'settings' ? 'settings' : `workspace.${workspace}`).name;
   const active = useDocumentsStore(activeDocument);
   const document = tab === 'workspace' && workspace !== 'home' ? active : null;
@@ -110,6 +114,14 @@ export function App() {
       </div>
       <CommandPalette />
       <AboutDialog />
+      {dialog === 'licences' && <LicencesDialog />}
+      {(dialog === 'sourceCode' || dialog === 'reportProblem') && (
+        <LinkDialog
+          url={PROJECT_LINKS[dialog]}
+          text={t(`about.${dialog}Text`)}
+          onClose={() => showDialog(null)}
+        />
+      )}
     </I18nProvider>
   );
 }
