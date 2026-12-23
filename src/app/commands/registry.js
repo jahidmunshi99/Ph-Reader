@@ -6,7 +6,14 @@
  * unavailable with that reason, never as a button that does nothing.
  */
 import { shownDocument, withViewer } from '../../features/reader/reader-actions.js';
-import { openFiles, setTool, useDocumentsStore } from '../../stores/documents-store.js';
+import {
+  openFiles,
+  setQuickJump,
+  setTool,
+  toggleFocusColumn,
+  toggleNavigator,
+  useDocumentsStore,
+} from '../../stores/documents-store.js';
 import { closeCurrentTab, currentTab, hasTabs, moveToTab } from '../../stores/tabs.js';
 import {
   openSettings,
@@ -185,7 +192,7 @@ export const MENUS = [
         }),
       ],
       [
-        { id: 'goToPage', shortcut: 'Mod+G', workspace: 'read' },
+        forDocument({ id: 'goToPage', shortcut: 'Mod+G', run: () => setQuickJump(true) }),
         forDocument({
           id: 'previousPage',
           run: () => withViewer((viewer) => viewer.previousPage()),
@@ -194,6 +201,20 @@ export const MENUS = [
           id: 'nextPage',
           run: () => withViewer((viewer) => viewer.nextPage()),
         }),
+      ],
+      [
+        forDocument(
+          { id: 'navigator', run: toggleNavigator },
+          () => useDocumentsStore.getState().isNavigatorOpen,
+        ),
+        forDocument(
+          { id: 'documentPanel', run: () => togglePanel('document') },
+          () => useWindowStore.getState().panel === 'document',
+        ),
+        forDocument(
+          { id: 'focusColumn', run: toggleFocusColumn },
+          () => useDocumentsStore.getState().isFocusColumn,
+        ),
       ],
       [toolCommand('selectTool', 'select'), toolCommand('handTool', 'hand')],
       [

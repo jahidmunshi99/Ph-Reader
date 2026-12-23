@@ -43,3 +43,15 @@ export function shownDocument() {
   const document = activeDocument(useDocumentsStore.getState());
   return document?.state === 'ready' ? document : null;
 }
+
+/**
+ * Goes to a heading.
+ *
+ * @param {import('../../services/pdf/outline.js').Section} section The heading with its pages.
+ */
+export function goToSection({ destination, from }) {
+  withViewer((viewer) => {
+    if (from && destination) viewer.showDestination(from, destination);
+    else if (from) viewer.showPage(from);
+  });
+}

@@ -12,13 +12,16 @@ import { registerViewer } from './reader-actions.js';
 import './reader.css';
 
 /**
- * Draws the pages. Use the document's number as the key, so that every document gets a new viewer.
+ * Draws the pages. A document with another number gets a new viewer.
  *
  * @param {object} props
  * @param {import('../../stores/documents-store.js').OpenDocument} props.document A ready document.
+ * @param {boolean} props.isFocusColumn Whether everything beside the pages is darker.
+ * @param {(url: string) => void} props.onLink Called when a link to somewhere else is chosen. Must be
+ *   the same function every time.
  * @returns {import('react').JSX.Element} The scrolling page area.
  */
-export default function PageArea({ document }) {
+export function PageArea({ document, isFocusColumn, onLink }) {
   const { t } = useTranslation();
   const container = useRef(/** @type {HTMLDivElement | null} */ (null));
   const tool = useDocumentsStore((state) => state.tool);
@@ -36,6 +39,7 @@ export default function PageArea({ document }) {
         firstView.current = { ...firstView.current, ...change };
         changeView(id, change);
       },
+      onLink,
     });
     const unregister = registerViewer(viewer);
     viewer.focus();
@@ -43,7 +47,7 @@ export default function PageArea({ document }) {
       unregister();
       viewer.destroy();
     };
-  }, [id]);
+  }, [id, onLink]);
 
   const drag = useHandTool(tool === 'hand');
   return (
@@ -57,6 +61,7 @@ export default function PageArea({ document }) {
         {...drag}
         className={classNames(
           'peer absolute inset-0 overflow-auto bg-surface-canvas outline-none',
+          isFocusColumn && 'focus-column',
           tool === 'hand' && 'hand-tool cursor-grab active:cursor-grabbing',
         )}
       >

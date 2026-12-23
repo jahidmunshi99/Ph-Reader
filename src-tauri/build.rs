@@ -11,6 +11,8 @@ fn main() {
         "start_documents",
         "read_document",
         "close_document",
+        "save_attachment",
+        "open_link",
     ]);
     if let Err(error) =
         tauri_build::try_build(tauri_build::Attributes::new().app_manifest(commands))

@@ -1,5 +1,5 @@
 /**
- * @file Opens, reads and closes files. The interface never sees a path: the person chooses files, and
+ * @file Opens, reads and closes files, and saves what is attached to them. The interface never sees a path: the person chooses files, and
  * the native side gives each one a number.
  */
 import { isTauri } from '@tauri-apps/api/core';
@@ -58,6 +58,31 @@ export async function readDocument(id, begin, end) {
     v.check((bytes) => bytes.byteLength === end - begin, 'wrong length'),
   );
   return new Uint8Array(await callNative('read_document', { id, begin, end }, range));
+}
+
+/**
+ * Asks where to save a file that is attached to a document, and saves it. It is never opened.
+ *
+ * @param {string} name Suggested name.
+ * @param {Uint8Array} content Its content.
+ * @returns {Promise<boolean>} False when the person cancels.
+ * @throws {import('./call.js').NativeError} `FILE_NOT_SAVED` when it cannot be written.
+ */
+export function saveAttachment(name, content) {
+  // Half of a character outside the basic plane would make the encoding fail.
+  const headers = { 'file-name': encodeURIComponent(name.toWellFormed()) };
+  return callNative('save_attachment', content, v.boolean(), headers);
+}
+
+/**
+ * Opens an address in the browser or mail program of the person. Ask before.
+ *
+ * @param {string} url The address.
+ * @returns {Promise<null>} Resolves when it was handed over.
+ * @throws {import('./call.js').NativeError} `LINK_NOT_ALLOWED` when it is not for the web or mail.
+ */
+export function openLink(url) {
+  return callNative('open_link', { url }, v.null());
 }
 
 /**

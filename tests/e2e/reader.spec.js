@@ -280,7 +280,7 @@ test('the reader works in the smallest window and with F6', async ({ page }) => 
     await expect(control).toBeInViewport({ ratio: 1 });
   }
   await page.keyboard.press('Shift+F6');
-  await expect(page.getByRole('radio', { name: 'Move the page (hand)' })).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Navigator', exact: true })).toBeFocused();
   await page.keyboard.press('F6');
   await expect(pages(page)).toBeFocused();
 });

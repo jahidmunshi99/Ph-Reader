@@ -8,6 +8,9 @@ import {
   GalleryVertical,
   Hand,
   MoveHorizontal,
+  PanelLeft,
+  PanelRight,
+  PanelTop,
   RectangleVertical,
   RotateCw,
   TextCursor,
@@ -23,6 +26,7 @@ import {
   MenuTrigger,
   Popover,
   TextField,
+  ToggleButton,
   Toolbar,
 } from 'react-aria-components';
 import { useTranslation } from 'react-i18next';
@@ -30,7 +34,9 @@ import { runCommand } from '../../app/commands/registry.js';
 import { useCommandView } from '../../app/commands/use-command.js';
 import { IconButton } from '../../components/common/Button.jsx';
 import { SegmentedChoice } from '../../components/common/Choice.jsx';
+import { Tooltip } from '../../components/common/Tooltip.jsx';
 import { useDocumentsStore } from '../../stores/documents-store.js';
+import { classNames } from '../../utils/class-names.js';
 import { withViewer } from './reader-actions.js';
 
 /** @typedef {import('../../stores/documents-store.js').OpenDocument} OpenDocument */
@@ -62,15 +68,20 @@ export function ReadToolbar({ document }) {
   return (
     <>
       <Toolbar aria-label={t('reader.toolbar')} className="flex items-center gap-1.5">
+        <CommandToggle id="navigator" icon={PanelLeft} />
         <CommandChoice name={t('reader.tool')} options={TOOLS} value={tool} />
         <CommandButton id="zoomOut" icon={ZoomOut} />
         <ZoomMenu scale={document.view.scale} />
         <CommandButton id="zoomIn" icon={ZoomIn} />
         <CommandButton id="fitWidth" icon={MoveHorizontal} />
         <CommandChoice name={t('reader.layout')} options={LAYOUTS} value={document.view.layout} />
+        <CommandToggle id="focusColumn" icon={PanelTop} hasWords />
         <CommandButton id="rotateView" icon={RotateCw} />
       </Toolbar>
-      <PageField document={document} />
+      <div className="ml-auto flex shrink-0 items-center gap-2">
+        <PageField document={document} />
+        <CommandToggle id="documentPanel" icon={PanelRight} />
+      </div>
     </>
   );
 }
@@ -93,6 +104,35 @@ function CommandButton({ id, icon }) {
       unavailableReason={reason}
       onPress={() => runCommand(id)}
     />
+  );
+}
+
+/**
+ * A button that shows and hides something.
+ *
+ * @param {object} props
+ * @param {string} props.id The command.
+ * @param {import('lucide-react').LucideIcon} props.icon The icon.
+ * @param {boolean} [props.hasWords] Shows the name too, when there is room.
+ * @returns {import('react').JSX.Element} The button.
+ */
+function CommandToggle({ id, icon: Icon, hasWords }) {
+  const { name, isCurrent } = useCommandView()(id);
+  return (
+    <Tooltip text={name}>
+      <ToggleButton
+        aria-label={name}
+        isSelected={isCurrent}
+        onChange={() => runCommand(id)}
+        className={classNames(
+          'focus-ring inline-flex h-7.5 shrink-0 items-center justify-center gap-1.5 rounded-control border px-1.5 whitespace-nowrap data-hovered:bg-surface-hover data-selected:border-accent-base data-selected:bg-accent-soft data-selected:text-accent-base',
+          hasWords ? 'border-line-control px-2' : 'border-transparent',
+        )}
+      >
+        <Icon size={16} aria-hidden="true" />
+        {hasWords && <span className="max-compact:hidden">{name}</span>}
+      </ToggleButton>
+    </Tooltip>
   );
 }
 
@@ -191,7 +231,7 @@ function PageField({ document }) {
     setDraft(null);
   };
   return (
-    <div className="ml-auto flex shrink-0 items-center gap-2 text-secondary">
+    <div className="flex items-center gap-2 text-secondary">
       <span aria-hidden="true" className="max-compact:hidden">
         {t('reader.page')}
       </span>

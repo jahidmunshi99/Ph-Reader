@@ -11,8 +11,7 @@ import { Banner } from '../../components/common/Message.jsx';
 import { PasswordDialog } from './PasswordDialog.jsx';
 import { ReadToolbar } from './ReadToolbar.jsx';
 
-/** Loaded together with PDF.js, when the first document is opened. */
-const PageArea = lazy(() => import('./PageArea.jsx'));
+const DocumentArea = lazy(() => import('./DocumentArea.jsx'));
 
 /**
  * Draws the document. The pages stay the same in every workspace; only the tools change.
@@ -54,7 +53,7 @@ export function Reader({ document, workspace }) {
         {state === 'locked' && <PasswordDialog document={document} />}
         {state === 'ready' && (
           <Suspense fallback={opening}>
-            <PageArea key={id} document={document} />
+            <DocumentArea key={id} document={document} />
           </Suspense>
         )}
       </div>

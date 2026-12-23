@@ -20,6 +20,12 @@ pub enum AppError {
     /// The file cannot be read for another reason, for example a disk that was taken out.
     #[error("the file cannot be read: {0}")]
     FileUnreadable(String),
+    /// A new file could not be written, for example because the disk is full.
+    #[error("the file cannot be written: {0}")]
+    FileNotSaved(String),
+    /// The address of a link is of a kind that is never opened.
+    #[error("this kind of link is not opened")]
+    LinkNotAllowed,
     /// The settings could not be read or written, for example because the disk is full.
     #[error("{0}")]
     Storage(#[from] rusqlite::Error),
@@ -33,6 +39,8 @@ impl AppError {
             Self::FileNotFound => "FILE_NOT_FOUND",
             Self::PermissionDenied => "PERMISSION_DENIED",
             Self::FileUnreadable(_) => "FILE_UNREADABLE",
+            Self::FileNotSaved(_) => "FILE_NOT_SAVED",
+            Self::LinkNotAllowed => "LINK_NOT_ALLOWED",
             Self::Storage(_) => "STORAGE",
         }
     }

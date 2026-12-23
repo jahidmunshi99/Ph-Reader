@@ -10,6 +10,7 @@ import {
   ScrollMode,
   SpreadMode,
 } from 'pdfjs-dist/legacy/web/pdf_viewer.mjs';
+import { getLayerConfig } from './extras.js';
 import { LARGEST_SCALE, SMALLEST_SCALE } from './view.js';
 
 /**
@@ -33,19 +34,28 @@ const WHEEL_TO_TURN = 120;
  * @param {View} options.view How to show it.
  * @param {(change: Partial<View>) => void} options.onChange Called when the view changes, also by
  *   scrolling.
+ * @param {(url: string) => void} options.onLink Called when a link to somewhere else is chosen.
  * @returns Actions of the viewer.
  */
-export function createViewer({ container, pdf, view, onChange }) {
+export function createViewer({ container, pdf, view, onChange, onLink }) {
   const stop = new AbortController();
   const eventBus = new EventBus();
   const linkService = new PDFLinkService({ eventBus, ignoreDestinationZoom: true });
-  // Links to other places are never followed by the web view itself.
-  linkService.externalLinkEnabled = false;
+  // Links to other places are never followed by the web view itself. The real address is only in the
+  // title, so no way of clicking can reach it.
+  linkService.addLinkAttributes = (link, url) => {
+    link.href = '#';
+    link.title = url;
+    link.onclick = () => {
+      onLink(url);
+      return false;
+    };
+    link.onauxclick = () => false;
+  };
   const viewer = new PDFViewer({
     container,
     eventBus,
     linkService,
-    removePageBorders: true,
     annotationMode: AnnotationMode.ENABLE,
     annotationEditorMode: AnnotationEditorType.DISABLE,
     enableAutoLinking: false,
@@ -190,11 +200,18 @@ export function createViewer({ container, pdf, view, onChange }) {
   );
 
   viewer.setDocument(pdf);
+  viewer.optionalContentConfigPromise = getLayerConfig(pdf);
   linkService.setDocument(pdf, null);
 
   // Goes to a page, from 1.
   const showPage = (/** @type {number} */ page) => {
     viewer.currentPageNumber = Math.min(viewer.pagesCount, Math.max(1, page));
+  };
+
+  // Shows the layers as they are chosen now. PDF.js looks again only for a new promise.
+  const updateLayers = async () => {
+    const config = await getLayerConfig(pdf);
+    if (!stop.signal.aborted) viewer.optionalContentConfigPromise = Promise.resolve(config);
   };
 
   const setLayout = (/** @type {Layout} */ next) => {
@@ -217,6 +234,17 @@ export function createViewer({ container, pdf, view, onChange }) {
 
   return {
     showPage,
+    // Goes to the place of a heading, without its zoom.
+    showDestination: (
+      /** @type {number} */ page,
+      /** @type {import('./outline.js').Destination} */ destination,
+    ) =>
+      viewer.scrollPageIntoView({
+        pageNumber: page,
+        destArray: destination,
+        ignoreDestinationZoom: true,
+      }),
+    updateLayers,
     nextPage: () => void viewer.nextPage(),
     previousPage: () => void viewer.previousPage(),
     zoomIn: () => viewer.increaseScale(),

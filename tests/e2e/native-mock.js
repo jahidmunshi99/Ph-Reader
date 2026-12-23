@@ -54,6 +54,7 @@ export async function pretendNative(page, system, start = {}) {
         files.delete(id);
         return null;
       },
+      save_attachment: () => true,
       'plugin:event|listen': ({ event, handler }) => {
         listeners.set(event, handler);
         return handler;

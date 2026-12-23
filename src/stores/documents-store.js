@@ -30,10 +30,21 @@ import { INITIAL_WINDOW, openWorkspace, useWindowStore } from './window-store.js
  * @property {Opened['failures']} failures Files that could not be opened, until the person closes
  *   the message.
  * @property {'select' | 'hand'} tool What dragging on a page does.
+ * @property {boolean} isNavigatorOpen Whether the headings and small pages are shown.
+ * @property {boolean} isFocusColumn Whether everything beside the pages is darker.
+ * @property {boolean} isQuickJumpOpen Whether the box for going to a page or heading is open.
  */
 
 /** @type {DocumentsState} */
-export const INITIAL_DOCUMENTS = { documents: [], activeId: null, failures: [], tool: 'select' };
+export const INITIAL_DOCUMENTS = {
+  documents: [],
+  activeId: null,
+  failures: [],
+  tool: 'select',
+  isNavigatorOpen: false,
+  isFocusColumn: false,
+  isQuickJumpOpen: false,
+};
 
 export const useDocumentsStore = create(() => INITIAL_DOCUMENTS);
 
@@ -179,7 +190,7 @@ export function givePassword(id, password) {
  * @param {number} id The document.
  */
 export function showDocument(id) {
-  set({ activeId: id });
+  set({ activeId: id, isQuickJumpOpen: false });
   const { workspace } = useWindowStore.getState();
   openWorkspace(workspace === 'home' ? 'read' : workspace);
 }
@@ -220,4 +231,23 @@ export function closeFailures() {
  */
 export function setTool(tool) {
   set({ tool });
+}
+
+/** Shows or hides the headings and small pages. */
+export function toggleNavigator() {
+  set((state) => ({ isNavigatorOpen: !state.isNavigatorOpen }));
+}
+
+/** Makes everything beside the pages darker, or normal again. */
+export function toggleFocusColumn() {
+  set((state) => ({ isFocusColumn: !state.isFocusColumn }));
+}
+
+/**
+ * Opens or closes the box for going to a page or heading.
+ *
+ * @param {boolean} isQuickJumpOpen Whether it is open.
+ */
+export function setQuickJump(isQuickJumpOpen) {
+  set({ isQuickJumpOpen });
 }

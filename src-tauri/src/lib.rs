@@ -8,6 +8,7 @@ pub mod errors;
 pub mod logging;
 
 use tauri::Manager;
+use tauri::webview::NewWindowResponse;
 
 /// Opens the main window and runs until the user quits.
 ///
@@ -45,9 +46,11 @@ fn open_window(app: &tauri::AppHandle) -> tauri::Result<()> {
     let mut tried = 0;
     loop {
         let folder = tried / TRIES_PER_FOLDER;
-        // The window only ever shows the app itself, whatever a link in a document asks for.
-        let mut window =
-            tauri::WebviewWindowBuilder::from_config(app, config)?.on_navigation(is_app_page);
+        // The window only ever shows the app itself, whatever a link in a document asks for, and never
+        // opens another one.
+        let mut window = tauri::WebviewWindowBuilder::from_config(app, config)?
+            .on_navigation(is_app_page)
+            .on_new_window(|_, _| NewWindowResponse::Deny);
         if folder > 0 {
             let name = format!("web-view-{folder}");
             window = window.data_directory(app.path().app_local_data_dir()?.join(name));
@@ -95,6 +98,8 @@ fn with_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Builde
             commands::documents::start_documents,
             commands::documents::read_document,
             commands::documents::close_document,
+            commands::attachments::save_attachment,
+            commands::links::open_link,
             commands::log_problem::log_problem,
             commands::settings::load_settings,
             commands::settings::save_settings,
@@ -177,6 +182,7 @@ mod tests {
     fn the_window_cannot_call_what_is_not_allowed() {
         assert!(call("plugin:app|version").is_err());
         assert!(call("plugin:dialog|open").is_err());
+        assert!(call("plugin:opener|open_url").is_err());
         assert!(call("plugin:window|set_size").is_err());
         assert!(call("plugin:webview|create_webview_window").is_err());
         assert!(call("no_such_command").is_err());

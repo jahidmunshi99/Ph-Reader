@@ -7,6 +7,8 @@
  * @property {string[]} [lines] Lines of text from the top.
  * @property {[number, number]} [size] Width and height in points; A4 when left out.
  * @property {number} [rotate] 0, 90, 180 or 270.
+ * @property {string} [link] An address; a link to it lies over the first line.
+ * @property {string} [layer] Name of a layer that holds the text.
  *
  * @typedef {object} Heading
  * @property {string} title Its words.
@@ -35,9 +37,10 @@ function textString(text) {
  * @param {object} spec
  * @param {PageSpec[]} spec.pages The pages.
  * @param {Heading[]} [spec.outline] The headings.
+ * @param {{ name: string, text: string }[]} [spec.attachments] Attached files.
  * @returns {Buffer} The file.
  */
-export function makePdf({ pages, outline = [] }) {
+export function makePdf({ pages, outline = [], attachments = [] }) {
   /** @type {string[]} */
   const objects = [];
   const add = (/** @type {string} */ body = '') => objects.push(body);
@@ -45,14 +48,27 @@ export function makePdf({ pages, outline = [] }) {
   const tree = add();
   const font = add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>');
 
-  const pageIds = pages.map(({ lines = [], size = A4, rotate = 0 }) => {
+  /** @type {number[]} */
+  const layers = [];
+  const pageIds = pages.map(({ lines = [], size = A4, rotate = 0, link, layer }) => {
     const [width, height] = size;
     const text = lines.map((line) => `(${line.replace(/[\\()]/g, '\\$&')}) Tj 0 -22 Td`).join('\n');
-    const content = `BT /F1 14 Tf 56 ${height - 70} Td\n${text}\nET`;
+    const words = `BT /F1 14 Tf 56 ${height - 70} Td\n${text}\nET`;
+    const content = layer ? `/OC /L1 BDC\n${words}\nEMC` : words;
+    const group = layer && add(`<< /Type /OCG /Name ${textString(layer)} >>`);
+    if (group) layers.push(group);
+    const annotation =
+      link &&
+      add(
+        `<< /Type /Annot /Subtype /Link /Rect [50 ${height - 76} 300 ${height - 50}] /Border [0 0 0] ` +
+          `/A << /S /URI /URI (${link}) >> >>`,
+      );
     const stream = add(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
     return add(
       `<< /Type /Page /Parent ${tree} 0 R /MediaBox [0 0 ${width} ${height}] /Rotate ${rotate} ` +
-        `/Resources << /Font << /F1 ${font} 0 R >> >> /Contents ${stream} 0 R >>`,
+        `/Resources << /Font << /F1 ${font} 0 R >> ` +
+        (group ? `/Properties << /L1 ${group} 0 R >> ` : '') +
+        `>> /Contents ${stream} 0 R ${annotation ? `/Annots [${annotation} 0 R] ` : ''}>>`,
     );
   });
   objects[tree - 1] =
@@ -83,7 +99,24 @@ export function makePdf({ pages, outline = [] }) {
       `<< /Type /Outlines /First ${first} 0 R /Last ${last} 0 R /Count ${outline.length} >>`;
     outlines = `/Outlines ${root} 0 R `;
   }
-  objects[catalog - 1] = `<< /Type /Catalog /Pages ${tree} 0 R ${outlines}>>`;
+  let extras = '';
+  if (layers.length > 0) {
+    const groups = layers.map((id) => `${id} 0 R`).join(' ');
+    extras += `/OCProperties << /OCGs [${groups}] /D << /Order [${groups}] >> >> `;
+  }
+  if (attachments.length > 0) {
+    const names = attachments.map(({ name, text }) => {
+      const file = add(
+        `<< /Type /EmbeddedFile /Length ${text.length} >>\nstream\n${text}\nendstream`,
+      );
+      const spec = add(
+        `<< /Type /Filespec /F ${textString(name)} /UF ${textString(name)} /EF << /F ${file} 0 R >> >>`,
+      );
+      return `${textString(name)} ${spec} 0 R`;
+    });
+    extras += `/Names << /EmbeddedFiles << /Names [${names.join(' ')}] >> >> `;
+  }
+  objects[catalog - 1] = `<< /Type /Catalog /Pages ${tree} 0 R ${outlines}${extras}>>`;
 
   let file = '%PDF-1.7\n';
   const offsets = objects.map((body, index) => {

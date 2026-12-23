@@ -26,6 +26,8 @@
     "FILE_NOT_FOUND": "The file is not there any more. It may have been moved, renamed or deleted.",
     "PERMISSION_DENIED": "This computer does not let Ph Reader read the file. Check its permissions.",
     "FILE_UNREADABLE": "The file could not be read. Check that its disk is connected and that it was not changed, then open it again.",
+    "FILE_NOT_SAVED": "The file was not saved. Check that the disk is not full and that you may write to the folder, then try again.",
+    "LINK_NOT_ALLOWED": "Ph Reader opens only web and mail addresses.",
     "NOT_A_PDF": "It is not a PDF, or it is too damaged to be read. The file was not changed.",
     "PDF_UNREADABLE": "It uses something that Ph Reader cannot read, or it is damaged. The file was not changed."
   },
@@ -84,6 +86,60 @@
     "pageCount": "/ {{count}}",
     "notOpened_one": "{{names}} was not opened",
     "notOpened_other": "{{count}} files were not opened: {{names}}",
+    "pageNumber": "Page {{page}}",
+    "beginning": "Beginning of the document",
+    "untitled": "Heading without words",
+    "range": {
+      "one": "p. {{from}}",
+      "more": "p. {{from}}–{{to}}"
+    },
+    "navigator": {
+      "title": "Navigator",
+      "pages_one": "1 page",
+      "pages_other": "{{count}} pages",
+      "filter": "Filter headings and pages",
+      "tree": "Headings and pages",
+      "nothing": "No heading or page matches “{{query}}”",
+      "found_one": "1 match",
+      "found_other": "{{count}} matches",
+      "hint": "←/→ collapse or expand · Enter goes to page",
+      "expand": "Show what is inside",
+      "loading": "Reading the headings…"
+    },
+    "jump": {
+      "title": "Go to page or heading",
+      "placeholder": "Go to page or heading…",
+      "results": "Headings and pages",
+      "headings": "Headings",
+      "pages": "Pages",
+      "noHeadings": "This file has no headings",
+      "nothing": "No heading or page matches"
+    },
+    "progress": {
+      "name": "Place in the document",
+      "here": "{{title}} · p. {{page}}",
+      "place": "Page {{page}} of {{count}}",
+      "placeIn": "Page {{page}} of {{count}}, {{title}}"
+    },
+    "document": {
+      "title": "Document",
+      "attachments": "Attachments ({{count}})",
+      "layers": "Layers",
+      "save": "Save {{name}}…",
+      "saved": "{{name}} was saved",
+      "notSaved": "{{name}} was not saved",
+      "neverOpened": "Attachments never open automatically",
+      "neverOpenedText": "Save a copy, then open it yourself.",
+      "layersText": "Showing a layer only changes the view, not the file.",
+      "empty": "No attachments and no layers",
+      "emptyText": "Files that are attached to this document, and layers that can be hidden, would be listed here."
+    },
+    "link": {
+      "title": "Open this link?",
+      "text": "The document wants to open an address outside Ph Reader. Open it only if you trust it.",
+      "open": "Open link",
+      "failed": "The link was not opened"
+    },
     "password": {
       "title": "This file is protected",
       "text": "Enter the password to open {{name}}.",

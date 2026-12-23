@@ -134,6 +134,12 @@ impl Documents {
         Ok(bytes)
     }
 
+    /// Tells if a path is the file of an open document, so that it is not overwritten.
+    pub fn is_open(&self, path: &Path) -> bool {
+        fs::canonicalize(path)
+            .is_ok_and(|path| self.list().entries.values().any(|entry| entry.path == path))
+    }
+
     /// Lets go of a document. Closing one that is not open does nothing.
     pub fn close(&self, id: u32) {
         self.list().entries.remove(&id);
@@ -192,6 +198,8 @@ mod tests {
         let documents = Documents::default();
         let opened = documents.open(&[path.clone(), roundabout]);
         assert_eq!(opened.documents[0], opened.documents[1]);
+        assert!(documents.is_open(&path));
+        assert!(!documents.is_open(folder.path()));
         documents.close(opened.documents[0].id);
         assert_ne!(
             documents.open(&[path]).documents[0].id,
