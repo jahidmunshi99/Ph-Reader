@@ -13,6 +13,7 @@ Help menu with separate windows for shortcuts, licences and about.
 - F1 opens help, Ctrl+/ the shortcut list.
 - Licences show the full text of each component and can be copied or saved.
 - Report a problem opens the project's GitHub page in the browser; the app sends nothing itself (working assumption).
+- About shows the [logo](../LOGO.md) beside the first lines (2026-12-22; the pictures show an earlier version).
 - On macOS, About says ad-hoc signed, not notarized by Apple.
 
 ## Components

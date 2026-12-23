@@ -77,6 +77,7 @@ test.describe('on Windows', () => {
     await page.getByRole('menuitem', { name: 'About Ph Reader' }).click();
     const about = page.getByRole('dialog', { name: 'About Ph Reader' });
     await expect(about).toContainText('0.1.0');
+    await expect(about.locator('img')).not.toHaveJSProperty('naturalWidth', 0);
     await expect(about).toContainText('Windows (x86_64)');
     await expect(about).toContainText('Not signed yet');
   });
