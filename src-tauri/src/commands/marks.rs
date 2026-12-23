@@ -1,4 +1,5 @@
-//! Reads the marks and comments of a document and saves the changes to them.
+//! Reads the marks and comments of a document, and saves the changes to them and new objects on its
+//! pages.
 
 use std::path::{Path, PathBuf};
 
@@ -7,8 +8,7 @@ use tauri_plugin_dialog::DialogExt;
 
 use crate::documents::{Document, Documents};
 use crate::errors::AppError;
-use crate::helper::marks::Operation;
-use crate::helper::{Helper, Reading};
+use crate::helper::{Changes, Helper, Reading};
 
 /// Lists the marks and comments. The password is needed for a protected document and not kept.
 ///
@@ -38,10 +38,10 @@ pub fn preview_document(
     helper: State<'_, Helper>,
     id: u32,
     password: Option<String>,
-    operations: Vec<Operation>,
+    changes: Changes,
 ) -> Result<Document, AppError> {
     documents
-        .preview(&helper, id, password, operations)
+        .preview(&helper, id, password, changes)
         .inspect_err(|error| log::error!("A changed document cannot be shown: {error}"))
 }
 
@@ -58,7 +58,7 @@ pub fn save_document<R: Runtime>(
     helper: State<'_, Helper>,
     id: u32,
     password: Option<String>,
-    operations: Vec<Operation>,
+    changes: Changes,
     is_copy: bool,
 ) -> Result<Option<Document>, AppError> {
     let (path, name) = documents.file_of(id)?;
@@ -71,7 +71,7 @@ pub fn save_document<R: Runtime>(
         return Ok(None);
     };
     documents
-        .save(&helper, id, password, operations, &target)
+        .save(&helper, id, password, changes, &target)
         .map(Some)
         .inspect_err(|error| log::error!("A document was not saved: {error}"))
 }

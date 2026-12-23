@@ -24,6 +24,7 @@ import { INITIAL_WINDOW, openWorkspace, useWindowStore } from './window-store.js
  * @property {OpenErrorCode | null} problem Why it failed.
  * @property {number} pageCount Pages; 0 until it is ready.
  * @property {boolean} mayComment Whether its author allows comments.
+ * @property {boolean} mayEdit Whether its author allows changes of the pages.
  * @property {View} view How it is shown.
  *
  * @typedef {object} DocumentsState
@@ -144,6 +145,7 @@ export function addDocuments({ documents, failures }) {
         problem: null,
         pageCount: 0,
         mayComment: false,
+        mayEdit: false,
         view: FIRST_VIEW,
       })),
     ],
@@ -167,7 +169,7 @@ async function load(file) {
   };
   let isProtected = false;
   try {
-    const { mayComment, openPdf } = await loadEngine();
+    const { mayComment, mayEdit, openPdf } = await loadEngine();
     if (!get().documents.some((item) => item.id === id)) return;
     const pdf = await openPdf(file, {
       password: (give, isWrong) => {
@@ -177,7 +179,12 @@ async function load(file) {
       },
       lost: fail,
     });
-    patch(id, { state: 'ready', pageCount: pdf.numPages, mayComment: await mayComment(pdf) });
+    patch(id, {
+      state: 'ready',
+      pageCount: pdf.numPages,
+      mayComment: await mayComment(pdf),
+      mayEdit: await mayEdit(pdf),
+    });
     void rememberDocument(id, { pageCount: pdf.numPages, isProtected });
   } catch (error) {
     fail(error);

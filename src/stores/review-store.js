@@ -1,14 +1,15 @@
 /**
- * @file What the person does with marks at the moment: the tool, the chosen mark and what the stream
- * of comments shows. Nothing here is saved.
+ * @file What the person does with marks and objects at the moment: the tool, the chosen one and what
+ * the panel beside the pages shows. Nothing here is saved.
  */
 import { create } from 'zustand';
 import { useDocumentsStore } from './documents-store.js';
+import { useWindowStore } from './window-store.js';
 
 /**
  * @typedef {'highlight' | 'underline' | 'strikeThrough'} WordTool Tools for words.
  * @typedef {'rectangle' | 'ellipse' | 'line' | 'arrow'} ShapeTool
- * @typedef {WordTool | ShapeTool | 'note' | 'textBox' | 'drawing' | 'stamp'} Tool
+ * @typedef {WordTool | ShapeTool | 'note' | 'textBox' | 'drawing' | 'stamp' | 'cover'} Tool Cover is only for Edit.
  * @typedef {typeof STAMPS[number]} Stamp
  *
  * @typedef {object} ReviewState
@@ -22,6 +23,20 @@ import { useDocumentsStore } from './documents-store.js';
  * @property {'all' | 'open' | 'mine' | 'resolved'} filter Which comments are listed.
  * @property {'page' | 'newest'} order How they are sorted.
  * @property {{ marker: string, pen: string, width: number }} style Colours and width for new marks.
+ * @property {ObjectStyle} objectStyle How new objects look.
+ * @property {boolean} isInspectorOpen Whether the properties lie over the pages in a narrow window.
+ * @property {import('../services/native/call.js').ErrorCode | 'NOT_A_PICTURE' | null} pictureProblem
+ *   Why the last picture was not added.
+ *
+ * @typedef {object} ObjectStyle
+ * @property {'sans' | 'serif' | 'mono'} font Font of words.
+ * @property {number} fontSize Their size.
+ * @property {boolean} isBold Whether they are bold.
+ * @property {boolean} isItalic Whether they lean.
+ * @property {string} color Colour of words and lines.
+ * @property {string | null} fill Colour inside shapes.
+ * @property {number} width Width of lines.
+ * @property {string} cover Colour of overlays.
  */
 
 /** Words of stamps, as keys of `review.stamp`. */
@@ -38,6 +53,9 @@ export const STAMPS = /** @type {const} */ ([
 export const MARKER_COLORS = ['#ffe36e', '#b9eba0', '#a9d2ff', '#ffc2da'];
 /** Colours of everything else. */
 export const PEN_COLORS = ['#d92d20', '#1557b0', '#1e7a3e', '#111418'];
+/** Colours of overlays and inside shapes, for paper. */
+export const FILL_COLORS = ['#ffffff', '#e8eaed', '#ffe36e', '#a9d2ff', '#111418'];
+
 /** Widths of lines. */
 export const WIDTHS = [1, 2, 4];
 
@@ -52,6 +70,18 @@ export const INITIAL_REVIEW = {
   filter: 'all',
   order: 'page',
   style: { marker: '#ffe36e', pen: '#d92d20', width: 2 },
+  objectStyle: {
+    font: 'sans',
+    fontSize: 14,
+    isBold: false,
+    isItalic: false,
+    color: '#111418',
+    fill: null,
+    width: 2,
+    cover: '#ffffff',
+  },
+  isInspectorOpen: false,
+  pictureProblem: null,
 };
 
 export const useReviewStore = create(() => INITIAL_REVIEW);
@@ -60,9 +90,19 @@ const { setState: set } = useReviewStore;
 
 // The chosen mark belongs to the document that is shown.
 useDocumentsStore.subscribe((state, before) => {
-  if (state.activeId !== before.activeId)
-    set({ selectedId: null, isWriting: false, newTextBox: null, tool: null });
+  if (state.activeId !== before.activeId) putAway();
 });
+// Review has other tools than Edit, and marks cannot be chosen in the other one.
+useWindowStore.subscribe((state, before) => {
+  if (state.workspace !== before.workspace) putAway();
+});
+
+/** Puts the tool away and chooses nothing. Words that are being written on a page stay there. */
+function putAway() {
+  const field = document.activeElement;
+  if (field instanceof HTMLTextAreaElement) field.blur();
+  set({ selectedId: null, isWriting: false, newTextBox: null, tool: null, pictureProblem: null });
+}
 
 /**
  * Takes a tool, or puts it away.
@@ -91,6 +131,15 @@ export function selectMark(selectedId, isWriting = false) {
  */
 export function setStyle(change) {
   set((state) => ({ style: { ...state.style, ...change } }));
+}
+
+/**
+ * Remembers how the next objects look.
+ *
+ * @param {Partial<ObjectStyle>} change What is different.
+ */
+export function setObjectStyle(change) {
+  set((state) => ({ objectStyle: { ...state.objectStyle, ...change } }));
 }
 
 /** Shows or hides the comments beside the pages. */

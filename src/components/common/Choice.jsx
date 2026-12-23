@@ -4,6 +4,7 @@
  */
 import { Check } from 'lucide-react';
 import {
+  Button as AriaButton,
   Checkbox as AriaCheckbox,
   Radio,
   RadioGroup as AriaRadioGroup,
@@ -273,4 +274,44 @@ export function FilterChip({ label, name, isOn, onChange }) {
     </ToggleButton>
   );
   return name ? <Tooltip text={name}>{chip}</Tooltip> : chip;
+}
+
+/**
+ * Colours to choose from. The chosen one has a ring around it.
+ *
+ * @template {string | null} Color
+ * @param {object} props
+ * @param {string} props.name What they are for.
+ * @param {{ color: Color, label: string }[]} props.colors The colours; null means none.
+ * @param {string | null} props.value The chosen one.
+ * @param {(color: Color) => void} props.onChange Called with the new choice.
+ * @returns {import('react').JSX.Element} The colours.
+ */
+export function Swatches({ name, colors, value, onChange }) {
+  return (
+    <div role="radiogroup" aria-label={name} className="flex gap-1">
+      {colors.map(({ color, label }) => (
+        <Tooltip key={color} text={label}>
+          <AriaButton
+            render={(props) => <button {...props} role="radio" aria-checked={value === color} />}
+            aria-label={label}
+            onPress={() => onChange(color)}
+            className="focus-ring grid size-6 place-content-center rounded-full"
+          >
+            <span
+              className={classNames(
+                'size-4.5 rounded-full border forced-color-adjust-none',
+                value === color
+                  ? 'border-surface-raised outline-2 outline-accent-base'
+                  : 'border-line-control',
+                color === null &&
+                  'bg-[linear-gradient(to_top_right,transparent_46%,var(--danger-base)_46%_54%,transparent_54%)]',
+              )}
+              style={color === null ? undefined : { backgroundColor: color }}
+            />
+          </AriaButton>
+        </Tooltip>
+      ))}
+    </div>
+  );
 }

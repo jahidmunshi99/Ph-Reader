@@ -11,6 +11,7 @@ import { logProblem } from '../native/log.js';
  * @typedef {object} MarkLayer
  * @property {number} page The page.
  * @property {HTMLElement} element Lies over the whole page.
+ * @property {HTMLElement} objects The same, for new objects, which are below all marks.
  * @property {HTMLElement} markers The same, for markers: it is mixed with the colours below, which
  *   something above other layers cannot be.
  * @property {number} width Width of the page at 100 %, as it is shown.
@@ -53,6 +54,7 @@ export function createMarkLayers({ container, eventBus, viewer, pdf, onLayers })
       const number = Number(page.dataset.pageNumber);
       const layer = layers.get(number);
       if (!layer) continue;
+      page.removeChild(layer.objects);
       page.removeChild(layer.markers);
       page.removeChild(layer.element);
       isDifferent = layers.delete(number) || isDifferent;
@@ -64,8 +66,9 @@ export function createMarkLayers({ container, eventBus, viewer, pdf, onLayers })
     const { div, viewport, pdfPage } = viewer.getPageView(page - 1);
     const known = layers.get(page);
     const element = known?.element ?? makeLayer('mark-layer');
+    const objects = known?.objects ?? makeLayer('mark-layer objects');
     const markers = known?.markers ?? makeLayer('mark-layer markers');
-    if (!known) div.append(markers, element);
+    if (!known) div.append(objects, markers, element);
     if (!known) watcher.observe(div, { childList: true });
     const { width, height, transform, rotation } = viewport.clone({ scale: 1 });
     const turns = pdfPage.rotate / 90;
@@ -73,7 +76,7 @@ export function createMarkLayers({ container, eventBus, viewer, pdf, onLayers })
     if (known?.viewTurns === viewTurns) return;
     const box = pdfPage.view;
     const size = { width, height, matrix: transform };
-    layers.set(page, { page, element, markers, ...size, turns, viewTurns, box });
+    layers.set(page, { page, element, objects, markers, ...size, turns, viewTurns, box });
     report();
   });
 

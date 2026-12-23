@@ -3,9 +3,16 @@
  * The page area tells here which pages it shows.
  */
 import i18next from 'i18next';
-import { complete, moveMark, NOTE_SIZE, uprightRect } from '../../services/marks/geometry.js';
+import {
+  complete,
+  moveMark,
+  NOTE_SIZE,
+  turnBack,
+  uprightRect,
+} from '../../services/marks/geometry.js';
 import { newId } from '../../services/marks/replay.js';
 import { measure } from '../../services/marks/text.js';
+import { toPage, toScreen } from '../../services/pdf/mark-layers.js';
 import { edit, startEdits, useEditsStore } from '../../stores/edits-store.js';
 import { selectMark, takeTool, useReviewStore } from '../../stores/review-store.js';
 import { commentName, useSettingsStore } from '../../stores/settings-store.js';
@@ -37,6 +44,25 @@ let shownLayers = [];
  */
 export function registerLayers(layers) {
   shownLayers = layers;
+}
+
+/**
+ * Finds the middle of the part of a page that can be seen.
+ *
+ * @param {number} page The page.
+ * @returns {{ layer: MarkLayer, point: [number, number] } | null} The page and the point in its
+ *   units, or null when it is not drawn yet.
+ */
+export function middleOf(page) {
+  const layer = shownLayers.find((item) => item.page === page);
+  const area = layer?.element.closest('[data-region]')?.getBoundingClientRect();
+  if (!layer || !area) return null;
+  const place = toScreen(layer, layer.box);
+  const middle = (/** @type {[number, number, number, number]} */ [a, b, c, d]) =>
+    (Math.max(a, c) + Math.min(b, d)) / 2;
+  const x = middle([area.left, area.right, place.left, place.right]);
+  const y = middle([area.top, area.bottom, place.top, place.bottom]);
+  return { layer, point: toPage(layer, x, y) };
 }
 
 /**
@@ -110,6 +136,11 @@ export function newMark(kind, { page, turns }, color) {
     line: null,
     color,
     width: useReviewStore.getState().style.width,
+    fill: null,
+    font: 'sans',
+    isBold: false,
+    isItalic: false,
+    image: null,
     fontSize: 0,
     lines: [],
     textWidth: 0,
@@ -134,7 +165,7 @@ export function authorName() {
 /**
  * Makes the mark of a tool between two points. When both are the same it gets a usual size.
  *
- * @param {Exclude<Tool, WordTool | 'drawing'>} tool The tool.
+ * @param {Exclude<Tool, WordTool | 'drawing' | 'cover'>} tool The tool.
  * @param {MarkLayer} layer The page.
  * @param {[number, number]} from Where the person began.
  * @param {[number, number]} to Where they are now.
@@ -143,9 +174,6 @@ export function authorName() {
 export function markBetween(tool, layer, from, to) {
   const { style, stamp } = useReviewStore.getState();
   const { turns } = layer;
-  const [x1, y1] = from;
-  let [x2, y2] = to;
-  const isClick = Math.abs(x2 - x1) < 4 && Math.abs(y2 - y1) < 4;
   if (tool === 'note') {
     const mark = newMark('note', layer, style.marker);
     return { ...mark, rect: uprightRect(from, NOTE_SIZE, NOTE_SIZE, turns) };
@@ -154,21 +182,36 @@ export function markBetween(tool, layer, from, to) {
     const mark = newMark('stamp', layer, STAMP_COLORS[stamp]);
     // Words on paper stay in the language of the app that made them.
     const word = i18next.t(`review.stampWord.${stamp}`);
-    const width = measure(word, STAMP.height / 2, true) + 2 * STAMP.side;
+    const width = measure(word, STAMP.height / 2, { isBold: true }) + 2 * STAMP.side;
     const [dx, dy] = turnBack([-width / 2, STAMP.height / 2], turns);
-    const rect = uprightRect([x2 + dx, y2 + dy], width, STAMP.height, turns);
+    const rect = uprightRect([to[0] + dx, to[1] + dy], width, STAMP.height, turns);
     return fit(complete({ ...mark, width: 2, lines: [word], rect }), layer);
   }
-  if (isClick) {
+  const mark = { ...newMark(tool, layer, style.pen), ...spaceBetween(tool, layer, from, to) };
+  if (tool === 'textBox') return { ...mark, color: '#111418', width: 0, fontSize: FONT_SIZE };
+  return fit(complete(mark), layer);
+}
+
+/**
+ * Finds the space between two points. When both are the same it has a usual size.
+ *
+ * @param {Tool} tool The tool.
+ * @param {MarkLayer} layer The page.
+ * @param {[number, number]} from Where the person began.
+ * @param {[number, number]} to Where they are now.
+ * @returns {Pick<Mark, 'rect' | 'line'>} The space, and the line itself for a tool that draws one.
+ */
+export function spaceBetween(tool, { turns }, from, to) {
+  const [x1, y1] = from;
+  let [x2, y2] = to;
+  if (Math.abs(x2 - x1) < 4 && Math.abs(y2 - y1) < 4) {
     const [dx, dy] = turnBack([FIRST_SIZE.width, -FIRST_SIZE.height], turns);
     [x2, y2] = [x1 + dx, y1 + dy];
   }
-  /** @type {Mark['rect']} */
-  const rect = [Math.min(x1, x2), Math.min(y1, y2), Math.max(x1, x2), Math.max(y1, y2)];
-  const mark = { ...newMark(tool, layer, style.pen), rect };
-  if (tool === 'textBox') return { ...mark, color: '#111418', width: 0, fontSize: FONT_SIZE };
-  if (tool === 'line' || tool === 'arrow') mark.line = [x1, y1, x2, y2];
-  return fit(complete(mark), layer);
+  return {
+    rect: [Math.min(x1, x2), Math.min(y1, y2), Math.max(x1, x2), Math.max(y1, y2)],
+    line: tool === 'line' || tool === 'arrow' ? [x1, y1, x2, y2] : null,
+  };
 }
 
 /** @type {Record<import('../../stores/review-store.js').Stamp, string>} */
@@ -182,30 +225,13 @@ const STAMP_COLORS = {
 };
 
 /**
- * Turns a way that the person sees into a way on the page.
- *
- * @param {[number, number]} way To the right and up.
- * @param {number} turns Turns of the page.
- * @returns {[number, number]} The way in the units of the page.
- */
-export function turnBack([x, y], turns) {
-  const ways = /** @type {[number, number][]} */ ([
-    [x, y],
-    [-y, x],
-    [-x, -y],
-    [y, -x],
-  ]);
-  return ways[turns % 4] ?? [x, y];
-}
-
-/**
  * Pushes a new mark onto the page when a part of it is outside.
  *
  * @param {Mark} mark The mark.
- * @param {MarkLayer} layer The page.
+ * @param {Pick<MarkLayer, 'box'>} layer The page.
  * @returns {Mark} The mark.
  */
-function fit(mark, { box }) {
+export function fit(mark, { box }) {
   return moveMark(mark, [0, 0], box);
 }
 

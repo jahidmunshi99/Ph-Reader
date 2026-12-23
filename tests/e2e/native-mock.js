@@ -53,6 +53,8 @@ export async function pretendNative(page, system, start = {}, recent = []) {
       },
       recent_documents: recent,
       start_documents: { documents: [], failures: [] },
+      // No picture is chosen.
+      pick_picture: new ArrayBuffer(0),
       'plugin:menu|new': [1, 'menu'],
       'plugin:window|is_fullscreen': false,
     });

@@ -25,6 +25,7 @@
     "redo": "Redo",
     "editText": "Add text",
     "editImages": "Add image…",
+    "cover": "Overlay (only covers)",
     "find": "Find in document",
     "findNext": "Next match",
     "findPrevious": "Previous match",
@@ -101,7 +102,8 @@
     "nothingToSave": "Nothing to save",
     "nothingToUndo": "Nothing to undo",
     "nothingToRedo": "Nothing to redo",
-    "commentsForbidden": "This file does not allow comments"
+    "commentsForbidden": "This file does not allow comments",
+    "changesForbidden": "This file does not allow changes"
   },
   "system": {
     "app": "Ph Reader",

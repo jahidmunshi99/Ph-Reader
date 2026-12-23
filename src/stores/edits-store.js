@@ -5,8 +5,10 @@
 import { create } from 'zustand';
 import { logProblem } from '../services/native/log.js';
 import { readMarks, saveDocument } from '../services/native/marks.js';
-import { complete } from '../services/marks/geometry.js';
-import { isOwn, replay } from '../services/marks/replay.js';
+import { addPicture } from '../services/native/pictures.js';
+import { complete, isObject } from '../services/marks/geometry.js';
+import { forgetPictures, readPicture, showPicture } from '../services/marks/pictures.js';
+import { isOwn, newId, replay } from '../services/marks/replay.js';
 import { passwordOf, renameDocument, useDocumentsStore } from './documents-store.js';
 import { rememberDocument } from './recent-store.js';
 
@@ -26,6 +28,7 @@ import { rememberDocument } from './recent-store.js';
  * @property {boolean} mayReplace Whether the person agreed to change the file itself, or it is a
  *   copy that they made here.
  * @property {boolean} isSaving Whether it is being written now.
+ * @property {string[]} pictures Names of the pictures that were added.
  * @property {import('../services/marks/replay.js').Marks} now The marks as they are now.
  */
 
@@ -40,6 +43,7 @@ const FIRST_EDITS = {
   saved: null,
   mayReplace: false,
   isSaving: false,
+  pictures: [],
   now: replay([], []),
 };
 
@@ -52,7 +56,9 @@ useDocumentsStore.subscribe(({ documents }) => {
   const open = new Set(documents.map(({ id }) => id));
   const entries = Object.entries(get());
   const left = entries.filter(([id]) => open.has(Number(id)));
-  if (left.length < entries.length) set(Object.fromEntries(left), true);
+  if (left.length === entries.length) return;
+  for (const [id, { pictures }] of entries) if (!open.has(Number(id))) forgetPictures(pictures);
+  set(Object.fromEntries(left), true);
 });
 
 /**
@@ -139,6 +145,28 @@ export function edit(id, ...changes) {
   apply(id, operations, operations.length);
 }
 
+/**
+ * Keeps a picture with a document, so that objects can show it.
+ *
+ * @param {number} id The document.
+ * @param {Uint8Array<ArrayBuffer>} file The file of the picture.
+ * @returns {Promise<{ image: string, width: number, height: number } | null>} Its name and size in
+ *   pixels, or null when it cannot be read as a picture.
+ * @throws {import('../services/native/call.js').NativeError} When there is no space for it.
+ */
+export async function keepPicture(id, file) {
+  const read = await readPicture(file);
+  if (!read) return null;
+  const image = newId();
+  await addPicture(id, image, read.picture);
+  const { pictures } = get()[id] ?? {};
+  // Closed meanwhile.
+  if (!pictures) return null;
+  showPicture(image, read.look);
+  patch(id, { pictures: [...pictures, image] });
+  return { image, width: read.picture.width, height: read.picture.height };
+}
+
 /** Changes of one mark that follow within this many milliseconds are one step for undo. */
 const ONE_STEP = 800;
 
@@ -204,8 +232,16 @@ export function hasChanges(id) {
  * @returns {import('../services/native/marks.js').Source} The document and its changes.
  */
 export function sourceOf(id) {
-  const { operations, cursor } = get()[id] ?? FIRST_EDITS;
-  return { id, password: passwordOf(id), operations: operations.slice(0, cursor) };
+  const { operations, cursor, now } = get()[id] ?? FIRST_EDITS;
+  /** @type {Set<string>} */
+  const objects = new Set();
+  const forMarks = operations.slice(0, cursor).filter((operation) => {
+    if (operation.type === 'add' && isObject(operation.mark)) objects.add(operation.mark.id);
+    return !objects.has('mark' in operation ? operation.mark.id : operation.id);
+  });
+  // Objects are not in the file as it was opened, so only how they are at the end counts.
+  const changes = { operations: forMarks, objects: now.marks.filter(isObject) };
+  return { id, password: passwordOf(id), changes };
 }
 
 /**
@@ -220,12 +256,13 @@ export async function writeDocument(id, isCopy) {
   const edits = get()[id];
   if (!edits || edits.isSaving) return false;
   const source = sourceOf(id);
+  const last = edits.operations[edits.cursor - 1] ?? null;
   patch(id, { isSaving: true, problem: null });
   try {
     const document = await saveDocument(source, isCopy);
     if (document) {
       renameDocument(id, document.name);
-      patch(id, { saved: source.operations.at(-1) ?? null, mayReplace: true });
+      patch(id, { saved: last, mayReplace: true });
       const about = useDocumentsStore.getState().documents.find((item) => item.id === id);
       if (isCopy && about) {
         void rememberDocument(id, {

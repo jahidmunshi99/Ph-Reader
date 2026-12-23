@@ -4,11 +4,17 @@
  */
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { handlesOf, isMovable, moveMark, resizeMark } from '../../services/marks/geometry.js';
+import {
+  handlesOf,
+  isMovable,
+  moveMark,
+  resizeMark,
+  turnBack,
+} from '../../services/marks/geometry.js';
 import { changeMark } from '../../stores/edits-store.js';
 import { selectMark } from '../../stores/review-store.js';
 import { placeStyle, useDrag } from './on-page.js';
-import { removeMark, turnBack } from './review-actions.js';
+import { removeMark } from './review-actions.js';
 
 /**
  * @typedef {import('../../services/native/marks.js').Mark} Mark

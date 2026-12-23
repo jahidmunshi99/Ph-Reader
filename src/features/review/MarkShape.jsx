@@ -3,7 +3,8 @@
  * into the PDF, in `src-tauri/src/helper/appearance.rs`.
  */
 import { sizeOf, uprightMatrix } from '../../services/marks/geometry.js';
-import { BASELINE, LINE_HEIGHT, PADDING, PAGE_FONT } from '../../services/marks/text.js';
+import { pictureUrl } from '../../services/marks/pictures.js';
+import { BASELINE, letterStyle, LINE_HEIGHT, PADDING } from '../../services/marks/text.js';
 
 /** @typedef {import('../../services/native/marks.js').Mark} Mark */
 
@@ -50,6 +51,7 @@ export function MarkShape({ mark, turns }) {
           width={Math.max(0, right - left - width)}
           height={Math.max(0, top - bottom - width)}
           {...pen}
+          fill={mark.fill ?? 'none'}
           strokeLinejoin="miter"
         />
       );
@@ -61,6 +63,7 @@ export function MarkShape({ mark, turns }) {
           rx={Math.max(0, (right - left - width) / 2)}
           ry={Math.max(0, (top - bottom - width) / 2)}
           {...pen}
+          fill={mark.fill ?? 'none'}
         />
       );
     case 'line':
@@ -73,9 +76,12 @@ export function MarkShape({ mark, turns }) {
           {...pen}
         />
       );
+    case 'cover':
+      return <rect x={left} y={bottom} width={right - left} height={top - bottom} fill={color} />;
     case 'textBox':
     case 'stamp':
     case 'note':
+    case 'image':
       return (
         <g transform={uprightMatrix(rect, turns)}>
           <Upright mark={mark} {...sizeOf(rect, turns)} />
@@ -99,7 +105,7 @@ function Upright({ mark, width, height }) {
   const { kind, color, lines, fontSize } = mark;
   if (kind === 'textBox') {
     return (
-      <text fontFamily={PAGE_FONT} fontSize={fontSize} fill={color} xmlSpace="preserve">
+      <text {...letterStyle(mark)} fontSize={fontSize} fill={color} xmlSpace="preserve">
         {lines.map((words, index) => (
           <tspan key={index} x={PADDING} y={PADDING + (BASELINE + index * LINE_HEIGHT) * fontSize}>
             {words}
@@ -107,6 +113,10 @@ function Upright({ mark, width, height }) {
         ))}
       </text>
     );
+  }
+  if (kind === 'image') {
+    const size = { width, height };
+    return <image href={pictureUrl(mark.image)} {...size} preserveAspectRatio="none" />;
   }
   if (kind === 'stamp') {
     const half = mark.width / 2;
@@ -124,8 +134,7 @@ function Upright({ mark, width, height }) {
         <text
           x={(width - mark.textWidth) / 2}
           y={(height + 0.72 * fontSize) / 2}
-          fontFamily={PAGE_FONT}
-          fontWeight="bold"
+          {...letterStyle({ isBold: true })}
           fontSize={fontSize}
           fill={color}
         >

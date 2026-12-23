@@ -6,6 +6,7 @@ import {
   Circle,
   FileQuestion,
   Highlighter,
+  Image,
   MessageSquare,
   Minus,
   Move,
@@ -24,7 +25,7 @@ import { Button as AriaButton } from 'react-aria-components';
 import { useTranslation } from 'react-i18next';
 import { usePlatform } from '../../app/platform.js';
 import { Button, IconButton, LinkButton } from '../../components/common/Button.jsx';
-import { SegmentedChoice } from '../../components/common/Choice.jsx';
+import { SegmentedChoice, Swatches } from '../../components/common/Choice.jsx';
 import { complete, isMovable } from '../../services/marks/geometry.js';
 import { isOwn, newId } from '../../services/marks/replay.js';
 import { changeMark, edit } from '../../stores/edits-store.js';
@@ -55,6 +56,8 @@ const ICONS = {
   line: Minus,
   arrow: ArrowUpRight,
   stamp: Stamp,
+  image: Image,
+  cover: Square,
   other: MessageSquare,
   hidden: FileQuestion,
 };
@@ -356,34 +359,17 @@ function Look({ id, mark }) {
   const hasWidth = ['drawing', 'rectangle', 'ellipse', 'line', 'arrow'].includes(mark.kind);
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <div role="radiogroup" aria-label={t('review.color')} className="flex gap-1">
-        {colors.map((color) => (
-          <AriaButton
-            key={color}
-            render={(props) => (
-              <button {...props} role="radio" aria-checked={mark.color === color} />
-            )}
-            aria-label={t(`review.colors.${color}`)}
-            onPress={() => {
-              if (mark.kind !== 'textBox' && mark.kind !== 'stamp') {
-                setStyle({ [isMarker ? 'marker' : 'pen']: color });
-              }
-              changeMark(id, { ...mark, color });
-            }}
-            className="focus-ring grid size-6 place-content-center rounded-full"
-          >
-            <span
-              className={classNames(
-                'size-4.5 rounded-full border forced-color-adjust-none',
-                mark.color === color
-                  ? 'border-surface-raised outline-2 outline-accent-base'
-                  : 'border-line-control',
-              )}
-              style={{ backgroundColor: color }}
-            />
-          </AriaButton>
-        ))}
-      </div>
+      <Swatches
+        name={t('review.color')}
+        colors={colors.map((color) => ({ color, label: t(`review.colors.${color}`) }))}
+        value={mark.color}
+        onChange={(color) => {
+          if (mark.kind !== 'textBox' && mark.kind !== 'stamp') {
+            setStyle({ [isMarker ? 'marker' : 'pen']: color });
+          }
+          changeMark(id, { ...mark, color });
+        }}
+      />
       {hasWidth && (
         <SegmentedChoice
           name={t('review.width')}

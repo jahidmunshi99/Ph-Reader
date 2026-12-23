@@ -6,7 +6,7 @@ use qpdf::{
     QPdf, QPdfArray, QPdfDictionary, QPdfObject, QPdfObjectLike, QPdfObjectType, QPdfScalar,
 };
 
-use super::marks::{Kind, Mark, OWN_ID, Rect, Reply, color_name};
+use super::marks::{Font, Kind, Mark, OWN_ID, Rect, Reply, color_name};
 use super::{Failure, Problem, Reading, describe};
 
 /// Colour of marks that name none.
@@ -203,6 +203,14 @@ fn to_mark(entry: &Entry, answers: &[&Entry]) -> Mark {
             _ => color(&numbers(from, "/C")),
         },
         width: border_width(from),
+        fill: matches!(kind, Kind::Rectangle | Kind::Ellipse)
+            .then(|| numbers(from, "/IC"))
+            .filter(|parts| !parts.is_empty())
+            .map(|parts| color(&parts)),
+        font: Font::default(),
+        is_bold: false,
+        is_italic: false,
+        image: None,
         font_size,
         lines: Vec::new(),
         text_width: 0.0,

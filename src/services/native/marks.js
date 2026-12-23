@@ -1,6 +1,6 @@
 /**
- * @file Reads the marks and comments of a document and saves the changes to them. The native side
- * always starts from the file as it was opened, so it gets all changes every time.
+ * @file Reads the marks and comments of a document, and saves the changes to them and new objects on
+ * its pages. The native side always starts from the file as it was opened, so it gets all changes every time.
  */
 import * as v from 'valibot';
 import { callNative } from './call.js';
@@ -18,6 +18,8 @@ const KINDS = /** @type {const} */ ([
   'line',
   'arrow',
   'stamp',
+  'image',
+  'cover',
   'other',
   'hidden',
 ]);
@@ -31,6 +33,8 @@ const replySchema = v.object({
   text: v.string(),
 });
 
+const colorSchema = v.pipe(v.string(), v.regex(/^#[\da-f]{6}$/));
+
 /** In step with `Mark` in `src-tauri/src/helper/marks.rs`, where every field is explained. */
 const markSchema = v.object({
   id: v.string(),
@@ -42,8 +46,13 @@ const markSchema = v.object({
   quads: v.array(numbers),
   strokes: v.array(numbers),
   line: v.nullable(numbers),
-  color: v.pipe(v.string(), v.regex(/^#[\da-f]{6}$/)),
+  color: colorSchema,
   width: v.number(),
+  fill: v.nullable(colorSchema),
+  font: v.picklist(['sans', 'serif', 'mono']),
+  isBold: v.boolean(),
+  isItalic: v.boolean(),
+  image: v.nullable(v.string()),
   fontSize: v.number(),
   lines: v.array(v.string()),
   textWidth: v.number(),
@@ -59,7 +68,9 @@ const readingSchema = v.object({ marks: v.array(markSchema), isSigned: v.boolean
 const documentSchema = v.object({ id: count, name: v.string(), size: count });
 
 /**
- * @typedef {v.InferOutput<typeof markSchema>} Mark
+ * @typedef {v.InferOutput<typeof markSchema> & { box?: [number, number, number, number] }} Mark A
+ *   mark, or a new object on a page. Only an object has `box`, the space of its page; it becomes a
+ *   part of the page when the document is saved.
  * @typedef {v.InferOutput<typeof replySchema>} Reply
  * @typedef {Mark['kind']} Kind
  * @typedef {v.InferOutput<typeof readingSchema>} Reading
@@ -68,16 +79,19 @@ const documentSchema = v.object({ id: count, name: v.string(), size: count });
  *   | { type: 'change', mark: Mark, at: string }
  *   | { type: 'setText', id: string, text: string, at: string }
  *   | { type: 'remove', id: string }
+ *   | { type: 'arrange', id: string, step: 1 | -1 }
  *   | { type: 'addReply', id: string, reply: Reply }
  *   | { type: 'removeReply', id: string, replyId: string }
  *   | { type: 'setResolved', id: string, isResolved: boolean, author: string, at: string,
  *       stateId: string }} Operation One change, in step with `Operation` in
- *   `src-tauri/src/helper/marks.rs`.
+ *   `src-tauri/src/helper/marks.rs`. Only `arrange` is not known there: it puts an object one step
+ *   forward or back, and the native side gets the objects in their final order.
  *
  * @typedef {object} Source What the native side needs to make a changed version.
  * @property {number} id The document.
  * @property {string | null} password Its password, when it has one.
- * @property {readonly Operation[]} operations All changes since it was opened.
+ * @property {{ operations: readonly Operation[], objects: readonly Mark[] }} changes All changes of
+ *   marks since it was opened, and the objects on its pages, the lowest first.
  */
 
 /**

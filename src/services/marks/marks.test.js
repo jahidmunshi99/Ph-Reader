@@ -27,6 +27,11 @@ function markWith(change = {}) {
     line: null,
     color: '#d92d20',
     width: 2,
+    fill: null,
+    font: 'sans',
+    isBold: false,
+    isItalic: false,
+    image: null,
     fontSize: 12,
     lines: [],
     textWidth: 0,
@@ -129,7 +134,8 @@ describe('places', () => {
 
 describe('words', () => {
   it('breaks lines at spaces, at line ends and inside words that are too long', () => {
-    const lines = (/** @type {string} */ text) => breakLines(text, 10, 50, measure);
+    const lines = (/** @type {string} */ text) =>
+      breakLines(text, 50, (words) => measure(words, 10));
     expect(lines('one two three')).toEqual(['one two', 'three']);
     expect(lines('a\n\nb')).toEqual(['a', '', 'b']);
     expect(lines('abcdefghijklmno')).toEqual(['abcdefghij', 'klmno']);

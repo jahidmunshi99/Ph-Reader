@@ -29,7 +29,9 @@ export function PageArea({ document, isFocusColumn, onLink }) {
   const container = useRef(/** @type {HTMLDivElement | null} */ (null));
   const tool = useDocumentsStore((state) => state.tool);
   const { id, view } = document;
-  const isReview = useWindowStore((state) => state.workspace === 'review');
+  const hasTools = useWindowStore(
+    ({ workspace }) => workspace === 'review' || workspace === 'edit',
+  );
   const firstView = useRef(view);
   const [layers, setLayers] = useState(
     /** @type {import('../../services/pdf/mark-layers.js').MarkLayer[]} */ ([]),
@@ -70,7 +72,7 @@ export function PageArea({ document, isFocusColumn, onLink }) {
         className={classNames(
           'peer absolute inset-0 overflow-auto bg-surface-canvas outline-none',
           isFocusColumn && 'focus-column',
-          isReview && 'review',
+          hasTools && 'review',
           tool === 'hand' && 'hand-tool cursor-grab active:cursor-grabbing',
         )}
       >

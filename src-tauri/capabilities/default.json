@@ -20,6 +20,8 @@
     "allow-remember-document",
     "allow-save-attachment",
     "allow-save-document",
+    "allow-pick-picture",
+    "allow-add-picture",
     "allow-save-settings",
     "allow-start-documents",
     "core:event:allow-listen",

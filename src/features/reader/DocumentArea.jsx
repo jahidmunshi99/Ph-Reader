@@ -10,6 +10,7 @@ import { flatten, readHeadings, toSections } from '../../services/pdf/outline.js
 import { useDocumentsStore } from '../../stores/documents-store.js';
 import { useSearchStore } from '../../stores/search-store.js';
 import { showDialog, useWindowStore } from '../../stores/window-store.js';
+import { EditPanel, PictureProblem } from '../edit/EditPanel.jsx';
 import { Connector } from '../review/Connector.jsx';
 import { ReviewPanel } from '../review/ReviewPanel.jsx';
 import { useIsStreamShown } from '../review/ReviewToolbar.jsx';
@@ -66,6 +67,7 @@ export default function DocumentArea({ document }) {
       {hasXfa && (
         <Banner tone="warning" title={t('reader.xfa.title')} text={t('reader.xfa.text')} />
       )}
+      <PictureProblem />
       <div className="relative flex min-h-0 flex-1">
         {isNavigatorOpen && <Navigator document={document} sections={sections} all={all} />}
         <div className="relative min-w-0 flex-1">
@@ -80,6 +82,7 @@ export default function DocumentArea({ document }) {
         </div>
         {isStreamShown && <ReviewPanel document={document} />}
         {isStreamShown && <Connector />}
+        <EditPanel document={document} />
         {panel === 'search' && <SearchPanel />}
         {panel === 'document' && <DocumentPanel id={id} />}
         {isPrinting && <PrintDialog document={document} onClose={() => showDialog(null)} />}

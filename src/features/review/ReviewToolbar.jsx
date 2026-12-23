@@ -4,7 +4,6 @@
  */
 import {
   ArrowUpRight,
-  ChevronDown,
   Circle,
   Highlighter,
   Minus,
@@ -18,29 +17,18 @@ import {
   Type,
   Underline,
 } from 'lucide-react';
-import {
-  Button,
-  Menu,
-  MenuItem,
-  MenuTrigger,
-  Popover,
-  Separator,
-  ToggleButton,
-  Toolbar,
-} from 'react-aria-components';
+import { Separator, Toolbar } from 'react-aria-components';
 import { useTranslation } from 'react-i18next';
 import { runCommand } from '../../app/commands/registry.js';
 import { useCommandView } from '../../app/commands/use-command.js';
 import { IconToggle } from '../../components/common/Choice.jsx';
-import { Tooltip } from '../../components/common/Tooltip.jsx';
+import { ToolButton, ToolMenu } from '../../components/common/ToolButton.jsx';
 import { STAMPS, toggleStream, useReviewStore } from '../../stores/review-store.js';
 import { openPanel, useWindowStore } from '../../stores/window-store.js';
-import { classNames } from '../../utils/class-names.js';
 import { startTool } from './review-actions.js';
 
-/** @typedef {import('lucide-react').LucideIcon} LucideIcon */
-
-const SHAPES = /** @type {const} */ ([
+/** The shapes, also for Edit. */
+export const SHAPES = /** @type {const} */ ([
   { id: 'rectangle', icon: Square },
   { id: 'ellipse', icon: Circle },
   { id: 'line', icon: Minus },
@@ -131,85 +119,26 @@ export function useIsStreamShown() {
   return isReview && isStreamOpen && panel === null;
 }
 
-const TOOL =
-  'focus-ring inline-flex h-8 shrink-0 items-center justify-center gap-2 rounded-control border border-transparent px-1.75 whitespace-nowrap ';
-const TOOL_ON = 'border-accent-base bg-accent-soft text-accent-base';
-
 /**
  * A button that takes a tool or puts it away.
  *
  * @param {object} props
  * @param {string} props.id The command.
- * @param {LucideIcon} props.icon Its icon.
+ * @param {import('lucide-react').LucideIcon} props.icon Its icon.
  * @param {string} [props.words] Words beside the icon.
  * @returns {import('react').JSX.Element} The button.
  */
-function Tool({ id, icon: Icon, words }) {
+function Tool({ id, icon, words }) {
   const { name, keys, reason, isCurrent } = useCommandView()(id);
   return (
-    <Tooltip text={name} detail={reason ?? keys}>
-      <ToggleButton
-        aria-label={words ? undefined : name}
-        aria-disabled={reason ? true : undefined}
-        isSelected={Boolean(isCurrent)}
-        onChange={() => runCommand(id)}
-        className={classNames(
-          TOOL,
-          reason ? 'text-tertiary' : isCurrent ? TOOL_ON : 'data-hovered:bg-surface-hover',
-        )}
-      >
-        <Icon size={16} aria-hidden="true" />
-        {words && <span className="font-medium">{words}</span>}
-      </ToggleButton>
-    </Tooltip>
-  );
-}
-
-/**
- * A button that opens a list of tools of one sort.
- *
- * @param {object} props
- * @param {string} props.name What it is for, or the tool that is in use.
- * @param {LucideIcon} props.icon Its icon.
- * @param {boolean} props.isOn Whether one of them is in use.
- * @param {string | undefined} props.reason Why they cannot be used.
- * @param {{ id: string, label: string, icon?: LucideIcon }[]} props.options The tools.
- * @param {(id: string) => void} props.onChoose Takes one.
- * @returns {import('react').JSX.Element} The button with its list.
- */
-function ToolMenu({ name, icon: Icon, isOn, reason, options, onChoose }) {
-  return (
-    <MenuTrigger>
-      <Tooltip text={name} detail={reason}>
-        <Button
-          aria-label={name}
-          isDisabled={Boolean(reason)}
-          className={classNames(
-            TOOL,
-            reason ? 'text-tertiary' : isOn ? TOOL_ON : 'data-hovered:bg-surface-hover',
-          )}
-        >
-          <Icon size={16} aria-hidden="true" />
-          <ChevronDown size={12} aria-hidden="true" />
-        </Button>
-      </Tooltip>
-      <Popover
-        offset={4}
-        className="min-w-44 rounded-notification border border-line-divider bg-surface-raised p-1 shadow-popover"
-      >
-        <Menu className="outline-none" onAction={(key) => onChoose(String(key))}>
-          {options.map(({ id, label, icon: Sign }) => (
-            <MenuItem
-              key={id}
-              id={id}
-              className="flex min-h-7.5 items-center gap-2.5 rounded-control px-3 text-primary outline-none data-focused:bg-accent-soft"
-            >
-              {Sign && <Sign size={16} aria-hidden="true" />}
-              {label}
-            </MenuItem>
-          ))}
-        </Menu>
-      </Popover>
-    </MenuTrigger>
+    <ToolButton
+      name={name}
+      icon={icon}
+      words={words}
+      detail={keys}
+      reason={reason}
+      isOn={Boolean(isCurrent)}
+      onChange={() => runCommand(id)}
+    />
   );
 }

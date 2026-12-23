@@ -1,8 +1,8 @@
 //! Changes the marks of a document in memory.
 
-use qpdf::{QPdf, QPdfArray, QPdfDictionary, QPdfObject, QPdfObjectLike};
+use qpdf::{QPdf, QPdfArray, QPdfDictionary, QPdfObject, QPdfObjectLike, QPdfStream};
 
-use super::appearance::{Drawing, draw};
+use super::appearance::{Drawing, FONTS, draw};
 use super::marks::{Kind, Mark, OWN_ID, Operation, Reply, color_parts};
 use super::reading::{Entry, ObjectId, array, entries, turns_of};
 use super::{Failure, Problem};
@@ -24,7 +24,7 @@ pub(super) fn apply(pdf: &QPdf, operations: &[Operation]) -> Result<(), Failure>
     Ok(())
 }
 
-fn wrong(detail: impl Into<String>) -> Failure {
+pub(super) fn wrong(detail: impl Into<String>) -> Failure {
     Failure::new(Problem::Request, detail)
 }
 
@@ -224,7 +224,9 @@ impl Document<'_> {
             Kind::Ellipse => "/Circle",
             Kind::Line | Kind::Arrow => "/Line",
             Kind::Stamp => "/Stamp",
-            Kind::Other | Kind::Hidden => return Err(wrong("this kind is not written")),
+            Kind::Image | Kind::Cover | Kind::Other | Kind::Hidden => {
+                return Err(wrong("this kind is not written"));
+            }
         };
         to.set("/Type", pdf.new_name("/Annot"));
         to.set("/Subtype", pdf.new_name(subtype));
@@ -240,6 +242,9 @@ impl Document<'_> {
             self.set_text(to, "/DA", &line);
         } else {
             to.set("/C", self.numbers(&color));
+        }
+        if let Some(fill) = mark.fill.as_deref().and_then(color_parts) {
+            to.set("/IC", self.numbers(&fill));
         }
         let style = pdf.new_dictionary();
         style.set("/W", pdf.new_real(mark.width, 3));
@@ -278,53 +283,13 @@ impl Document<'_> {
     }
 
     fn set_drawing(&self, to: &QPdfDictionary, drawing: &Drawing) {
-        let pdf = self.pdf;
-        let matrix = match drawing.turns % 4 {
-            0 => [1.0, 0.0, 0.0, 1.0, 0.0, 0.0],
-            1 => [0.0, 1.0, -1.0, 0.0, 0.0, 0.0],
-            2 => [-1.0, 0.0, 0.0, -1.0, 0.0, 0.0],
-            _ => [0.0, -1.0, 1.0, 0.0, 0.0, 0.0],
-        };
-        let resources = pdf.new_dictionary();
-        let mut content = drawing.content.clone();
-        if drawing.is_marker {
-            let blend = pdf.new_dictionary_from([
-                ("/Type", pdf.new_name("/ExtGState")),
-                ("/BM", pdf.new_name("/Multiply")),
-            ]);
-            let states = pdf.new_dictionary_from([("/Marker", blend)]);
-            resources.set("/ExtGState", &states);
-            content.insert_str(0, "/Marker gs\n");
-        }
-        let fonts = pdf.new_dictionary();
-        for (key, name) in [("/Helv", "/Helvetica"), ("/HeBo", "/Helvetica-Bold")] {
-            if content.contains(key) {
-                let font = pdf.new_dictionary_from([
-                    ("/Type", pdf.new_name("/Font")),
-                    ("/Subtype", pdf.new_name("/Type1")),
-                    ("/BaseFont", pdf.new_name(name)),
-                    ("/Encoding", pdf.new_name("/WinAnsiEncoding")),
-                ]);
-                fonts.set(key, &font);
-                resources.set("/Font", &fonts);
-            }
-        }
-        let stream = pdf.new_stream(content);
-        let about = stream.get_dictionary();
-        about.set("/Type", pdf.new_name("/XObject"));
-        about.set("/Subtype", pdf.new_name("/Form"));
-        about.set("/BBox", self.numbers(&drawing.space));
-        about.set("/Matrix", self.numbers(&matrix));
-        about.set("/Resources", &resources);
-        let normal = pdf.new_dictionary();
-        normal.set("/N", &stream);
+        let normal = self.pdf.new_dictionary();
+        normal.set("/N", form_of(self.pdf, drawing));
         to.set("/AP", &normal);
     }
 
-    fn numbers(&self, numbers: &[f64]) -> QPdfArray {
-        let numbers = numbers.iter();
-        let numbers = numbers.map(|number| QPdfObject::from(self.pdf.new_real(*number, 3)));
-        self.pdf.new_array_from(numbers)
+    fn numbers(&self, list: &[f64]) -> QPdfArray {
+        numbers(self.pdf, list)
     }
 
     fn set_text(&self, to: &QPdfDictionary, key: &str, text: &str) {
@@ -346,4 +311,51 @@ impl Document<'_> {
             to.set(key, self.pdf.new_string(&date));
         }
     }
+}
+
+/// Makes a drawing that a page or an annotation can show.
+pub(super) fn form_of(pdf: &QPdf, drawing: &Drawing) -> QPdfStream {
+    let matrix = match drawing.turns % 4 {
+        0 => [1.0, 0.0, 0.0, 1.0, 0.0, 0.0],
+        1 => [0.0, 1.0, -1.0, 0.0, 0.0, 0.0],
+        2 => [-1.0, 0.0, 0.0, -1.0, 0.0, 0.0],
+        _ => [0.0, -1.0, 1.0, 0.0, 0.0, 0.0],
+    };
+    let resources = pdf.new_dictionary();
+    let mut content = drawing.content.clone();
+    if drawing.is_marker {
+        let blend = pdf.new_dictionary_from([
+            ("/Type", pdf.new_name("/ExtGState")),
+            ("/BM", pdf.new_name("/Multiply")),
+        ]);
+        let states = pdf.new_dictionary_from([("/Marker", blend)]);
+        resources.set("/ExtGState", &states);
+        content.insert_str(0, "/Marker gs\n");
+    }
+    let fonts = pdf.new_dictionary();
+    for (key, name) in FONTS {
+        if content.contains(key) {
+            let font = pdf.new_dictionary_from([
+                ("/Type", pdf.new_name("/Font")),
+                ("/Subtype", pdf.new_name("/Type1")),
+                ("/BaseFont", pdf.new_name(name)),
+                ("/Encoding", pdf.new_name("/WinAnsiEncoding")),
+            ]);
+            fonts.set(key, &font);
+            resources.set("/Font", &fonts);
+        }
+    }
+    let stream = pdf.new_stream(content);
+    let about = stream.get_dictionary();
+    about.set("/Type", pdf.new_name("/XObject"));
+    about.set("/Subtype", pdf.new_name("/Form"));
+    about.set("/BBox", numbers(pdf, &drawing.space));
+    about.set("/Matrix", numbers(pdf, &matrix));
+    about.set("/Resources", &resources);
+    stream
+}
+
+pub(super) fn numbers(pdf: &QPdf, numbers: &[f64]) -> QPdfArray {
+    let numbers = numbers.iter();
+    pdf.new_array_from(numbers.map(|number| QPdfObject::from(pdf.new_real(*number, 3))))
 }

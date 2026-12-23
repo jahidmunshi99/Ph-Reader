@@ -7,6 +7,7 @@
 mod appearance;
 mod client;
 pub mod marks;
+mod objects;
 mod reading;
 mod writing;
 
@@ -37,6 +38,40 @@ pub struct Request {
     pub work: Work,
 }
 
+/// A picture for the content of a page, in files that the helper reads.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Picture {
+    /// The name that [`Mark::image`] uses.
+    pub id: String,
+    /// In pixels.
+    pub width: u32,
+    /// In pixels.
+    pub height: u32,
+    /// Whether the data is a JPEG file. Otherwise it is the pixels, compressed with Deflate.
+    pub is_jpeg: bool,
+    /// Whether it has one value for each pixel and not red, green and blue.
+    pub is_gray: bool,
+    /// Where the data is.
+    pub data: PathBuf,
+    /// How much of each pixel is seen, compressed with Deflate, when some are not full.
+    pub alpha: Option<PathBuf>,
+}
+
+/// Everything that is different in the new version of a document.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Changes {
+    /// The changes of marks and comments, in order.
+    pub operations: Vec<Operation>,
+    /// What is new in the content of pages, the lowest first.
+    #[serde(default)]
+    pub objects: Vec<Mark>,
+    /// The pictures of the objects.
+    #[serde(default)]
+    pub pictures: Vec<Picture>,
+}
+
 /// What the helper can do.
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", tag = "type")]
@@ -47,8 +82,9 @@ pub enum Work {
     Write {
         /// Where to write. What is there is replaced.
         target: PathBuf,
-        /// The changes, in order.
-        operations: Vec<Operation>,
+        /// What is different.
+        #[serde(flatten)]
+        changes: Changes,
     },
 }
 
@@ -138,9 +174,10 @@ fn work(request: &Request) -> Result<Answer, Failure> {
     let pdf = open(&request.source, request.password.as_deref())?;
     match &request.work {
         Work::Read => Ok(Answer::Read(reading::read(&pdf)?)),
-        Work::Write { target, operations } => {
-            writing::apply(&pdf, operations)?;
-            let expected = content_of(&pdf)?;
+        Work::Write { target, changes } => {
+            writing::apply(&pdf, &changes.operations)?;
+            objects::add(&pdf, &changes.objects, &changes.pictures)?;
+            let expected = content_of(&pdf, &changes.objects)?;
             pdf.writer()
                 .minimum_pdf_version("1.5")
                 .write(target)
@@ -148,7 +185,7 @@ fn work(request: &Request) -> Result<Answer, Failure> {
             // What counts is what another program will find in the file.
             let written = open(target, request.password.as_deref())
                 .map_err(|failure| Failure::new(Problem::NotValid, failure.to_string()))?;
-            if content_of(&written)? != expected {
+            if content_of(&written, &changes.objects)? != expected {
                 return Err(Failure::new(Problem::NotValid, "the new file differs"));
             }
             Ok(Answer::Written)
@@ -170,8 +207,11 @@ fn open(path: &std::path::Path, password: Option<&str>) -> Result<QPdf, Failure>
     })
 }
 
-/// Gives what must be the same in a file that was written: its pages and marks.
-fn content_of(pdf: &QPdf) -> Result<(u32, Reading), Failure> {
+/// What must be the same in a file that was written: its pages, its marks, and what is drawn on the
+/// pages with new objects.
+type Content = (u32, Reading, Vec<Vec<u8>>);
+
+fn content_of(pdf: &QPdf, objects: &[Mark]) -> Result<Content, Failure> {
     let pages = pdf
         .get_num_pages()
         .map_err(|error| Failure::new(Problem::Unreadable, describe(&error)))?;
@@ -180,5 +220,17 @@ fn content_of(pdf: &QPdf) -> Result<(u32, Reading), Failure> {
         // Objects get new numbers.
         mark.object = None;
     }
-    Ok((pages, reading))
+    let mut drawn = Vec::new();
+    let mut last = 0;
+    for object in objects {
+        if object.page == last {
+            continue;
+        }
+        last = object.page;
+        let page = last.checked_sub(1).and_then(|index| pdf.get_page(index));
+        let data = page.map(|page| page.get_page_content_data()).transpose();
+        let data = data.map_err(|error| Failure::new(Problem::NotValid, describe(&error)))?;
+        drawn.push(data.map(|data| data.to_vec()).unwrap_or_default());
+    }
+    Ok((pages, reading, drawn))
 }

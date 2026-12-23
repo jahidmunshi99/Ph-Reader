@@ -4,7 +4,7 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { complete, sizeOf, topLeft, uprightRect } from '../../services/marks/geometry.js';
-import { foreignSign, LINE_HEIGHT, PADDING, PAGE_FONT } from '../../services/marks/text.js';
+import { foreignSign, letterStyle, LINE_HEIGHT, PADDING } from '../../services/marks/text.js';
 import { changeMark, edit } from '../../stores/edits-store.js';
 import { selectMark, useReviewStore } from '../../stores/review-store.js';
 import { placeStyle } from './on-page.js';
@@ -70,7 +70,7 @@ export function TextBoxEditor({ id, mark, layer, isNew }) {
           }
         }}
         style={{
-          fontFamily: PAGE_FONT,
+          ...letterStyle(mark),
           fontSize: scaled(mark.fontSize),
           lineHeight: LINE_HEIGHT,
           padding: scaled(PADDING),

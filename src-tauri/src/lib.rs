@@ -110,6 +110,8 @@ fn with_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Builde
             commands::marks::read_marks,
             commands::marks::preview_document,
             commands::marks::save_document,
+            commands::pictures::pick_picture,
+            commands::pictures::add_picture,
             commands::links::open_link,
             commands::log_problem::log_problem,
             commands::recent::recent_documents,
@@ -190,6 +192,9 @@ mod tests {
             let error = format!("{:?}", call(command));
             assert!(error.contains("missing required key id"), "{error}");
         }
+        // It takes bytes, and there are none.
+        let error = format!("{:?}", call("add_picture"));
+        assert!(error.contains("the picture is not complete"), "{error}");
     }
 
     #[test]

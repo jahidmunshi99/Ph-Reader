@@ -3,7 +3,34 @@
 
 use std::fmt::Write;
 
-use super::marks::{Kind, Mark, Rect, color_parts};
+use super::marks::{Font, Kind, Mark, Rect, color_parts};
+
+/// Every font that a drawing can name, and what it is called in a PDF.
+pub(super) const FONTS: [(&str, &str); 12] = [
+    ("/Helv", "/Helvetica"),
+    ("/HeBo", "/Helvetica-Bold"),
+    ("/HeOb", "/Helvetica-Oblique"),
+    ("/HeBO", "/Helvetica-BoldOblique"),
+    ("/TiRo", "/Times-Roman"),
+    ("/TiBo", "/Times-Bold"),
+    ("/TiIt", "/Times-Italic"),
+    ("/TiBI", "/Times-BoldItalic"),
+    ("/Cour", "/Courier"),
+    ("/CoBo", "/Courier-Bold"),
+    ("/CoOb", "/Courier-Oblique"),
+    ("/CoBO", "/Courier-BoldOblique"),
+];
+
+/// Finds the font of a text box in [`FONTS`].
+fn font_of(mark: &Mark) -> &'static str {
+    let family = match mark.font {
+        Font::Sans => 0,
+        Font::Serif => 4,
+        Font::Mono => 8,
+    };
+    let style = usize::from(mark.is_bold) + 2 * usize::from(mark.is_italic);
+    FONTS[family + style].0
+}
 
 /// Distance between lines of a text box, for each unit of the size of its words.
 const LINE_HEIGHT: f64 = 1.2;
@@ -39,8 +66,22 @@ pub(super) fn draw(mark: &Mark, turns: u32) -> Result<Drawing, NoSuchSign> {
         0 => (right - left, top - bottom),
         _ => (top - bottom, right - left),
     };
-    let is_upright = matches!(mark.kind, Kind::Note | Kind::TextBox | Kind::Stamp);
+    let is_upright = matches!(
+        mark.kind,
+        Kind::Note | Kind::TextBox | Kind::Stamp | Kind::Image
+    );
     pen.color(color);
+    let fill = mark.fill.as_deref().and_then(color_parts);
+    if let Some(fill) = fill {
+        pen.put(&fill, "rg");
+    }
+    // A line without a width is not drawn, although PDF would draw a very thin one.
+    let end = match (fill.is_some(), mark.width > 0.0) {
+        (true, true) => "B",
+        (true, false) => "f",
+        (false, true) => "S",
+        (false, false) => "n",
+    };
     pen.put(&[mark.width], "w");
     match mark.kind {
         Kind::Highlight => {
@@ -83,11 +124,18 @@ pub(super) fn draw(mark: &Mark, turns: u32) -> Result<Drawing, NoSuchSign> {
                 right - left - mark.width,
                 top - bottom - mark.width,
             ];
-            pen.put(&inner, "re S");
+            pen.put(&inner, "re");
+            pen.word(end);
         }
+        Kind::Cover => {
+            pen.put(&[left, bottom, right - left, top - bottom], "re f");
+        }
+        Kind::Image => pen.put(&[width, 0.0, 0.0, height, 0.0, 0.0], "cm /Im Do"),
         Kind::Ellipse => {
             let half = mark.width / 2.0;
             pen.ellipse([left + half, bottom + half, right - half, top - half]);
+            pen.word("h");
+            pen.word(end);
         }
         Kind::Line | Kind::Arrow => {
             let line = mark.line.unwrap_or_default();
@@ -101,7 +149,7 @@ pub(super) fn draw(mark: &Mark, turns: u32) -> Result<Drawing, NoSuchSign> {
         }
         Kind::TextBox => {
             pen.word("BT");
-            pen.font("/Helv", mark.font_size);
+            pen.font(font_of(mark), mark.font_size);
             let first = height - PADDING - BASELINE * mark.font_size;
             for (index, line) in (0u32..).zip(&mark.lines) {
                 let y = first - f64::from(index) * LINE_HEIGHT * mark.font_size;
@@ -204,7 +252,6 @@ impl Pen {
         self.put(&[x - dx, top, left, y + dy, left, y], "c");
         self.put(&[left, y - dy, x - dx, bottom, x, bottom], "c");
         self.put(&[x + dx, bottom, right, y - dy, right, y], "c");
-        self.word("h S");
     }
 
     /// Writes words from a point on. Only the signs of Windows' Western alphabet are in the fonts

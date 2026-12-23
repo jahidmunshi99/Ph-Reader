@@ -9,8 +9,11 @@ use std::time::Duration;
 
 use ph_reader_lib::documents::{Document, Documents};
 use ph_reader_lib::errors::AppError;
-use ph_reader_lib::helper::Helper;
-use ph_reader_lib::helper::marks::{Kind, Mark, Operation, Reply};
+use ph_reader_lib::helper::marks::{Font, Kind, Mark, Operation, Reply};
+use ph_reader_lib::helper::{Changes, Helper, Picture};
+use qpdf::{
+    QPdf, QPdfDictionary, QPdfObject, QPdfObjectLike, QPdfObjectType, QPdfStream, StreamDecodeLevel,
+};
 use tempfile::TempDir;
 
 const HELPER: &str = env!("CARGO_BIN_EXE_ph-reader-helper");
@@ -55,8 +58,13 @@ impl Desk {
 
     fn save(&self, operations: Vec<Operation>, target: &Path) -> Result<Document, AppError> {
         let password = self.password.clone();
-        self.documents
-            .save(&self.helper, self.document.id, password, operations, target)
+        self.documents.save(
+            &self.helper,
+            self.document.id,
+            password,
+            only(operations),
+            target,
+        )
     }
 
     /// Saves to a new file and gives the marks in it.
@@ -142,6 +150,11 @@ fn mark(id: &str, kind: Kind) -> Mark {
         line: has_line.then_some([100.0, 200.0, 300.0, 250.0]),
         color: "#ffe36e".into(),
         width: 2.0,
+        fill: None,
+        font: Font::Sans,
+        is_bold: false,
+        is_italic: false,
+        image: None,
         font_size: if has_words { 14.0 } else { 0.0 },
         lines: if has_words {
             vec!["Café".into()]
@@ -155,6 +168,44 @@ fn mark(id: &str, kind: Kind) -> Mark {
         replies: Vec::new(),
         is_resolved: false,
         is_locked: false,
+    }
+}
+
+/// Saves with objects on the pages and gives the new file, opened with qpdf.
+fn with_objects(desk: &Desk, objects: Vec<Mark>) -> QPdf {
+    let changes = Changes {
+        objects,
+        ..Changes::default()
+    };
+    let target = desk.path("after.pdf");
+    desk.documents
+        .save(&desk.helper, desk.document.id, None, changes, &target)
+        .unwrap();
+    QPdf::read(target).unwrap()
+}
+
+fn drawn(pdf: &QPdf, page: u32) -> String {
+    let content = pdf.get_page(page).unwrap().get_page_content_data().unwrap();
+    String::from_utf8_lossy(&content).into_owned()
+}
+
+fn inside(pdf: &QPdf, page: u32, path: &[&str]) -> QPdfObject {
+    let mut at: QPdfObject = pdf.get_page(page).unwrap().into();
+    for key in path {
+        let next = match at.get_type() {
+            QPdfObjectType::Stream => QPdfStream::from(at).get_dictionary().get(key),
+            _ => QPdfDictionary::from(at).get(key),
+        };
+        assert!(next.is_some(), "{key} is missing");
+        at = next.unwrap();
+    }
+    at
+}
+
+fn only(operations: Vec<Operation>) -> Changes {
+    Changes {
+        operations,
+        ..Changes::default()
     }
 }
 
@@ -431,6 +482,136 @@ fn replaces_the_file_only_when_nobody_else_changed_it() {
 }
 
 #[test]
+fn new_objects_are_part_of_their_page_only() {
+    // Both pages share their resources, and the content of the first one ends with a changed scale.
+    let shared = "/Resources 100 0 R";
+    let first = format!("{shared} /Contents 101 0 R /Rotate 90");
+    let mut file = String::from_utf8(pdf(&[&first, shared], &[], "")).unwrap();
+    file = file.replace("/Resources << >>", "");
+    let own = "<< /XObject << /PhReader1 102 0 R >> /Font << >> >>";
+    let stream = "stream\n0.1 0 0 0.1 0 0 cm\nendstream";
+    // qpdf repairs the missing table.
+    let more = format!(
+        "100 0 obj\n{own}\nendobj\n101 0 obj\n<< /Length 22 >>\n{stream}\nendobj\n102 0 obj\n<< \
+         /Type /XObject /Subtype /Form /BBox [0 0 1 1] /Length 0 >>\nstream\n\nendstream\nendobj\nxref\n"
+    );
+    file = file.replacen("xref\n", &more, 1);
+    let desk = Desk::new(file.as_bytes());
+    let objects = [
+        Kind::TextBox,
+        Kind::Rectangle,
+        Kind::Ellipse,
+        Kind::Line,
+        Kind::Arrow,
+        Kind::Cover,
+    ];
+    let objects: Vec<_> = objects
+        .into_iter()
+        .map(|kind| Mark {
+            fill: (kind == Kind::Rectangle).then(|| "#ff0000".into()),
+            font: Font::Serif,
+            is_bold: true,
+            ..mark("1", kind)
+        })
+        .collect();
+    let count = objects.len();
+    let after = with_objects(&desk, objects);
+
+    let content = drawn(&after, 0);
+    let words: Vec<_> = content.split_whitespace().collect();
+    let words = words.join(" ");
+    assert!(words.starts_with("q 0.1 0 0 0.1 0 0 cm Q q "), "{words}");
+    // The page is turned, so the text box begins at its lower right corner.
+    assert!(words.contains("q 1 0 0 1 300.000 200.000 cm /PhReader2 Do Q"));
+    assert_eq!(content.matches(" Do Q").count(), count);
+    let font = [
+        "/Resources",
+        "/XObject",
+        "/PhReader2",
+        "/Resources",
+        "/Font",
+    ];
+    let fonts = QPdfDictionary::from(inside(&after, 0, &font));
+    assert_eq!(fonts.keys(), ["/TiBo"]);
+    let rectangle = inside(&after, 0, &["/Resources", "/XObject", "/PhReader3"]);
+    let data = QPdfStream::from(rectangle).get_data(StreamDecodeLevel::All);
+    let data = String::from_utf8(data.unwrap().to_vec()).unwrap();
+    assert!(
+        data.contains("1.000 0.000 0.000 rg") && data.ends_with("re\nB\n"),
+        "{data}"
+    );
+
+    // The other page is as it was.
+    let other = after.get_page(1).unwrap();
+    let list = QPdfDictionary::from(inside(&after, 1, &["/Resources", "/XObject"]));
+    assert_eq!(list.keys(), ["/PhReader1"]);
+    assert!(!other.has("/Contents"));
+    assert_eq!(desk.marks_in("after.pdf"), []);
+}
+
+#[test]
+fn a_picture_is_put_on_the_page_with_its_data() {
+    let desk = Desk::new(&pdf(&[""], &[], ""));
+    let id = desk.document.id;
+    let picture = |name: &str, is_jpeg| Picture {
+        id: name.into(),
+        width: 2,
+        height: 1,
+        is_jpeg,
+        is_gray: false,
+        data: PathBuf::new(),
+        alpha: None,
+    };
+    let jpeg = b"\xff\xd8\xff\xe0 only its bytes count here";
+    let add = |picture, data, alpha| desk.documents.add_picture(id, picture, data, alpha);
+    add(picture("photo", true), jpeg, None).unwrap();
+    // Six bytes and two bytes, compressed with Deflate without making them smaller.
+    let pixels = b"\x78\x01\x01\x06\x00\xf9\xff\x01\x02\x03\x04\x05\x06\x00\x3e\x00\x16";
+    let alpha = b"\x78\x01\x01\x02\x00\xfd\xff\xff\x80\x03\x7f\x01\x80";
+    add(picture("logo", false), pixels, Some(alpha)).unwrap();
+    add(picture("not used", true), jpeg, None).unwrap();
+    let image = |name: &str| Mark {
+        image: Some(name.into()),
+        ..mark(name, Kind::Image)
+    };
+    let after = with_objects(&desk, vec![image("photo"), image("logo")]);
+
+    let get = |name: &str| {
+        let path = [
+            "/Resources",
+            "/XObject",
+            name,
+            "/Resources",
+            "/XObject",
+            "/Im",
+        ];
+        QPdfStream::from(inside(&after, 0, &path))
+    };
+    let photo = get("/PhReader1").get_data(StreamDecodeLevel::None).unwrap();
+    assert_eq!(photo.to_vec(), jpeg);
+    let logo = get("/PhReader2");
+    let data = logo.get_data(StreamDecodeLevel::All).unwrap();
+    assert_eq!(data.to_vec(), [1, 2, 3, 4, 5, 6]);
+    let mask = QPdfStream::from(logo.get_dictionary().get("/SMask").unwrap());
+    let data = mask.get_data(StreamDecodeLevel::All).unwrap();
+    assert_eq!(data.to_vec(), [255, 128]);
+
+    // A picture that was never added is a fault, and so is a comment on the page itself.
+    for object in [image("missing"), mark("1", Kind::Note)] {
+        let changes = Changes {
+            objects: vec![object],
+            ..Changes::default()
+        };
+        let target = desk.path("b.pdf");
+        let error = desk
+            .documents
+            .save(&desk.helper, id, None, changes, &target);
+        assert_eq!(error.unwrap_err().code(), "INTERNAL");
+        assert!(!target.exists());
+    }
+}
+
+#[test]
 fn a_file_that_is_read_only_stays_as_it_is() {
     let desk = Desk::new(&pdf(&[""], &[], ""));
     let path = desk.path("a.pdf");
@@ -450,7 +631,7 @@ fn a_preview_is_gone_when_it_is_closed() {
     };
     let preview = desk
         .documents
-        .preview(&desk.helper, desk.document.id, None, vec![add])
+        .preview(&desk.helper, desk.document.id, None, only(vec![add]))
         .unwrap();
     assert_eq!(preview.name, "a.pdf");
     assert_eq!(desk.marks(&preview).len(), 1);

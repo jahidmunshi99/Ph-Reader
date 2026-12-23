@@ -7,5 +7,6 @@ pub mod documents;
 pub mod links;
 pub mod log_problem;
 pub mod marks;
+pub mod pictures;
 pub mod recent;
 pub mod settings;

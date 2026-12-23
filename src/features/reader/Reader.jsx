@@ -9,9 +9,13 @@ import { useCommandView } from '../../app/commands/use-command.js';
 import { Button } from '../../components/common/Button.jsx';
 import { Banner } from '../../components/common/Message.jsx';
 import { closeSaveProblem, useEditsStore, writeDocument } from '../../stores/edits-store.js';
+import { EditToolbar } from '../edit/EditToolbar.jsx';
 import { ReviewToolbar } from '../review/ReviewToolbar.jsx';
 import { PasswordDialog } from './PasswordDialog.jsx';
 import { ReadToolbar } from './ReadToolbar.jsx';
+
+/** Workspaces that have their tools. @type {string[]} */
+const BUILT = ['read', 'review', 'edit'];
 
 const DocumentArea = lazy(() => import('./DocumentArea.jsx'));
 
@@ -35,11 +39,12 @@ export function Reader({ document, workspace }) {
         className="flex h-11 shrink-0 items-center gap-3 border-b border-line-divider bg-surface-raised px-4"
       >
         <h1 className="border-r border-line-divider pr-3 text-title-s font-bold">{place}</h1>
-        {workspace !== 'read' && workspace !== 'review' && (
+        {!BUILT.includes(workspace) && (
           <p className="text-secondary">{t('workspace.toolsNotBuilt')}</p>
         )}
         {workspace === 'read' && state === 'ready' && <ReadToolbar document={document} />}
         {workspace === 'review' && state === 'ready' && <ReviewToolbar document={document} />}
+        {workspace === 'edit' && state === 'ready' && <EditToolbar document={document} />}
       </div>
       <NotSaved id={id} name={name} />
       {state === 'failed' && (

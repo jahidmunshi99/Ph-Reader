@@ -56,7 +56,7 @@
   }
 
   /* PDF.js numbers its annotations from 1 up; the tools must be above all of them. */
-  .review .mark-layer:not(.markers) {
+  .review .mark-layer:not(.markers, .objects) {
     z-index: 99999;
   }
 
@@ -66,6 +66,10 @@
     width: 100%;
     height: 100%;
     overflow: visible;
+  }
+
+  .pdfViewer .mark-layer.objects {
+    z-index: 1;
   }
 
   .pdfViewer .mark-layer.markers {

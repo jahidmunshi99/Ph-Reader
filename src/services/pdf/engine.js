@@ -141,6 +141,17 @@ export async function mayComment(pdf) {
 }
 
 /**
+ * Tells if the author of a document allows changes of its pages.
+ *
+ * @param {Pdf} pdf The document.
+ * @returns {Promise<boolean>} False only when it is forbidden.
+ */
+export async function mayEdit(pdf) {
+  const allowed = await pdf.getPermissions();
+  return !allowed || allowed.has(pdfjs.PermissionFlag.MODIFY_CONTENTS);
+}
+
+/**
  * Gives an open document.
  *
  * @param {number} id The document.

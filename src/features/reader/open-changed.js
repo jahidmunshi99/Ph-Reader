@@ -16,7 +16,8 @@ import { sourceOf } from '../../stores/edits-store.js';
  */
 export async function openChanged(id) {
   const source = sourceOf(id);
-  if (source.operations.length === 0) return null;
+  const { operations, objects } = source.changes;
+  if (operations.length === 0 && objects.length === 0) return null;
   const file = await previewDocument(source);
   const close = async () => {
     await closePdf(file.id);

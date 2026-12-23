@@ -256,6 +256,8 @@
       "line": "Line",
       "arrow": "Arrow",
       "stamp": "Stamp",
+      "image": "Image",
+      "cover": "Overlay",
       "other": "Annotation",
       "hidden": "Read-only annotation"
     },
@@ -315,7 +317,9 @@
       "#d92d20": "Red",
       "#1557b0": "Blue",
       "#1e7a3e": "Green",
-      "#111418": "Black"
+      "#111418": "Black",
+      "#ffffff": "White",
+      "#e8eaed": "Light grey"
     },
     "width": "Line width",
     "widths": {
@@ -328,6 +332,52 @@
     "you": "You comment as {{name}}",
     "youNobody": "You comment without a name",
     "change": "Change"
+  },
+  "edit": {
+    "toolbar": "Edit tools",
+    "panel": "Properties",
+    "strip": "Properties and order",
+    "select": "Select",
+    "image": "Image",
+    "shape": "Shape",
+    "font": "Font",
+    "fonts": {
+      "sans": "Helvetica",
+      "serif": "Times",
+      "mono": "Courier"
+    },
+    "size": "Size",
+    "bold": "Bold",
+    "italic": "Italic",
+    "cover": "Overlay",
+    "coverShort": "Only covers, not secure",
+    "coverTitle": "An overlay only covers",
+    "coverText": "What is below stays in the file, and others can copy or uncover it. Never hide secrets with it. Removing content for good is Redact, which is not built yet.",
+    "nothingChosen": "Nothing is chosen",
+    "howTo": "Take a tool above and click or drag on the page, or choose something that you added.",
+    "limitTitle": "Text in the file stays as it is",
+    "limitText": "You can add text, images and shapes, but not change what the file already has. What you add can be changed until you close the file.",
+    "forbidden": "This file does not allow changes",
+    "failed": "This file cannot be changed",
+    "place": {
+      "x": "X",
+      "y": "Y",
+      "width": "Width",
+      "height": "Height"
+    },
+    "point": "pt",
+    "lineColor": "Line colour",
+    "fill": "Fill",
+    "noFill": "None",
+    "preview": "Preview",
+    "arrange": "Arrange",
+    "forward": "Bring forward",
+    "back": "Send back",
+    "isTop": "It is on top already",
+    "isBottom": "It is at the bottom already",
+    "remove": "Delete",
+    "pictureFailed": "The image was not added",
+    "notAPicture": "The file is not an image that Ph Reader can read. PNG, JPEG, WebP, GIF and BMP work."
   },
   "saving": {
     "failed": "{{name}} was not saved",

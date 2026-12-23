@@ -44,10 +44,27 @@ pub enum Kind {
     Arrow,
     /// A word in a frame, such as "Approved".
     Stamp,
+    /// A picture, only in the content of a page.
+    Image,
+    /// A surface that lies over what is on the page, only in its content.
+    Cover,
     /// Something other apps make that is shown but not changed, except for its comments.
     Other,
     /// Something that is not shown, such as a 3D model.
     Hidden,
+}
+
+/// The fonts for words on a page, which every PDF program has.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum Font {
+    /// Helvetica.
+    #[default]
+    Sans,
+    /// Times.
+    Serif,
+    /// Courier.
+    Mono,
 }
 
 /// An answer to a comment.
@@ -97,6 +114,21 @@ pub struct Mark {
     /// Width of its lines.
     #[serde(default)]
     pub width: f64,
+    /// The colour inside a rectangle or ellipse, when it has one.
+    #[serde(default)]
+    pub fill: Option<String>,
+    /// The font of a text box.
+    #[serde(default)]
+    pub font: Font,
+    /// Whether its words are bold.
+    #[serde(default)]
+    pub is_bold: bool,
+    /// Whether its words lean.
+    #[serde(default)]
+    pub is_italic: bool,
+    /// Which picture an image shows.
+    #[serde(default)]
+    pub image: Option<String>,
     /// Size of the words of a text box or stamp.
     #[serde(default)]
     pub font_size: f64,
@@ -212,6 +244,7 @@ impl Mark {
             }
             Kind::Line | Kind::Arrow => self.line.is_some(),
             Kind::Stamp => self.lines.len() == 1,
+            Kind::Image => self.image.is_some(),
             Kind::Other | Kind::Hidden => false,
             _ => true,
         };
@@ -226,7 +259,9 @@ impl Mark {
             Some("it has no space")
         } else if !is_shape_there {
             Some("its shape is missing")
-        } else if color_parts(&self.color).is_none() {
+        } else if color_parts(&self.color).is_none()
+            || (self.fill.as_deref()).is_some_and(|fill| color_parts(fill).is_none())
+        {
             Some("its colour is not known")
         } else {
             None

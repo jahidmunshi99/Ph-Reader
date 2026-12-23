@@ -1,15 +1,22 @@
 /**
- * @file The marks of one page.
+ * @file The marks and objects of one page.
  */
 import { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { classNames } from '../../utils/class-names.js';
-import { isMovable, moveMark, simplify, complete } from '../../services/marks/geometry.js';
+import {
+  complete,
+  isMovable,
+  isObject,
+  moveMark,
+  simplify,
+} from '../../services/marks/geometry.js';
 import { isOwn } from '../../services/marks/replay.js';
 import { toPage } from '../../services/pdf/mark-layers.js';
 import { changeMark, edit, useEditsStore } from '../../stores/edits-store.js';
 import { selectMark, useReviewStore } from '../../stores/review-store.js';
+import { objectBetween } from '../edit/edit-actions.js';
 import { MarkFrame } from './MarkFrame.jsx';
 import { MarkShape, polyline } from './MarkShape.jsx';
 import { placeStyle, useDrag } from './on-page.js';
@@ -32,18 +39,20 @@ const SAME_DRAWING = 1500;
  * @param {MarkLayer} props.layer The page.
  * @param {Mark[]} props.marks Its marks.
  * @param {ReadonlySet<string>} props.drawn The marks that are not in the file like this.
- * @param {boolean} props.isReview Whether marks can be chosen.
+ * @param {'review' | 'edit' | null} props.workspace Review lets the person choose marks, Edit objects.
  * @param {import('../../stores/review-store.js').Tool | null} props.tool The tool.
  * @param {boolean} props.mayChange Whether the document allows changes.
  * @param {string | null} props.selectedId The chosen mark.
  * @returns {import('react').JSX.Element} The marks.
  */
-export function PageMarks({ id, layer, marks, drawn, isReview, tool, mayChange, selectedId }) {
+export function PageMarks({ id, layer, marks, drawn, workspace, tool, mayChange, selectedId }) {
   const isWriting = useReviewStore((state) => state.isWriting);
   const newTextBox = useReviewStore((state) => state.newTextBox);
   // How a mark looks while it is moved, before that is a change of the document.
   const [draft, setDraft] = useState(/** @type {Mark | null} */ (null));
-  const chosen = marks.find((mark) => mark.id === selectedId);
+  const isEdit = workspace === 'edit';
+  const targets = workspace ? marks.filter((mark) => isObject(mark) === isEdit) : [];
+  const chosen = targets.find((mark) => mark.id === selectedId);
   const selected = draft && draft.id === chosen?.id ? draft : chosen;
   const mayEdit = Boolean(selected && mayChange && isOwn(selected) && !selected.isLocked);
   const isEditing = mayEdit && isWriting && selected?.kind === 'textBox';
@@ -66,18 +75,20 @@ export function PageMarks({ id, layer, marks, drawn, isReview, tool, mayChange, 
       ))}
     </g>
   );
+  const comments = shown.filter((mark) => !isObject(mark));
   return (
     <>
+      {createPortal(<svg {...svg}>{shapes(shown.filter(isObject))}</svg>, layer.objects)}
       {createPortal(
-        <svg {...svg}>{shapes(shown.filter(({ kind }) => kind === 'highlight'))}</svg>,
+        <svg {...svg}>{shapes(comments.filter(({ kind }) => kind === 'highlight'))}</svg>,
         layer.markers,
       )}
-      <svg {...svg}>{shapes(shown.filter(({ kind }) => kind !== 'highlight'))}</svg>
-      {isReview && !tool && (
+      <svg {...svg}>{shapes(comments.filter(({ kind }) => kind !== 'highlight'))}</svg>
+      {workspace && !tool && (
         <>
           <svg {...svg}>
             <g transform={transform}>
-              {marks.map((mark) => (
+              {targets.map((mark) => (
                 <Target
                   key={mark.id}
                   mark={mark}
@@ -89,7 +100,7 @@ export function PageMarks({ id, layer, marks, drawn, isReview, tool, mayChange, 
               ))}
             </g>
           </svg>
-          {marks
+          {targets
             .filter(({ kind }) => kind === 'hidden')
             .map((mark) => (
               <NotShown key={mark.id} layer={layer} mark={mark} />
@@ -106,8 +117,8 @@ export function PageMarks({ id, layer, marks, drawn, isReview, tool, mayChange, 
           )}
         </>
       )}
-      {tool && !isWordTool(tool) && <Paper id={id} layer={layer} tool={tool} />}
-      {isReview && box && (
+      {tool && !isWordTool(tool) && <Paper id={id} layer={layer} tool={tool} isEdit={isEdit} />}
+      {workspace && box && (
         <TextBoxEditor key={box.id} id={id} mark={box} layer={layer} isNew={box === newTextBox} />
       )}
     </>
@@ -153,7 +164,7 @@ function Target({ mark, layer, isFixed, onDraft, onMove }) {
   if (mark.line) return <path d={polyline(mark.line)} {...line} {...props} />;
   const place = { x: left, y: bottom, width: right - left, height: top - bottom };
   // Only its edge, so that the words inside can be chosen.
-  if (mark.kind === 'rectangle' || mark.kind === 'ellipse') {
+  if ((mark.kind === 'rectangle' || mark.kind === 'ellipse') && !mark.fill && !isObject(mark)) {
     return <rect {...place} {...line} {...props} />;
   }
   return <rect {...place} {...props} />;
@@ -167,9 +178,10 @@ function Target({ mark, layer, isFixed, onDraft, onMove }) {
  * @param {MarkLayer} props.layer The page.
  * @param {Exclude<import('../../stores/review-store.js').Tool, import('../../stores/review-store.js').WordTool>} props.tool
  *   The tool.
+ * @param {boolean} props.isEdit Whether it makes objects.
  * @returns {import('react').JSX.Element} The surface.
  */
-function Paper({ id, layer, tool }) {
+function Paper({ id, layer, tool, isEdit }) {
   const points = useRef(/** @type {number[]} */ ([]));
   const [draft, setDraft] = useState(/** @type {Mark | null} */ (null));
   const last = useRef(/** @type {{ id: string, at: number } | null} */ (null));
@@ -183,7 +195,10 @@ function Paper({ id, layer, tool }) {
       return complete({ ...mark, strokes: [[...points.current]] });
     }
     const [x = 0, y = 0] = points.current;
-    return markBetween(tool, layer, [x, y], to);
+    if (tool === 'note' || tool === 'stamp' || (tool !== 'cover' && !isEdit)) {
+      return markBetween(tool, layer, [x, y], to);
+    }
+    return objectBetween(tool, layer, [x, y], to);
   };
   const finish = (/** @type {import('react').PointerEvent} */ event) => {
     if (points.current.length === 0) return;

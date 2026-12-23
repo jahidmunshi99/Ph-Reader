@@ -3,7 +3,7 @@
 
 use std::collections::HashMap;
 use std::fs::{self, File};
-use std::io::{Read, Seek, SeekFrom};
+use std::io::{Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::SystemTime;
@@ -12,8 +12,7 @@ use serde::Serialize;
 use tempfile::{NamedTempFile, TempPath};
 
 use crate::errors::AppError;
-use crate::helper::marks::Operation;
-use crate::helper::{Helper, Reading};
+use crate::helper::{Changes, Helper, Picture, Reading};
 
 /// The most bytes that one call of [`Documents::read`] returns.
 pub const LONGEST_READ: u64 = 32 * 1024 * 1024;
@@ -58,8 +57,17 @@ struct Entry {
     /// A copy of the file as it was opened. Every change starts from it, so that another program
     /// that changes the file meanwhile cannot mix with them.
     original: Option<Arc<TempPath>>,
+    /// Pictures that the person added, until the document is closed.
+    pictures: Vec<StoredPicture>,
     /// Keeps the file of a preview until it is closed.
     _preview: Option<TempPath>,
+}
+
+/// A picture in files for temporary data, which are deleted with it.
+#[derive(Debug)]
+struct StoredPicture {
+    picture: Picture,
+    _files: Vec<TempPath>,
 }
 
 #[derive(Debug, Default)]
@@ -100,6 +108,7 @@ impl List {
             file: Arc::new(Mutex::new(file)),
             stamp: stamp_of(about),
             original: None,
+            pictures: Vec::new(),
             _preview: preview,
         };
         self.entries.insert(document.id, entry);
@@ -210,12 +219,13 @@ impl Documents {
         helper: &Helper,
         id: u32,
         password: Option<String>,
-        operations: Vec<Operation>,
+        changes: Changes,
     ) -> Result<Document, AppError> {
         let original = self.original(id)?;
+        let changes = self.with_pictures(id, changes)?;
         let (_, name) = self.file_of(id)?;
         let preview = NamedTempFile::new()?.into_temp_path();
-        helper.write(&original, password, operations, &preview)?;
+        helper.write(&original, password, changes, &preview)?;
         let file = File::open(&preview)?;
         let about = file.metadata()?;
         let path = preview.to_path_buf();
@@ -238,11 +248,12 @@ impl Documents {
         helper: &Helper,
         id: u32,
         password: Option<String>,
-        operations: Vec<Operation>,
+        changes: Changes,
         target: &Path,
     ) -> Result<Document, AppError> {
         let not_saved = |error: std::io::Error| AppError::FileNotSaved(error.kind().to_string());
         let original = self.original(id)?;
+        let changes = self.with_pictures(id, changes)?;
         let (path, _) = self.file_of(id)?;
         let is_same = fs::canonicalize(target).is_ok_and(|target| target == path);
         // Through a link the file behind it is replaced, not the link.
@@ -257,7 +268,7 @@ impl Documents {
         }
         let folder = target.parent().unwrap_or(Path::new("."));
         let new = new_file(folder).map_err(not_saved)?.into_temp_path();
-        helper.write(&original, password, operations, &new)?;
+        helper.write(&original, password, changes, &new)?;
         if let Some(before) = before {
             fs::set_permissions(&new, before).map_err(not_saved)?;
         }
@@ -288,6 +299,55 @@ impl Documents {
         entry.path = path;
         entry.stamp = stamp_of(&about);
         Ok(entry.document.clone())
+    }
+
+    /// Keeps a picture for new objects on the pages of a document. `picture` says what it is; its
+    /// files are made here from `data` and `alpha`.
+    ///
+    /// # Errors
+    ///
+    /// `INTERNAL` when the document is not open or the disk is full.
+    pub fn add_picture(
+        &self,
+        id: u32,
+        mut picture: Picture,
+        data: &[u8],
+        alpha: Option<&[u8]>,
+    ) -> Result<(), AppError> {
+        let mut files = Vec::new();
+        let mut store = |content: &[u8]| {
+            let write = || {
+                let mut file = NamedTempFile::new()?;
+                file.write_all(content)?;
+                Ok(file.into_temp_path())
+            };
+            let path: TempPath =
+                write().map_err(|error: std::io::Error| AppError::Internal(error.to_string()))?;
+            let place = path.to_path_buf();
+            files.push(path);
+            Ok::<_, AppError>(place)
+        };
+        picture.data = store(data)?;
+        picture.alpha = alpha.map(&mut store).transpose()?;
+        self.list().entry_mut(id)?.pictures.push(StoredPicture {
+            picture,
+            _files: files,
+        });
+        Ok(())
+    }
+
+    /// Adds where the pictures of the objects are, which the interface does not know.
+    fn with_pictures(&self, id: u32, mut changes: Changes) -> Result<Changes, AppError> {
+        let list = self.list();
+        let pictures = list.entry(id)?.pictures.iter();
+        changes.pictures = pictures
+            .map(|stored| stored.picture.clone())
+            .filter(|picture| {
+                let mut objects = changes.objects.iter();
+                objects.any(|object| object.image.as_ref() == Some(&picture.id))
+            })
+            .collect();
+        Ok(changes)
     }
 
     /// Fails when another program changed the file after this one read or wrote it.

@@ -7,6 +7,7 @@ import { expect, test } from '@playwright/test';
 import { makePdf, numberedPdf } from '../pdf-builder.js';
 import { fadedIn } from './fade.js';
 import { nativeCalls, openApp, openFiles, pretendNative } from './native-mock.js';
+import { drag, settledBox } from './pointer.js';
 
 /** @typedef {import('@playwright/test').Page} Page */
 
@@ -21,41 +22,6 @@ const stream = (/** @type {Page} */ page) => page.getByRole('complementary', { n
 const cards = (/** @type {Page} */ page) => stream(page).getByRole('article');
 const line = (/** @type {Page} */ page, /** @type {number} */ number) =>
   page.locator('.textLayer span', { hasText: `Line ${number} of` }).first();
-
-/**
- * Drags the mouse.
- *
- * @param {Page} page The page.
- * @param {[number, number]} from Where it is pressed.
- * @param {[number, number]} to Where it is let go.
- */
-async function drag(page, from, to) {
-  await page.mouse.move(...from);
-  await page.mouse.down();
-  await page.mouse.move((from[0] + to[0]) / 2, (from[1] + to[1]) / 2, { steps: 4 });
-  await page.mouse.move(...to, { steps: 4 });
-  await page.mouse.up();
-}
-
-/**
- * Finds where words are, when the pages have their size. Opening the comments makes them smaller,
- * and PDF.js then writes the lines again.
- *
- * @param {import('@playwright/test').Locator} words The words.
- * @returns {Promise<{ x: number, y: number, width: number, height: number }>} Its place.
- */
-async function settledBox(words) {
-  /** @type {{ x: number, y: number, width: number, height: number } | null} */
-  let box = null;
-  await expect(async () => {
-    const before = await words.boundingBox({ timeout: 1000 });
-    await words.page().waitForTimeout(150);
-    box = await words.boundingBox({ timeout: 1000 });
-    expect(box).not.toBeNull();
-    expect(box).toEqual(before);
-  }).toPass();
-  return box ?? { x: 0, y: 0, width: 0, height: 0 };
-}
 
 /**
  * Chooses the words of a line with the mouse.
@@ -139,7 +105,7 @@ test('marks chosen words, comments them, answers and resolves', async ({ page })
 
   await page.keyboard.press('Control+Shift+S');
   await expect.poll(() => lastSaving(page)).toMatchObject({ isCopy: true });
-  const { operations } = await lastSaving(page);
+  const { operations } = (await lastSaving(page)).changes;
   expect(operations.map((/** @type {{ type: string }} */ { type }) => type)).toEqual([
     'add',
     'setText',
@@ -244,7 +210,9 @@ test('asks before it replaces the original, once', async ({ page }) => {
   // The tab is the copy now, so it is saved without a question.
   await page.keyboard.press('Control+z');
   await page.keyboard.press('Control+s');
-  await expect.poll(() => lastSaving(page)).toMatchObject({ isCopy: false, operations: [] });
+  await expect
+    .poll(() => lastSaving(page))
+    .toMatchObject({ isCopy: false, changes: { operations: [] } });
   await expect(dialog).toBeHidden();
 });
 
@@ -321,6 +289,11 @@ test('shows marks of a file and lets others only be answered', async ({ page }) 
     replies: [],
     isResolved: false,
     isLocked: false,
+    fill: null,
+    font: 'sans',
+    isBold: false,
+    isItalic: false,
+    image: null,
   };
   await page.evaluate(
     (marks) => {

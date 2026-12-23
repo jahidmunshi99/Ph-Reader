@@ -5,6 +5,7 @@
  * A command without `run` is part of the approved design but not built yet. It is shown as
  * unavailable with that reason, never as a button that does nothing.
  */
+import { addImage, startObjectTool } from '../../features/edit/edit-actions.js';
 import { startTool } from '../../features/review/review-actions.js';
 import { shownDocument, withViewer } from '../../features/reader/reader-actions.js';
 import {
@@ -128,7 +129,33 @@ function markCommand(command, tool) {
       if (!document) return 'noDocument';
       return document.mayComment ? null : 'commentsForbidden';
     },
-    isCurrent: () => useReviewStore.getState().tool === tool,
+    isCurrent: () =>
+      useWindowStore.getState().workspace === 'review' && useReviewStore.getState().tool === tool,
+  };
+}
+
+/**
+ * Makes the command that puts something new on a page.
+ *
+ * @param {string} id Its id.
+ * @param {() => unknown} run What it does.
+ * @param {import('../../stores/review-store.js').Tool} [tool] The tool that it takes.
+ * @returns {Command} The command.
+ */
+function objectCommand(id, run, tool) {
+  return {
+    id,
+    workspace: 'edit',
+    run,
+    unavailable: () => {
+      const document = shownDocument();
+      if (!document) return 'noDocument';
+      return document.mayEdit ? null : 'changesForbidden';
+    },
+    isCurrent:
+      tool &&
+      (() =>
+        useWindowStore.getState().workspace === 'edit' && useReviewStore.getState().tool === tool),
   };
 }
 
@@ -229,8 +256,9 @@ export const MENUS = [
         ),
       ],
       [
-        { id: 'editText', workspace: 'edit' },
-        { id: 'editImages', workspace: 'edit' },
+        objectCommand('editText', () => startObjectTool('textBox'), 'textBox'),
+        objectCommand('editImages', addImage),
+        objectCommand('cover', () => startObjectTool('cover'), 'cover'),
       ],
       [
         {

@@ -11,6 +11,16 @@ import { breakLines, LINE_HEIGHT, measure, PADDING } from './text.js';
  * @typedef {[number, number]} Point
  */
 
+/**
+ * Tells if something is a new object on a page and not a mark over it.
+ *
+ * @param {Mark} mark The mark or object.
+ * @returns {boolean} True for objects.
+ */
+export function isObject({ box }) {
+  return box !== undefined;
+}
+
 /** Side of a note. */
 export const NOTE_SIZE = 20;
 /** Smallest side of a mark. */
@@ -130,13 +140,18 @@ export function complete(mark) {
   }
   const { width, height } = sizeOf(mark.rect, turns);
   if (mark.kind === 'textBox') {
-    const lines = breakLines(mark.text, mark.fontSize, width - 2 * PADDING);
+    const widthOf = (/** @type {string} */ words) => measure(words, mark.fontSize, mark);
+    const lines = breakLines(mark.text, width - 2 * PADDING, widthOf);
     const full = lines.length * LINE_HEIGHT * mark.fontSize + 2 * PADDING;
     return { ...mark, lines, rect: uprightRect(topLeft(mark.rect, turns), width, full, turns) };
   }
   if (mark.kind === 'stamp') {
     const fontSize = height * STAMP_LETTERS;
-    return { ...mark, fontSize, textWidth: measure(mark.lines[0] ?? '', fontSize, true) };
+    return {
+      ...mark,
+      fontSize,
+      textWidth: measure(mark.lines[0] ?? '', fontSize, { isBold: true }),
+    };
   }
   return mark;
 }
@@ -182,8 +197,8 @@ export function resizeMark(mark, [side, edge], [x, y]) {
   const [width, height] = [right - left, top - bottom];
   let wide = Math.max(SMALLEST, width + side * x);
   let high = Math.max(SMALLEST, height + edge * y);
-  if (mark.kind === 'stamp') {
-    // Its letters keep their shape.
+  if (mark.kind === 'stamp' || mark.kind === 'image') {
+    // They keep their shape.
     const factors = [wide / width, high / height];
     const factor = factors.toSorted((a, b) => Math.abs(b - 1) - Math.abs(a - 1))[0] ?? 1;
     [wide, high] = [width * factor, height * factor];
@@ -200,6 +215,66 @@ export function resizeMark(mark, [side, edge], [x, y]) {
     ),
   );
   return complete({ ...mark, rect, strokes });
+}
+
+/**
+ * Tells where an object stands as the person sees it.
+ *
+ * @param {Mark} mark The object.
+ * @returns {{ x: number, y: number, width: number, height: number }} From the left and the top of
+ *   the page, and its size.
+ */
+export function placeOf(mark) {
+  const [left, bottom, right, top] = mark.box ?? [0, 0, 0, 0];
+  const [x, y] = topLeft(mark.rect, mark.turns);
+  const [fromLeft, fromTop] = [
+    [x - left, top - y],
+    [y - bottom, x - left],
+    [right - x, y - bottom],
+    [top - y, right - x],
+  ][mark.turns % 4] ?? [0, 0];
+  return { x: fromLeft ?? 0, y: fromTop ?? 0, ...sizeOf(mark.rect, mark.turns) };
+}
+
+/**
+ * Turns a way that the person sees into a way on the page.
+ *
+ * @param {Point} way To the right and up.
+ * @param {number} turns Turns of the page.
+ * @returns {Point} The way in the units of the page.
+ */
+export function turnBack([x, y], turns) {
+  const ways = /** @type {Point[]} */ ([
+    [x, y],
+    [-y, x],
+    [-x, -y],
+    [y, -x],
+  ]);
+  return ways[turns % 4] ?? [x, y];
+}
+
+/**
+ * Puts an object where the person typed. It stays on the page.
+ *
+ * @param {Mark} mark The object.
+ * @param {Partial<{ x: number, y: number, width: number, height: number }>} change What is different.
+ * @returns {Mark} The object. An image keeps its shape, and the height of a text box follows from its
+ *   words.
+ */
+export function placeAt(mark, change) {
+  const before = placeOf(mark);
+  const wanted = { ...before, ...change };
+  if (change.width !== undefined || change.height !== undefined) {
+    let [width, height] = [Math.max(1, wanted.width), Math.max(1, wanted.height)];
+    if (mark.kind === 'image') {
+      const factor = change.width === undefined ? height / before.height : width / before.width;
+      [width, height] = [before.width * factor, before.height * factor];
+    }
+    const rect = uprightRect(topLeft(mark.rect, mark.turns), width, height, mark.turns);
+    return complete({ ...mark, rect });
+  }
+  const way = turnBack([wanted.x - before.x, before.y - wanted.y], mark.turns);
+  return moveMark(mark, way, mark.box ?? mark.rect);
 }
 
 /**

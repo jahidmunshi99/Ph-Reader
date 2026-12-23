@@ -15,6 +15,8 @@ fn main() {
         "read_marks",
         "preview_document",
         "save_document",
+        "pick_picture",
+        "add_picture",
         "recent_documents",
         "remember_document",
         "open_recent",

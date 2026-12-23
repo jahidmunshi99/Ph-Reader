@@ -9,6 +9,7 @@ import { Button, LinkButton } from '../../components/common/Button.jsx';
 import { FilterChip } from '../../components/common/Choice.jsx';
 import { Notice } from '../../components/common/Message.jsx';
 import { Tooltip } from '../../components/common/Tooltip.jsx';
+import { isObject } from '../../services/marks/geometry.js';
 import { startEdits, useEditsStore } from '../../stores/edits-store.js';
 import { useReviewStore } from '../../stores/review-store.js';
 import { commentName, useSettingsStore } from '../../stores/settings-store.js';
@@ -45,7 +46,7 @@ export function ReviewPanel({ document: { id, mayComment } }) {
     mine: ({ author, kind }) => author === me && kind !== 'hidden',
     resolved: ({ isResolved }) => isResolved,
   };
-  const marks = edits?.now.marks ?? [];
+  const marks = edits?.now.marks.filter((mark) => !isObject(mark)) ?? [];
   // The chosen one stays, also when it was resolved just now.
   const listed = marks.filter((mark) => fits[filter](mark) || mark.id === selectedId);
   if (order === 'newest') listed.sort((a, b) => b.created.localeCompare(a.created));

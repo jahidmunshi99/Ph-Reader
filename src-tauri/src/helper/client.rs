@@ -7,8 +7,7 @@ use std::sync::mpsc;
 use std::thread;
 use std::time::Duration;
 
-use super::marks::Operation;
-use super::{Answer, Problem, Reading, Request, VERSION, Work};
+use super::{Answer, Changes, Problem, Reading, Request, VERSION, Work};
 use crate::errors::AppError;
 
 /// Name of the program, which is in the folder of the app.
@@ -56,7 +55,7 @@ impl Helper {
         }
     }
 
-    /// Writes a file with changed marks to `target`. The source is only read.
+    /// Writes a file with changes to `target`. The source is only read.
     ///
     /// # Errors
     ///
@@ -66,11 +65,11 @@ impl Helper {
         &self,
         source: &Path,
         password: Option<String>,
-        operations: Vec<Operation>,
+        changes: Changes,
         target: &Path,
     ) -> Result<(), AppError> {
         let target = target.to_owned();
-        match self.ask(source, password, Work::Write { target, operations })? {
+        match self.ask(source, password, Work::Write { target, changes })? {
             Answer::Written => Ok(()),
             answer => Err(unexpected(answer)),
         }

@@ -3,6 +3,8 @@
  * leaves out the last change and works them out again.
  */
 
+import { isObject } from './geometry.js';
+
 /**
  * @typedef {import('../native/marks.js').Mark} Mark
  * @typedef {import('../native/marks.js').Operation} Operation
@@ -49,6 +51,10 @@ export function replay(fileMarks, operations) {
   /** @type {Set<string>} */
   const drawn = new Set();
   for (const operation of operations) {
+    if (operation.type === 'arrange') {
+      arrange(marks, operation);
+      continue;
+    }
     const id = 'mark' in operation ? operation.mark.id : operation.id;
     const before = marks.get(id);
     const after = apply(before, operation);
@@ -66,10 +72,28 @@ export function replay(fileMarks, operations) {
 }
 
 /**
+ * Changes places with the next object above or below on the same page.
+ *
+ * @param {Map<string, Mark>} marks All marks in order; the order is changed.
+ * @param {{ id: string, step: 1 | -1 }} operation Which object, and 1 for up or -1 for down.
+ */
+function arrange(marks, { id, step }) {
+  const mark = marks.get(id);
+  const list = [...marks.values()];
+  const others = list.filter((item) => isObject(item) && item.page === mark?.page);
+  const other = mark && others[others.indexOf(mark) + step];
+  if (!other) return;
+  const [here, there] = [list.indexOf(mark), list.indexOf(other)];
+  [list[here], list[there]] = [other, mark];
+  marks.clear();
+  for (const item of list) marks.set(item.id, item);
+}
+
+/**
  * Does one change to one mark.
  *
  * @param {Mark | undefined} mark The mark before, or undefined when it is new.
- * @param {Operation} operation The change.
+ * @param {Exclude<Operation, { type: 'arrange' }>} operation The change.
  * @returns {Mark | undefined} The mark afterwards, or undefined when it is gone.
  */
 function apply(mark, operation) {
