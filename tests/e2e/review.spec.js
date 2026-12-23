@@ -38,14 +38,33 @@ async function drag(page, from, to) {
 }
 
 /**
+ * Finds where words are, when the pages have their size. Opening the comments makes them smaller,
+ * and PDF.js then writes the lines again.
+ *
+ * @param {import('@playwright/test').Locator} words The words.
+ * @returns {Promise<{ x: number, y: number, width: number, height: number }>} Its place.
+ */
+async function settledBox(words) {
+  /** @type {{ x: number, y: number, width: number, height: number } | null} */
+  let box = null;
+  await expect(async () => {
+    const before = await words.boundingBox({ timeout: 1000 });
+    await words.page().waitForTimeout(150);
+    box = await words.boundingBox({ timeout: 1000 });
+    expect(box).not.toBeNull();
+    expect(box).toEqual(before);
+  }).toPass();
+  return box ?? { x: 0, y: 0, width: 0, height: 0 };
+}
+
+/**
  * Chooses the words of a line with the mouse.
  *
  * @param {Page} page The page.
  * @param {number} number The line.
  */
 async function chooseLine(page, number) {
-  const box = await line(page, number).boundingBox();
-  if (!box) throw new Error('The line is not there');
+  const box = await settledBox(line(page, number));
   const y = box.y + box.height / 2;
   await drag(page, [box.x + 2, y], [box.x + box.width - 2, y]);
 }
@@ -59,8 +78,7 @@ async function chooseLine(page, number) {
  * @returns {Promise<[number, number]>} The place in the window.
  */
 async function place(page, x, y) {
-  const box = await line(page, 1).boundingBox();
-  if (!box) throw new Error('The line is not there');
+  const box = await settledBox(line(page, 1));
   return [box.x + x, box.y + y];
 }
 
@@ -237,8 +255,9 @@ test('a signed file can only be saved as a copy', async ({ page }) => {
   await openFiles(page, { name: 'Signed.pdf', bytes: numberedPdf(1, 'contract') });
   await expect(page.getByText('Page 1 of the contract')).toBeVisible();
   await tools(page).getByRole('button', { name: 'Comment', exact: true }).click();
-  const words = await page.getByText('Page 1 of the contract').boundingBox();
-  await page.mouse.click((words?.x ?? 0) + 40, (words?.y ?? 0) + 120);
+  await expect(stream(page).getByText('No comments yet')).toBeVisible();
+  const words = await settledBox(page.getByText('Page 1 of the contract'));
+  await page.mouse.click(words.x + 40, words.y + 120);
   await expect(cards(page)).toHaveCount(1);
   await page.keyboard.press('Escape');
   await page.keyboard.press('Control+s');
