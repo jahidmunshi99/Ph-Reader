@@ -244,25 +244,20 @@ mod tests {
     fn a_moved_file_keeps_its_star_and_is_listed_once() {
         let folder = tempfile::tempdir().unwrap();
         let mut connection = open(folder.path()).unwrap().connection;
+        let new = Path::new("/files").join("new.pdf");
         add(&mut connection, "old.pdf", &[]);
         let id = list(&connection).unwrap()[0].id;
         add(&mut connection, "new.pdf", &[]);
         star(&connection, id, true).unwrap();
-        relocate(&mut connection, id, Path::new("/files/new.pdf"), "new.pdf").unwrap();
+        relocate(&mut connection, id, &new, "new.pdf").unwrap();
         let files = list(&connection).unwrap();
         assert_eq!(files.len(), 1);
-        assert_eq!(files[0].path, Path::new("/files/new.pdf"));
+        assert_eq!(files[0].path, new);
         assert!(files[0].is_starred);
         // The star of the other one counts as well.
         add(&mut connection, "third.pdf", &[]);
         let third = list(&connection).unwrap()[0].id;
-        relocate(
-            &mut connection,
-            third,
-            Path::new("/files/new.pdf"),
-            "new.pdf",
-        )
-        .unwrap();
+        relocate(&mut connection, third, &new, "new.pdf").unwrap();
         let files = list(&connection).unwrap();
         assert_eq!((files.len(), files[0].is_starred), (1, true));
     }
