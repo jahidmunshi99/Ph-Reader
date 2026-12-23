@@ -141,11 +141,15 @@ Results:
 | Date | Computer | Build | Passed | Failed | Not tested |
 |---|---|---|---|---|---|
 | 2026-12-23 | Windows 11 PC (exact version not told) | CI run 51145022377 | 1, 2, 4, 5, 8 | 3: Alt with the arrow keys did not move through the menus | 6, 7, 9, 10 |
-| | Apple M2 Mac | | | | all |
+| 2026-12-23 | The same Windows 11 PC | CI run 51260952127 | 3, and the logo in the title bar | none | 6, 7, 9, 10 |
+| 2026-12-23 | Apple M2 Mac | CI run 51271019536 | 1, 4, 5, and resizing from 2 | none | the rest of 2, 3, 6, 9, 10 |
 
-After this test, Alt with an arrow was made to work and CI checks the
-menu keys in the real app on Windows (`scripts/check-menu-keys.ps1`). The
-owner has not repeated number 3 yet.
+The owner did the tests on Windows. After the first one, Alt with an arrow
+was made to work, and CI checks the menu keys in the real app on Windows
+(`scripts/check-menu-keys.ps1`). At the owner's request, Claude did the
+test on the owner's Mac. That build came from the pull request for opening
+PDFs and contains the same foundation. The owner allowed the first launch
+with Open Anyway in the system settings.
 
 ## 8. Definition of Test Completion
 

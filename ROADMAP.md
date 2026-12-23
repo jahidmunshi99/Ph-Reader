@@ -89,11 +89,12 @@ the language decision in ADR 0007. The test code was not merged.
     (ADR 0001).
 -   Record results as ADRs.
 
-### Phase 1B --- Foundation (built, being tested)
+### Phase 1B --- Foundation (complete)
 
 **State on 2026-12-23:** all parts below are built and merged, and the
-automatic checks pass. The owner has tested it on a Windows 11 PC, with
-NVDA; the test on a Mac is still to be done (`TESTING.md`, section 7).
+automatic checks pass. It was tested by hand on a Windows 11 PC, with NVDA,
+and on an Apple M2 Mac. `TESTING.md`, section 7, lists the results and the
+steps that nobody has done yet.
 
 -   Configure React, JavaScript (JSDoc + `checkJs`), Tauri, Rust, and
     Tailwind.
