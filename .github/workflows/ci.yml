@@ -122,6 +122,10 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: ./scripts/check-print.ps1 src-tauri/target/release/ph-reader.exe tests/fixtures/form.pdf out/print.png
+      - name: Install it and look at the icon of PDF files
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./scripts/check-file-icon.ps1 (Get-Item src-tauri/target/release/bundle/nsis/*-setup.exe) tests/fixtures/form.pdf out/pdf-file-icon.png
       - name: Start it again with a damaged database
         run: |
           if [ "$RUNNER_OS" = Windows ]; then
