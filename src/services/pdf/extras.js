@@ -19,6 +19,18 @@
  */
 
 /**
+ * Tells if a document holds an XFA form. PDF.js shows only the plain pages that come with it, which
+ * often say no more than "Please wait".
+ *
+ * @param {Pdf} pdf The document.
+ * @returns {Promise<boolean>} True for XFA forms.
+ */
+export async function hasXfaForm(pdf) {
+  const { info } = await pdf.getMetadata();
+  return Boolean(/** @type {{ IsXFAPresent?: boolean }} */ (info).IsXFAPresent);
+}
+
+/**
  * Lists the attached files without reading them.
  *
  * @param {Pdf} pdf The document.

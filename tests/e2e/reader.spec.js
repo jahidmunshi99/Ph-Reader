@@ -6,6 +6,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { makePdf, numberedPdf } from '../pdf-builder.js';
 import { chooseFiles, nativeCalls, openFiles, pretendNative } from './native-mock.js';
+import { inkOn } from './page-ink.js';
 
 const report = { name: 'Report.pdf', bytes: numberedPdf(12) };
 const letter = { name: 'Letter.pdf', bytes: numberedPdf(3, 'letter') };
@@ -19,33 +20,6 @@ const secret = {
 const pages = (/** @type {Page} */ page) => page.getByRole('region', { name: /^Pages of/ });
 const pageField = (/** @type {Page} */ page) => page.getByRole('textbox', { name: /^Page, of/ });
 const tabs = (/** @type {Page} */ page) => page.getByRole('toolbar', { name: 'Open tabs' });
-
-/**
- * Tells how much of a drawn page is not white.
- *
- * @param {Page} page The browser page.
- * @param {number} number The page of the document.
- * @returns {Promise<number>} Number of dark pixels.
- */
-function inkOn(page, number) {
-  return page
-    .locator(`.page[data-page-number="${number}"] canvas`)
-    .first()
-    .evaluate((element) => {
-      const canvas = /** @type {HTMLCanvasElement} */ (element);
-      const copy = document.createElement('canvas');
-      copy.width = canvas.width;
-      copy.height = canvas.height;
-      const context = /** @type {CanvasRenderingContext2D} */ (copy.getContext('2d'));
-      context.fillStyle = 'white';
-      context.fillRect(0, 0, copy.width, copy.height);
-      context.drawImage(canvas, 0, 0);
-      const { data } = context.getImageData(0, 0, copy.width, copy.height);
-      let dark = 0;
-      for (let at = 0; at < data.length; at += 4) if ((data[at] ?? 255) < 128) dark++;
-      return dark;
-    });
-}
 
 test.beforeEach(async ({ page }) => {
   await pretendNative(page, { os: 'windows', arch: 'x86_64' });

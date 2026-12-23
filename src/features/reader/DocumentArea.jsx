@@ -3,6 +3,9 @@
  * right panel. It is loaded together with PDF.js, when the first document is opened.
  */
 import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Banner } from '../../components/common/Message.jsx';
+import { hasXfaForm } from '../../services/pdf/extras.js';
 import { flatten, readHeadings, toSections } from '../../services/pdf/outline.js';
 import { useDocumentsStore } from '../../stores/documents-store.js';
 import { useSearchStore } from '../../stores/search-store.js';
@@ -26,6 +29,7 @@ import { useLoaded } from './use-loaded.js';
  * @returns {import('react').JSX.Element} The area.
  */
 export default function DocumentArea({ document }) {
+  const { t } = useTranslation();
   const { id, pageCount } = document;
   const isNavigatorOpen = useDocumentsStore((state) => state.isNavigatorOpen);
   const isFocusColumn = useDocumentsStore((state) => state.isFocusColumn);
@@ -50,20 +54,28 @@ export default function DocumentArea({ document }) {
     () => withViewer((viewer) => viewer.showMatches(matches ?? [], match ?? null)),
     [matches, match],
   );
+  const hasXfa = useLoaded(id, hasXfaForm, false);
   return (
-    <div className="relative flex h-full">
-      {isNavigatorOpen && <Navigator document={document} sections={sections} all={all} />}
-      <div className="relative min-w-0 flex-1">
-        <PageArea document={document} isFocusColumn={isFocusColumn} onLink={setLink} />
-        {isFocusColumn && <ProgressLine document={document} sections={sections ?? []} all={all} />}
-        {matches && (
-          <SearchMarks matches={matches} pageCount={pageCount} isFocusColumn={isFocusColumn} />
-        )}
-        {isQuickJumpOpen && <QuickJump document={document} all={all} />}
+    <div className="flex h-full flex-col">
+      {hasXfa && (
+        <Banner tone="warning" title={t('reader.xfa.title')} text={t('reader.xfa.text')} />
+      )}
+      <div className="relative flex min-h-0 flex-1">
+        {isNavigatorOpen && <Navigator document={document} sections={sections} all={all} />}
+        <div className="relative min-w-0 flex-1">
+          <PageArea document={document} isFocusColumn={isFocusColumn} onLink={setLink} />
+          {isFocusColumn && (
+            <ProgressLine document={document} sections={sections ?? []} all={all} />
+          )}
+          {matches && (
+            <SearchMarks matches={matches} pageCount={pageCount} isFocusColumn={isFocusColumn} />
+          )}
+          {isQuickJumpOpen && <QuickJump document={document} all={all} />}
+        </div>
+        {panel === 'search' && <SearchPanel />}
+        {panel === 'document' && <DocumentPanel id={id} />}
+        {link && <LinkDialog url={link} onClose={() => setLink(null)} />}
       </div>
-      {panel === 'search' && <SearchPanel />}
-      {panel === 'document' && <DocumentPanel id={id} />}
-      {link && <LinkDialog url={link} onClose={() => setLink(null)} />}
     </div>
   );
 }

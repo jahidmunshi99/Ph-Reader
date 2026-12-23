@@ -26,7 +26,7 @@ export function createHighlights({ container, eventBus, showPage }) {
     const page = container.querySelector(`.page[data-page-number="${number}"]`);
     page?.querySelector('.search-marks')?.remove();
     const matches = byPage.get(number);
-    const words = page?.querySelectorAll('.textLayer span[role="presentation"]');
+    const words = page?.querySelectorAll('.textLayer span:not(.markedContent)');
     if (!page || !matches || !words?.length) return;
     const layer = document.createElement('div');
     layer.className = 'search-marks';

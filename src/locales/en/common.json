@@ -173,6 +173,10 @@
       "recognise_one": "Recognise text on 1 page…",
       "recognise_other": "Recognise text on {{count}} pages…"
     },
+    "xfa": {
+      "title": "This form was made with XFA, which Ph Reader cannot show",
+      "text": "Only the plain pages in the file are shown. Ask for a version of the form without XFA."
+    },
     "link": {
       "title": "Open this link?",
       "text": "The document wants to open an address outside Ph Reader. Open it only if you trust it.",
