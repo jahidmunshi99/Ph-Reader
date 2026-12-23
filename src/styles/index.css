@@ -84,6 +84,8 @@
   --text-color-on-rail: var(--text-on-rail);
   --text-color-rail-active-sign: var(--rail-active-sign);
   --text-color-window-close-sign: #ffffff;
+  /* Words under a marker, whatever the theme. */
+  --text-color-on-highlight: #1b1d20;
   --text-color-on-accent: var(--text-on-accent);
   --text-color-on-danger: var(--text-on-danger);
   --color-transparent: transparent;

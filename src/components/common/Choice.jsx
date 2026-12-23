@@ -218,3 +218,59 @@ export function SegmentedChoice({ name, options, value, onChange }) {
     </ToggleButtonGroup>
   );
 }
+
+/**
+ * An icon button that stays pressed while something is shown or on.
+ *
+ * @param {object} props
+ * @param {string} props.name What it shows or switches on.
+ * @param {string} [props.detail] A second line in the tooltip.
+ * @param {import('lucide-react').LucideIcon} props.icon The icon.
+ * @param {boolean} props.isOn Whether it is on.
+ * @param {(isOn: boolean) => void} props.onChange Called with the new state.
+ * @param {boolean} [props.hasWords] Shows the name too, when the window is wide enough.
+ * @returns {import('react').JSX.Element} The button.
+ */
+export function IconToggle({ name, detail, icon: Icon, isOn, onChange, hasWords }) {
+  return (
+    <Tooltip text={name} detail={detail}>
+      <ToggleButton
+        aria-label={name}
+        isSelected={isOn}
+        onChange={onChange}
+        className={classNames(
+          'focus-ring inline-flex h-7.5 shrink-0 items-center justify-center gap-1.5 rounded-control border whitespace-nowrap data-hovered:bg-surface-hover data-selected:border-accent-base data-selected:bg-accent-soft data-selected:text-accent-base',
+          hasWords ? 'border-line-control px-2' : 'border-transparent px-1.5',
+        )}
+      >
+        <Icon size={16} aria-hidden="true" />
+        {hasWords && <span className="max-compact:hidden">{name}</span>}
+      </ToggleButton>
+    </Tooltip>
+  );
+}
+
+/**
+ * A small choice above a list that makes it narrower. Chosen ones have a check mark.
+ *
+ * @param {object} props
+ * @param {string} props.label The words on it.
+ * @param {string} [props.name] Spoken name and tooltip, when the words are too short to explain it.
+ * @param {boolean} props.isOn Whether it is chosen.
+ * @param {(isOn: boolean) => void} props.onChange Called with the new state.
+ * @returns {import('react').JSX.Element} The chip.
+ */
+export function FilterChip({ label, name, isOn, onChange }) {
+  const chip = (
+    <ToggleButton
+      aria-label={name}
+      isSelected={isOn}
+      onChange={onChange}
+      className="focus-ring inline-flex min-h-6 items-center gap-1.5 rounded-full border border-line-control bg-surface-raised px-2.5 data-hovered:bg-surface-hover data-selected:border-accent-base data-selected:bg-accent-soft data-selected:text-accent-base"
+    >
+      {isOn && <Check size={14} aria-hidden="true" />}
+      {label}
+    </ToggleButton>
+  );
+  return name ? <Tooltip text={name}>{chip}</Tooltip> : chip;
+}

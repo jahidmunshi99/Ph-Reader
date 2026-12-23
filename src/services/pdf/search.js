@@ -1,0 +1,78 @@
+/**
+ * @file Searches the text of whole documents, a few pages at a time.
+ */
+import { getPdf } from './engine.js';
+import { findOnPage, joinItems, toPattern } from './text-search.js';
+
+/**
+ * @typedef {import('./engine.js').Pdf} Pdf
+ * @typedef {import('./text-search.js').PageText} PageText
+ * @typedef {import('./text-search.js').Match} Match
+ * @typedef {{ matches: Match[], withoutText: number[], searched: number }} Found What was found so
+ *   far; `withoutText` lists pages that hold no text, such as scans.
+ */
+
+/** Milliseconds of work before the window may draw again and the results are reported. */
+const SLICE = 40;
+
+/** Texts of pages that were read already. @type {WeakMap<Pdf, Map<number, PageText>>} */
+const texts = new WeakMap();
+
+/**
+ * Reads the text of a page.
+ *
+ * @param {Pdf} pdf The document.
+ * @param {number} number The page.
+ * @returns {Promise<PageText>} Its text; empty when the page cannot be read.
+ */
+async function readText(pdf, number) {
+  const kept = texts.get(pdf) ?? new Map();
+  texts.set(pdf, kept);
+  let text = kept.get(number);
+  if (!text) {
+    try {
+      const page = await pdf.getPage(number);
+      const { items } = await page.getTextContent({ disableNormalization: true });
+      text = joinItems(items.flatMap((item) => ('str' in item ? [item] : [])));
+    } catch {
+      // Its pages without text are named to the person, and so is this one.
+      text = joinItems([]);
+    }
+    kept.set(number, text);
+  }
+  return text;
+}
+
+/**
+ * Searches a document from its first page.
+ *
+ * @param {number} id The document.
+ * @param {string} query What to find.
+ * @param {import('./text-search.js').Options} options How to compare.
+ * @param {(found: Found) => void} onFound Called now and then, and at the end.
+ * @param {AbortSignal} signal Ends the search.
+ * @returns {Promise<void>} Resolves at the end, also when it was ended or the document was closed.
+ */
+export async function searchDocument(id, query, options, onFound, signal) {
+  const pdf = getPdf(id);
+  const pattern = toPattern(query, options);
+  if (!pdf || !pattern) return;
+  /** @type {Match[]} */
+  const matches = [];
+  /** @type {number[]} */
+  const withoutText = [];
+  let last = performance.now();
+  for (let page = 1; page <= pdf.numPages; page++) {
+    const text = await readText(pdf, page);
+    if (signal.aborted || getPdf(id) !== pdf) return;
+    if (text.text.trim() === '') withoutText.push(page);
+    else matches.push(...findOnPage(text, page, pattern, options.isExact));
+    const isLast = page === pdf.numPages;
+    if (!isLast && performance.now() - last < SLICE) continue;
+    onFound({ matches: [...matches], withoutText: [...withoutText], searched: page });
+    if (isLast) return;
+    await new Promise((resolve) => setTimeout(resolve));
+    if (signal.aborted) return;
+    last = performance.now();
+  }
+}

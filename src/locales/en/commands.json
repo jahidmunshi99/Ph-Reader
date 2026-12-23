@@ -26,6 +26,8 @@
     "editText": "Add text",
     "editImages": "Add image…",
     "find": "Find in document",
+    "findNext": "Next match",
+    "findPrevious": "Previous match",
     "workspace": {
       "home": "Home",
       "read": "Read",

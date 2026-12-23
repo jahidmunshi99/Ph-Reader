@@ -14,8 +14,10 @@ import {
   toggleNavigator,
   useDocumentsStore,
 } from '../../stores/documents-store.js';
+import { askForSearch, moveToMatch } from '../../stores/search-store.js';
 import { closeCurrentTab, currentTab, hasTabs, moveToTab } from '../../stores/tabs.js';
 import {
+  openPanel,
   openSettings,
   openWorkspace,
   showDialog,
@@ -105,6 +107,22 @@ function toolCommand(id, tool) {
   );
 }
 
+/** Shows the search panel and goes to its field. */
+function openSearch() {
+  openPanel('search');
+  askForSearch();
+}
+
+/**
+ * Goes to another match, or to the search field when the panel is closed.
+ *
+ * @param {1 | -1} step The direction.
+ */
+function findAgain(step) {
+  if (useWindowStore.getState().panel === 'search') moveToMatch(step);
+  else openSearch();
+}
+
 /** @type {{ id: MenuId, groups: Command[][] }[]} */
 export const MENUS = [
   {
@@ -145,13 +163,19 @@ export const MENUS = [
       ],
       [
         {
-          // In a document this searches the text; that is not built yet.
+          // In Settings this goes to its own search field.
           id: 'find',
           shortcut: 'Mod+F',
           workspace: 'read',
-          run: () => openSettings('search'),
-          unavailable: () => (useWindowStore.getState().tab === 'settings' ? null : 'notBuilt'),
+          run: () => {
+            if (useWindowStore.getState().tab === 'settings') openSettings('search');
+            else openSearch();
+          },
+          unavailable: () =>
+            useWindowStore.getState().tab === 'settings' || shownDocument() ? null : 'noDocument',
         },
+        forDocument({ id: 'findNext', shortcut: 'F3', run: () => findAgain(1) }),
+        forDocument({ id: 'findPrevious', shortcut: 'Shift+F3', run: () => findAgain(-1) }),
       ],
     ],
   },

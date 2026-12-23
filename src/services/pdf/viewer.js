@@ -10,6 +10,7 @@ import {
   ScrollMode,
   SpreadMode,
 } from 'pdfjs-dist/legacy/web/pdf_viewer.mjs';
+import { createHighlights } from './highlights.js';
 import { getLayerConfig } from './extras.js';
 import { LARGEST_SCALE, SMALLEST_SCALE } from './view.js';
 
@@ -66,6 +67,7 @@ export function createViewer({ container, pdf, view, onChange, onLink }) {
 
   let layout = view.layout;
   let isReady = false;
+  let whenReady = () => {};
   const report = (/** @type {Partial<View>} */ change) => {
     if (isReady && !stop.signal.aborted) onChange(change);
   };
@@ -97,6 +99,7 @@ export function createViewer({ container, pdf, view, onChange, onLink }) {
     else container.scrollTop = 0;
     isReady = true;
     report({ scale: viewer.currentScale, page: viewer.currentPageNumber });
+    whenReady();
   });
   eventBus.on('pagechanging', () => report({ page: viewer.currentPageNumber }));
   eventBus.on('scalechanging', (/** @type {{ scale: number, presetValue?: string }} */ event) =>
@@ -214,6 +217,12 @@ export function createViewer({ container, pdf, view, onChange, onLink }) {
     if (!stop.signal.aborted) viewer.optionalContentConfigPromise = Promise.resolve(config);
   };
 
+  const highlight = createHighlights({ container, eventBus, showPage });
+  const showMatches = (/** @type {Parameters<typeof highlight>} */ ...found) => {
+    if (isReady) highlight(...found);
+    else whenReady = () => highlight(...found);
+  };
+
   const setLayout = (/** @type {Layout} */ next) => {
     if (next === layout) return;
     const page = viewer.currentPageNumber;
@@ -245,6 +254,7 @@ export function createViewer({ container, pdf, view, onChange, onLink }) {
         ignoreDestinationZoom: true,
       }),
     updateLayers,
+    showMatches,
     nextPage: () => void viewer.nextPage(),
     previousPage: () => void viewer.previousPage(),
     zoomIn: () => viewer.increaseScale(),

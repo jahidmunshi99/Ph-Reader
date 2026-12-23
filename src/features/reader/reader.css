@@ -26,6 +26,26 @@
     cursor: text;
   }
 
+  /* What a search found, over the drawing and under the text that can be selected. */
+  .pdfViewer .search-marks {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    mix-blend-mode: multiply;
+  }
+
+  .pdfViewer .search-marks span {
+    position: absolute;
+    border-radius: 2px;
+    background-color: var(--page-highlight);
+  }
+
+  .pdfViewer .search-marks .current {
+    background-color: var(--page-match-current);
+    outline: 2px solid var(--accent-on-page);
+    outline-offset: 1px;
+  }
+
   .hand-tool .textLayer {
     user-select: none;
     cursor: inherit;

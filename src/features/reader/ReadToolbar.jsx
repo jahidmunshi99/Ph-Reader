@@ -26,17 +26,14 @@ import {
   MenuTrigger,
   Popover,
   TextField,
-  ToggleButton,
   Toolbar,
 } from 'react-aria-components';
 import { useTranslation } from 'react-i18next';
 import { runCommand } from '../../app/commands/registry.js';
 import { useCommandView } from '../../app/commands/use-command.js';
 import { IconButton } from '../../components/common/Button.jsx';
-import { SegmentedChoice } from '../../components/common/Choice.jsx';
-import { Tooltip } from '../../components/common/Tooltip.jsx';
+import { IconToggle, SegmentedChoice } from '../../components/common/Choice.jsx';
 import { useDocumentsStore } from '../../stores/documents-store.js';
-import { classNames } from '../../utils/class-names.js';
 import { withViewer } from './reader-actions.js';
 
 /** @typedef {import('../../stores/documents-store.js').OpenDocument} OpenDocument */
@@ -116,23 +113,16 @@ function CommandButton({ id, icon }) {
  * @param {boolean} [props.hasWords] Shows the name too, when there is room.
  * @returns {import('react').JSX.Element} The button.
  */
-function CommandToggle({ id, icon: Icon, hasWords }) {
+function CommandToggle({ id, icon, hasWords }) {
   const { name, isCurrent } = useCommandView()(id);
   return (
-    <Tooltip text={name}>
-      <ToggleButton
-        aria-label={name}
-        isSelected={isCurrent}
-        onChange={() => runCommand(id)}
-        className={classNames(
-          'focus-ring inline-flex h-7.5 shrink-0 items-center justify-center gap-1.5 rounded-control border px-1.5 whitespace-nowrap data-hovered:bg-surface-hover data-selected:border-accent-base data-selected:bg-accent-soft data-selected:text-accent-base',
-          hasWords ? 'border-line-control px-2' : 'border-transparent',
-        )}
-      >
-        <Icon size={16} aria-hidden="true" />
-        {hasWords && <span className="max-compact:hidden">{name}</span>}
-      </ToggleButton>
-    </Tooltip>
+    <IconToggle
+      name={name}
+      icon={icon}
+      isOn={Boolean(isCurrent)}
+      onChange={() => runCommand(id)}
+      hasWords={hasWords}
+    />
   );
 }
 

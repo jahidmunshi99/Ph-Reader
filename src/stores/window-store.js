@@ -14,7 +14,7 @@ import { create } from 'zustand';
  * @property {import('../features/settings/sections.js').SectionId | 'search' | null} settingsTarget
  *   Where Settings should go next; the page sets it back to null.
  * @property {WorkspaceId} workspace The workspace the rail shows outside Settings.
- * @property {'jobs' | 'document' | null} panel The one right panel.
+ * @property {'jobs' | 'document' | 'search' | null} panel The one right panel.
  * @property {'palette' | 'about' | null} dialog The one open dialog.
  */
 
@@ -62,6 +62,15 @@ export function closeSettings() {
  */
 export function togglePanel(panel) {
   set((state) => ({ panel: state.panel === panel ? null : panel }));
+}
+
+/**
+ * Shows a right panel in place of the one that was there.
+ *
+ * @param {NonNullable<WindowState['panel']>} panel Which one.
+ */
+export function openPanel(panel) {
+  set({ panel });
 }
 
 /**
