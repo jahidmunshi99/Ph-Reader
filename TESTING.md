@@ -14,7 +14,7 @@ performance, accessibility, and security.
 | Rust | in `src-tauri/src/` | Settings, damaged and newer databases, two copies at once, log, permissions |
 | Real app | `.github/workflows/ci.yml` | Starts on Windows and macOS, also with a damaged database |
 
-Everything about PDF files in this document is a plan until Phase 2.
+Everything about PDF files in this document is a plan until Phase 2 has built it.
 
 ## 2. Test Layers
 

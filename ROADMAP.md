@@ -93,8 +93,7 @@ the language decision in ADR 0007. The test code was not merged.
 
 **State on 2026-12-23:** all parts below are built and merged, and the
 automatic checks pass. The hand test on a real Mac and a real Windows 11
-PC, with NVDA, is still to be done (`TESTING.md`, section 7). Phase 2 has
-not started and needs the owner's approval.
+PC, with NVDA, is still to be done (`TESTING.md`, section 7).
 
 -   Configure React, JavaScript (JSDoc + `checkJs`), Tauri, Rust, and
     Tailwind.
@@ -109,7 +108,9 @@ not started and needs the owner's approval.
 **Exit criteria:** app launches on Windows 11 and macOS development
 environments; CI passes.
 
-## Phase 2 --- Reader MVP
+## Phase 2 --- Reader MVP (current)
+
+The owner started this phase on 2026-12-23.
 
 -   Open PDFs through native file picker.
 -   Render with PDF.js.
