@@ -227,7 +227,7 @@ export function CommentCard({ id, mark, isActive, isWriting, mayChange, draft, o
                   icon={Move}
                   onPress={() => {
                     show();
-                    focusFrame();
+                    focusFrame(mark.id);
                   }}
                 />
               )}

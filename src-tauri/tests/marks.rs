@@ -469,10 +469,16 @@ fn a_failure_changes_nothing() {
     };
     let missing = Helper::at("no such program", Duration::from_secs(5));
     let impatient = Helper::at(HELPER, Duration::ZERO);
-    let mut helpers = vec![missing, impatient];
-    #[cfg(unix)]
-    helpers
-        .extend(["/bin/false", "/bin/pwd"].map(|other| Helper::at(other, Duration::from_secs(5))));
+    // Programs that end without an answer, or with another one.
+    let others: &[&str] = if cfg!(unix) {
+        &["/bin/false", "/bin/pwd"]
+    } else {
+        &[]
+    };
+    let others = others
+        .iter()
+        .map(|other| Helper::at(other, Duration::from_secs(5)));
+    let helpers = [missing, impatient].into_iter().chain(others);
     for helper in helpers {
         let desk = Desk {
             helper,

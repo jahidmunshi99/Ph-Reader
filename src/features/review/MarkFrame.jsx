@@ -67,7 +67,7 @@ export function MarkFrame({ id, mark, layer, mayEdit, onDraft }) {
   return (
     <div
       ref={frame}
-      data-frame
+      data-frame={mark.id}
       role="group"
       tabIndex={0}
       aria-label={t(canMove ? 'review.frameMovable' : 'review.frame', {

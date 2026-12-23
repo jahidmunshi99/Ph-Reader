@@ -238,13 +238,20 @@ export async function putMark(id, mark) {
   await startEdits(id);
   edit(id, { type: 'add', mark });
   selectMark(mark.id, mark.kind === 'note');
-  if (mark.kind !== 'note') focusFrame();
+  if (mark.kind !== 'note') focusFrame(mark.id);
 }
 
-/** Moves the keyboard focus to the chosen mark on the page, when it is drawn. */
-export function focusFrame() {
-  requestAnimationFrame(() => {
-    const frame = document.querySelector('.mark-layer [data-frame]');
+/**
+ * Moves the keyboard focus to the frame of the chosen mark, at once when it is there and otherwise
+ * when it is drawn. Keys that are pressed right after a button must not be lost.
+ *
+ * @param {string} markId The mark.
+ */
+export function focusFrame(markId) {
+  const focus = () => {
+    const frame = document.querySelector(`.mark-layer [data-frame="${CSS.escape(markId)}"]`);
     if (frame instanceof HTMLElement) frame.focus({ preventScroll: true });
-  });
+    return frame !== null;
+  };
+  if (!focus()) requestAnimationFrame(focus);
 }

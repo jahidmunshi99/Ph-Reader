@@ -157,6 +157,7 @@ test('moves and resizes a shape with the keys, and undo takes it back', async ({
     .getByRole('button', { name: /^Test Person/ })
     .click();
   await cards(page).getByRole('button', { name: 'Move with the arrow keys' }).click();
+  await expect(frame).toBeFocused();
   await page.keyboard.press('Delete');
   await expect(cards(page)).toHaveCount(0);
 });

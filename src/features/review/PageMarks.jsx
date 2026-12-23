@@ -140,7 +140,7 @@ function Target({ mark, layer, isFixed, onDraft, onMove }) {
     onPointerDown: (/** @type {import('react').PointerEvent<Element>} */ event) => {
       if (event.button !== 0) return;
       selectMark(mark.id);
-      focusFrame();
+      focusFrame(mark.id);
       drag.onPointerDown(event);
     },
     // The browser would give the focus to the page area.

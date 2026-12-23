@@ -63,7 +63,7 @@ export function MarkLayers({ document, layers, area }) {
     const mark =
       point && now.marks.findLast((item) => item.page === layer.page && isOnWords(item, point));
     selectMark(mark?.id ?? null);
-    if (mark) focusFrame();
+    if (mark) focusFrame(mark.id);
   });
   const onPointerUp = useEffectEvent(() => {
     // The browser finishes choosing words only after this event.
