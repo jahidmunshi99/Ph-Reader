@@ -34,6 +34,17 @@ The project follows Semantic Versioning.
     the app also starts when that file is damaged, newer or read-only.
 -   Error log on this computer only, at most 1 MB, without document text.
 
+-   Opening and reading PDF files: the system's file dialog, dropped
+    files, tabs, password dialog, three page layouts, zoom, fit, rotation,
+    focus column, keyboard navigation.
+-   Navigator with headings and small pages, go to page (Ctrl+G), links
+    after a question, saving attachments, switching layers.
+-   Search in one or all open documents (Ctrl+F, F3, Shift+F3).
+-   Recent files on Home with previews. Remembering and previews can be
+    switched off, and the history can be cleared.
+-   Compatibility suite with Bengali, scanned, old Japanese, form, XFA,
+    damaged, very large and 1,500-page documents.
+
 ### Changed
 
 -   All documents say what is built and what is still a plan
@@ -66,7 +77,9 @@ The project follows Semantic Versioning.
 
 ### Security
 
--   Not applicable.
+-   PDF files are only read. The interface gets a number for each file,
+    never its path. Scripts in a PDF do not run, links that would start a
+    program do nothing, and web links open only after a question.
 
 ## \[1.0.0\] --- Not released
 

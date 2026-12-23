@@ -112,6 +112,10 @@ environments; CI passes.
 
 The owner started this phase on 2026-12-23.
 
+**State on 2026-12-23:** all parts below are built, and the compatibility
+suite passes (`docs/modules/reader/overview.md`). The owner's hand test is
+still to be done (`TESTING.md`, section 7).
+
 -   Open PDFs through native file picker.
 -   Render with PDF.js.
 -   Page navigation, zoom, scrolling, and layout modes.

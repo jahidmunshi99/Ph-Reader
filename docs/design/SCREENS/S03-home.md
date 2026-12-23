@@ -19,6 +19,10 @@ Welcome line and Open file, popular tools, recent files as cards or a list.
 - Cards, buttons and spacing use the shared sizes.
 - Combine is reached through Organize pages, All tools and the Pages menu.
 
+## Notes from building (2026-12-23)
+
+- Scanned files have no badge yet.
+
 ## Components
 
 Card, primary button, switch, link. Rules: [COMPONENTS.md](../COMPONENTS.md).

@@ -12,9 +12,10 @@ performance, accessibility, and security.
 | Unit | `src/**/*.test.js(x)`, `scripts/` | Commands, shortcuts, macOS menu, palette, native answers, settings, crash screen, licences |
 | Browser, with axe | `tests/e2e/` | Main window, Settings and design parts, in Chromium and WebKit |
 | Rust | in `src-tauri/src/` | Settings, damaged and newer databases, two copies at once, log, permissions |
-| Real app | `.github/workflows/ci.yml` | Starts on Windows and macOS, also with a damaged database; menu keys on Windows |
+| Real app | `.github/workflows/ci.yml` | Starts on Windows and macOS and draws three documents; also with a damaged database; menu keys on Windows |
+| Compatibility | `tests/e2e/corpus.spec.js` | The kinds of PDF in `docs/modules/reader/overview.md` |
 
-Everything about PDF files in this document is a plan until Phase 2 has built it.
+Saving, page operations, OCR, redaction and signatures are still a plan.
 
 ## 2. Test Layers
 
@@ -105,6 +106,15 @@ latency. - Memory use on large PDFs. - Thumbnail generation. - OCR
 throughput. - Batch processing responsiveness. - Save time and file
 size.
 
+Measured on 2026-12-23 on a Linux machine with 4 cores:
+
+| What | Result |
+|---|---|
+| 1,500 pages, Chromium: first page | 1.0 s |
+| Jump to the last page | 0.1 s |
+| Search all pages | 3 to 4 s |
+| 315 MB file, real app: start until the first page is drawn | 1.9 s, with 3.7 MB read |
+
 Record machine specifications and fixture details. Do not publish
 arbitrary performance promises.
 
@@ -146,6 +156,21 @@ Results:
 After this test, Alt with an arrow was made to work and CI checks the
 menu keys in the real app on Windows (`scripts/check-menu-keys.ps1`). The
 owner has not repeated number 3 yet.
+
+### Hand test of the reader (Phase 2)
+
+| No. | Do | Expected |
+|---|---|---|
+| 1 | Open a PDF of your own with Ctrl+O (Cmd+O), and another by dropping it on the window | Both are shown, each in its tab |
+| 2 | Scroll, zoom with Ctrl and the wheel or two fingers, try Fit width and the three layouts | Pages stay sharp and follow quickly |
+| 3 | Open the Navigator, click a heading or a small page | The right page appears |
+| 4 | Press Ctrl+F (Cmd+F), search a word, press F3 | Matches are marked and visited in order |
+| 5 | Open a scanned PDF and a PDF with a password | The scan is shown; the password is asked |
+| 6 | Click a web link in a PDF | The app asks, then the browser opens |
+| 7 | Close the app and open it again | The files are on Home and open with a click |
+| 8 | Settings: switch off previews, then clear the history | Home shows no pictures, then no files |
+
+Results: not tested yet.
 
 ## 8. Definition of Test Completion
 

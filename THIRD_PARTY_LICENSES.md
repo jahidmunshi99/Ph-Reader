@@ -77,12 +77,29 @@ a licence is not on the approved list.
 | serde, serde_json, thiserror, log, time | MIT or Apache-2.0 | Native data, errors and log |
 | rusqlite | MIT | Database; includes SQLite (public domain) |
 | rusqlite_migration | Apache-2.0 | Changes of the tables |
+| pdfjs-dist | Apache-2.0 | Reading and drawing PDF files; see below |
+| tauri-plugin-dialog, tauri-plugin-opener, tempfile, percent-encoding | MIT or Apache-2.0 | File dialog, links, saving attachments |
 | tailwindcss | MIT | Styles, build time only |
 
 Tauri brings five small MPL-2.0 packages: `cssparser`,
 `cssparser-macros`, `dtoa-short`, `option-ext` and `selectors`. MPL-2.0
 covers only its own files. We use them unchanged, and the release notices
 must say where their source is.
+
+`pdfjs-dist` brings files of others, which ship in the `pdfjs` folder with
+their licence files:
+
+| Files | Licence |
+|---|---|
+| Character maps of Adobe (`cmaps`) | BSD-3-Clause |
+| Liberation Sans fonts | SIL OFL 1.1 |
+| Foxit fonts | BSD-3-Clause |
+| OpenJPEG decoder | BSD-2-Clause |
+| JBIG2 decoder, from PDFium | BSD-3-Clause |
+| qcms colours | MIT |
+| CGATS001 colour profile | CC0-1.0 |
+
+Test files hold parts of Noto Sans Bengali (SIL OFL 1.1).
 
 Test and build tools do not ship with the app. `axe-core` (MPL-2.0) is
 one of them.

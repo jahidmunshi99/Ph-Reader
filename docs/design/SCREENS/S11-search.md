@@ -19,6 +19,10 @@ Right panel: search field, Search all open documents icon, match options, result
 
 - The second search field in the toolbar is removed.
 
+## Notes from building (2026-12-23)
+
+- The choice to search in comments comes with the comments.
+
 ## Components
 
 Right panel, search field, filter chip, list row, search match, notice. Rules: [COMPONENTS.md](../COMPONENTS.md).

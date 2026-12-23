@@ -11,8 +11,8 @@ Never upload confidential documents to a public issue.
 
 ## Test Builds
 
-The app cannot open PDF files yet, so the PDF topics below are for later
-versions. Commands that are not built say "Not built yet".
+The app can open and read PDF files but not change them, so the topics
+about editing and saving are for later versions. Commands that are not built say "Not built yet".
 
 If the window takes a few seconds to appear on Windows, an earlier copy
 may still be closing. The app tries again by itself.
@@ -25,6 +25,17 @@ permission denied.
 
 Report the safe error category and document characteristics, not
 confidential content.
+
+## This Form Was Made with XFA
+
+Ph Reader shows only the plain pages of such a file. Ask for a version of
+the form without XFA.
+
+## A Bengali Word Is Not Found
+
+Some programs store Bengali letters without their full text. The page
+looks right, but search and copy get other letters. Try a shorter part of
+the word.
 
 ## Text Is Not Selectable
 

@@ -54,7 +54,8 @@ trade-offs and wait for approval before major changes.
     code is not merged and is never reused as application code.
 -   Phase 1B (foundation) was started by the owner on 2026-12-22. It is
     built and merged; its hand test on a Mac is still to be done.
--   Phase 2 (reader) was started by the owner on 2026-12-23. Application
+-   Phase 2 (reader) was started by the owner on 2026-12-23. It is built;
+    the owner's hand test is still to be done. Application
     code is allowed for the scope of Phases 1B and 2 in `ROADMAP.md` only.
     Phase 3 has not been approved.
 -   Documentation, desk research, architecture analysis, and

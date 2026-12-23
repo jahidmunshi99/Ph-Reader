@@ -28,8 +28,22 @@ today:
 -   Licences and known security problems of Rust packages are checked for
     every pull request.
 
-PDF handling, the file picker, redaction, signatures and updates are not
-built yet.
+-   Files are opened only by the system's dialog, by dropping them, at the
+    start of the app, or from the recent files. The interface gets a
+    number, never a path, and can only read.
+-   PDF.js runs in a worker without scripts and without `eval`. The policy
+    allows WebAssembly (`'wasm-unsafe-eval'`) for the picture decoders and
+    `data:` pictures for previews.
+-   A link opens only after a question that shows its address, and only
+    for `https`, `http` and `mailto`. Links that start a program do
+    nothing.
+-   Attachments are never opened, only saved where the user says, and
+    never over an open document.
+-   Passwords are kept only in memory, never in the log or the database. A
+    protected file has no previews.
+-   The user can switch off recent files and previews, and clear them.
+
+Redaction, signatures and updates are not built yet.
 
 ## 3. Required Controls
 

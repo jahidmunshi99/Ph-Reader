@@ -18,6 +18,12 @@ Page in a focus column, progress line at the right edge with headings, quick jum
 
 - The earlier password card is replaced by the S14 dialog, so there is only one way to enter a password.
 
+## Notes from building (2026-12-23)
+
+- The toolbar has a button for the Navigator, which the pictures do not show.
+- Select text is chosen at the start; the pictures show the hand.
+- The pencil button comes with editing.
+
 ## Components
 
 Page, toolbar, focus column, search field, thumbnail. Rules: [COMPONENTS.md](../COMPONENTS.md).
