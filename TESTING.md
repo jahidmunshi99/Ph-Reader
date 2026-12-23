@@ -5,6 +5,17 @@
 Verify functionality, document integrity, platform compatibility,
 performance, accessibility, and security.
 
+## 1a. What Runs Today (2026-12-23)
+
+| Layer | Where | Covers |
+|---|---|---|
+| Unit | `src/**/*.test.js(x)`, `scripts/` | Commands, shortcuts, macOS menu, palette, native answers, settings, crash screen, licences |
+| Browser, with axe | `tests/e2e/` | Main window, Settings and design parts, in Chromium and WebKit |
+| Rust | in `src-tauri/src/` | Settings, damaged and newer databases, two copies at once, log, permissions |
+| Real app | `.github/workflows/ci.yml` | Starts on Windows and macOS, also with a damaged database |
+
+Everything about PDF files in this document is a plan until Phase 2.
+
 ## 2. Test Layers
 
 ### Unit
@@ -124,6 +135,9 @@ happened instead.
 | 8 | Windows: turn on NVDA, then go through the menus, the rail, the tabs and Settings | It says the name, the kind and the state of each part |
 | 9 | Close the app, fill `ph-reader.db` with other text, open the app | It opens and says that the settings were damaged |
 | 10 | Turn off the network and open the app | Nothing is different |
+
+Result: **not done yet.** The owner has the test builds; the results go
+here.
 
 ## 8. Definition of Test Completion
 

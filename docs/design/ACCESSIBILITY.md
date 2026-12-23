@@ -2,7 +2,7 @@
 
 - **Status:** approved by the owner on 2026-12-22 ([decision 0004](../decisions/0004-final-design-approval.md)). The blue accent was approved the same day.
 
-Target: WCAG 2.2 AA for the app's own interface. Colour contrast is calculated in the [design system](DESIGN_SYSTEM.md#contrast-calculated). Everything else here is a rule to be tested in Phase 1, not a test result.
+Target: WCAG 2.2 AA for the app's own interface. Colour contrast is calculated in the [design system](DESIGN_SYSTEM.md#contrast-calculated). The automatic tests check the built parts with axe, the keyboard and F6. Tests with NVDA and VoiceOver are still to be done, so the rest is a rule, not a test result.
 
 ## Rules
 
@@ -34,4 +34,4 @@ On macOS ⌘ replaces Ctrl and ⌥ replaces Alt, unless the system already uses 
 | Ctrl+Plus, Ctrl+Minus | Zoom | F1 | Help |
 | F11 | Full screen | Alt or F10 | Menu bar |
 
-Conflicts with the systems, for example ⌘, and ⌘H on macOS, are checked in Phase 1.
+Conflicts with the systems, for example ⌘, and ⌘H on macOS, are checked in the hand test on a real Mac.

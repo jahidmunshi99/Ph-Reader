@@ -52,8 +52,10 @@ trade-offs and wait for approval before major changes.
     owner approval first.
 -   Phase 1A (technical validation) is complete (ADR 0006). Its test
     code is not merged and is never reused as application code.
--   Phase 1B (foundation) was started by the owner on 2026-12-22.
-    Application code is allowed for its scope in `ROADMAP.md` only.
+-   Phase 1B (foundation) was started by the owner on 2026-12-22. It is
+    built and merged; its hand test is still to be done. Application code
+    is allowed for its scope in `ROADMAP.md` only. Phase 2 has not been
+    approved.
 -   Documentation, desk research, architecture analysis, and
     non-functional visual mockups are allowed before that.
 -   Never proceed to the next phase without the owner's explicit

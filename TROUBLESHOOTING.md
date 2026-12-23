@@ -9,6 +9,14 @@ whether the issue is specific to one PDF.
 
 Never upload confidential documents to a public issue.
 
+## Test Builds
+
+The app cannot open PDF files yet, so the PDF topics below are for later
+versions. Commands that are not built say "Not built yet".
+
+If the window takes a few seconds to appear on Windows, an earlier copy
+may still be closing. The app tries again by itself.
+
 ## PDF Does Not Open
 
 Possible causes: - File is not a valid PDF. - File is incomplete or

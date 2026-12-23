@@ -73,11 +73,20 @@ Planned distribution:
 
 ## 5. GitHub Actions
 
-Create separate workflows for: - Pull request checks - Unit and
-integration tests - Windows build - macOS build - Release packaging -
-Dependency and license audit
+`.github/workflows/ci.yml` runs for every pull request, with pinned
+actions:
 
-Use protected release permissions and pinned actions where practical.
+| Job | What it does |
+|---|---|
+| Interface | `pnpm check`, and the browser tests in Chromium and WebKit |
+| Native rules and licences | `cargo fmt`, `cargo deny` |
+| Build (Windows, Mac Apple Silicon, Mac Intel preview) | Rust checks and tests, the app and its installer, signature on macOS, a start, a second start with a damaged database, a test build to download |
+
+GitHub often has no free Apple Silicon machine and then cancels that job
+after about 15 minutes. Run it again later.
+
+Still to be made, before the first release: a separate, protected
+workflow for release packaging with checksums and update signatures.
 
 ## 6. Signing
 

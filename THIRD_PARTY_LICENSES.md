@@ -6,8 +6,8 @@ Ph Reader's own code is intended to use the MIT License. This does not
 change the licenses of third-party libraries, binaries, fonts, OCR
 language data, or conversion tools.
 
-The following is an initial candidate inventory, not a completed legal
-audit. Confirm the exact version, license file, transitive dependencies,
+The first table lists everything planned, the second what is in the app
+today. This is not a completed legal audit. Confirm the exact version, license file, transitive dependencies,
 bundled assets, and distribution obligations before release.
 
   ------------------------------------------------------------------------------------
@@ -49,9 +49,8 @@ bundled assets, and distribution obligations before release.
 
   Lucide            Icons                     ISC               Verify package/assets
 
-  Noto Sans         UI fonts (Bengali/Latin)  SIL OFL 1.1       Candidate; confirm in
-  Bengali / UI                                                  design system
-  fonts
+  Noto Sans         Bengali UI font,          SIL OFL 1.1       Not in the app; it
+  Bengali           after 1.0                                   uses system fonts
 
   React Aria        Accessible UI primitives  Apache-2.0        Installed; see
   Components                                                    below

@@ -36,6 +36,8 @@ The project follows Semantic Versioning.
 
 ### Changed
 
+-   All documents say what is built and what is still a plan
+    (2026-12-23).
 -   The title bar and menu bar have the dark colour of the workspace rail,
     and the command palette opens in the middle of the window.
 -   The logo, an open book, as the icon of the app and of the Windows
