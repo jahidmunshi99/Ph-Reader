@@ -2,7 +2,7 @@
  * @file The marks and objects over the pages: draws those that are not in the file yet, and lets the
  * person choose, make, move and resize them: marks in Review and objects in Edit.
  */
-import { useEffect, useEffectEvent, useMemo } from 'react';
+import { useEffect, useEffectEvent, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { isObject, isOnWords, moveMark, sizeOf, turnBack } from '../../services/marks/geometry.js';
 import { toPage } from '../../services/pdf/mark-layers.js';
@@ -50,8 +50,11 @@ export function MarkLayers({ document, layers, area }) {
     if (now) withViewer((viewer) => viewer.replaceMarks(now.replaced, now.touched));
   }, [now, layers]);
 
+  // A click beside words that are being written only finishes them; they stay chosen.
+  const wasWriting = useRef(false);
   const onClick = useEffectEvent((/** @type {MouseEvent} */ event) => {
-    if (!isInUse || tool || !now || !(event.target instanceof Element)) return;
+    if (wasWriting.current || !isInUse || tool || !now || !(event.target instanceof Element))
+      return;
     // The marks and their handles take care of themselves.
     if (event.target.closest('.mark-layer, a')) return;
     if (!window.getSelection()?.isCollapsed) return;
@@ -106,6 +109,13 @@ export function MarkLayers({ document, layers, area }) {
     if (!element) return undefined;
     const stop = new AbortController();
     const { signal } = stop;
+    element.addEventListener(
+      'pointerdown',
+      () => {
+        wasWriting.current = element.querySelector('.text-editor') !== null;
+      },
+      { signal, capture: true },
+    );
     element.addEventListener('click', (event) => onClick(event), { signal });
     element.addEventListener('pointerup', () => onPointerUp(), { signal });
     element.addEventListener('keydown', (event) => onKeyDown(event), { signal });

@@ -141,6 +141,17 @@ test('adds words, changes their look and keeps comments apart', async ({ page })
   expect(objects[0].rect[3]).toBeCloseTo(842 - 300);
 });
 
+test('words stay chosen after a click beside them, until the next click', async ({ page }) => {
+  await tools(page).getByRole('button', { name: 'Add text' }).click();
+  await drag(page, await place(page, 260, 40), await place(page, 480, 80));
+  await page.getByRole('textbox', { name: 'Words on the page' }).fill('Approved');
+  await page.mouse.click(...(await place(page, 300, 400)));
+  await tools(page).getByRole('button', { name: 'Bold' }).click();
+  await expect(page.locator('.objects text')).toHaveAttribute('font-weight', 'bold');
+  await page.mouse.click(...(await place(page, 300, 400)));
+  await expect(panel(page).getByText('Nothing is chosen')).toBeVisible();
+});
+
 test('fills shapes, puts one behind the other and undoes that', async ({ page }) => {
   await drawShape(page, 'Rectangle', 60);
   await panel(page).getByRole('radiogroup', { name: 'Fill' }).getByLabel('Blue').click();
