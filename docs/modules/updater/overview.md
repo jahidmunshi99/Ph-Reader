@@ -12,8 +12,9 @@ Tauri updater where appropriate.
 ## Platform notes
 
 -   macOS builds are ad-hoc signed and not notarized (ADR 0001).
-    Behaviour of in-app updates (quarantine, re-approval, permission
-    persistence) must be verified in Phase 1A and documented.
+    Phase 1A showed that an in-app update works when the app is in the
+    Applications folder, and fails before it was moved there. What is
+    still open is in ADR 0001.
 -   Windows: Windows 11 x64 only at first.
 
 ## Security

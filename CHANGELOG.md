@@ -36,10 +36,13 @@ The project follows Semantic Versioning.
 
 ### Changed
 
+-   All documents say what is built and what is still a plan
+    (2026-12-23).
 -   The title bar and menu bar have the dark colour of the workspace rail,
     and the command palette opens in the middle of the window.
 -   The logo, an open book, as the icon of the app and of the Windows
-    installer, and in About (`docs/design/LOGO.md`).
+    installer, in the title bar on Windows, and in About
+    (`docs/design/LOGO.md`).
 -   Home is only on the rail. The tab row begins next to the rail and is
     hidden while no tab is open.
 -   English first: 1.0 has an English interface only, Bengali follows
@@ -58,7 +61,8 @@ The project follows Semantic Versioning.
 
 ### Fixed
 
--   Not applicable.
+-   Alt with the left and right arrow keys now goes to the menu bar on
+    Windows, and the menu that has the focus can be seen.
 
 ### Security
 

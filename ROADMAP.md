@@ -89,7 +89,11 @@ the language decision in ADR 0007. The test code was not merged.
     (ADR 0001).
 -   Record results as ADRs.
 
-### Phase 1B --- Foundation (current)
+### Phase 1B --- Foundation (built, being tested)
+
+**State on 2026-12-23:** all parts below are built and merged, and the
+automatic checks pass. The owner has tested it on a Windows 11 PC, with
+NVDA; the test on a Mac is still to be done (`TESTING.md`, section 7).
 
 -   Configure React, JavaScript (JSDoc + `checkJs`), Tauri, Rust, and
     Tailwind.
@@ -104,7 +108,9 @@ the language decision in ADR 0007. The test code was not merged.
 **Exit criteria:** app launches on Windows 11 and macOS development
 environments; CI passes.
 
-## Phase 2 --- Reader MVP
+## Phase 2 --- Reader MVP (current)
+
+The owner started this phase on 2026-12-23.
 
 -   Open PDFs through native file picker.
 -   Render with PDF.js.

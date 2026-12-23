@@ -6,7 +6,7 @@
 
 | Part | Holds |
 |---|---|
-| Title bar | Save, undo, redo, file name |
+| Title bar | Logo (not on macOS, where the system's buttons are there), save, undo, redo, file name |
 | Menu bar | File, Edit, View, Comment, Pages, Forms, Protect, Tools, Window, Help, and command search at the end. On macOS the menus are in the system menu bar |
 | Tabs | One tab for each document; Settings opens as a tab. Next to the rail, above the content; not there while no tab is open. Home is only on the rail |
 | Rail (left) | Seven workspaces, then Jobs and Settings |

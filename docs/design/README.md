@@ -6,6 +6,7 @@
 | Document | Content |
 |---|---|
 | [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) | Colour, type, spacing, icons, motion, words |
+| [LOGO.md](LOGO.md) | The logo, its files and rules |
 | [COMPONENTS.md](COMPONENTS.md) | Reusable parts and their rules |
 | [NAVIGATION.md](NAVIGATION.md) | Window structure, workspaces, menus |
 | [ACCESSIBILITY.md](ACCESSIBILITY.md) | WCAG 2.2 AA rules and keyboard |

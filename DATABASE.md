@@ -27,6 +27,8 @@ The app starts whatever state the file is in
 | Newer version | Does not touch it, works in memory | `DATABASE_NEWER` |
 | Cannot be opened or written | Works in memory | `DATABASE_UNAVAILABLE` |
 
+Two copies of the app can start together and share the file.
+
 A setting that is missing or not understood gets its default; the others
 are kept.
 
@@ -185,7 +187,7 @@ ON documents(file_path);
 -   Avoid storing full PDFs in SQLite.
 -   Handle moved, renamed, and deleted source files. Prefer content-hash
     identity with a path history over identity by path alone (to be
-    designed in Phase 1).
+    designed with recent files in Phase 2).
 -   Define retention and cleanup for snapshots and OCR caches.
 -   Back up the database before destructive migrations.
 -   Do not store sensitive document text in logs.

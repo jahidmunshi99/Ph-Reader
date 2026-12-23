@@ -2,7 +2,7 @@
  * @file The menu bar of the window on Windows. On macOS the same menus are in the system menu bar.
  *
  * It follows the WAI-ARIA menu bar pattern: one stop with Tab, arrows move between the menus, Alt or
- * F10 goes to it and back. Commands that cannot be used stay reachable and say why.
+ * F10 goes to it and back, and so does an arrow to the side while Alt is held. Commands that cannot be used stay reachable and say why.
  */
 import { Check } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -30,6 +30,8 @@ export function MenuBar() {
   const view = useCommandView();
   const [openIndex, setOpenIndex] = useState(/** @type {number | null} */ (null));
   const [currentIndex, setCurrentIndex] = useState(0);
+  // Alt is no key to React Aria, so after a click it would show no focus ring.
+  const [isReachedByAlt, setIsReachedByAlt] = useState(false);
   const triggers = useRef(/** @type {(HTMLButtonElement | null)[]} */ ([]));
   const cameFrom = useRef(/** @type {HTMLElement | null} */ (null));
 
@@ -49,6 +51,7 @@ export function MenuBar() {
       return;
     }
     cameFrom.current = active instanceof HTMLElement && active !== document.body ? active : null;
+    setIsReachedByAlt(true);
     triggers.current[currentIndex]?.focus();
   });
 
@@ -76,6 +79,10 @@ export function MenuBar() {
       tabIndex={-1}
       aria-label={t('common:window.menuBar')}
       onKeyDown={onKeyDown}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setIsReachedByAlt(false);
+      }}
+      onPointerDown={() => setIsReachedByAlt(false)}
       className="flex items-center"
     >
       {MENUS.map((menu, index) => (
@@ -102,6 +109,7 @@ export function MenuBar() {
             className={classNames(
               'focus-ring state-overlay min-h-6 rounded-key px-2.5 text-primary outline-offset-0',
               openIndex === index && 'bg-surface-hover',
+              isReachedByAlt && index === currentIndex && 'bg-surface-hover outline-accent-base',
             )}
           >
             {t(`menu.${menu.id}`)}
@@ -182,7 +190,8 @@ function CommandItem({ command, onRun }) {
 }
 
 /**
- * Calls back when Alt is pressed and let go alone, or F10 is pressed.
+ * Calls back when Alt is pressed and let go alone, when an arrow to the side is pressed while Alt is
+ * held, or when F10 is pressed. Alt is kept from Windows, which would open the window's own menu.
  *
  * @param {() => void} onKey What to do.
  */
@@ -194,8 +203,10 @@ function useAltKey(onKey) {
   useEffect(() => {
     let isAlone = false;
     const onDown = (/** @type {KeyboardEvent} */ event) => {
+      const isAltArrow = isAlone && (event.key === 'ArrowLeft' || event.key === 'ArrowRight');
       isAlone = event.key === 'Alt' && !event.ctrlKey && !event.shiftKey;
-      if (event.key !== 'F10' || event.shiftKey) return;
+      if (isAlone) event.preventDefault();
+      if (!isAltArrow && (event.key !== 'F10' || event.shiftKey)) return;
       event.preventDefault();
       latest.current();
     };

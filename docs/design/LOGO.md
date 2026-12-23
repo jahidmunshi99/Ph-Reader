@@ -10,7 +10,7 @@ Chosen by the owner on 2026-12-22 as number 2 of [three logos](changes/2026-12-2
 
 | File | Used for |
 |---|---|
-| `src/assets/logo.svg` | The master: About window, README, everything new |
+| `src/assets/logo.svg` | The master: title bar on Windows, About window, README, everything new |
 | `src-tauri/icons/icon.svg` | The same drawing with the margin that macOS icons have |
 | `src-tauri/icons/icon.icns`, `128x128*.png` | Made from `icon.svg` |
 | `src-tauri/icons/icon.ico`, `32x32.png` | Made from `logo.svg`: the app and the installer on Windows |
