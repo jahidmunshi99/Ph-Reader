@@ -55,6 +55,21 @@ test.describe('on Windows', () => {
     await expect(jobs).toBeFocused();
   });
 
+  test('the menu bar also works while Alt is held', async ({ page }) => {
+    await page.getByRole('heading', { name: 'Recent' }).click();
+    await page.keyboard.down('Alt');
+    await page.keyboard.press('ArrowRight');
+    const file = page.getByRole('menuitem', { name: 'File' });
+    await expect(file).toBeFocused();
+    await expect(file).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await page.keyboard.press('ArrowRight');
+    await expect(page.getByRole('menuitem', { name: 'Edit' })).toBeFocused();
+    await page.keyboard.up('Alt');
+    await expect(page.getByRole('menuitem', { name: 'Edit' })).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(page.getByRole('menu', { name: 'Edit' })).toBeVisible();
+  });
+
   test('a command that is not built can be reached in the menu and does nothing', async ({
     page,
   }) => {

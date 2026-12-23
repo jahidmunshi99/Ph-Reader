@@ -1,6 +1,6 @@
 # Architecture Decision Records
 
-Each major decision is recorded as `NNNN-title.md` with context, decision, alternatives, consequences and date (see `ARCHITECTURE.md` §10).
+Each major decision is recorded as `NNNN-title.md` with context, decision, alternatives, consequences and date (see `ARCHITECTURE.md` §13).
 
 | ADR | Title | Status |
 |---|---|---|

@@ -105,6 +105,10 @@ jobs:
           else
             kill "$pid"
           fi
+      - name: Use the menus with the real keyboard
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./scripts/check-menu-keys.ps1 src-tauri/target/release/ph-reader.exe out/menu-keys.png
       - name: Start it again with a damaged database
         run: |
           if [ "$RUNNER_OS" = Windows ]; then

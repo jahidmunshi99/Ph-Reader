@@ -1,9 +1,10 @@
 # Ph Reader --- System Architecture
 
-Status: planned architecture. No application code exists yet. Binding
-decisions are recorded in `docs/decisions/` (see
-`0000-phase-0-decision-record.md`); this document must stay consistent
-with them.
+Status on 2026-12-23: the foundation exists (window, menus, commands,
+settings, database, log). Everything about documents, engines and helper
+processes is planned. Sections 6 and 7 list what exists. Binding decisions
+are recorded in `docs/decisions/` (see `0000-phase-0-decision-record.md`);
+this document must stay consistent with them.
 
 ## 1. Goals
 
@@ -73,9 +74,27 @@ commits it. This model is mandatory for every edit.
     feasible.
 -   Use capability detection before enabling advanced operations.
 
-## 6. Suggested Frontend Structure
+## 6. Frontend Structure
 
-JavaScript (`.js`/`.jsx`) only; no TypeScript files. Folders marked
+JavaScript (`.js`/`.jsx`) only; no TypeScript files. Today:
+
+``` text
+src/
+  main.jsx            start: settings, language, crash screen
+  app/                window, workspaces, platform
+    commands/         every command, its shortcut and its reason when it
+                      cannot run; menus, palette and keys all use this list
+  components/
+    common/           buttons, choices, fields, dialog, messages, progress
+    layout/           title bar, menu bar, rail, tab bar, palette, panel
+  features/           home, workspaces, settings, help, jobs, problems
+  services/native/    the only place that calls Rust; checks every answer
+  stores/             window and settings state
+  hooks/  utils/  styles/  assets/
+  locales/en/         all texts of the interface
+```
+
+Planned folders are added with their feature. Folders marked
 (post-1.0) are placeholders for features outside the 1.0 scope and are
 not created until those features are approved.
 
@@ -114,9 +133,31 @@ src/
   locales/
 ```
 
-The final structure follows the approved UI/UX design.
+The planned names are a guide; the approved design in `docs/design/`
+decides the parts of the interface.
 
-## 7. Suggested Rust Structure
+## 7. Rust Structure
+
+Today:
+
+``` text
+src-tauri/
+  migrations/         changes of the tables, in order
+  capabilities/       what the window may call
+  src/
+    lib.rs            start, window, list of commands
+    commands/         app_info, settings, log_problem
+    database/         opening, repair, settings
+    errors/           stable error codes
+    logging.rs        local log
+```
+
+The window is opened by `open_window()` and not by Tauri itself. On
+Windows a copy of the app that hangs keeps the folder of its web view
+locked, so after a few tries the app uses a spare folder. Two copies can
+run at the same time and share the database.
+
+Planned:
 
 ``` text
 src-tauri/src/
@@ -165,8 +206,7 @@ src-tauri/src/
 
 ## 10. State and Persistence
 
--   UI state library: Zustand is the candidate, confirmed in Phase 1
-    after design approval.
+-   UI state library: Zustand.
 -   Keep document state, transient UI state, and persisted preferences
     distinct. Avoid placing large binary PDF data in global UI state.
 -   The saved PDF is the source of truth for saved annotations. SQLite

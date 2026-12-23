@@ -20,7 +20,7 @@ These categories must not be confused in the UI.
 ## Engines
 
 PDFium (helper process) applies edits to a working copy through the
-operation model in `ARCHITECTURE.md` §2b. PDF.js only displays the
+operation model in `ARCHITECTURE.md` §4. PDF.js only displays the
 result.
 
 ## Requirements

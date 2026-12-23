@@ -122,22 +122,26 @@ Items marked **(post-1.0)** are outside the proposed 1.0 scope (see
 
 ## Platform and Operations
 
--   [ ] Windows 11 x64 installer (NSIS per-user)
+-   [ ] Windows 11 x64 installer (NSIS per-user) (Testing; unsigned test
+    builds only)
 -   [ ] macOS ad-hoc signed DMG/ZIP with documented manual install
+    (Testing; test builds only)
 -   [ ] Main window with menus, tabs, workspaces and command palette
-    (Testing; commands for documents are still Planned)
+    (Testing; tabs for documents and their commands are Planned)
 -   [ ] Keyboard shortcuts (Testing; list in Settings)
 -   [ ] Settings page and local error log (Testing; most sections wait for
     their features)
 -   [ ] Light, dark, and system theme (Testing)
--   [ ] English interface with all text in language files
+-   [ ] English interface with all text in language files (Testing)
 -   [ ] Bengali interface **(post-1.0)**
 -   [ ] GitHub Releases
 -   [ ] Signed update artifacts
 -   [ ] First-launch consent for automatic update checks
 -   [ ] Update verification and failure recovery
--   [ ] Dependency license inventory
--   [ ] Automated CI and release tests
+-   [ ] Dependency license inventory (In Progress; checked for every pull
+    request)
+-   [ ] Automated CI and release tests (In Progress; CI works, release
+    tests are Planned)
 
 ## Feature Record Template
 

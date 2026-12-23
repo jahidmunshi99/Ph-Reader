@@ -31,6 +31,19 @@
 
 What each screen must cover, the 18 workflows and what is left for after 1.0 are in the [Phase 0.5 inventory](../phase-0.5/SCREEN_INVENTORY.md). All alternatives that were shown stay in [`docs/phase-0.5/mockups/`](../phase-0.5/mockups/).
 
+## Built so far (2026-12-23)
+
+| ID | Built | Not yet |
+|---|---|---|
+| S01, S06 | Title bar, menus, rail, tab bar, command palette | Document tabs, toolbars, tools |
+| S03 | Page and tools | Recent files, opening |
+| S20 | Search, Appearance, Privacy, Keyboard shortcuts, Advanced | The other sections |
+| S22 | About, shortcut list (in Settings) | Licences, help |
+| S23 | Empty Jobs panel | Jobs |
+| S24 | Banners for settings and native problems, crash screen | Everything about files |
+
+The other screens are not built.
+
 ## Still to draw before the parts are built
 
 - Close-tab question about unsaved work, full screen, loading and damaged files (S04, S24).

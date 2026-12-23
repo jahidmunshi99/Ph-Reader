@@ -14,6 +14,23 @@ traversal and unauthorized file access. - IPC misuse. - Malicious or
 compromised update artifacts. - Sensitive content in logs, caches, and
 crash reports. - Data loss during interrupted saves.
 
+## 2a. State (2026-12-23)
+
+This document says what the finished app must do. Of that, these exist
+today:
+
+-   A strict Content Security Policy, no remote content, and only the
+    commands listed in `API_REFERENCE.md`. Tests check that others are
+    refused.
+-   Every argument is checked in Rust, every answer in the interface.
+-   No network use, no telemetry. The log stays on the computer and has no
+    document text.
+-   Licences and known security problems of Rust packages are checked for
+    every pull request.
+
+PDF handling, the file picker, redaction, signatures and updates are not
+built yet.
+
 ## 3. Required Controls
 
 ### PDF handling
@@ -123,8 +140,8 @@ digital signatures. Digital signature creation is post-1.0.
 
 ## 7. Vulnerability Reporting
 
-Create a private security reporting process in the public repository
-settings. Do not ask users to publish exploit details in public issues.
+Private vulnerability reporting is not switched on in the repository yet;
+it must be before the first public release. Do not ask users to publish exploit details in public issues.
 Define response and disclosure procedures before the first stable
 release.
 
