@@ -1,6 +1,7 @@
 /**
  * @file Stands in for the native side in the browser tests.
  */
+import { expect } from '@playwright/test';
 
 /**
  * @typedef {{ name: string, bytes: Buffer }} TestFile
@@ -162,11 +163,28 @@ export function chooseFiles(page, files, failures = []) {
  *
  * @param {import('@playwright/test').Page} page The page.
  * @param {...TestFile} files The files.
- * @returns {Promise<void>} Resolves when the keys were pressed.
+ * @returns {Promise<void>} Resolves when the app asked for the files.
  */
 export async function openFiles(page, ...files) {
   await chooseFiles(page, files);
-  await page.keyboard.press('Control+o');
+  await pressOpen(page);
+}
+
+/**
+ * Presses Ctrl+O. Keys that are pressed before the app has started are lost, so it tries again until
+ * the app asks for files.
+ *
+ * @param {import('@playwright/test').Page} page The page.
+ * @returns {Promise<void>} Resolves when the app asked for the files.
+ */
+export async function pressOpen(page) {
+  const asked = async () =>
+    (await nativeCalls(page)).filter(({ command }) => command === 'pick_documents').length;
+  const before = await asked();
+  await expect(async () => {
+    await page.keyboard.press('Control+o');
+    expect(await asked()).toBeGreaterThan(before);
+  }).toPass({ timeout: 10_000 });
 }
 
 /**
