@@ -374,7 +374,7 @@ function Look({ id, mark }) {
           >
             <span
               className={classNames(
-                'size-4.5 rounded-full border',
+                'size-4.5 rounded-full border forced-color-adjust-none',
                 mark.color === color
                   ? 'border-surface-raised outline-2 outline-accent-base'
                   : 'border-line-control',

@@ -166,7 +166,7 @@ test('another workspace keeps the document and its page', async ({ page }) => {
   await page.keyboard.press('Enter');
   await expect(page.getByText('Page 5 of the report')).toBeInViewport();
   await page.keyboard.press('Control+3');
-  await expect(page.getByText('The tools of this workspace are not built yet')).toBeVisible();
+  await expect(page.getByRole('toolbar', { name: 'Review tools' })).toBeVisible();
   await expect(page.getByText('Page 5 of the report')).toBeInViewport();
 });
 

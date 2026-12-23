@@ -61,8 +61,8 @@ export function ReviewPanel({ document: { id, mayComment } }) {
       aria-label={t('review.stream')}
       className="flex w-81 shrink-0 flex-col border-l border-line-divider bg-surface-panel compact:w-100"
     >
-      <div className="flex flex-wrap items-center gap-1.5 border-b border-line-divider px-3 py-2.5">
-        <div role="group" aria-label={t('review.filter.name')} className="flex flex-wrap gap-1.5">
+      <div className="flex items-start gap-1.5 border-b border-line-divider px-3 py-2.5">
+        <div role="group" aria-label={t('review.filter.name')} className="flex min-w-0 flex-1 flex-wrap gap-1.5">
           {FILTERS.map((name) => (
             <FilterChip
               key={name}

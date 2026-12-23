@@ -55,6 +55,11 @@
     user-select: none;
   }
 
+  /* PDF.js numbers its annotations from 1 up; the tools must be above all of them. */
+  .review .mark-layer:not(.markers) {
+    z-index: 99999;
+  }
+
   .mark-layer svg {
     position: absolute;
     inset: 0;

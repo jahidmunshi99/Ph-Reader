@@ -81,11 +81,11 @@ test.describe('on Windows', () => {
     page,
   }) => {
     await page.getByRole('menuitem', { name: 'File' }).click();
-    const save = page.getByRole('menu').getByRole('menuitem', { name: /^Save(?! a)/ });
-    await page.keyboard.press('ArrowDown');
-    await expect(save).toBeFocused();
-    await expect(save).toHaveAttribute('aria-disabled', 'true');
-    await expect(save).toContainText('Not built yet');
+    const item = page.getByRole('menu').getByRole('menuitem', { name: /^Export/ });
+    for (let step = 0; step < 3; step++) await page.keyboard.press('ArrowDown');
+    await expect(item).toBeFocused();
+    await expect(item).toHaveAttribute('aria-disabled', 'true');
+    await expect(item).toContainText('Not built yet');
     await page.keyboard.press('Enter');
     await expect(page.getByRole('menu')).toBeVisible();
     await page.keyboard.press('Escape');
@@ -334,6 +334,7 @@ test.describe('on macOS', () => {
 test('starts with the saved settings and says that the old ones were damaged', async ({ page }) => {
   await pretendNative(page, windows, {
     settings: {
+      commentName: '',
       theme: 'dark',
       reduceMotion: false,
       rememberFiles: true,

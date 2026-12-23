@@ -41,8 +41,10 @@ it('has no id and no shortcut twice', () => {
 });
 
 it('never runs a command that is not built or not possible', () => {
+  expect(runCommand('exportComments')).toBe(false);
+  expect(unavailableReason(getCommand('exportComments'))).toBe('notBuilt');
   expect(runCommand('save')).toBe(false);
-  expect(unavailableReason(getCommand('save'))).toBe('notBuilt');
+  expect(unavailableReason(getCommand('save'))).toBe('nothingToSave');
   expect(runCommand('zoomIn')).toBe(false);
   expect(unavailableReason(getCommand('zoomIn'))).toBe('noDocument');
   expect(runCommand('closeTab')).toBe(false);
