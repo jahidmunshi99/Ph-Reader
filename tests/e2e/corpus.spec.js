@@ -135,6 +135,7 @@ test('very large and very small pages', async ({ page }) => {
 });
 
 test('1,500 pages stay quick', async ({ page }) => {
+  test.setTimeout(60_000);
   const long = { name: 'Long.pdf', bytes: numberedPdf(1500) };
   /**
    * @param {string} what What is measured.
@@ -162,9 +163,10 @@ test('1,500 pages stay quick', async ({ page }) => {
     await page.getByRole('button', { name: 'Navigator', exact: true }).click();
     await expect(page.getByRole('treeitem', { name: 'Page 1500' }).locator('img')).toBeVisible();
   });
-  await measure('search', 20_000, async () => {
+  // WebKit takes 5 s on GitHub's faster machines and up to about 20 s on its slower ones.
+  await measure('search', 35_000, async () => {
     await search(page, 'lazy');
-    await expect(page.getByText('1500 matches on 1500 pages')).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText('1500 matches on 1500 pages')).toBeVisible({ timeout: 35_000 });
   });
   // Only the pages near the visible ones are drawn, whatever the length.
   expect(await page.locator('.page canvas').count()).toBeLessThan(15);

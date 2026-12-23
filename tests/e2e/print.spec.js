@@ -4,6 +4,7 @@
  */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { fadedIn } from './fade.js';
 import { makePdf } from '../pdf-builder.js';
 import { openApp, openFiles, pretendNative } from './native-mock.js';
 
@@ -39,6 +40,7 @@ test('prints all pages, each on paper of its own size', async ({ page, browserNa
   await page.getByRole('button', { name: 'Print…' }).click();
   const dialog = page.getByRole('dialog', { name: 'Print' });
   await expect(dialog.getByRole('radio', { name: 'All 4 pages' })).toBeChecked();
+  await fadedIn(dialog);
   const { violations } = await new AxeBuilder({ page }).include('[role=dialog]').analyze();
   expect(violations).toEqual([]);
   await dialog.getByRole('button', { name: 'Print 4 pages' }).click();

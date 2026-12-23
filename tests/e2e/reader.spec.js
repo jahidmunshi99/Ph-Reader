@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { makePdf, numberedPdf } from '../pdf-builder.js';
+import { fadedIn } from './fade.js';
 import { chooseFiles, nativeCalls, openApp, openFiles, pretendNative } from './native-mock.js';
 import { inkOn } from './page-ink.js';
 
@@ -176,6 +177,7 @@ test('asks for a password until it fits, and never logs it', async ({ page }) =>
   await page.keyboard.type('wrong');
   await page.keyboard.press('Enter');
   await expect(dialog.getByText('That password didn’t open the file. Try again.')).toBeVisible();
+  await fadedIn(dialog);
   const result = await new AxeBuilder({ page }).analyze();
   expect(result.violations).toEqual([]);
   await page.keyboard.type('open sesame');

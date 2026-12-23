@@ -170,6 +170,7 @@ owner has not repeated number 3 yet.
 | 7 | Close the app and open it again | The files are on Home and open with a click |
 | 8 | Press the print button, print two pages, once to paper or to a PDF file | The pages look like on the screen |
 | 9 | Settings: switch off previews, then clear the history | Home shows no pictures, then no files |
+| 10 | Windows: install, make Ph Reader the default app for PDF files, look at a folder with PDFs in large icons and in a list | Each file has the white page with the red book, not the logo |
 
 The owner tested the build of CI run 51265547842 on Windows 11 on
 2026-12-23: all well, with three wishes (print button, more room between

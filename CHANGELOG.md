@@ -44,6 +44,8 @@ The project follows Semantic Versioning.
     switched off, and the history can be cleared.
 -   Printing (Ctrl+P and a button in the toolbar): all pages, the current
     one or some pages, then the print window of the system.
+-   An own icon for PDF files on Windows when Ph Reader is the default app,
+    and an entry in the "Open with" list (`docs/design/LOGO.md`).
 -   Compatibility suite with Bengali, scanned, old Japanese, form, XFA,
     damaged, very large and 1,500-page documents.
 
