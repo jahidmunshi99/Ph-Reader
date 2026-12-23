@@ -150,7 +150,7 @@ test('several documents keep their own page in their own tab', async ({ page }) 
   await page.keyboard.press('Control+w');
   await expect(tab('Letter.pdf')).toHaveAttribute('aria-current', 'page');
   await tabs(page).getByRole('button', { name: 'Close Letter.pdf' }).click();
-  await expect(page.getByRole('heading', { name: 'Welcome to Ph Reader' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
   await expect
     .poll(
       async () => (await nativeCalls(page)).filter((c) => c.command === 'close_document').length,

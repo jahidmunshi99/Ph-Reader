@@ -99,7 +99,7 @@ test('the navigator filters, and lists small pages without headings', async ({ p
 
   await openFiles(page, plain);
   await expect(tree(page).getByRole('treeitem')).toHaveCount(30);
-  await expect(row(page, 'Page 1').locator('img')).toBeVisible();
+  await expect(row(page, /^Page 1$/).locator('img')).toBeVisible();
   await expect(row(page, 'Page 30').locator('img')).toHaveCount(0);
   await pageField(page).fill('30');
   await page.keyboard.press('Enter');
