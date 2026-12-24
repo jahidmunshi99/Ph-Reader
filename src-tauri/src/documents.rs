@@ -14,6 +14,7 @@ use serde::Serialize;
 use tempfile::{NamedTempFile, TempPath};
 
 use crate::errors::AppError;
+use crate::helper::signatures::Signatures;
 use crate::helper::{Changes, Helper, Picture, Reading};
 
 pub use new_files::{NewFile, Source, SourcePages};
@@ -229,6 +230,20 @@ impl Documents {
         password: Option<String>,
     ) -> Result<Reading, AppError> {
         helper.read(&self.original(id)?, password)
+    }
+
+    /// Checks the digital signatures of a document as it was opened.
+    ///
+    /// # Errors
+    ///
+    /// As [`Helper::read`], and like [`Documents::read`] when the file cannot be copied.
+    pub fn signatures(
+        &self,
+        helper: &Helper,
+        id: u32,
+        password: Option<String>,
+    ) -> Result<Signatures, AppError> {
+        helper.signatures(&self.original(id)?, password)
     }
 
     /// Opens a changed version of a document that is only for looking at. Its file is in the folder

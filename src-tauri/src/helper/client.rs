@@ -9,6 +9,7 @@ use std::time::Duration;
 
 use super::protection::{Protection, Wanted};
 use super::redaction::{Redaction, Removed};
+use super::signatures::Signatures;
 use super::{Answer, Changes, Input, Output, Part, Problem, Reading, Request, VERSION, Work};
 use crate::errors::AppError;
 
@@ -97,6 +98,23 @@ impl Helper {
                 problem: Problem::Password,
                 ..
             } => Ok(None),
+            answer => Err(unexpected(answer)),
+        }
+    }
+
+    /// Checks the digital signatures of a file. Nothing is asked on the internet.
+    ///
+    /// # Errors
+    ///
+    /// As [`Helper::read`].
+    pub fn signatures(
+        &self,
+        source: &Path,
+        password: Option<String>,
+    ) -> Result<Signatures, AppError> {
+        let input = input_at(source, password);
+        match self.ask(Work::Signatures { input })? {
+            Answer::Signatures(signatures) => Ok(signatures),
             answer => Err(unexpected(answer)),
         }
     }

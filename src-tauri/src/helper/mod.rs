@@ -17,6 +17,7 @@ pub mod pages;
 pub mod protection;
 mod reading;
 pub mod redaction;
+pub mod signatures;
 mod sizes;
 pub mod stamps;
 mod writing;
@@ -33,11 +34,12 @@ use marks::{Mark, Operation, Rect};
 use pages::{Added, Placed};
 use protection::{Protection, Wanted};
 use redaction::{Outcome, Redaction, Removed};
+use signatures::Signatures;
 use stamps::{Stamp, Stored};
 
 /// Version of the request and the answer. The app and the helper are always installed together, so
 /// another version means a broken installation.
-pub const VERSION: u32 = 6;
+pub const VERSION: u32 = 7;
 
 /// A task for the helper.
 #[derive(Debug, Serialize, Deserialize)]
@@ -183,6 +185,11 @@ pub enum Work {
         /// The document.
         input: Input,
     },
+    /// Checks the digital signatures.
+    Signatures {
+        /// The document.
+        input: Input,
+    },
     /// Writes new files with pages of documents and checks them.
     Collect {
         /// The documents.
@@ -218,6 +225,8 @@ pub enum Answer {
     },
     /// For [`Work::Inspect`].
     Protection(Protection),
+    /// For [`Work::Signatures`].
+    Signatures(Signatures),
     /// For [`Work::Divide`].
     Divided {
         /// How many pages each part has.
@@ -384,6 +393,7 @@ fn work(request: &Request) -> Result<Answer, Failure> {
             let protection = protection::read(&open(input)?, input)?;
             Ok(Answer::Protection(protection))
         }
+        Work::Signatures { input } => Ok(Answer::Signatures(signatures::read(input)?)),
         Work::Divide { part, limit } => {
             let (pdf, _) = prepare(&part.input, &part.changes)?;
             let lengths = sizes::divide(&pdf, *limit)?;

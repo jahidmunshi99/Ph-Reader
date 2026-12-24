@@ -16,6 +16,7 @@
     "allow-preview-document",
     "allow-read-document",
     "allow-read-marks",
+    "allow-read-signatures",
     "allow-recent-documents",
     "allow-remember-document",
     "allow-save-attachment",
