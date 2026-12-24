@@ -186,7 +186,8 @@ test('inserts empty pages and pages of another file', async ({ page }) => {
   await page.getByRole('menuitem', { name: 'From a file…' }).click();
   const dialog = page.getByRole('dialog', { name: 'Insert pages from Letter.pdf' });
   await expect(dialog).toContainText('They come after page 2.');
-  await dialog.getByRole('radio', { name: 'Some pages' }).check({ force: true });
+  await dialog.getByText('Some pages', { exact: true }).click();
+  await expect(dialog.getByRole('radio', { name: 'Some pages' })).toBeChecked();
   await dialog.getByRole('textbox', { name: 'Which pages' }).fill('2-3');
   await dialog.getByRole('button', { name: 'Insert 2 pages' }).click();
   await expect(header(page)).toContainText('2 selected · pages 3–4');
@@ -292,9 +293,10 @@ test('combines files', async ({ page }) => {
   await range.press('Alt+ArrowUp');
   await expect(dialog.getByRole('listitem').first()).toContainText('Letter.pdf');
   await expect(range).toBeFocused();
-  await dialog
-    .getByRole('checkbox', { name: 'Keep bookmarks from each file' })
-    .uncheck({ force: true });
+  await dialog.getByText('Keep bookmarks from each file').click();
+  await expect(
+    dialog.getByRole('checkbox', { name: 'Keep bookmarks from each file' }),
+  ).not.toBeChecked();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await dialog.getByRole('button', { name: 'Combine (7 pages)' }).click();
   await expect(dialog).toHaveCount(0);
