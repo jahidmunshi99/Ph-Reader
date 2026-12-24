@@ -117,6 +117,7 @@ fn with_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Builde
             commands::new_files::split_document,
             commands::new_files::inspect_protection,
             commands::new_files::protect_document,
+            commands::new_files::redact_document,
             commands::pictures::pick_picture,
             commands::pictures::add_picture,
             commands::links::open_link,
@@ -207,6 +208,7 @@ mod tests {
             ("divide_document", "source"),
             ("split_document", "source"),
             ("protect_document", "source"),
+            ("redact_document", "source"),
         ] {
             let error = format!("{:?}", call(command));
             let expected = format!("missing required key {key}");

@@ -8,6 +8,7 @@ use std::thread;
 use std::time::Duration;
 
 use super::protection::{Protection, Wanted};
+use super::redaction::{Redaction, Removed};
 use super::{Answer, Changes, Input, Output, Part, Problem, Reading, Request, VERSION, Work};
 use crate::errors::AppError;
 
@@ -147,6 +148,31 @@ impl Helper {
     pub fn divide(&self, part: Part, limit: u64) -> Result<Vec<u32>, AppError> {
         match self.ask(Work::Divide { part, limit })? {
             Answer::Divided { lengths } => Ok(lengths),
+            answer => Err(unexpected(answer)),
+        }
+    }
+
+    /// Writes a file without some parts of its pages to `target`. The source is only read. When it
+    /// gives pages instead, nothing was written and they have to be given as pictures.
+    ///
+    /// # Errors
+    ///
+    /// As [`Helper::write`].
+    pub fn redact(
+        &self,
+        Part { input, changes }: Part,
+        redaction: Redaction,
+        target: &Path,
+    ) -> Result<Result<Removed, Vec<u32>>, AppError> {
+        let work = Work::Redact {
+            input,
+            target: target.to_owned(),
+            changes,
+            redaction,
+        };
+        match self.ask(work)? {
+            Answer::Redacted(removed) => Ok(Ok(removed)),
+            Answer::NeedsPictures { pages } => Ok(Err(pages)),
             answer => Err(unexpected(answer)),
         }
     }

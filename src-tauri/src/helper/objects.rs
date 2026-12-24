@@ -89,7 +89,7 @@ fn place(object: &Mark) -> [f64; 2] {
 }
 
 /// Makes the picture from its files.
-fn read_picture(pdf: &QPdf, picture: &Picture) -> Result<QPdfStream, Failure> {
+pub(super) fn read_picture(pdf: &QPdf, picture: &Picture) -> Result<QPdfStream, Failure> {
     let read = |path| {
         fs::read(path).map_err(|error| Failure::new(Problem::Request, error.kind().to_string()))
     };

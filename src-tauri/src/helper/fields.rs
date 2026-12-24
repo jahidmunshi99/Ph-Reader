@@ -39,13 +39,18 @@ fn take_out(list: &mut QPdfArray, id: ObjectId) {
 
 /// Takes the fields of removed pages out of the form, with what was typed into them.
 pub(super) fn forget(pdf: &QPdf, gone: &[&QPdfDictionary]) {
+    forget_widgets(pdf, gone.iter().flat_map(|page| widgets(page)));
+}
+
+/// Takes some parts of fields out of the form. A field without any part goes with what was typed.
+pub(super) fn forget_widgets(pdf: &QPdf, gone: impl IntoIterator<Item = QPdfDictionary>) {
     let form = pdf
         .get_root()
         .and_then(|root| dictionary(&root, "/AcroForm"));
     let Some(mut fields) = form.and_then(|form| array(&form, "/Fields")) else {
         return;
     };
-    for widget in gone.iter().flat_map(|page| widgets(page)) {
+    for widget in gone {
         let mut at = widget;
         for _ in 0..DEEPEST {
             let id = id_of(&at);

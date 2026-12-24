@@ -1,5 +1,7 @@
-//! Makes new files from open documents: combining, extracting, splitting and protecting.
+//! Makes new files from open documents: combining, extracting, splitting, protecting and
+//! redacting.
 
+use serde::Serialize;
 use tauri::{AppHandle, Runtime, State, Window};
 use tauri_plugin_dialog::DialogExt;
 
@@ -9,6 +11,7 @@ use crate::documents::{Documents, NewFile, Opened, Source, SourcePages};
 use crate::errors::AppError;
 use crate::helper::Helper;
 use crate::helper::protection::{Protection, Wanted};
+use crate::helper::redaction::{Redaction, Removed};
 
 /// The most parts that a document can be split into at once.
 const MOST_PARTS: usize = 1_000;
@@ -161,4 +164,57 @@ pub fn protect_document<R: Runtime>(
         .protect(&helper, source, protection, &target)
         .inspect_err(|error| log::error!("A protected file was not made: {error}"))?;
     Ok(documents.open(&[target]))
+}
+
+/// What came of [`redact_document`].
+#[derive(Debug, Default, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Redacted {
+    /// The new file; empty when there is none.
+    opened: Opened,
+    /// What is not in it any more.
+    removed: Option<Removed>,
+    /// Pages, from 1, that can only be cleaned as pictures. There is no new file then.
+    needs_pictures: Vec<u32>,
+}
+
+/// Takes parts of pages out of a document, checks the result, asks where to save it and opens the new
+/// file. Gives nothing when the person cancels.
+///
+/// # Errors
+///
+/// As [`Documents::redact`] and [`Documents::keep`].
+#[tauri::command(async)]
+pub fn redact_document<R: Runtime>(
+    window: Window<R>,
+    documents: State<'_, Documents>,
+    helper: State<'_, Helper>,
+    source: Source,
+    redaction: Redaction,
+    name: String,
+) -> Result<Redacted, AppError> {
+    let (path, _) = documents.file_of(source.id)?;
+    let done = documents
+        .redact(&helper, source, redaction)
+        .inspect_err(|error| log::error!("A redacted file was not made: {error}"))?;
+    let (file, removed) = match done {
+        Ok(done) => done,
+        Err(needs_pictures) => {
+            return Ok(Redacted {
+                needs_pictures,
+                ..Redacted::default()
+            });
+        }
+    };
+    let Some(target) = choose_target(&window, path.parent(), &name) else {
+        return Ok(Redacted::default());
+    };
+    documents
+        .keep(&file, &target)
+        .inspect_err(|error| log::error!("A redacted file was not saved: {error}"))?;
+    Ok(Redacted {
+        opened: documents.open(&[target]),
+        removed: Some(removed),
+        needs_pictures: Vec::new(),
+    })
 }

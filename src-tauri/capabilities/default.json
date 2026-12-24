@@ -27,6 +27,7 @@
     "allow-split-document",
     "allow-inspect-protection",
     "allow-protect-document",
+    "allow-redact-document",
     "allow-pick-picture",
     "allow-add-picture",
     "allow-save-settings",

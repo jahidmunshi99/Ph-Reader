@@ -22,6 +22,7 @@ fn main() {
         "split_document",
         "inspect_protection",
         "protect_document",
+        "redact_document",
         "pick_picture",
         "add_picture",
         "recent_documents",

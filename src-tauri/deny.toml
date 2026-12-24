@@ -26,6 +26,9 @@ exceptions = [
   { crate = "dtoa-short", allow = ["MPL-2.0"] },
   { crate = "option-ext", allow = ["MPL-2.0"] },
   { crate = "selectors", allow = ["MPL-2.0"] },
+  # Writes JPEG files. The licence of the Independent JPEG Group asks for a line in the notices, which
+  # is there for the JPEG library inside qpdf too.
+  { crate = "jpeg-encoder", allow = ["IJG"] },
   # Only used while building qpdf, not in the app.
   { crate = "libloading", allow = ["ISC"] },
 ]

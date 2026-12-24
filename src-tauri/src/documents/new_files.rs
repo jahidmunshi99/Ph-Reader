@@ -6,11 +6,12 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use serde::Deserialize;
-use tempfile::TempPath;
+use tempfile::{NamedTempFile, TempPath};
 
 use super::{Documents, lasting, name_of, new_file};
 use crate::errors::AppError;
 use crate::helper::protection::{Protection, Wanted};
+use crate::helper::redaction::{Redaction, Removed};
 use crate::helper::{Changes, Helper, Input, Output, Part, Take};
 
 /// The longest name of a new file, without its ending. File systems allow a little more.
@@ -121,6 +122,48 @@ impl Documents {
         let part = self.part(source, &mut files)?;
         let new = beside(target.parent())?;
         helper.protect(part, protection, &new)?;
+        put(new, target)
+    }
+
+    /// Makes a document with its changes but without some parts of its pages, as a temporary file.
+    /// When it gives pages instead, these have to be given as pictures first.
+    ///
+    /// # Errors
+    ///
+    /// As [`Helper::redact`].
+    pub fn redact(
+        &self,
+        helper: &Helper,
+        source: Source,
+        redaction: Redaction,
+    ) -> Result<Result<(TempPath, Removed), Vec<u32>>, AppError> {
+        let id = source.id;
+        let mut files = Vec::new();
+        let mut part = self.part(source, &mut files)?;
+        let pictures: Vec<_> = {
+            let list = self.list();
+            let pictures = list.entry(id)?.pictures.iter();
+            pictures
+                .map(|stored| stored.picture.clone())
+                .filter(|picture| redaction.flat.iter().any(|flat| flat.image == picture.id))
+                .collect()
+        };
+        part.changes.pictures.extend(pictures);
+        let new = NamedTempFile::new()?.into_temp_path();
+        let done = helper.redact(part, redaction, &new)?;
+        Ok(done.map(|removed| (new, removed)))
+    }
+
+    /// Puts a copy of a temporary file at `target`.
+    ///
+    /// # Errors
+    ///
+    /// `FILE_NOT_SAVED` when that is not possible or a document is open there. What was there before
+    /// is still there then.
+    pub fn keep(&self, file: &Path, target: &Path) -> Result<(), AppError> {
+        self.check_closed(target)?;
+        let new = beside(target.parent())?;
+        fs::copy(file, &new).map_err(not_saved)?;
         put(new, target)
     }
 
