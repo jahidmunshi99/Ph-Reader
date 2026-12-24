@@ -144,7 +144,7 @@ happened instead.
 | 5 | Choose Dark, close the app, open it again | It is still dark |
 | 6 | Choose the system's theme and change the theme of the system | The app follows at once |
 | 7 | Windows: turn on a contrast theme | All text and borders can be seen |
-| 8 | Windows: turn on NVDA, then go through the menus, the rail, the tabs and Settings | It says the name, the kind and the state of each part |
+| 8 | Windows: turn on NVDA, then go through the menus, the tabs and Settings | It says the name, the kind and the state of each part |
 | 9 | Close the app, fill `ph-reader.db` with other text, open the app | It opens and says that the settings were damaged |
 | 10 | Turn off the network and open the app | Nothing is different |
 

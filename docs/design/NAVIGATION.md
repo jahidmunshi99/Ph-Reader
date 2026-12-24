@@ -8,10 +8,10 @@
 |---|---|
 | Title bar | Logo, which goes to Home; file name; Ph Reader |
 | Menu bar | File, Edit, View, Comment, Pages, Forms, Protect, Tools, Window, Help, and command search at the end. On macOS the menus are in the system menu bar |
-| Tabs | Home and Tools, always there; then one tab for each document; Settings opens as a tab. Next to the rail, above the content |
-| Rail (left) | The six workspaces for a document, then Jobs and Settings |
-| Toolbar | First row: the tools of the document, in every workspace. Second row: the tools of the active workspace |
-| Left panel | Getting around only: the navigator (S05) and page thumbnails (S09) |
+| Tabs | Home and Tools, always there; then one tab for each document; Settings opens as a tab. Jobs and Settings are at the end of the row |
+| List of tools (right) | Review, Edit, Organize, Combine files, Fill forms, Protect, Recognise text and Convert, beside a document. Names while reading, icons beside the panels of a tool. Can be hidden |
+| Toolbar | One for each workspace. Read has the tools for pages and zoom. The others begin with save, undo and redo, then their own tools, and end with Close, which goes back to Read |
+| Left panel | Icons for the navigator (S05) and the attachments; in Organize the pages (S09) in place of the navigator. Can be hidden |
 | Right panel | One panel about the document |
 
 ## Workspaces
@@ -26,7 +26,7 @@
 | Ctrl+6 | Protect | S14, S15, S16 |
 | Ctrl+7 | Process | S12, S18 |
 
-Print (S19), updates (S21) and help (S22) are reached from the menus. Settings (S20) and Jobs (S23) are at the bottom of the rail. Problems (S24) appear where they happen.
+Print (S19), updates (S21) and help (S22) are reached from the menus. Settings (S20) and Jobs (S23) are at the end of the tab row. Problems (S24) appear where they happen.
 
 ## Rules
 

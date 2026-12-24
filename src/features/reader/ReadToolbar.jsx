@@ -1,6 +1,5 @@
 /**
- * @file The toolbar of a document, the same in every workspace: file, pages, zoom and how the pages
- * are placed. Every control runs a command of the menus. In a small window the last ones are in the
+ * @file The toolbar for reading: file, pages, zoom and how the pages are placed. Every control runs a command of the menus. In a small window the last ones are in the
  * menu "More tools".
  */
 import {
@@ -15,9 +14,7 @@ import {
   Hand,
   MousePointer2,
   MoveHorizontal,
-  PanelLeft,
   PanelTop,
-  Paperclip,
   Printer,
   RectangleVertical,
   Redo2,
@@ -43,6 +40,7 @@ import { runCommand } from '../../app/commands/registry.js';
 import { useCommandView } from '../../app/commands/use-command.js';
 import { IconButton } from '../../components/common/Button.jsx';
 import { IconToggle, SegmentedChoice } from '../../components/common/Choice.jsx';
+import { CommandButton } from '../../components/common/CommandButton.jsx';
 import { CommandItem } from '../../components/common/CommandItem.jsx';
 import { StarToggle } from '../../components/common/StarToggle.jsx';
 import { Tooltip } from '../../components/common/Tooltip.jsx';
@@ -66,7 +64,7 @@ const LAYOUTS = /** @type {const} */ ([
 const ZOOMS = [0.5, 0.75, 1, 1.25, 1.5, 2, 4];
 
 /** Commands without a button in a small window. */
-const MORE = ['undo', 'redo', 'rotateView', 'focusColumn', 'documentPanel'];
+const MORE = ['undo', 'redo', 'rotateView', 'focusColumn'];
 
 const POPOVER =
   'min-w-44 rounded-notification border border-line-divider bg-surface-raised p-1 shadow-popover';
@@ -88,8 +86,6 @@ export function ReadToolbar({ document }) {
       aria-label={t('reader.toolbar')}
       className="flex min-w-0 flex-1 items-center gap-0.5 compact:gap-1"
     >
-      <CommandToggle id="navigator" icon={PanelLeft} />
-      <Line />
       <CommandButton id="save" icon={Save} />
       <StarButton />
       <CommandButton id="print" icon={Printer} />
@@ -116,7 +112,6 @@ export function ReadToolbar({ document }) {
         <CommandButton id="rotateView" icon={RotateCw} />
         <CommandToggle id="focusColumn" icon={PanelTop} />
         <span className="ml-auto" />
-        <CommandToggle id="documentPanel" icon={Paperclip} />
       </span>
       <span className="contents compact:hidden">
         <CommandMenu name={t('reader.more')} commands={MORE}>
@@ -132,7 +127,7 @@ export function ReadToolbar({ document }) {
  *
  * @returns {import('react').JSX.Element} The line.
  */
-function Line() {
+export function Line() {
   return <span className="mx-1 h-5.5 shrink-0 border-l border-line-divider compact:mx-1.5" />;
 }
 
@@ -198,28 +193,6 @@ function CommandMenu({ name, commands, children }) {
         </Menu>
       </Popover>
     </MenuTrigger>
-  );
-}
-
-/**
- * An icon that runs a command.
- *
- * @param {object} props
- * @param {string} props.id The command.
- * @param {import('lucide-react').LucideIcon} props.icon The icon.
- * @returns {import('react').JSX.Element} The button.
- */
-function CommandButton({ id, icon }) {
-  const { name, keys, reason } = useCommandView()(id);
-  return (
-    <IconButton
-      size="large"
-      name={name}
-      icon={icon}
-      shortcut={keys}
-      unavailableReason={reason}
-      onPress={() => runCommand(id)}
-    />
   );
 }
 

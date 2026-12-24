@@ -1,9 +1,9 @@
 /**
- * @file The row above the content and next to the rail: Home and Tools, then a tab for each document
- * and for Settings. All of them are places to go to, like those on the rail, and not ARIA tabs: in a
+ * @file The row above the content: Home and Tools, a tab for each document and for Settings, and at
+ * the end Jobs and Settings. All of them are places to go to and not ARIA tabs: in a
  * workspace without a document none of them is the current one.
  */
-import { FileText, Plus, Settings, X } from 'lucide-react';
+import { Clock3, FileText, Plus, Settings, X } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { Button, Toolbar } from 'react-aria-components';
 import { useTranslation } from 'react-i18next';
@@ -21,6 +21,8 @@ import {
 } from '../../stores/window-store.js';
 import { classNames } from '../../utils/class-names.js';
 import { IconButton } from '../common/Button.jsx';
+import { IconToggle } from '../common/Choice.jsx';
+import { CommandButton } from '../common/CommandButton.jsx';
 import { Tooltip } from '../common/Tooltip.jsx';
 
 /**
@@ -82,6 +84,14 @@ export function TabBar() {
           unavailableReason={view('open').reason}
           onPress={() => runCommand('open')}
         />
+        <span className="ml-auto" />
+        <IconToggle
+          name={view('jobs').name}
+          icon={Clock3}
+          isOn={Boolean(view('jobs').isCurrent)}
+          onChange={() => runCommand('jobs')}
+        />
+        <CommandButton id="settings" icon={Settings} />
       </Toolbar>
     </nav>
   );

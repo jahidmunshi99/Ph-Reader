@@ -316,7 +316,7 @@ test('combines files', async ({ page }) => {
 test('combines without an open document', async ({ page }) => {
   await page.keyboard.press('Control+w');
   await page.keyboard.press('Control+5');
-  await page.getByRole('button', { name: 'Combine files…' }).click();
+  await page.getByRole('main').getByRole('button', { name: 'Combine files…' }).first().click();
   const dialog = page.getByRole('dialog', { name: 'Combine files' });
   await expect(dialog).toContainText('No files yet');
   await expect(dialog.getByRole('button', { name: 'Combine', exact: true })).toHaveAttribute(

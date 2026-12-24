@@ -7,7 +7,7 @@ Target: WCAG 2.2 AA for the app's own interface. Colour contrast is calculated i
 ## Rules
 
 - Everything works with the keyboard. Dragging always has a menu or key instead.
-- F6 and Shift+F6 move between: menu bar, rail, tabs, toolbar, banner, page, panel.
+- F6 and Shift+F6 move between: menu bar, tabs, toolbar, banner, left side, page, panel, list of tools.
 - Alt or F10 goes to the menu bar and back. While Alt is held, the left and right arrows also go there.
 - Esc closes only the top layer. Focus goes into a dialog and returns to where it was.
 - The focus ring is always visible and never hidden behind a banner or bar.
@@ -34,6 +34,7 @@ On macOS ⌘ replaces Ctrl and ⌥ replaces Alt, unless the system already uses 
 | Alt+Up, Alt+Down | Move pages | Ctrl+/ | Shortcut list |
 | Ctrl+Plus, Ctrl+Minus | Zoom | F1 | Help |
 | F11 | Full screen | Alt or F10 | Menu bar |
+| F4 | Left side | Shift+F4 | List of tools |
 
 In Review, a chosen mark moves with the arrow keys (Shift: 10 points), changes its size with Ctrl and the arrow keys, and goes away with Delete. Enter on the pages places the chosen tool in the middle of the view. Words cannot be chosen without a mouse yet, so highlighting is not possible with the keyboard alone.
 

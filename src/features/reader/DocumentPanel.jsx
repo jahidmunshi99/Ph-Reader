@@ -1,12 +1,12 @@
 /**
- * @file The right panel about the document (S05): attached files and layers.
+ * @file The panel on the left about the document (S05): attached files and layers.
  */
 import { Eye, EyeOff, Paperclip, Save } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { IconButton } from '../../components/common/Button.jsx';
 import { Notice } from '../../components/common/Message.jsx';
-import { RightPanel } from '../../components/layout/RightPanel.jsx';
+import { SidePanel } from '../../components/layout/SidePanel.jsx';
 import { saveAttachment } from '../../services/native/documents.js';
 import { logProblem } from '../../services/native/log.js';
 import { getPdf } from '../../services/pdf/engine.js';
@@ -16,7 +16,7 @@ import {
   listLayers,
   readAttachment,
 } from '../../services/pdf/extras.js';
-import { togglePanel } from '../../stores/window-store.js';
+import { toggleLeftPanel } from '../../stores/window-store.js';
 import { withViewer } from './reader-actions.js';
 import { useLoaded } from './use-loaded.js';
 
@@ -36,9 +36,10 @@ export function DocumentPanel({ id }) {
   const layers = config ? listLayers(config) : [];
   const isEmpty = attachments?.length === 0 && layers.length === 0;
   return (
-    <RightPanel
+    <SidePanel
       title={t('reader.document.title')}
-      onClose={() => togglePanel('document')}
+      onClose={() => toggleLeftPanel('document')}
+      side="left"
       isOverPage
     >
       <div className="flex flex-col gap-6">
@@ -51,7 +52,7 @@ export function DocumentPanel({ id }) {
           </div>
         )}
       </div>
-    </RightPanel>
+    </SidePanel>
   );
 }
 

@@ -6,7 +6,7 @@ Chosen by the owner: **C** ([alternatives](../../phase-0.5/mockups/batch-1/S05-n
 
 ## Layout
 
-Left navigator: a tree of headings with page thumbnails inside, and a filter. Attachments and layers are in the right panel.
+Left navigator: a tree of headings with page thumbnails inside, and a filter. Attachments and layers open in its place.
 
 ## Behaviour
 
@@ -16,11 +16,12 @@ Left navigator: a tree of headings with page thumbnails inside, and a filter. At
 
 ## Notes from building (2026-12-23)
 
-- The panel on the right has only attachments and layers. The sizes of attachments are not shown.
+- The panel beside the navigator has only attachments and layers. The sizes of attachments are not shown.
+- 2026-12-24, by the owner: icons on the left open the navigator or the attachments, and a strip hides all of it ([pictures](../changes/2026-12-24-side-panels/README.md)).
 
 ## Components
 
-Navigator, thumbnail, search field, right panel. Rules: [COMPONENTS.md](../COMPONENTS.md).
+Navigator, thumbnail, search field, side panel. Rules: [COMPONENTS.md](../COMPONENTS.md).
 
 ## Smallest window (960 × 600)
 

@@ -8,6 +8,9 @@ import { nativeCalls, openApp, pretendNative } from './native-mock.js';
 const windows = /** @type {const} */ ({ os: 'windows', arch: 'x86_64' });
 const mac = /** @type {const} */ ({ os: 'macos', arch: 'aarch64' });
 
+const toolList = (/** @type {import('@playwright/test').Page} */ page) =>
+  page.getByRole('navigation', { name: 'Tools for this document' });
+
 test.describe('on Windows', () => {
   test.beforeEach(async ({ page }) => {
     await pretendNative(page, windows);
@@ -22,10 +25,12 @@ test.describe('on Windows', () => {
       await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
       await expect(page.getByText(`Open a file to use ${name}`)).toBeVisible();
       await expect(page.getByRole('status')).toHaveText(`${name} is open`);
-      await expect(page.getByRole('navigation').getByRole('button', { name })).toHaveAttribute(
-        'aria-current',
-        'page',
-      );
+      if (['Review', 'Edit', 'Organize', 'Protect'].includes(name)) {
+        await expect(toolList(page).getByRole('button', { name })).toHaveAttribute(
+          'aria-current',
+          'page',
+        );
+      }
       await expect(page).toHaveTitle(`${name} • Ph Reader`);
     }
   });
@@ -163,19 +168,6 @@ test.describe('on Windows', () => {
     }
   });
 
-  test('the top bar has the colour of the rail', async ({ page }) => {
-    const colorOf = (/** @type {import('@playwright/test').Locator} */ part) =>
-      part.evaluate((element) => {
-        let at = /** @type {Element | null} */ (element);
-        while (at && getComputedStyle(at).backgroundColor === 'rgba(0, 0, 0, 0)') {
-          at = at.parentElement;
-        }
-        return at && getComputedStyle(at).backgroundColor;
-      });
-    const rail = await colorOf(page.getByRole('navigation', { name: 'Workspaces' }));
-    expect(await colorOf(page.getByRole('menubar'))).toBe(rail);
-  });
-
   test('Jobs opens and closes in the right panel', async ({ page }) => {
     const jobs = page.getByRole('button', { name: 'Jobs' });
     await jobs.click();
@@ -191,7 +183,9 @@ test.describe('on Windows', () => {
     await expect(page.getByRole('heading', { name: 'Welcome to Ph Reader' })).toBeHidden();
     await expect(page).toHaveTitle('Settings • Ph Reader');
     const tabs = page.getByRole('toolbar', { name: 'Open tabs' });
-    const settings = tabs.getByRole('button', { name: 'Settings', exact: true });
+    const settings = tabs
+      .getByRole('button', { name: 'Settings', exact: true })
+      .filter({ hasText: 'Settings' });
     await expect(settings).toHaveAttribute('aria-current', 'page');
 
     await page.keyboard.press('Control+1');
@@ -258,15 +252,23 @@ test.describe('on Windows', () => {
           region.contains(document.activeElement),
         ),
       );
-    for (const region of [0, 1, 2, 3, 0]) {
+    for (const region of [0, 1, 2, 0]) {
       await page.keyboard.press('F6');
       expect(await at()).toBe(region);
     }
     await page.keyboard.press('Shift+F6');
-    expect(await at()).toBe(3);
+    expect(await at()).toBe(2);
+    await page.keyboard.press('Control+3');
+    await expect(page.getByText('Open a file to use Review')).toBeVisible();
+    await page.keyboard.press('F6');
+    await page.keyboard.press('F6');
+    await page.keyboard.press('F6');
+    await expect(page.getByRole('main').getByRole('button', { name: 'Open file…' })).toBeFocused();
+    await page.keyboard.press('F6');
+    await expect(toolList(page).locator('..').locator(':focus')).toHaveCount(1);
+    await page.keyboard.press('F6');
+    expect(await at()).toBe(0);
     await page.keyboard.press('Control+,');
-    await page.keyboard.press('F6');
-    await page.keyboard.press('F6');
     await page.keyboard.press('F6');
     await expect(page.getByRole('toolbar', { name: 'Open tabs' }).locator(':focus')).toHaveCount(1);
   });
@@ -287,7 +289,7 @@ test.describe('on Windows', () => {
 
   test('everything can be reached in the smallest window', async ({ page }) => {
     await page.setViewportSize({ width: 960, height: 600 });
-    for (const name of ['Home', 'Process', 'Jobs', 'Settings']) {
+    for (const name of ['Home', 'Tools', 'Jobs', 'Settings']) {
       await expect(page.getByRole('navigation').getByRole('button', { name })).toBeInViewport({
         ratio: 1,
       });
@@ -369,7 +371,12 @@ test('starts with the saved settings and says that the old ones were damaged', a
   await expect(message).toBeVisible();
   const result = await new AxeBuilder({ page }).analyze();
   expect(result.violations).toEqual([]);
-  await page.getByRole('main').locator('..').getByRole('button', { name: 'Close' }).click();
+  await page
+    .getByRole('main')
+    .locator('../..')
+    .getByRole('button', { name: 'Close', exact: true })
+    .last()
+    .click();
   await expect(message).toBeHidden();
 });
 

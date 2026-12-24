@@ -1,5 +1,5 @@
 /**
- * @file The seven workspaces of the rail, in order. Ctrl+1 to Ctrl+7 open them.
+ * @file The seven workspaces, in order. Ctrl+1 to Ctrl+7 open them.
  */
 import {
   BookOpen,

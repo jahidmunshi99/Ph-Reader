@@ -260,9 +260,7 @@ test('the smallest window has a strip that opens the properties', async ({ page 
   await expect(panel(page)).toBeHidden();
 });
 
-test('undo and save are in the toolbar of the document, and the tools fit below it', async ({
-  page,
-}) => {
+test('undo and save stand before the tools, and all of them fit', async ({ page }) => {
   await openApp(page);
   await openFiles(page, report);
   await page.keyboard.press('Control+4');
@@ -273,13 +271,13 @@ test('undo and save are in the toolbar of the document, and the tools fit below 
     ['4', 'Edit tools'],
   ])) {
     await page.keyboard.press(`Control+${key}`);
-    const row = page.getByRole('toolbar', { name }).locator('..');
+    const row = page.getByRole('toolbar', { name }).locator('../..');
     await expect(row).toBeVisible();
     expect(await row.evaluate((row) => row.scrollWidth - row.clientWidth), name).toBe(0);
   }
 
   await page.setViewportSize({ width: 1440, height: 900 });
-  const bar = page.getByRole('toolbar', { name: 'Document tools' });
+  const bar = page.getByRole('toolbar', { name: 'Save and undo' });
   const button = (/** @type {string} */ name) => bar.getByRole('button', { name, exact: true });
   await button('Undo').click();
   await expect(button('Undo')).toHaveAttribute('aria-disabled', 'true');

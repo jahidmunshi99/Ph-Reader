@@ -16,7 +16,7 @@ Thumbnail pane on the left, page actions in the toolbar, large page in the middl
 
 ## As built (2026-12-24)
 
-- The page tools are the second row, under the toolbar of the document, as in Review and Edit.
+- The page tools are in the one toolbar of the workspace, after save, undo and redo, as in Review and Edit.
 - With no page chosen, the tools use the page that is shown. A menu chooses all, odd or even pages.
 - Insert and Replace open a dialog that shows the pages of the other file and takes a page range.
 - Extract saves the chosen pages as a new file and opens it. The document stays as it is.

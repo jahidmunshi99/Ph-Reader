@@ -29,7 +29,6 @@ import { INITIAL_WINDOW, openWorkspace, useWindowStore } from './window-store.js
  * @property {Opened['failures']} failures Files that could not be opened, until the person closes
  *   the message.
  * @property {'select' | 'hand'} tool What dragging on a page does.
- * @property {boolean} isNavigatorOpen Whether the headings and small pages are shown.
  * @property {boolean} isFocusColumn Whether everything beside the pages is darker.
  * @property {boolean} isQuickJumpOpen Whether the box for going to a page or heading is open.
  */
@@ -40,7 +39,6 @@ export const INITIAL_DOCUMENTS = {
   activeId: null,
   failures: [],
   tool: 'select',
-  isNavigatorOpen: false,
   isFocusColumn: false,
   isQuickJumpOpen: false,
 };
@@ -263,11 +261,6 @@ export function closeFailures() {
  */
 export function setTool(tool) {
   set({ tool });
-}
-
-/** Shows or hides the headings and small pages. */
-export function toggleNavigator() {
-  set((state) => ({ isNavigatorOpen: !state.isNavigatorOpen }));
 }
 
 /** Makes everything beside the pages darker, or normal again. */

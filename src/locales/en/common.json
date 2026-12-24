@@ -43,7 +43,12 @@
     "close": "Close",
     "menuBar": "Menu bar",
     "tabs": "Open tabs",
-    "rail": "Workspaces",
+    "toolList": "Tools for this document",
+    "leftSide": "Navigator and attachments",
+    "side": {
+      "left": { "hide": "Hide the left side", "show": "Show the left side" },
+      "right": { "hide": "Hide the list of tools", "show": "Show the list of tools" }
+    },
     "newTab": "Open file…",
     "closeTab": "Close {{name}}",
     "page": "Content",
@@ -106,6 +111,8 @@
   "workspace": {
     "needsFile": "Open a file to use {{name}}",
     "needsFileText": "Choose a PDF, or drop one anywhere in this window.",
+    "fileTools": "Save and undo",
+    "close": "Close",
     "toolsNotBuilt": "The tools of this workspace are not built yet"
   },
   "reader": {
