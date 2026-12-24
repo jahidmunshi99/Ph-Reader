@@ -970,6 +970,7 @@
     "lastPage": "This is the last page",
     "pageOf": "Page {{page}} of {{count}}",
     "nextChange": "Next changed page",
+    "onlyChange": "No other page has a change",
     "pageChanged": "content changed",
     "pageOfVersion": "Page {{page}} of {{title}}",
     "noVersion": "This revision cannot be shown",

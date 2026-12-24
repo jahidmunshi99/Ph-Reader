@@ -2,7 +2,7 @@
  * @file Shows an earlier revision of the file, alone or beside the last one with what was changed
  * (S16). The open document stays as it is.
  */
-import { ChevronLeft, ChevronRight, History, Layers } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ChevronsRight, History, Layers } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, IconButton } from '../../components/common/Button.jsx';
@@ -70,8 +70,14 @@ export function VersionDialog({ id, found: { revisions }, revision, signature, o
               unavailableReason={page >= count ? t('signatures.lastPage') : undefined}
               onPress={() => setPage(page + 1)}
             />
-            {next !== undefined && next !== page && (
-              <Button onPress={() => setPage(next)}>{t('signatures.nextChange')}</Button>
+            {/* It stays when there is nothing to go to, so that the focus stays in the dialog. */}
+            {next !== undefined && (
+              <IconButton
+                name={t('signatures.nextChange')}
+                icon={ChevronsRight}
+                unavailableReason={next === page ? t('signatures.onlyChange') : undefined}
+                onPress={() => setPage(next)}
+              />
             )}
           </div>
           <Button onPress={onClose}>{t('control.close')}</Button>

@@ -91,11 +91,16 @@ test('shows what was added after signing', async ({ page }) => {
   await dialog.getByRole('button', { name: 'Next page' }).click();
   await expect(dialog).toContainText('Page 2 of 2');
   await expect(dialog.locator('.added-place')).toHaveCount(0);
-  await dialog.getByRole('button', { name: 'Next changed page' }).click();
+  const next = dialog.getByRole('button', { name: 'Next changed page' });
+  await next.click();
   await expect(dialog).toContainText('Page 1 of 2');
+  // It stays there with the focus. Without a focus in the dialog Esc would do nothing.
+  await expect(next).toBeFocused();
+  await expect(next).toBeDisabled();
   await fadedIn(dialog);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
 
   // The signed version is only the start of the file, and it does not have the comment.
   await panel(page).getByRole('button', { name: 'View signed version (Rev. 1)' }).click();
