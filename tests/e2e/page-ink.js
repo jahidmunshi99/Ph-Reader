@@ -7,7 +7,7 @@
  *
  * @param {import('@playwright/test').Page} page The browser page.
  * @param {number} number The page of the document.
- * @returns {Promise<number>} Number of dark pixels.
+ * @returns {Promise<number>} Number of dark pixels; not a number while the page is drawn anew.
  */
 export function inkOn(page, number) {
   return page
@@ -15,6 +15,8 @@ export function inkOn(page, number) {
     .first()
     .evaluate((element) => {
       const canvas = /** @type {HTMLCanvasElement} */ (element);
+      // PDF.js empties a canvas before it takes it away.
+      if (canvas.width === 0 || canvas.height === 0) return NaN;
       const copy = document.createElement('canvas');
       copy.width = canvas.width;
       copy.height = canvas.height;
