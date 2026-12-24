@@ -14,6 +14,7 @@ performance, accessibility, and security.
 | Rust | in `src-tauri/src/` | Settings, damaged and newer databases, two copies at once, log, permissions |
 | Marks and saving | `src-tauri/tests/marks.rs`, with the real helper program | Every kind of mark, new objects and pictures on shared and turned pages, marks of other programs, protected, signed, changed and read-only files; a failure leaves the file as it was |
 | Pages and new files | `src-tauri/tests/pages.rs`, with the real helper program | Moving, turning, removing, adding, copying and cropping pages, with marks and bookmarks; headers, numbers and watermarks added, changed and removed; combining, splitting by parts and by size; protected files; nothing is replaced |
+| Forms | `src-tauri/tests/forms.rs`, with the real helper program | Every kind of field, what it holds and how it looks; turned fields, several places of one field, protected files, pages that were moved, copied or taken into new files; a field that is not there |
 | Passwords | `src-tauri/tests/protection.rs`, with the real helper program | Setting, changing and removing; permissions and who may change them; old encryption; wishes that would not protect |
 | Redaction | `src-tauri/tests/redaction.rs`, with the real helper program | Looks through the whole uncompressed new file for removed letters and pixels: all ways to write text, pictures with masks, shapes, form fields, texts for screen readers, hidden layers; pages that must become pictures; protected and rearranged files |
 | Real app | `.github/workflows/ci.yml` | Starts on Windows and macOS and draws three documents; also with a damaged database; menu keys and the print window on Windows |
@@ -285,6 +286,21 @@ Not done yet.
 | 4 | Open the new file in Acrobat Reader, choose all, copy, paste into a text editor; search the word | The removed words are not there; the rest looks as before |
 | 5 | The same with a scan and with a Bengali document | Only the marked part is black |
 | 6 | Apply again with Turn marked pages into pictures | The marked pages look the same, but no text can be chosen there |
+
+Not done yet.
+
+### Hand test of forms (Phase 7)
+
+| No. | Do | Expected |
+|---|---|---|
+| 1 | Open a PDF form, choose Fill forms in the list of tools | The fields are coloured, and the list on the right names them |
+| 2 | Type into the first field, go on with Tab to the end | Each field gets the focus and comes into view, also on the next page |
+| 3 | Leave a required field empty, press Save filled copy | The field and the list say what is missing; Save draft anyway still saves |
+| 4 | Fill it in and save, open the copy in Acrobat Reader, Edge or Preview | All values are there and look as in PhReader; the original is unchanged |
+| 5 | Change a value in that other program, save, open the file in PhReader | The new value is shown and can be changed again |
+| 6 | Fill in a field, do not save, press Print | The paper has the value |
+| 7 | Press Clear, then Undo | All fields go back, then the values return |
+| 8 | Type Bengali letters into a field | They are not taken, and a message says why |
 
 Not done yet.
 

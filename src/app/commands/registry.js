@@ -6,6 +6,7 @@
  * unavailable with that reason, never as a button that does nothing.
  */
 import { addImage, startObjectTool } from '../../features/edit/edit-actions.js';
+import { changesToClear, placedFields, saveFilled } from '../../features/forms/form-actions.js';
 import {
   askForSource,
   deletePages,
@@ -36,11 +37,13 @@ import { canStar, isStarred, toggleStar } from '../../stores/recent-store.js';
 import { useRedactStore } from '../../stores/redact-store.js';
 import { askForSearch, moveToMatch } from '../../stores/search-store.js';
 import { canStep, hasChanges, step, useEditsStore } from '../../stores/edits-store.js';
+import { useFormStore } from '../../stores/form-store.js';
 import { useOrganizeStore } from '../../stores/organize-store.js';
 import { useReviewStore } from '../../stores/review-store.js';
 import { closeCurrentTab, saveChanges, saveCopy } from '../../stores/saving.js';
 import { currentTab, hasTabs, moveToTab } from '../../stores/tabs.js';
 import {
+  openForms,
   openPanel,
   openSettings,
   openTools,
@@ -277,6 +280,33 @@ function redactCommand(id, run, tool) {
 }
 
 /**
+ * Makes a command for the form that is being filled in.
+ *
+ * @param {string} id Its id.
+ * @param {() => unknown} run What it does.
+ * @param {object} [more]
+ * @param {(id: number) => string | null} [more.check] Gives the reason why it cannot be used.
+ * @param {() => boolean} [more.isCurrent] Tells if it is on.
+ * @returns {Command} The command.
+ */
+function formCommand(id, run, { check, isCurrent } = {}) {
+  return {
+    id,
+    workspace: 'read',
+    run,
+    unavailable: () => {
+      const document = shownDocument();
+      if (!document) return 'noDocument';
+      if (!useWindowStore.getState().isForms) return 'notInForms';
+      if (placedFields(document.id).length === 0) return 'noFields';
+      if (!document.mayFill) return 'fillingForbidden';
+      return check?.(document.id) ?? null;
+    },
+    isCurrent,
+  };
+}
+
+/**
  * Makes a command that opens a part of the security properties.
  *
  * @param {string} id Its id.
@@ -446,8 +476,8 @@ export const MENUS = [
         shortcut: `Mod+${index + 1}`,
         run: () => openWorkspace(id),
         isCurrent: () => {
-          const { tab, workspace } = useWindowStore.getState();
-          return tab === 'workspace' && workspace === id;
+          const { tab, workspace, isForms } = useWindowStore.getState();
+          return tab === 'workspace' && workspace === id && !isForms;
         },
       })),
       [
@@ -587,7 +617,28 @@ export const MENUS = [
       ],
     ],
   },
-  { id: 'forms', groups: [[{ id: 'fillForms', workspace: 'read' }]] },
+  {
+    id: 'forms',
+    groups: [
+      [
+        forDocument({ id: 'fillForms', run: openForms }, () => {
+          const { tab, isForms } = useWindowStore.getState();
+          return tab === 'workspace' && isForms;
+        }),
+        formCommand(
+          'highlightFields',
+          () => useFormStore.setState(({ isHighlighted }) => ({ isHighlighted: !isHighlighted })),
+          { isCurrent: () => useFormStore.getState().isHighlighted },
+        ),
+      ],
+      [
+        formCommand('clearForm', () => showDialog('clearForm'), {
+          check: (id) => (changesToClear(id).length > 0 ? null : 'formEmpty'),
+        }),
+        formCommand('saveFilled', () => withDocument(saveFilled)),
+      ],
+    ],
+  },
   {
     id: 'protect',
     groups: [

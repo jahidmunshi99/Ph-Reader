@@ -91,6 +91,9 @@
     "removeNumbers": "Remove page numbers",
     "removeWatermark": "Remove watermark",
     "fillForms": "Fill forms",
+    "highlightFields": "Highlight fields",
+    "clearForm": "Clear form…",
+    "saveFilled": "Save filled copy…",
     "setPassword": "Set password…",
     "securityProperties": "Security properties…",
     "redact": "Mark text for redaction",
@@ -131,7 +134,11 @@
     "onePage": "It has only one page",
     "busy": "Wait until the new file is written",
     "noMarks": "Mark something first",
-    "notAdded": "PhReader has not added one to this file"
+    "notAdded": "PhReader has not added one to this file",
+    "notInForms": "Choose “Fill forms” first",
+    "noFields": "This file has no fields to fill in",
+    "fillingForbidden": "This file does not allow filling in its form",
+    "formEmpty": "Nothing to clear"
   },
   "system": {
     "app": "PhReader",

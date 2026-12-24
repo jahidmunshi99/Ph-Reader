@@ -20,6 +20,7 @@ import { logProblem } from '../services/native/log.js';
  * @property {boolean} mayEdit Whether its author allows changes of the pages.
  * @property {boolean} mayOrganize Whether its author allows moving, adding and removing pages.
  * @property {boolean} mayExtract Whether its author allows taking pages out of it.
+ * @property {boolean} mayFill Whether its author allows filling in its form.
  */
 
 /** @type {Loaded} */
@@ -34,6 +35,7 @@ export const NOT_LOADED = {
   mayEdit: false,
   mayOrganize: false,
   mayExtract: false,
+  mayFill: false,
 };
 
 /** Functions that take the password, for the files that wait for one. */

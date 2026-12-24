@@ -9,6 +9,7 @@ mod client;
 mod collecting;
 mod copying;
 mod fields;
+pub mod forms;
 pub mod marks;
 mod objects;
 mod outline;
@@ -27,6 +28,7 @@ use qpdf::{QPdf, QPdfErrorCode, QPdfWriter};
 use serde::{Deserialize, Serialize};
 
 pub use client::Helper;
+use forms::Filled;
 use marks::{Mark, Operation, Rect};
 use pages::{Added, Placed};
 use protection::{Protection, Wanted};
@@ -35,7 +37,7 @@ use stamps::{Stamp, Stored};
 
 /// Version of the request and the answer. The app and the helper are always installed together, so
 /// another version means a broken installation.
-pub const VERSION: u32 = 5;
+pub const VERSION: u32 = 6;
 
 /// A task for the helper.
 #[derive(Debug, Serialize, Deserialize)]
@@ -106,6 +108,9 @@ pub struct Changes {
     /// The headers, page numbers and watermarks that are different, one for each kind.
     #[serde(default)]
     pub stamps: Vec<Stamp>,
+    /// The fields of forms that were filled in.
+    #[serde(default)]
+    pub fields: Vec<Filled>,
 }
 
 /// A document that gives pages to new files, with its changes.
@@ -239,6 +244,18 @@ pub struct Reading {
     pub wider: Vec<Wider>,
     /// Whether a digital signature is in the file, which any change makes invalid.
     pub is_signed: bool,
+    /// What the author calls fields whose places on the pages do not say it themselves.
+    pub labels: Vec<Label>,
+}
+
+/// Words for a field.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Label {
+    /// Name of the object of its place on a page, as in [`Mark::object`].
+    pub object: String,
+    /// The words.
+    pub text: String,
 }
 
 /// A page that is larger than what is shown of it.
@@ -407,6 +424,7 @@ fn redact(
 /// on all of them, it also gives how each page must look then.
 fn prepare(input: &Input, changes: &Changes) -> Result<(QPdf, Option<Vec<pages::Look>>), Failure> {
     let pdf = open(input)?;
+    forms::fill(&pdf, &changes.fields)?;
     pages::add(&pdf, input, changes)?;
     writing::apply(&pdf, &changes.operations)?;
     objects::add(&pdf, &changes.objects, &changes.pictures)?;
@@ -450,9 +468,9 @@ fn open(input: &Input) -> Result<QPdf, Failure> {
     })
 }
 
-/// What must be the same in a file that was written: its pages, its marks, and what is drawn on the
-/// pages with new objects.
-type Content = (u32, Reading, Vec<Vec<u8>>);
+/// What must be the same in a file that was written: its pages, its marks, what is drawn on the pages
+/// with new objects, and what the fields hold.
+type Content = (u32, Reading, Vec<Vec<u8>>, Vec<(String, String)>);
 
 fn content_of(pdf: &QPdf, objects: &[Mark]) -> Result<Content, Failure> {
     let pages = pdf
@@ -463,6 +481,7 @@ fn content_of(pdf: &QPdf, objects: &[Mark]) -> Result<Content, Failure> {
         // Objects get new numbers.
         mark.object = None;
     }
+    reading.labels.clear();
     for stamp in &mut reading.stamps {
         stamp.layer = None;
     }
@@ -480,5 +499,5 @@ fn content_of(pdf: &QPdf, objects: &[Mark]) -> Result<Content, Failure> {
         let data = data.filter(|data| !data.is_empty());
         drawn.push(data.map(|data| data.to_vec()).unwrap_or_default());
     }
-    Ok((pages, reading, drawn))
+    Ok((pages, reading, drawn, forms::values(pdf)))
 }

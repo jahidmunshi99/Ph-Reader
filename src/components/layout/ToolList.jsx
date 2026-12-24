@@ -41,7 +41,9 @@ const ENTRIES = [
 export function ToolList() {
   const { t } = useTranslation();
   const isOpen = useWindowStore((state) => state.isRightSideOpen);
-  const isSlim = useWindowStore(({ workspace, panel }) => workspace !== 'read' || panel !== null);
+  const isSlim = useWindowStore(
+    ({ workspace, panel, isForms }) => workspace !== 'read' || panel !== null || isForms,
+  );
   return (
     <div data-region className="flex shrink-0">
       <SideHandle side="right" />

@@ -6,6 +6,7 @@ import { create } from 'zustand';
 import { logProblem } from '../services/native/log.js';
 import { readMarks, saveDocument } from '../services/native/marks.js';
 import { addPicture } from '../services/native/pictures.js';
+import { isSame, toFilled } from '../services/forms/fields.js';
 import { complete, isObject } from '../services/marks/geometry.js';
 import { forgetPictures, readPicture, showPicture } from '../services/marks/pictures.js';
 import { flatten, isInFile, isOwn, newId, replay } from '../services/marks/replay.js';
@@ -42,6 +43,8 @@ import { closeSources } from './sources-store.js';
  * @property {Partial<Record<StampKind, string>>} stampLayers The layers that hide them.
  * @property {ReadonlyMap<number, Mark['rect']>} wider The whole space of pages of the file of which
  *   only a part is shown.
+ * @property {ReadonlyMap<string, string>} labels Words for fields of forms, by the names of the objects
+ *   of their places.
  * @property {Added[]} added Every page that was ever added, also those that were removed again, because
  *   their numbers last.
  * @property {import('../services/marks/replay.js').Marks} now The marks as they are now.
@@ -63,6 +66,7 @@ const FIRST_EDITS = {
   fileStamps: {},
   stampLayers: {},
   wider: new Map(),
+  labels: new Map(),
   added: [],
   now: replay([], []),
 };
@@ -122,7 +126,7 @@ export function startEdits(id) {
 async function read(id) {
   set({ [id]: FIRST_EDITS });
   try {
-    const { marks: found, isSigned, stamps, wider } = await readMarks(id, passwordOf(id));
+    const { marks: found, isSigned, stamps, wider, labels } = await readMarks(id, passwordOf(id));
     // The file does not say where the lines of a text box end.
     const marks = found.map((mark) => (isOwn(mark) ? complete(mark) : mark));
     // One that cannot be read stays in the file and is not offered for changing.
@@ -138,6 +142,7 @@ async function read(id) {
       fileStamps,
       stampLayers: Object.fromEntries(known.map(({ kind, layer }) => [kind, layer ?? undefined])),
       wider: new Map(wider.map(({ page, rect }) => [page, rect])),
+      labels: new Map(labels.map(({ object, text }) => [object, text])),
       now: replay(marks, [], fileStamps),
     });
   } catch (error) {
@@ -254,6 +259,27 @@ export function changeMark(id, mark) {
 }
 
 /**
+ * Changes what a field of a form holds. Typing without a long pause becomes one step for undo.
+ *
+ * @param {number} id The document.
+ * @param {string} key The field.
+ * @param {readonly string[]} value What it holds then.
+ */
+export function fillField(id, key, value) {
+  const edits = get()[id];
+  if (edits?.state !== 'ready') return;
+  const change = { type: /** @type {const} */ ('field'), key, value, at: new Date().toISOString() };
+  const last = edits.operations[edits.cursor - 1];
+  const isSameStep =
+    last?.type === 'field' &&
+    last.key === key &&
+    last !== edits.saved &&
+    Date.now() - Date.parse(last.at) < ONE_STEP;
+  const operations = edits.operations.slice(0, edits.cursor - (isSameStep ? 1 : 0));
+  apply(id, [...operations, change], operations.length + 1);
+}
+
+/**
  * Tells how far the changes can go back or forward.
  *
  * @param {number | undefined} id The document.
@@ -347,6 +373,27 @@ async function stampsOf(id, pages) {
 }
 
 /**
+ * Lists the fields of the form that do not hold what they hold in the file.
+ *
+ * @param {number} id The document.
+ * @returns {Promise<Source['changes']['fields']>} The fields.
+ */
+async function fieldsOf(id) {
+  const { fields } = get()[id]?.now ?? FIRST_EDITS.now;
+  if (fields.size === 0) return [];
+  const [{ getPdf }, { readFields }] = await Promise.all([
+    loadEngine(),
+    import('../services/pdf/forms.js'),
+  ]);
+  const pdf = getPdf(id);
+  const known = pdf ? await readFields(pdf) : [];
+  return known.flatMap((field) => {
+    const value = fields.get(field.key);
+    return value && !isSame(value, field.value) ? [toFilled(field, value)] : [];
+  });
+}
+
+/**
  * Gives what the native side needs to make a changed version.
  *
  * @param {number} id The document.
@@ -357,18 +404,20 @@ export async function sourceOf(id) {
   /** @type {Set<string>} */
   const objects = new Set();
   const forMarks = flatten(operations.slice(0, cursor)).filter((operation) => {
-    if (operation.type === 'pages' || operation.type === 'stamp') return false;
+    if (operation.type === 'pages' || operation.type === 'stamp' || operation.type === 'field')
+      return false;
     if (operation.type === 'add' && isObject(operation.mark)) objects.add(operation.mark.id);
     return !objects.has('mark' in operation ? operation.mark.id : operation.id);
   });
   const pages = pagesOf(id);
-  const stamps = await stampsOf(id, pages);
+  const [fields, stamps] = await Promise.all([fieldsOf(id), stampsOf(id, pages)]);
   // Objects are not in the file as it was opened, so only how they are at the end counts.
   const changes = {
     operations: forMarks,
     objects: now.marks.filter(isObject),
     ...pages,
     stamps,
+    fields,
   };
   return { id, password: passwordOf(id), changes };
 }

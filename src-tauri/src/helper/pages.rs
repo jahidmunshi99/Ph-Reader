@@ -15,7 +15,9 @@ use super::reading::{
     DEEPEST, Entry, ObjectId, array, dictionary, entries, id_of, inherited, list, turns_of,
 };
 use super::writing::{numbers as new_numbers, wrong};
-use super::{Changes, Failure, Input, Problem, describe, fields, open, outline, stamps, writing};
+use super::{
+    Changes, Failure, Input, Problem, describe, fields, forms, open, outline, stamps, writing,
+};
 
 /// The longest side of a page in points that all programs can show.
 const LONGEST_SIDE: f64 = 14_400.0;
@@ -211,7 +213,7 @@ pub(super) fn add(pdf: &QPdf, input: &Input, changes: &Changes) -> Result<(), Fa
                 let place = copies.iter().position(|from| !from.used.contains(&at));
                 let place = place.unwrap_or(copies.len());
                 if place == copies.len() {
-                    copies.push(Original::read(input)?);
+                    copies.push(Original::read(input, changes)?);
                 }
                 if let Some(from) = copies.get_mut(place) {
                     let (new, gone) = from.copy(pdf, at, without)?;
@@ -243,8 +245,10 @@ struct Original {
 }
 
 impl Original {
-    fn read(input: &Input) -> Result<Self, Failure> {
+    fn read(input: &Input, changes: &Changes) -> Result<Self, Failure> {
         let from = open(input)?;
+        // A copy holds what the fields of its page hold now.
+        forms::fill(&from, &changes.fields)?;
         Ok(Self {
             pages: all(&from)?,
             marks: entries(&from)?,

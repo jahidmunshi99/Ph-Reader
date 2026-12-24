@@ -82,14 +82,17 @@ documents that pages come from), `added` (the added pages) and `order` (the
 pages with their turns, and with `crop` the part that is shown). `stamps`
 has the headers, page numbers and watermarks that are different, one for
 each kind, with every line and picture that they draw; without `settings`
-the kind is removed. The types `Mark` (also used for objects) and
+the kind is removed. `fields` has the fields of a form that were filled
+in: the value, and for each place on a page the lines of words with their
+place, or whether a button is on. The types `Mark` (also used for objects) and
 `Operation` are in `src-tauri/src/helper/marks.rs`, `Changes` is in
-`src-tauri/src/helper/mod.rs`, and `Stamp` is in
-`src-tauri/src/helper/stamps.rs`. The password is passed on and not kept.
+`src-tauri/src/helper/mod.rs`, `Stamp` is in
+`src-tauri/src/helper/stamps.rs`, and `Filled` is in
+`src-tauri/src/helper/forms.rs`. The password is passed on and not kept.
 
 | Command | Input | Output | Notes |
 |---|---|---|---|
-| `read_marks` | `{ id, password }` | `{ marks, stamps, wider, isSigned }` | `stamps` has the settings and the layer of what PhReader added; `wider` has the whole space of cropped pages |
+| `read_marks` | `{ id, password }` | `{ marks, stamps, wider, labels, isSigned }` | `labels` has the names of fields that only the group above them has; `stamps` has the settings and the layer of what PhReader added; `wider` has the whole space of cropped pages |
 | `preview_document` | `{ id, password, changes }` | `{ id, name, size }` | A changed copy to print; closed like a document |
 | `save_document` | `{ id, password, changes, isCopy }` | The document, or `null` when cancelled | With `isCopy` the save dialog is shown and the document becomes the copy; otherwise its file is replaced |
 | `pick_picture` | none | Raw bytes, empty when cancelled | Shows the file dialog for pictures; at most 100 MB |
@@ -100,7 +103,8 @@ The two commands for pictures are in `src/services/native/pictures.js` and
 compressed with Deflate, made in `src/services/marks/pictures.js`.
 
 Tests: `src-tauri/tests/marks.rs`, `tests/e2e/review.spec.js`,
-`tests/e2e/edit.spec.js`.
+`tests/e2e/edit.spec.js`; for fields `src-tauri/tests/forms.rs`,
+`tests/e2e/forms.spec.js`.
 
 ### New files from pages
 
@@ -138,7 +142,7 @@ Tests: `src-tauri/tests/protection.rs`, `src-tauri/tests/redaction.rs`,
 ### Helper program
 
 `ph-reader-helper` is started for one task. It gets one JSON request on
-its standard input, `{ version: 5, work }`. `work.type` is `read` (marks of
+its standard input, `{ version: 6, work }`. `work.type` is `read` (marks of
 a file), `write` (a changed version of a file), `collect` (new files from
 pages), `divide` (where to split by size), `inspect` (how a file is
 protected) or `redact` (a new file without some content). It answers with one JSON object: `read` with the marks,

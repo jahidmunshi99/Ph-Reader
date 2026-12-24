@@ -20,6 +20,8 @@ import { isObject } from './geometry.js';
  * @property {Mark[]} replaced Marks of the file that must not be shown any more.
  * @property {Mark[]} touched Marks of the file of which anything is different.
  * @property {Stamps} stamps The header, page numbers and watermark.
+ * @property {ReadonlyMap<string, readonly string[]>} fields What was filled in, by the keys of the
+ *   fields.
  */
 
 /**
@@ -74,9 +76,15 @@ export function replay(fileMarks, operations, fileStamps = NO_STAMPS) {
   /** @type {Marks['order']} */
   let order = null;
   let stamps = fileStamps;
+  /** @type {Map<string, readonly string[]>} */
+  const fields = new Map();
   for (const operation of flatten(operations)) {
     if (operation.type === 'stamp') {
       stamps = { ...stamps, [operation.kind]: operation.stamp ?? undefined };
+      continue;
+    }
+    if (operation.type === 'field') {
+      fields.set(operation.key, operation.value);
       continue;
     }
     if (operation.type === 'pages') {
@@ -104,6 +112,7 @@ export function replay(fileMarks, operations, fileStamps = NO_STAMPS) {
       .sort((a, b) => placeOf(a) - placeOf(b)),
     order,
     stamps,
+    fields,
     drawn,
     replaced: fileMarks.filter(({ id }) => !marks.has(id) || drawn.has(id)),
     touched: fileMarks.filter((mark) => marks.get(mark.id) !== mark),
@@ -132,7 +141,7 @@ function arrange(marks, { id, step }) {
  * Does one change to one mark.
  *
  * @param {Mark | undefined} mark The mark before, or undefined when it is new.
- * @param {Exclude<Operation, { type: 'arrange' | 'pages' | 'stamp' | 'group' }>} operation The change.
+ * @param {Exclude<Operation, { type: 'arrange' | 'pages' | 'stamp' | 'field' | 'group' }>} operation The change.
  * @returns {Mark | undefined} The mark afterwards, or undefined when it is gone.
  */
 function apply(mark, operation) {

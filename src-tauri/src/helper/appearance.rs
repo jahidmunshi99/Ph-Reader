@@ -26,7 +26,7 @@ fn font_of(mark: &Mark) -> &'static str {
     font_name(mark.font, mark.is_bold, mark.is_italic)
 }
 
-fn font_name(font: Font, is_bold: bool, is_italic: bool) -> &'static str {
+pub(super) fn font_name(font: Font, is_bold: bool, is_italic: bool) -> &'static str {
     let family = match font {
         Font::Sans => 0,
         Font::Serif => 4,
@@ -230,11 +230,11 @@ fn arrow_head([x1, y1, x2, y2]: [f64; 4], width: f64) -> [f64; 6] {
 
 /// Writes PDF content.
 #[derive(Default)]
-struct Pen(String);
+pub(super) struct Pen(pub(super) String);
 
 impl Pen {
     /// Writes numbers and an operator.
-    fn put(&mut self, numbers: &[f64], operator: &str) {
+    pub(super) fn put(&mut self, numbers: &[f64], operator: &str) {
         for number in numbers {
             // Writing to a string cannot fail.
             let _ = write!(self.0, "{number:.3} ");
@@ -242,24 +242,24 @@ impl Pen {
         self.word(operator);
     }
 
-    fn font(&mut self, name: &str, size: f64) {
+    pub(super) fn font(&mut self, name: &str, size: f64) {
         self.0.push_str(name);
         self.0.push(' ');
         self.put(&[size], "Tf");
     }
 
-    fn word(&mut self, word: &str) {
+    pub(super) fn word(&mut self, word: &str) {
         self.0.push_str(word);
         self.0.push('\n');
     }
 
     /// The same colour for lines and surfaces.
-    fn color(&mut self, color: [f64; 3]) {
+    pub(super) fn color(&mut self, color: [f64; 3]) {
         self.put(&color, "RG");
         self.put(&color, "rg");
     }
 
-    fn polyline(&mut self, points: &[f64]) {
+    pub(super) fn polyline(&mut self, points: &[f64]) {
         for (index, point) in points.chunks_exact(2).enumerate() {
             self.put(point, if index == 0 { "m" } else { "l" });
         }
@@ -272,7 +272,7 @@ impl Pen {
         self.word(end);
     }
 
-    fn ellipse(&mut self, [left, bottom, right, top]: Rect) {
+    pub(super) fn ellipse(&mut self, [left, bottom, right, top]: Rect) {
         // Four curves that differ from a circle by less than 0.03 %.
         const ROUND: f64 = 0.552_284_75;
         let (x, y) = ((left + right) / 2.0, (bottom + top) / 2.0);
@@ -286,7 +286,7 @@ impl Pen {
 
     /// Writes words from a point on. Only the signs of Windows' Western alphabet are in the fonts
     /// that every PDF program has.
-    fn words(&mut self, [x, y]: [f64; 2], words: &str) -> Result<(), NoSuchSign> {
+    pub(super) fn words(&mut self, [x, y]: [f64; 2], words: &str) -> Result<(), NoSuchSign> {
         self.put(&[1.0, 0.0, 0.0, 1.0, x, y], "Tm");
         self.letters(words)
     }

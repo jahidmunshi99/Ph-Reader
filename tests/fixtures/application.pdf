@@ -1,0 +1,156 @@
+%PDF-1.7
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R /AcroForm 4 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Count 2 /Kids [5 0 R 6 0 R] >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Fields [7 0 R 8 0 R 9 0 R 10 0 R 17 0 R 18 0 R 19 0 R 22 0 R 23 0 R 24 0 R 25 0 R] /DA (/Helv 0 Tf 0 g) /DR << /Font << /Helv 3 0 R /TiRo 28 0 R >> >> >>
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /Helv 3 0 R >> >> /Contents 26 0 R /Annots [7 0 R 8 0 R 9 0 R 13 0 R 16 0 R 17 0 R 18 0 R 19 0 R 22 0 R 23 0 R 24 0 R] >>
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Rotate 90 /Resources << /Font << /Helv 3 0 R >> >> /Contents 27 0 R /Annots [25 0 R] >>
+endobj
+7 0 obj
+<< /Type /Annot /Subtype /Widget /F 4 /P 5 0 R /Rect [56 700 340 722] /MK << /BC [0.55 0.6 0.72] /BG [1 1 1] >> /BS << /W 1 /S /S >> /FT /Tx /T (full_name) /TU (Full name) /Ff 2 /DA (/Helv 11 Tf 0 g) >>
+endobj
+8 0 obj
+<< /Type /Annot /Subtype /Widget /F 4 /P 5 0 R /Rect [56 655 260 677] /MK << /BC [0.55 0.6 0.72] /BG [1 1 1] >> /BS << /W 1 /S /S >> /FT /Tx /T (id_number) /TU (National ID number) /Ff 16777218 /MaxLen 10 /DA (/Helv 0 Tf 0 g) >>
+endobj
+9 0 obj
+<< /Type /Annot /Subtype /Widget /F 4 /P 5 0 R /Rect [56 580 540 636] /MK << /BC [0.55 0.6 0.72] /BG [1 1 1] >> /BS << /W 1 /S /S >> /FT /Tx /T (address) /TU (Address) /Ff 4096 /DA (/Helv 11 Tf 0 0 0.6 rg) >>
+endobj
+10 0 obj
+<< /FT /Btn /Ff 49154 /T (kind) /TU (Connection type) /V /Off /Kids [13 0 R 16 0 R] >>
+endobj
+11 0 obj
+<< /Type /XObject /Subtype /Form /BBox [0 0 14 14] /Length 61 >>
+stream
+0.55 0.6 0.72 RG 1 1 1 rg 0.5 0.5 13 13 re B 0 g 5 5 4 4 re f
+endstream
+endobj
+12 0 obj
+<< /Type /XObject /Subtype /Form /BBox [0 0 14 14] /Length 44 >>
+stream
+0.55 0.6 0.72 RG 1 1 1 rg 0.5 0.5 13 13 re B
+endstream
+endobj
+13 0 obj
+<< /Type /Annot /Subtype /Widget /F 4 /P 5 0 R /Rect [56 540 70 554]  /Parent 10 0 R /AS /Off /AP << /N << /Domestic 11 0 R /Off 12 0 R >> >> >>
+endobj
+14 0 obj
+<< /Type /XObject /Subtype /Form /BBox [0 0 14 14] /Length 61 >>
+stream
+0.55 0.6 0.72 RG 1 1 1 rg 0.5 0.5 13 13 re B 0 g 5 5 4 4 re f
+endstream
+endobj
+15 0 obj
+<< /Type /XObject /Subtype /Form /BBox [0 0 14 14] /Length 44 >>
+stream
+0.55 0.6 0.72 RG 1 1 1 rg 0.5 0.5 13 13 re B
+endstream
+endobj
+16 0 obj
+<< /Type /Annot /Subtype /Widget /F 4 /P 5 0 R /Rect [156 540 170 554]  /Parent 10 0 R /AS /Off /AP << /N << /Commercial 14 0 R /Off 15 0 R >> >> >>
+endobj
+17 0 obj
+<< /Type /Annot /Subtype /Widget /F 4 /P 5 0 R /Rect [300 535 440 557] /MK << /BC [0.55 0.6 0.72] /BG [1 1 1] >> /BS << /W 1 /S /S >> /FT /Tx /T (date) /TU (Preferred date) /Q 1 /DA (/Helv 11 Tf 0 g) /AA << /F << /S /JavaScript /JS (AFDate_FormatEx\("dd/mm/yyyy"\);) >> /K << /S /JavaScript /JS (AFDate_KeystrokeEx\("dd/mm/yyyy"\);) >> >> >>
+endobj
+18 0 obj
+<< /Type /Annot /Subtype /Widget /F 4 /P 5 0 R /Rect [56 490 200 512] /MK << /BC [0.55 0.6 0.72] /BG [1 1 1] >> /BS << /W 1 /S /S >> /FT /Ch /Ff 131072 /T (pipe) /TU (Pipe size) /Opt [[(h) (Half an inch)] [(q) (Three quarters)] [(o) (One inch)]] /V (h) /DA (/Helv 11 Tf 0 g) >>
+endobj
+19 0 obj
+<< /Type /Annot /Subtype /Widget /F 4 /P 5 0 R /Rect [300 450 440 512] /MK << /BC [0.55 0.6 0.72] /BG [1 1 1] >> /BS << /W 1 /S /S >> /FT /Ch /Ff 2097152 /T (needs) /TU (Papers) /Opt [(Plan) (Deed) (Photo) (Letter)] /DA (/Helv 11 Tf 0 g) >>
+endobj
+20 0 obj
+<< /Type /XObject /Subtype /Form /BBox [0 0 14 14] /Length 76 >>
+stream
+0.55 0.6 0.72 RG 1 1 1 rg 0.5 0.5 13 13 re B 0 G 1.5 w 3 7 m 6 4 l 11 11 l S
+endstream
+endobj
+21 0 obj
+<< /Type /XObject /Subtype /Form /BBox [0 0 14 14] /Length 44 >>
+stream
+0.55 0.6 0.72 RG 1 1 1 rg 0.5 0.5 13 13 re B
+endstream
+endobj
+22 0 obj
+<< /Type /Annot /Subtype /Widget /F 4 /P 5 0 R /Rect [56 440 70 454]  /FT /Btn /Ff 2 /T (confirm) /TU (I confirm the information is correct) /AS /Off /V /Off /AP << /N << /Yes 20 0 R /Off 21 0 R >> >> >>
+endobj
+23 0 obj
+<< /Type /Annot /Subtype /Widget /F 4 /P 5 0 R /Rect [56 380 300 420] /MK << /BC [0.55 0.6 0.72] /BG [1 1 1] >> /BS << /W 1 /S /S >> /FT /Sig /T (signature) /TU (Applicant signature) >>
+endobj
+24 0 obj
+<< /Type /Annot /Subtype /Widget /F 4 /P 5 0 R /Rect [400 380 540 400] /MK << /BC [0.55 0.6 0.72] /BG [1 1 1] >> /BS << /W 1 /S /S >> /FT /Tx /T (office) /TU (For the office) /Ff 1 /V (Office) /DA (/Helv 11 Tf 0 g) >>
+endobj
+25 0 obj
+<< /Type /Annot /Subtype /Widget /F 4 /P 6 0 R /Rect [100 100 122 320] /MK << /R 90 /BC [0.55 0.6 0.72] /BG [1 1 1] >> /BS << /W 1 /S /S >> /FT /Tx /T (remarks) /TU (Remarks) /DA (/TiRo 0 Tf 0 g) >>
+endobj
+26 0 obj
+<< /Length 599 >>
+stream
+BT /Helv 16 Tf 56 770 Td (Application for a new water connection) Tj ET
+BT /Helv 9 Tf 56 726 Td (Full name *) Tj ET
+BT /Helv 9 Tf 56 681 Td (National ID number *) Tj ET
+BT /Helv 9 Tf 56 640 Td (Address) Tj ET
+BT /Helv 9 Tf 56 559 Td (Connection type *) Tj ET
+BT /Helv 10 Tf 74 543 Td (Domestic) Tj ET
+BT /Helv 10 Tf 174 543 Td (Commercial) Tj ET
+BT /Helv 9 Tf 300 561 Td (Preferred date) Tj ET
+BT /Helv 9 Tf 56 516 Td (Pipe size) Tj ET
+BT /Helv 9 Tf 300 516 Td (Papers) Tj ET
+BT /Helv 10 Tf 76 443 Td (I confirm the information is correct *) Tj ET
+BT /Helv 9 Tf 56 424 Td (Applicant signature) Tj ET
+endstream
+endobj
+27 0 obj
+<< /Length 49 >>
+stream
+BT /Helv 14 Tf 0 1 -1 0 90 100 Tm (Remarks) Tj ET
+endstream
+endobj
+28 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Times-Roman /Encoding /WinAnsiEncoding >>
+endobj
+xref
+0 29
+0000000000 65535 f 
+0000000009 00000 n 
+0000000074 00000 n 
+0000000137 00000 n 
+0000000234 00000 n 
+0000000407 00000 n 
+0000000620 00000 n 
+0000000777 00000 n 
+0000000995 00000 n 
+0000001239 00000 n 
+0000001463 00000 n 
+0000001566 00000 n 
+0000001726 00000 n 
+0000001869 00000 n 
+0000002030 00000 n 
+0000002190 00000 n 
+0000002333 00000 n 
+0000002498 00000 n 
+0000002856 00000 n 
+0000003150 00000 n 
+0000003407 00000 n 
+0000003582 00000 n 
+0000003725 00000 n 
+0000003945 00000 n 
+0000004147 00000 n 
+0000004381 00000 n 
+0000004596 00000 n 
+0000005247 00000 n 
+0000005347 00000 n 
+trailer
+<< /Size 29 /Root 1 0 R >>
+startxref
+5447
+%%EOF

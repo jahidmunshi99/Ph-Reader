@@ -17,7 +17,8 @@ export const FIELD_COMMANDS = ['undo', 'redo'];
  * @returns {boolean} True for fields.
  */
 export function isField(target) {
-  return target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement;
+  if (target instanceof HTMLInputElement) return !['checkbox', 'radio'].includes(target.type);
+  return target instanceof HTMLTextAreaElement;
 }
 
 /**

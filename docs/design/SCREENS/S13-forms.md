@@ -18,6 +18,10 @@ Form toolbar, page with highlighted fields, field list on the right with progres
 
 - Dots, checks and warnings always have words.
 
+## Changed while building (2026-12-24)
+
+The built window and what is different: [changes/2026-12-24-forms](../changes/2026-12-24-forms/README.md).
+
 ## Components
 
 PDF form field, right panel, list row, progress, notice. Rules: [COMPONENTS.md](../COMPONENTS.md).

@@ -175,6 +175,20 @@ describe('headers and page numbers', () => {
   });
 });
 
+describe('fields of a form', () => {
+  const fill = (/** @type {string} */ key, /** @type {string[]} */ value) =>
+    ({ type: /** @type {const} */ ('field'), key, value, at: '2026-12-24T12:00:00Z' }); // prettier-ignore
+
+  it('hold what was filled in last, and nothing when all is undone', () => {
+    const steps = [fill('name', ['Nus']), fill('name', ['Nusrat']), fill('town', [])];
+    expect([...replay([], steps).fields]).toEqual([
+      ['name', ['Nusrat']],
+      ['town', []],
+    ]);
+    expect(replay([], []).fields.size).toBe(0);
+  });
+});
+
 describe('objects', () => {
   /** @type {Mark['rect']} */
   const box = [0, 0, 600, 800];

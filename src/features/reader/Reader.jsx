@@ -13,8 +13,10 @@ import { CommandButton } from '../../components/common/CommandButton.jsx';
 import { Banner } from '../../components/common/Message.jsx';
 import { ToolList } from '../../components/layout/ToolList.jsx';
 import { closeSaveProblem, useEditsStore, writeDocument } from '../../stores/edits-store.js';
+import { useIsForms } from '../../stores/form-store.js';
 import { useOrganizeStore } from '../../stores/organize-store.js';
 import { EditToolbar } from '../edit/EditToolbar.jsx';
+import { FormToolbar } from '../forms/FormToolbar.jsx';
 import { OrganizeNotices } from '../organize/OrganizeNotices.jsx';
 import { OrganizeToolbar } from '../organize/OrganizeToolbar.jsx';
 import { ToolBar } from '../organize/ToolBar.jsx';
@@ -41,6 +43,7 @@ export function Reader({ document, workspace }) {
   const { id, name, state, problem } = document;
   const view = useCommandView();
   const isReady = state === 'ready';
+  const isForms = useIsForms();
   const tool = useOrganizeStore((organize) => organize.tool);
   const hasTool = workspace === 'organize' && isReady && tool?.id === id;
   const opening = <Opening name={name} />;
@@ -50,7 +53,7 @@ export function Reader({ document, workspace }) {
         data-region
         className="flex h-12 shrink-0 items-center border-b border-line-divider bg-surface-raised px-1.5 compact:px-3"
       >
-        {workspace === 'read' ? (
+        {workspace === 'read' && !isForms ? (
           <>
             <h1 className="sr-only">{view('workspace.read').name}</h1>
             {isReady && <ReadToolbar document={document} />}
@@ -102,7 +105,9 @@ export function Reader({ document, workspace }) {
  */
 function WorkspaceBar({ document, workspace }) {
   const { t } = useTranslation();
-  const { name } = useCommandView()(`workspace.${workspace}`);
+  const view = useCommandView();
+  const isForms = useIsForms();
+  const name = isForms ? t('forms.title') : view(`workspace.${workspace}`).name;
   const isReady = document.state === 'ready';
   return (
     <>
@@ -118,6 +123,7 @@ function WorkspaceBar({ document, workspace }) {
         {!BUILT.includes(workspace) && (
           <p className="text-secondary">{t('workspace.toolsNotBuilt')}</p>
         )}
+        {isForms && isReady && <FormToolbar />}
         {workspace === 'review' && isReady && <ReviewToolbar />}
         {workspace === 'edit' && isReady && <EditToolbar document={document} />}
         {workspace === 'organize' && isReady && <OrganizeToolbar document={document} />}
