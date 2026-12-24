@@ -40,8 +40,10 @@ The project follows Semantic Versioning.
 
 -   Printing includes marks and the order of pages that are not saved yet.
 -   New top bar: logo, file name and app name in the title bar; Home, Tools
-    and the open files in one row; one toolbar for the document in every
-    workspace.
+    and the open files in one row; one toolbar for each workspace.
+-   The tools are in a list on the right of the document and the navigator
+    and attachments on the left. Both sides can be hidden, with the strip at
+    their edge or with F4 and Shift+F4. Jobs and Settings are in the tab row.
 
 ## \[0.1.0\] --- 2026-12-23 (Preview)
 

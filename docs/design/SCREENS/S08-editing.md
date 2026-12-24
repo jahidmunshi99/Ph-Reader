@@ -6,7 +6,7 @@ Chosen by the owner: **1, toolbar and inspector** ([alternatives](../../phase-0.
 
 ## Layout
 
-Edit toolbar (select, text, image, shape, font, overlay) and an inspector for the selected object.
+Edit toolbar only: the tools (select, text, image, shape, overlay), then what belongs to the chosen object. The inspector of the first design was removed on 2026-12-24 ([Edit without the Properties panel](../changes/2026-12-24-edit-toolbar/README.md)); the pictures below still show it.
 
 ## Behaviour
 
@@ -22,18 +22,19 @@ Edit toolbar (select, text, image, shape, font, overlay) and an inspector for th
 ## As built (2026-12-23)
 
 - Three fonts that every PDF program has (Helvetica, Times, Courier) and Western letters only; the notice about Bengali shaping is not shown, because 1.0 has none.
-- The inspector also has line width, fill and a button to write the words again. The height of a text box follows from its words and can only be read.
+- The toolbar shows only what fits the chosen object or the tool in use: font, size, bold, italic and colour for text; line colour, fill and line width for shapes; colour for overlays. A chosen object also has its order, Delete and "Size and position", which opens X, Y, width and height. Text has a button to write the words again. The height of a text box follows from its words and can only be read.
 - An image goes to the middle of the visible page at once; it is chosen in the file dialog of the system.
 - Objects can be changed until the document is closed. After that they are part of the page like everything else.
+- What an overlay does not do is said over the lower edge of the pages while one is made or chosen. A file that cannot be changed says so above the pages.
 - Images that a file already has cannot be moved or removed ([ADR 0008](../../decisions/0008-marks-with-qpdf.md)).
 
 ## Components
 
-Toolbar, right panel, stepper field, list, selected object, notice. Rules: [COMPONENTS.md](../COMPONENTS.md).
+Toolbar, popover, number field, list, selected object, notice, banner. Rules: [COMPONENTS.md](../COMPONENTS.md).
 
 ## Smallest window (960 × 600)
 
-The inspector folds to an icon strip.
+Below 1280 px the tools have no words. Below 1120 px the order of objects is in "Size and position".
 
 ## States and pictures
 

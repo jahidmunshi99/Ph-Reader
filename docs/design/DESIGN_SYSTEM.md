@@ -156,14 +156,14 @@ Bengali keeps the same size with about 25 % more line height. Labels may be 30 %
 - Gaps: 4, 8, 12, 16, 24, 32, 40 px.
 - Corners: 3 keys and checkboxes, 6 buttons and fields, 8 notifications, 10 dialogs and cards.
 - Control heights: 24 chips, 28 toolbar (32 in Read), 32 dialogs, 38 main action on Home. No target is smaller than 24 × 24 px.
-- Window parts: title bar 32, menu bar 28 with 10 free below it, tabs 40, toolbar 48 with 42 for the row of the workspace, rail 68 wide (48 with icons only).
+- Window parts: title bar 32, menu bar 28 with 10 free below it, tabs 40, toolbar 48, icons on the left 44 wide, navigator 256, list of tools 216 wide (52 with icons only).
 - Compact spacing in Settings takes 4 px off rows.
 
 | Window | Rule |
 |---|---|
-| Smallest, 960 × 600 | Rail with icons only, command search as an icon, side panels closed at first |
-| Compact, 1280 × 720 | Rail with names, right panel as a 40 px strip or 260 to 340 px |
-| Standard, 1440 × 900 | Right panel open, 300 to 400 px |
+| Smallest, 960 × 600 | List of tools with icons only, command search as an icon, side panels closed at first |
+| Compact, 1280 × 720 | List of tools with names in Read, navigator closed at first, right panel as a 40 px strip or 260 to 340 px |
+| Standard, 1440 × 900 | Navigator open, right panel 300 to 400 px |
 | Wider | Extra width goes to the page area |
 
 ## Logo

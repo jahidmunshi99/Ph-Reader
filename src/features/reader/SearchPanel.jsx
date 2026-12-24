@@ -8,7 +8,7 @@ import { Button } from '../../components/common/Button.jsx';
 import { FilterChip, IconToggle } from '../../components/common/Choice.jsx';
 import { SearchField } from '../../components/common/Field.jsx';
 import { Notice } from '../../components/common/Message.jsx';
-import { RightPanel } from '../../components/layout/RightPanel.jsx';
+import { SidePanel } from '../../components/layout/SidePanel.jsx';
 import { writePageRanges } from '../../services/pdf/page-ranges.js';
 import { useDocumentsStore } from '../../stores/documents-store.js';
 import {
@@ -77,7 +77,7 @@ export function SearchPanel() {
   };
 
   return (
-    <RightPanel
+    <SidePanel
       title={t('reader.search.title')}
       onClose={close}
       isOverPage
@@ -179,7 +179,7 @@ export function SearchPanel() {
           <p className="text-secondary">{t('reader.search.more', { count: count - LISTED })}</p>
         )}
       </div>
-    </RightPanel>
+    </SidePanel>
   );
 }
 

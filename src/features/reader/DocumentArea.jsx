@@ -1,6 +1,6 @@
 /**
- * @file Everything below the toolbar of a document: navigator, pages, what lies over them, and the
- * right panel. It is loaded together with PDF.js, when the first document is opened.
+ * @file A document below its toolbar: the left side, pages, what lies over them, and the right
+ * panel. It is loaded together with PDF.js, when the first document is opened.
  */
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -10,14 +10,12 @@ import { flatten, readHeadings, toSections } from '../../services/pdf/outline.js
 import { useDocumentsStore } from '../../stores/documents-store.js';
 import { useSearchStore } from '../../stores/search-store.js';
 import { showDialog, useWindowStore } from '../../stores/window-store.js';
-import { EditPanel, PictureProblem } from '../edit/EditPanel.jsx';
-import { PagesPane } from '../organize/PagesPane.jsx';
+import { CoverNotice, EditNotices } from '../edit/EditNotices.jsx';
 import { Connector } from '../review/Connector.jsx';
 import { ReviewPanel } from '../review/ReviewPanel.jsx';
 import { useIsStreamShown } from '../review/ReviewToolbar.jsx';
-import { DocumentPanel } from './DocumentPanel.jsx';
+import { LeftSide } from './LeftSide.jsx';
 import { LinkDialog } from './LinkDialog.jsx';
-import { Navigator } from './Navigator.jsx';
 import { PageArea } from './PageArea.jsx';
 import { PrintDialog } from './PrintDialog.jsx';
 import { ProgressLine } from './ProgressLine.jsx';
@@ -37,11 +35,9 @@ import { useLoaded } from './use-loaded.js';
 export default function DocumentArea({ document }) {
   const { t } = useTranslation();
   const { id, pageCount } = document;
-  const isNavigatorOpen = useDocumentsStore((state) => state.isNavigatorOpen);
   const isFocusColumn = useDocumentsStore((state) => state.isFocusColumn);
   const isQuickJumpOpen = useDocumentsStore((state) => state.isQuickJumpOpen);
   const panel = useWindowStore((state) => state.panel);
-  const isOrganize = useWindowStore((state) => state.workspace === 'organize');
   const [link, setLink] = useState(/** @type {string | null} */ (null));
 
   const headings = useLoaded(id, readHeadings, []);
@@ -69,12 +65,9 @@ export default function DocumentArea({ document }) {
       {hasXfa && (
         <Banner tone="warning" title={t('reader.xfa.title')} text={t('reader.xfa.text')} />
       )}
-      <PictureProblem />
+      <EditNotices document={document} />
       <div className="relative flex min-h-0 flex-1">
-        {isOrganize && <PagesPane document={document} />}
-        {isNavigatorOpen && !isOrganize && (
-          <Navigator document={document} sections={sections} all={all} />
-        )}
+        <LeftSide document={document} sections={sections} all={all} />
         <div className="relative min-w-0 flex-1">
           <PageArea document={document} isFocusColumn={isFocusColumn} onLink={setLink} />
           {isFocusColumn && (
@@ -83,13 +76,12 @@ export default function DocumentArea({ document }) {
           {matches && (
             <SearchMarks matches={matches} pageCount={pageCount} isFocusColumn={isFocusColumn} />
           )}
+          <CoverNotice id={id} />
           {isQuickJumpOpen && <QuickJump document={document} all={all} />}
         </div>
         {isStreamShown && <ReviewPanel document={document} />}
         {isStreamShown && <Connector />}
-        <EditPanel document={document} />
         {panel === 'search' && <SearchPanel />}
-        {panel === 'document' && <DocumentPanel id={id} />}
         {isPrinting && <PrintDialog document={document} onClose={() => showDialog(null)} />}
         {link && <LinkDialog url={link} onClose={() => setLink(null)} />}
       </div>

@@ -6,7 +6,7 @@ Chosen by the owner: **3, right panel** ([alternatives](../../phase-0.5/mockups/
 
 ## Layout
 
-Right panel opened from Jobs on the rail: needs attention, now, finished.
+Right panel opened from Jobs in the tab row: needs attention, now, finished.
 
 ## Behaviour
 

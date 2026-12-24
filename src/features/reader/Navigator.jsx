@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { IconButton } from '../../components/common/Button.jsx';
 import { SearchField } from '../../components/common/Field.jsx';
 import { sectionAt } from '../../services/pdf/outline.js';
-import { toggleNavigator } from '../../stores/documents-store.js';
+import { toggleLeftPanel } from '../../stores/window-store.js';
 import { classNames } from '../../utils/class-names.js';
 import { filterRows, listRows } from './navigator-rows.js';
 import { goToSection, withViewer } from './reader-actions.js';
@@ -39,14 +39,18 @@ export function Navigator({ document, sections, all }) {
     <aside
       data-region
       aria-label={t('reader.navigator.title')}
-      className="flex w-75 shrink-0 flex-col border-r border-line-divider bg-surface-panel max-compact:absolute max-compact:inset-y-0 max-compact:left-0 max-compact:z-20 max-compact:shadow-popover"
+      className="flex w-75 shrink-0 flex-col border-r border-line-divider bg-surface-panel max-compact:absolute max-compact:inset-y-0 max-compact:left-11 compact:w-64 max-compact:z-20 max-compact:shadow-popover"
     >
       <header className="flex items-center gap-2 pt-1.5 pr-2 pl-3.5">
         <h2 className="flex-1 text-body font-bold">{t('reader.navigator.title')}</h2>
         <span className="text-small text-secondary">
           {t('reader.navigator.pages', { count: pageCount })}
         </span>
-        <IconButton name={t('control.close')} icon={X} onPress={toggleNavigator} />
+        <IconButton
+          name={t('control.close')}
+          icon={X}
+          onPress={() => toggleLeftPanel('navigator')}
+        />
       </header>
       <div className="px-3 pt-1 pb-2.5">
         <SearchField
@@ -133,7 +137,7 @@ function Tree({ id, sections, all, pageCount, page, query }) {
     if (row.section) goToSection(row.section);
     else if (row.page) withViewer((viewer) => viewer.showPage(row.page ?? 1));
     if (row.page && window.matchMedia(NARROW).matches) {
-      toggleNavigator();
+      toggleLeftPanel('navigator');
       withViewer((viewer) => viewer.focus());
     }
   };

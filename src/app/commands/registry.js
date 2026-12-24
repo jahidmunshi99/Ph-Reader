@@ -23,7 +23,6 @@ import {
   setQuickJump,
   setTool,
   toggleFocusColumn,
-  toggleNavigator,
   useDocumentsStore,
 } from '../../stores/documents-store.js';
 import { canStar, isStarred, toggleStar } from '../../stores/recent-store.js';
@@ -37,9 +36,12 @@ import {
   openPanel,
   openSettings,
   openTools,
+  leftPanelOf,
   openWorkspace,
   showDialog,
+  toggleLeftPanel,
   togglePanel,
+  toggleSide,
   useWindowStore,
 } from '../../stores/window-store.js';
 import { controlWindow } from '../../services/native/window.js';
@@ -414,17 +416,33 @@ export const MENUS = [
       ],
       [
         forDocument(
-          { id: 'navigator', run: toggleNavigator },
-          () => useDocumentsStore.getState().isNavigatorOpen,
+          { id: 'navigator', run: () => toggleLeftPanel('navigator') },
+          () => leftPanelOf(useWindowStore.getState()) === 'navigator',
         ),
         forDocument(
-          { id: 'documentPanel', run: () => togglePanel('document') },
-          () => useWindowStore.getState().panel === 'document',
+          { id: 'documentPanel', run: () => toggleLeftPanel('document') },
+          () => leftPanelOf(useWindowStore.getState()) === 'document',
         ),
         forDocument(
           { id: 'focusColumn', run: toggleFocusColumn },
           () => useDocumentsStore.getState().isFocusColumn,
         ),
+      ],
+      [
+        forDocument(
+          { id: 'leftSide', shortcut: 'F4', run: () => toggleSide('isLeftSideOpen') },
+          () => useWindowStore.getState().isLeftSideOpen,
+        ),
+        {
+          id: 'rightSide',
+          shortcut: 'Shift+F4',
+          run: () => toggleSide('isRightSideOpen'),
+          unavailable: () => {
+            const { tab, workspace } = useWindowStore.getState();
+            return tab === 'workspace' && workspace !== 'home' ? null : 'noDocument';
+          },
+          isCurrent: () => useWindowStore.getState().isRightSideOpen,
+        },
       ],
       [toolCommand('selectTool', 'select'), toolCommand('handTool', 'hand')],
       [

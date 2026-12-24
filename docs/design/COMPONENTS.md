@@ -44,7 +44,7 @@ Every control has normal, hover, pressed, keyboard focus and unavailable states.
 | Notice in a panel | Fact about the panel's content | Not closable if still true |
 | Dialog | One task, or an answer needed now | 480, 620 or 880 wide; title, close, Cancel left of the main action; Esc cancels |
 | Tooltip | Name and shortcut | After 0.5 s or on focus; Esc hides it |
-| Mark on the rail | Jobs count, update found | Also in the spoken name |
+| Mark on Jobs | Jobs count, update found | Also in the spoken name |
 
 Apart from a password request or a choice about unsaved work, nothing opens over the document by itself.
 
@@ -52,11 +52,12 @@ Apart from a password request or a choice about unsaved work, nothing opens over
 
 | Component | Rules |
 |---|---|
-| Title bar | Logo, file name, Ph Reader. Native buttons of each system. Same dark colour as the rail |
-| Menu bar | All commands. In the system bar on macOS. Same dark colour as the rail |
+| Title bar | Logo, file name, Ph Reader. Native buttons of each system. Dark in both themes |
+| Menu bar | All commands. In the system bar on macOS. Dark in both themes |
 | Tabs | Home and Tools, then documents and Settings, on `surface/strip`. Active has a line on top, unsaved a dot. Ctrl+Tab moves, Ctrl+W closes |
-| Rail | The six workspaces for a document, then Jobs and Settings. Dark in both themes |
-| Toolbar | The document's tools, then a row with only the tools of this workspace. What does not fit goes to a More menu |
+| List of tools | On the right of a document. Names while reading, icons beside other panels and in a small window |
+| Side strip | 14 px, at the inner edge of each side; hides and shows it. Its arrow points to where the side goes |
+| Toolbar | Only the tools of this workspace. All but Read begin with save, undo and redo and end with Close. What does not fit goes to a More menu |
 | Right panel | One at a time, 300 to 400 px, can be resized and closed |
 | Navigator | Headings tree with thumbnails inside |
 | Floating toolbar | Next to selected text. Does not take focus by itself |

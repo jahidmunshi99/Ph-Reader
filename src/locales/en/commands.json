@@ -56,6 +56,8 @@
     "navigator": "Navigator",
     "documentPanel": "Attachments and layers",
     "focusColumn": "Focus column",
+    "leftSide": "Left side",
+    "rightSide": "List of tools",
     "fullScreen": "Full screen",
     "highlight": "Highlight text",
     "underline": "Underline text",

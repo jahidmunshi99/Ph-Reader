@@ -1,5 +1,5 @@
 /**
- * @file The main window (S01): title bar, menu bar, rail, tabs, content and one right panel.
+ * @file The main window (S01): title bar, menu bar, tabs, content and one right panel.
  */
 import { useEffect } from 'react';
 import { I18nProvider } from 'react-aria-components';
@@ -8,7 +8,6 @@ import { Banner } from '../components/common/Message.jsx';
 import { CommandPalette } from '../components/layout/CommandPalette.jsx';
 import { MenuBar } from '../components/layout/MenuBar.jsx';
 import { QuestionDialog } from '../components/layout/QuestionDialog.jsx';
-import { Rail } from '../components/layout/Rail.jsx';
 import { TabBar } from '../components/layout/TabBar.jsx';
 import { CommandSearch, TitleBar } from '../components/layout/TitleBar.jsx';
 import { AboutDialog } from '../features/help/AboutDialog.jsx';
@@ -86,37 +85,28 @@ export function App() {
             </div>
           )}
         </header>
+        <TabBar />
+        {errorCode && (
+          <Banner tone="danger" title={t('window.nativeProblem')} text={t(`error.${errorCode}`)} />
+        )}
+        <SettingsProblem />
+        <FailedFiles />
         <div className="flex min-h-0 flex-1">
-          <div data-region className="flex">
-            <Rail />
-          </div>
-          <div className="flex min-w-0 flex-1 flex-col">
-            <TabBar />
-            {errorCode && (
-              <Banner
-                tone="danger"
-                title={t('window.nativeProblem')}
-                text={t(`error.${errorCode}`)}
-              />
+          {/* A workspace has parts of its own for F6. */}
+          <main
+            data-region={tab === 'workspace' && workspace !== 'home' ? undefined : true}
+            tabIndex={-1}
+            aria-label={place}
+            className="relative min-w-0 flex-1 overflow-y-auto outline-none"
+          >
+            {tab === 'settings' && <SettingsScreen />}
+            {tab === 'tools' && <ToolsScreen />}
+            {tab === 'workspace' && workspace === 'home' && <Home />}
+            {tab === 'workspace' && workspace !== 'home' && !document && (
+              <EmptyWorkspace workspace={workspace} />
             )}
-            <SettingsProblem />
-            <FailedFiles />
-            {/* The reader has parts of its own for F6. */}
-            <main
-              data-region={document ? undefined : true}
-              tabIndex={-1}
-              aria-label={place}
-              className="relative min-h-0 flex-1 overflow-y-auto outline-none"
-            >
-              {tab === 'settings' && <SettingsScreen />}
-              {tab === 'tools' && <ToolsScreen />}
-              {tab === 'workspace' && workspace === 'home' && <Home />}
-              {tab === 'workspace' && workspace !== 'home' && !document && (
-                <EmptyWorkspace workspace={workspace} />
-              )}
-              {document && <Reader document={document} workspace={workspace} />}
-            </main>
-          </div>
+            {document && <Reader document={document} workspace={workspace} />}
+          </main>
           {panel === 'jobs' && <JobsPanel />}
         </div>
         <p role="status" className="sr-only">

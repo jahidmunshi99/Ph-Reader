@@ -299,20 +299,39 @@ export function Swatches({ name, colors, value, onChange }) {
             onPress={() => onChange(color)}
             className="focus-ring grid size-6 place-content-center rounded-full"
           >
-            <span
-              className={classNames(
-                'size-4.5 rounded-full border forced-color-adjust-none',
+            <Swatch
+              color={color}
+              className={
                 value === color
                   ? 'border-surface-raised outline-2 outline-accent-base'
-                  : 'border-line-control',
-                color === null &&
-                  'bg-[linear-gradient(to_top_right,transparent_46%,var(--danger-base)_46%_54%,transparent_54%)]',
-              )}
-              style={color === null ? undefined : { backgroundColor: color }}
+                  : 'border-line-control'
+              }
             />
           </AriaButton>
         </Tooltip>
       ))}
     </div>
+  );
+}
+
+/**
+ * A round sample of a colour, or a struck out one for none.
+ *
+ * @param {object} props
+ * @param {string | null} props.color The colour.
+ * @param {string} props.className Classes for its edge.
+ * @returns {import('react').JSX.Element} The sample.
+ */
+export function Swatch({ color, className }) {
+  return (
+    <span
+      className={classNames(
+        'size-4.5 rounded-full border forced-color-adjust-none',
+        className,
+        color === null &&
+          'bg-[linear-gradient(to_top_right,transparent_46%,var(--danger-base)_46%_54%,transparent_54%)]',
+      )}
+      style={color === null ? undefined : { backgroundColor: color }}
+    />
   );
 }

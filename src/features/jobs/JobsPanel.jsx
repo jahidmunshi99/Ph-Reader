@@ -2,7 +2,7 @@
  * @file The Jobs panel (S23). No part of the app starts long tasks yet, so it is empty.
  */
 import { useTranslation } from 'react-i18next';
-import { RightPanel } from '../../components/layout/RightPanel.jsx';
+import { SidePanel } from '../../components/layout/SidePanel.jsx';
 import { togglePanel } from '../../stores/window-store.js';
 
 /**
@@ -13,9 +13,9 @@ import { togglePanel } from '../../stores/window-store.js';
 export function JobsPanel() {
   const { t } = useTranslation();
   return (
-    <RightPanel title={t('jobs.title')} onClose={() => togglePanel('jobs')}>
+    <SidePanel title={t('jobs.title')} onClose={() => togglePanel('jobs')}>
       <p className="font-semibold">{t('jobs.empty')}</p>
       <p className="text-secondary">{t('jobs.emptyText')}</p>
-    </RightPanel>
+    </SidePanel>
   );
 }

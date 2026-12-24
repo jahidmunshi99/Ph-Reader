@@ -178,7 +178,10 @@ test('another workspace keeps the document and its page', async ({ page }) => {
   await expect(page.getByText('Page 5 of the report')).toBeInViewport();
   await page.keyboard.press('Control+3');
   await expect(page.getByRole('toolbar', { name: 'Review tools' })).toBeVisible();
-  // The toolbar of the document is there in every workspace.
+  await expect(page.getByText('Page 5 of the report')).toBeInViewport();
+  // The toolbar for reading is only there while reading.
+  await expect(page.getByRole('toolbar', { name: 'Document tools' })).toBeHidden();
+  await page.getByRole('button', { name: 'Close Review' }).click();
   await expect(pageField(page)).toHaveValue('5');
   await expect(page.getByText('Page 5 of the report')).toBeInViewport();
 });

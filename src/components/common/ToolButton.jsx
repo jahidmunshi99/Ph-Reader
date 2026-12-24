@@ -56,7 +56,10 @@ export function ToolButton({
       >
         <Icon size={16} aria-hidden="true" />
         {words && (
-          <span className={classNames('font-medium', isRoomy && 'max-compact:hidden')}>
+          <span
+            data-words={isRoomy ? true : undefined}
+            className={classNames('font-medium', isRoomy && 'max-compact:hidden')}
+          >
             {words}
           </span>
         )}
@@ -86,7 +89,11 @@ export function ToolAction({ name, icon: Icon, words, detail, reason, onPress })
         className={classNames(TOOL, reason ? 'text-tertiary' : 'data-hovered:bg-surface-hover')}
       >
         <Icon size={16} aria-hidden="true" />
-        {words && <span className="font-medium max-compact:hidden">{words}</span>}
+        {words && (
+          <span data-words className="font-medium max-compact:hidden">
+            {words}
+          </span>
+        )}
       </Button>
     </Tooltip>
   );
@@ -118,7 +125,11 @@ export function ToolMenu({ name, icon: Icon, words, isOn, reason, options, onCho
           )}
         >
           <Icon size={16} aria-hidden="true" />
-          {words && <span className="font-medium max-compact:hidden">{words}</span>}
+          {words && (
+            <span data-words className="font-medium max-compact:hidden">
+              {words}
+            </span>
+          )}
           <ChevronDown size={12} aria-hidden="true" />
         </Button>
       </Tooltip>

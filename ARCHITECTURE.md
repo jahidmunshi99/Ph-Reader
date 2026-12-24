@@ -111,7 +111,7 @@ src/
                       cannot run; menus, palette and keys all use this list
   components/
     common/           buttons, choices, fields, dialog, messages, progress
-    layout/           title bar, menu bar, rail, tab bar, palette, panel
+    layout/           title bar, menu bar, tab bar, tool list, palette, panel
   features/           home, reader, review, edit, organize, settings, help, jobs, problems
   services/native/    the only place that calls Rust; checks every answer
   services/pdf/       the only place that knows PDF.js
