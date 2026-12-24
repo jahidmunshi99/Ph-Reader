@@ -79,13 +79,17 @@ JavaScript: `src/services/native/marks.js`. Rust:
 all changes of marks since the document was opened, and the new objects on
 its pages, the lowest first. When pages changed, it also has `files` (open
 documents that pages come from), `added` (the added pages) and `order` (the
-pages with their turns). The types `Mark` (also used for objects) and
+pages with their turns, and with `crop` the part that is shown). `stamps`
+has the headers, page numbers and watermarks that are different, one for
+each kind, with every line and picture that they draw; without `settings`
+the kind is removed. The types `Mark` (also used for objects) and
 `Operation` are in `src-tauri/src/helper/marks.rs`, `Changes` is in
-`src-tauri/src/helper/mod.rs`. The password is passed on and not kept.
+`src-tauri/src/helper/mod.rs`, and `Stamp` is in
+`src-tauri/src/helper/stamps.rs`. The password is passed on and not kept.
 
 | Command | Input | Output | Notes |
 |---|---|---|---|
-| `read_marks` | `{ id, password }` | `{ marks, isSigned }` | |
+| `read_marks` | `{ id, password }` | `{ marks, stamps, wider, isSigned }` | `stamps` has the settings and the layer of what PhReader added; `wider` has the whole space of cropped pages |
 | `preview_document` | `{ id, password, changes }` | `{ id, name, size }` | A changed copy to print; closed like a document |
 | `save_document` | `{ id, password, changes, isCopy }` | The document, or `null` when cancelled | With `isCopy` the save dialog is shown and the document becomes the copy; otherwise its file is replaced |
 | `pick_picture` | none | Raw bytes, empty when cancelled | Shows the file dialog for pictures; at most 100 MB |
@@ -113,7 +117,8 @@ the numbers after these changes, from 1. A document is never changed here.
 | `parts_folder` | `{ id, isChoosing }` | Name of the folder | Can show the dialog for folders |
 | `split_document` | `{ source, parts: [{ name, pages }] }` | Names of the files | Never replaces a file |
 
-Tests: `src-tauri/tests/pages.rs`, `tests/e2e/organize.spec.js`.
+Tests: `src-tauri/tests/pages.rs`, `tests/e2e/organize.spec.js`,
+`tests/e2e/organize-tools.spec.js`.
 
 ### Protection
 
@@ -133,7 +138,7 @@ Tests: `src-tauri/tests/protection.rs`, `src-tauri/tests/redaction.rs`,
 ### Helper program
 
 `ph-reader-helper` is started for one task. It gets one JSON request on
-its standard input, `{ version: 4, work }`. `work.type` is `read` (marks of
+its standard input, `{ version: 5, work }`. `work.type` is `read` (marks of
 a file), `write` (a changed version of a file), `collect` (new files from
 pages), `divide` (where to split by size), `inspect` (how a file is
 protected) or `redact` (a new file without some content). It answers with one JSON object: `read` with the marks,

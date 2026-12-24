@@ -160,7 +160,7 @@ function Properties({ document, first, found }) {
     setIsWriting(true);
     setProblem(null);
     try {
-      const source = { ...sourceOf(id), password: unlockedWith ?? given };
+      const source = { ...(await sourceOf(id)), password: unlockedWith ?? given };
       const wanted = { password: newPassword, permissions: allowed, ownerPassword: newOwner };
       const opened = await protectDocument(source, wanted, file);
       const made = opened.documents[0];

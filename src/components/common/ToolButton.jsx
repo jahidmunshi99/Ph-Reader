@@ -2,12 +2,31 @@
  * @file Buttons that take a tool, alone or from a list, for the toolbars of the workspaces.
  */
 import { ChevronDown } from 'lucide-react';
-import { Button, Menu, MenuItem, MenuTrigger, Popover, ToggleButton } from 'react-aria-components';
+import { Fragment } from 'react';
+import {
+  Button,
+  Menu,
+  MenuItem,
+  MenuTrigger,
+  Popover,
+  Separator,
+  ToggleButton,
+} from 'react-aria-components';
 import { classNames } from '../../utils/class-names.js';
 import { availability } from './Button.jsx';
 import { Tooltip } from './Tooltip.jsx';
 
-/** @typedef {import('lucide-react').LucideIcon} LucideIcon */
+/**
+ * @typedef {import('lucide-react').LucideIcon} LucideIcon
+ *
+ * @typedef {object} ToolOption
+ * @property {string} id What is given back when it is chosen.
+ * @property {string} label Its name.
+ * @property {LucideIcon} [icon] Its icon.
+ * @property {string} [note] A few words at the end.
+ * @property {string} [reason] Why it cannot be used; it stands in the place of the note.
+ * @property {boolean} [isApart] Whether a line is above it.
+ */
 
 const TOOL =
   'focus-ring inline-flex h-8 shrink-0 items-center justify-center gap-2 rounded-control border border-transparent px-1.75 whitespace-nowrap ';
@@ -108,7 +127,7 @@ export function ToolAction({ name, icon: Icon, words, detail, reason, onPress })
  * @param {string} [props.words] Words beside the icon, when the window is wide enough.
  * @param {boolean} props.isOn Whether one of them is in use.
  * @param {string | undefined} props.reason Why they cannot be used.
- * @param {{ id: string, label: string, icon?: LucideIcon }[]} props.options The tools.
+ * @param {ToolOption[]} props.options The tools.
  * @param {(id: string) => void} props.onChoose Takes one.
  * @returns {import('react').JSX.Element} The button with its list.
  */
@@ -138,15 +157,22 @@ export function ToolMenu({ name, icon: Icon, words, isOn, reason, options, onCho
         className="min-w-44 rounded-notification border border-line-divider bg-surface-raised p-1 shadow-popover"
       >
         <Menu className="outline-none" onAction={(key) => onChoose(String(key))}>
-          {options.map(({ id, label, icon: Sign }) => (
-            <MenuItem
-              key={id}
-              id={id}
-              className="flex min-h-7.5 items-center gap-2.5 rounded-control px-3 text-primary outline-none data-focused:bg-accent-soft"
-            >
-              {Sign && <Sign size={16} aria-hidden="true" />}
-              {label}
-            </MenuItem>
+          {options.map(({ id, label, icon: Sign, note, reason: why, isApart }) => (
+            <Fragment key={id}>
+              {isApart && <Separator className="my-1 h-px bg-line-divider" />}
+              <MenuItem
+                id={id}
+                textValue={label}
+                isDisabled={Boolean(why)}
+                className="flex min-h-7.5 items-center gap-2.5 rounded-control px-3 text-primary outline-none data-disabled:text-tertiary data-focused:bg-accent-soft"
+              >
+                {Sign && <Sign size={16} aria-hidden="true" />}
+                {label}
+                {(why ?? note) && (
+                  <span className="ml-auto pl-6 text-small text-secondary">{why ?? note}</span>
+                )}
+              </MenuItem>
+            </Fragment>
           ))}
         </Menu>
       </Popover>

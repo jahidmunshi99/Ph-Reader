@@ -23,13 +23,43 @@ pub(super) const FONTS: [(&str, &str); 12] = [
 
 /// Finds the font of a text box in [`FONTS`].
 fn font_of(mark: &Mark) -> &'static str {
-    let family = match mark.font {
+    font_name(mark.font, mark.is_bold, mark.is_italic)
+}
+
+fn font_name(font: Font, is_bold: bool, is_italic: bool) -> &'static str {
+    let family = match font {
         Font::Sans => 0,
         Font::Serif => 4,
         Font::Mono => 8,
     };
-    let style = usize::from(mark.is_bold) + 2 * usize::from(mark.is_italic);
+    let style = usize::from(is_bold) + 2 * usize::from(is_italic);
     FONTS[family + style].0
+}
+
+/// Writes one line of words. `matrix` says where it begins, how large it is and how it is turned; the
+/// size of the letters is one unit before that.
+pub(super) fn line(
+    words: &str,
+    (font, is_bold): (Font, bool),
+    color: [f64; 3],
+    matrix: [f64; 6],
+) -> Result<String, NoSuchSign> {
+    let mut pen = Pen::default();
+    pen.color(color);
+    pen.word("BT");
+    pen.font(font_name(font, is_bold, false), 1.0);
+    pen.matrix(matrix, "Tm");
+    pen.letters(words)?;
+    pen.word("ET");
+    Ok(pen.0)
+}
+
+/// Draws the picture `/Im`, which is one unit wide and high, with a matrix.
+pub(super) fn picture(matrix: [f64; 6]) -> String {
+    let mut pen = Pen::default();
+    pen.matrix(matrix, "cm");
+    pen.word("/Im Do");
+    pen.0
 }
 
 /// Distance between lines of a text box, for each unit of the size of its words.
@@ -258,6 +288,18 @@ impl Pen {
     /// that every PDF program has.
     fn words(&mut self, [x, y]: [f64; 2], words: &str) -> Result<(), NoSuchSign> {
         self.put(&[1.0, 0.0, 0.0, 1.0, x, y], "Tm");
+        self.letters(words)
+    }
+
+    /// Writes a matrix. A small error in it would be large at the end of a long line.
+    fn matrix(&mut self, matrix: [f64; 6], operator: &str) {
+        for number in matrix {
+            let _ = write!(self.0, "{number:.6} ");
+        }
+        self.word(operator);
+    }
+
+    fn letters(&mut self, words: &str) -> Result<(), NoSuchSign> {
         self.0.push('<');
         for sign in words.chars() {
             let _ = write!(self.0, "{:02x}", western(sign).ok_or(NoSuchSign)?);

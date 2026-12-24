@@ -23,6 +23,12 @@ The project follows Semantic Versioning.
     pages, with the mouse and the keyboard. Pages can be empty or come from
     another file. The document shows its new order at once; the file changes
     when it is saved. Comments, headings and search go with their pages.
+-   Duplicate pages, and crop them with a frame on the page or with margins
+    in millimetres. Cropping hides the edges and does not remove them.
+-   Headers and footers with the page number, the date and the file name,
+    page numbers in five forms, and watermarks of words or a picture that
+    can be moved, resized and turned on the page. They can be changed and
+    removed later. PhReader writes the numbers again when pages move.
 -   Combine files into a new one, with a page range for each file, and split
     a file by ranges, number of pages, bookmarks or size. The files that the
     pages come from are never changed.

@@ -4,6 +4,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { getThumbnail } from '../../services/pdf/thumbnails.js';
 import { useRevision } from '../../stores/documents-store.js';
+import { StampsOnThumbnail } from '../organize/StampsOnThumbnail.jsx';
+import { useStamps } from '../organize/use-stamps.js';
 import { classNames } from '../../utils/class-names.js';
 
 /**
@@ -20,6 +22,7 @@ import { classNames } from '../../utils/class-names.js';
  */
 export function Thumbnail({ id, page, isCurrent, width, isSnug, className }) {
   const revision = useRevision(id);
+  const hidden = useStamps(id).hidden.join(' ');
   const box = useRef(/** @type {HTMLSpanElement | null} */ (null));
   const [picture, setPicture] = useState(/** @type {string | null} */ (null));
 
@@ -36,7 +39,7 @@ export function Thumbnail({ id, page, isCurrent, width, isSnug, className }) {
         } else if (!wait) {
           const now = new AbortController();
           wait = now;
-          void getThumbnail(id, page, now.signal, width).then((drawn) => {
+          void getThumbnail(id, page, now.signal, width, hidden).then((drawn) => {
             if (now.signal.aborted || !drawn) return;
             setPicture(drawn);
             watch.disconnect();
@@ -50,7 +53,7 @@ export function Thumbnail({ id, page, isCurrent, width, isSnug, className }) {
       wait?.abort();
       watch.disconnect();
     };
-  }, [id, page, width, revision]);
+  }, [id, page, width, hidden, revision]);
 
   const edge = isCurrent ? 'border-accent-base outline outline-accent-base' : 'border-line-divider';
   const hasOwnEdge = isSnug && picture;
@@ -58,7 +61,7 @@ export function Thumbnail({ id, page, isCurrent, width, isSnug, className }) {
     <span
       ref={box}
       className={classNames(
-        'grid place-content-center overflow-hidden',
+        'relative grid place-content-center overflow-hidden',
         hasOwnEdge ? 'p-px' : classNames('border bg-page-paper', edge),
         className,
       )}
@@ -71,6 +74,7 @@ export function Thumbnail({ id, page, isCurrent, width, isSnug, className }) {
           className={classNames('max-h-full max-w-full', isSnug && classNames('border', edge))}
         />
       )}
+      {picture && <StampsOnThumbnail id={id} position={page} />}
     </span>
   );
 }

@@ -7,7 +7,7 @@ use super::copying::Copying;
 use super::outline::{self, Bookmark};
 use super::pages::{Look, all, check};
 use super::writing::wrong;
-use super::{Failure, Output, Part, Problem, Take, describe, prepare, reopen};
+use super::{Failure, Output, Part, Problem, Take, describe, prepare, reopen, stamps};
 
 /// Writes every file and reads it again.
 pub(super) fn collect(
@@ -18,6 +18,8 @@ pub(super) fn collect(
     let mut sources = Vec::new();
     for part in parts {
         let (pdf, _) = prepare(&part.input, &part.changes)?;
+        // Pages of several documents have nothing in common that could be changed later.
+        stamps::settle(&pdf)?;
         sources.push((all(&pdf)?, pdf));
     }
     for output in outputs {

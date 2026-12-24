@@ -22,7 +22,9 @@ Thumbnail pane on the left, page actions in the toolbar, large page in the middl
 - Extract saves the chosen pages as a new file and opens it. The document stays as it is.
 - The last page cannot be deleted.
 - A message says when pages would lose the password of their file.
-- Not built yet: crop, header and footer, page numbers and watermark, which the Pages menu lists as not built, and duplicate. The toolbar does not have them.
+- Duplicate puts a copy after each chosen page and chooses the copies. The thumbnail says of which page it is a copy.
+- Crop, header and footer, page numbers and watermark work on the page itself, with their settings in the bar ([choice](../changes/2026-12-24-organize-tools/README.md)). Cancel or Esc puts the tool away.
+- Header and footer, page numbers and watermark can be changed and removed later, but only when PhReader added them.
 - Comments on inserted pages are in the comment list after the file is saved and opened again.
 
 ## Components

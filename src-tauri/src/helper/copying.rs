@@ -6,7 +6,7 @@ use qpdf::{QPdf, QPdfArray, QPdfDictionary, QPdfObject, QPdfObjectLike, QPdfObje
 
 use super::outline::{Places, copy_place};
 use super::reading::{ObjectId, array, dictionary, id_of, name};
-use super::{Failure, fields, pages};
+use super::{Failure, Problem, fields, pages};
 
 /// Copies an object with everything it names. Pages it names are left out.
 pub(super) fn bring(to: &QPdf, object: QPdfObject) -> QPdfObject {
@@ -67,8 +67,8 @@ impl Copying {
         self.copies.first().map(|copy| &copy.page)
     }
 
-    /// Adds a page of the document to the end of `to`.
-    pub fn add(&mut self, to: &QPdf, page: &QPdfDictionary) -> Result<(), Failure> {
+    /// Adds a page of the document to the end of `to` and gives the new page.
+    pub fn add(&mut self, to: &QPdf, page: &QPdfDictionary) -> Result<QPdfDictionary, Failure> {
         // They point into lists of the whole document, which do not come along.
         for key in ["/B", "/StructParents", "/Tabs"] {
             page.remove(key);
@@ -97,19 +97,36 @@ impl Copying {
             .get_num_pages()
             .map_err(|error| pages::damaged(&error))?
             .checked_sub(1);
-        if let Some(copy) = last.and_then(|last| to.get_page(last)) {
-            self.copies.push(Copy {
-                old: id_of(page),
-                page: copy,
-                links,
-            });
-        }
-        Ok(())
+        let copy = last
+            .and_then(|last| to.get_page(last))
+            .ok_or_else(|| Failure::new(Problem::Unreadable, "the new page is not there"))?;
+        let same = QPdfDictionary::from(copy.as_object().clone());
+        self.copies.push(Copy {
+            old: id_of(page),
+            page: copy,
+            links,
+        });
+        Ok(same)
     }
 
     /// Joins the copied pages with the rest, after the last one was added.
     pub fn finish(&self, to: &QPdf) -> Result<(), Failure> {
-        let copied = self.copied();
+        self.join(to, &self.copied())?;
+        adopt_layers(to, &self.from);
+        Ok(())
+    }
+
+    /// As [`Self::finish`], when `to` is another reading of the same file. Links of the copies lead to
+    /// the pages that were there before. The layers are there already.
+    pub fn finish_copies(&self, to: &QPdf) -> Result<(), Failure> {
+        let (old, new) = (pages::all(&self.from)?, pages::all(to)?);
+        let same = old.iter().map(id_of).zip(new).collect();
+        self.join(to, &same)
+    }
+
+    /// Lets the links of the copies lead to pages in `to`, by the numbers of the old pages, and joins
+    /// their form fields.
+    fn join(&self, to: &QPdf, copied: &HashMap<ObjectId, QPdfDictionary>) -> Result<(), Failure> {
         for copy in &self.copies {
             let Some(mut list) = array(&copy.page, "/Annots") else {
                 continue;
@@ -118,7 +135,7 @@ impl Copying {
                 let link = list
                     .get(*at)
                     .filter(|link| link.get_type() == QPdfObjectType::Dictionary);
-                match (link, copy_place(to, place, &copied)) {
+                match (link, copy_place(to, place, copied)) {
                     (Some(link), Some(place)) => {
                         let link = QPdfDictionary::from(link);
                         link.remove("/A");
@@ -131,7 +148,6 @@ impl Copying {
         }
         let pages: Vec<_> = self.copies.iter().map(|copy| &copy.page).collect();
         fields::adopt(to, &self.from, &pages);
-        adopt_layers(to, &self.from);
         Ok(())
     }
 }

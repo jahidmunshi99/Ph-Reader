@@ -9,6 +9,7 @@ import { addImage, startObjectTool } from '../../features/edit/edit-actions.js';
 import {
   askForSource,
   deletePages,
+  duplicatePages,
   extractPages,
   insertBlank,
   movePages,
@@ -16,6 +17,7 @@ import {
   pagesInUse,
   rotatePages,
 } from '../../features/organize/organize-actions.js';
+import { removeStamp, startCrop, startStamp } from '../../features/organize/organize-tools.js';
 import {
   marksInPlace,
   searchToMark,
@@ -33,7 +35,7 @@ import {
 import { canStar, isStarred, toggleStar } from '../../stores/recent-store.js';
 import { useRedactStore } from '../../stores/redact-store.js';
 import { askForSearch, moveToMatch } from '../../stores/search-store.js';
-import { canStep, hasChanges, step } from '../../stores/edits-store.js';
+import { canStep, hasChanges, step, useEditsStore } from '../../stores/edits-store.js';
 import { useOrganizeStore } from '../../stores/organize-store.js';
 import { useReviewStore } from '../../stores/review-store.js';
 import { closeCurrentTab, saveChanges, saveCopy } from '../../stores/saving.js';
@@ -200,6 +202,30 @@ function pagesCommand(id, run, check) {
       if (!document.mayOrganize) return 'changesForbidden';
       const { pages } = pagesInUse(document);
       return check?.(pages.length, orderOf(document).length) ?? null;
+    },
+  };
+}
+
+/**
+ * Makes a command for a header and footer, page numbers or a watermark.
+ *
+ * @param {string} id Its id.
+ * @param {import('../../services/stamps/settings.js').StampKind} kind Which one.
+ * @param {(kind: import('../../services/stamps/settings.js').StampKind) => unknown} run What it does.
+ * @param {boolean} [needsOne] Whether the document must have one already.
+ * @returns {Command} The command.
+ */
+function stampCommand(id, kind, run, needsOne = false) {
+  return {
+    id,
+    workspace: 'organize',
+    run: () => run(kind),
+    unavailable: () => {
+      const document = shownDocument();
+      if (!document) return 'noDocument';
+      if (!document.mayEdit) return 'changesForbidden';
+      const isThere = useEditsStore.getState()[document.id]?.now.stamps[kind];
+      return needsOne && !isThere ? 'notAdded' : null;
     },
   };
 }
@@ -529,6 +555,7 @@ export const MENUS = [
         pagesCommand('rotateRight', () => rotatePages(1)),
         pagesCommand('movePagesUp', () => movePages(-1)),
         pagesCommand('movePagesDown', () => movePages(1)),
+        pagesCommand('duplicatePages', duplicatePages),
         pagesCommand('deletePages', deletePages, (count, all) =>
           count === all ? 'lastPage' : null,
         ),
@@ -548,10 +575,15 @@ export const MENUS = [
         ),
       ],
       [
-        { id: 'cropPages', workspace: 'organize' },
-        { id: 'headerFooter', workspace: 'organize' },
-        { id: 'pageNumbers', workspace: 'organize' },
-        { id: 'watermark', workspace: 'organize' },
+        pagesCommand('cropPages', startCrop),
+        stampCommand('headerFooter', 'header', startStamp),
+        stampCommand('pageNumbers', 'numbers', startStamp),
+        stampCommand('watermark', 'watermark', startStamp),
+      ],
+      [
+        stampCommand('removeHeader', 'header', removeStamp, true),
+        stampCommand('removeNumbers', 'numbers', removeStamp, true),
+        stampCommand('removeWatermark', 'watermark', removeStamp, true),
       ],
     ],
   },

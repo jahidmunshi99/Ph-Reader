@@ -13,9 +13,11 @@ import { CommandButton } from '../../components/common/CommandButton.jsx';
 import { Banner } from '../../components/common/Message.jsx';
 import { ToolList } from '../../components/layout/ToolList.jsx';
 import { closeSaveProblem, useEditsStore, writeDocument } from '../../stores/edits-store.js';
+import { useOrganizeStore } from '../../stores/organize-store.js';
 import { EditToolbar } from '../edit/EditToolbar.jsx';
 import { OrganizeNotices } from '../organize/OrganizeNotices.jsx';
 import { OrganizeToolbar } from '../organize/OrganizeToolbar.jsx';
+import { ToolBar } from '../organize/ToolBar.jsx';
 import { ProtectToolbar } from '../protect/ProtectToolbar.jsx';
 import { ReviewToolbar } from '../review/ReviewToolbar.jsx';
 import { PasswordDialog } from './PasswordDialog.jsx';
@@ -39,6 +41,8 @@ export function Reader({ document, workspace }) {
   const { id, name, state, problem } = document;
   const view = useCommandView();
   const isReady = state === 'ready';
+  const tool = useOrganizeStore((organize) => organize.tool);
+  const hasTool = workspace === 'organize' && isReady && tool?.id === id;
   const opening = <Opening name={name} />;
   return (
     <div className="flex h-full flex-col">
@@ -51,6 +55,8 @@ export function Reader({ document, workspace }) {
             <h1 className="sr-only">{view('workspace.read').name}</h1>
             {isReady && <ReadToolbar document={document} />}
           </>
+        ) : hasTool ? (
+          <ToolBar document={document} tool={tool} />
         ) : (
           <WorkspaceBar document={document} workspace={workspace} />
         )}
@@ -114,7 +120,7 @@ function WorkspaceBar({ document, workspace }) {
         )}
         {workspace === 'review' && isReady && <ReviewToolbar />}
         {workspace === 'edit' && isReady && <EditToolbar document={document} />}
-        {workspace === 'organize' && isReady && <OrganizeToolbar />}
+        {workspace === 'organize' && isReady && <OrganizeToolbar document={document} />}
         {workspace === 'protect' && isReady && <ProtectToolbar />}
       </div>
       <Button look="quiet" icon={X} onPress={() => runCommand('workspace.read')} className="ml-1">

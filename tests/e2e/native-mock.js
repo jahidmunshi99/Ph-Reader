@@ -147,7 +147,13 @@ export async function pretendNative(page, system, start = {}, recent = []) {
         const document = { id: nextId++, name, size: files.get(nextId - 1)?.bytes.length };
         return { opened: { documents: [document], failures: [] }, removed, needsPictures: [] };
       },
-      read_marks: ({ id }) => readings[files.get(id)?.name ?? ''] ?? { marks: [], isSigned: false },
+      read_marks: ({ id }) => ({
+        marks: [],
+        isSigned: false,
+        stamps: [],
+        wider: [],
+        ...(readings[files.get(id)?.name ?? ''] ?? {}),
+      }),
       preview_document: ({ id }) => {
         const file = files.get(id);
         if (!file) throw { code: 'INTERNAL', message: 'not open' };

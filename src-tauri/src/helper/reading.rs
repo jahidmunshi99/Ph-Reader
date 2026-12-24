@@ -7,7 +7,7 @@ use qpdf::{
 };
 
 use super::marks::{Font, Kind, Mark, OWN_ID, Rect, Reply, color_name};
-use super::{Failure, Problem, Reading, describe};
+use super::{Failure, Problem, Reading, Wider, describe, pages, stamps};
 
 /// Colour of marks that name none.
 const NO_COLOR: &str = "#000000";
@@ -155,8 +155,18 @@ pub(super) fn read(pdf: &QPdf) -> Result<Reading, Failure> {
             to_mark(entry, answers)
         })
         .collect();
+    let mut wider = Vec::new();
+    for (page, number) in pages::all(pdf)?.iter().zip(1..) {
+        let whole = pages::whole(page);
+        if whole != pages::shown(page) {
+            let rect = whole;
+            wider.push(Wider { page: number, rect });
+        }
+    }
     Ok(Reading {
         marks,
+        stamps: stamps::read(pdf)?,
+        wider,
         is_signed: is_signed(pdf),
     })
 }

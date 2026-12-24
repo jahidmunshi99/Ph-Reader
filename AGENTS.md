@@ -64,7 +64,8 @@ trade-offs and wait for approval before major changes.
 -   Phase 3 (safe editing) was started by the owner on 2026-12-23. The
     Review and Edit workspaces are built and merged.
 -   Phase 4 (page operations) was started by the owner on 2026-12-24. The
-    Organize workspace, Combine and Split are built and merged.
+    Organize workspace, Combine and Split are built and merged. Duplicate,
+    crop, headers, page numbers and watermarks are built and in testing.
 -   Phase 7: the owner started passwords and permissions (S14) and then
     redaction (S15) on 2026-12-24. They are built and merged; the hand
     tests in `TESTING.md` are not done yet. Signatures have not been

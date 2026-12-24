@@ -68,6 +68,11 @@
     overflow: visible;
   }
 
+  /* Like in the file, nothing is drawn beside the page. */
+  .mark-layer svg[data-stamps] {
+    overflow: hidden;
+  }
+
   .pdfViewer .mark-layer.objects {
     z-index: 1;
   }
@@ -158,6 +163,41 @@
     border: 1px solid var(--page-paper);
     border-radius: 2px;
     background-color: var(--accent-on-page);
+  }
+
+  .mark-layer .handle.round::after {
+    border: 3px solid var(--accent-on-page);
+    border-radius: 50%;
+    background-color: var(--page-paper);
+    inset: 6px;
+  }
+
+  /* A place for a header, footer or page number. */
+  .mark-layer .stamp-place {
+    position: absolute;
+    display: grid;
+    place-content: center;
+    min-height: 24px;
+    border: 1.5px dashed var(--accent-on-page);
+    border-radius: 3px;
+    background-color: color-mix(in srgb, var(--accent-on-page) 8%, transparent);
+    color: var(--accent-on-page);
+    pointer-events: auto;
+    cursor: pointer;
+  }
+
+  .mark-layer .stamp-place.used {
+    border-style: solid;
+    background-color: transparent;
+  }
+
+  .mark-layer .stamp-place:hover {
+    background-color: color-mix(in srgb, var(--accent-on-page) 18%, transparent);
+  }
+
+  .mark-layer .stamp-place:focus-visible {
+    outline: 3px solid var(--accent-on-page);
+    outline-offset: 2px;
   }
 
   .mark-layer .text-editor {

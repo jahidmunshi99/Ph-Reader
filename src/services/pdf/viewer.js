@@ -103,6 +103,8 @@ export function createViewer({ container, pdf, view, onChange, onLink, onLayers 
   };
 
   eventBus.on('pagesinit', () => {
+    // PDF.js takes the layers as they are chosen only from now on.
+    viewer.optionalContentConfigPromise = getLayerConfig(pdf);
     applyLayout();
     viewer.pagesRotation = view.rotation;
     applyZoom(view.zoom);
@@ -216,7 +218,6 @@ export function createViewer({ container, pdf, view, onChange, onLink, onLayers 
   );
 
   viewer.setDocument(pdf);
-  viewer.optionalContentConfigPromise = getLayerConfig(pdf);
   linkService.setDocument(pdf, null);
 
   // Goes to a page, from 1.

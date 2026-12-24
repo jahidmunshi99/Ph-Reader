@@ -145,11 +145,13 @@ export default function CombineDialog({ document }) {
     setProblem(null);
     try {
       const opened = await collectPages(
-        entries.map(({ id, file, pages }) => ({
-          source: sourceOf(id),
-          pages: pages ?? [],
-          title: addsBookmarks ? file.name.replace(/\.pdf$/i, '') : null,
-        })),
+        await Promise.all(
+          entries.map(async ({ id, file, pages }) => ({
+            source: await sourceOf(id),
+            pages: pages ?? [],
+            title: addsBookmarks ? file.name.replace(/\.pdf$/i, '') : null,
+          })),
+        ),
         keepsBookmarks,
         name.trim() || t('combine.defaultName', { date: '' }),
       );

@@ -159,6 +159,20 @@ async function load(file) {
   if (document?.state === 'ready') void rememberDocument(document);
 }
 
+/** @type {Promise<[typeof import('../services/pdf/engine.js'), typeof import('../services/pdf/arranged.js')]> | null} */
+let arranging = null;
+
+/**
+ * Loads what arranges pages. Everybody waits for the same promise, because a browser may finish two
+ * imports in any order, and an older order of the pages would then replace a newer one.
+ *
+ * @returns {NonNullable<typeof arranging>} The modules.
+ */
+function loadArranging() {
+  arranging ??= Promise.all([loadEngine(), import('../services/pdf/arranged.js')]);
+  return arranging;
+}
+
 /**
  * Shows the pages of a document in another order. The place on the screen stays, or goes to where the
  * change was made.
@@ -169,10 +183,7 @@ async function load(file) {
  * @returns {Promise<void>} Resolves when it is shown.
  */
 export async function arrangeDocument(id, pages, show) {
-  const [{ arrangePdf }, { pageAt, positionOf }] = await Promise.all([
-    loadEngine(),
-    import('../services/pdf/arranged.js'),
-  ]);
+  const [{ arrangePdf }, { pageAt, positionOf }] = await loadArranging();
   const document = get().documents.find((item) => item.id === id);
   const result = document && arrangePdf(id, pages);
   if (!result) return;

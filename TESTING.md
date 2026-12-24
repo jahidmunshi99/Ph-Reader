@@ -13,7 +13,7 @@ performance, accessibility, and security.
 | Browser, with axe | `tests/e2e/` | Main window, Settings and design parts, in Chromium and WebKit |
 | Rust | in `src-tauri/src/` | Settings, damaged and newer databases, two copies at once, log, permissions |
 | Marks and saving | `src-tauri/tests/marks.rs`, with the real helper program | Every kind of mark, new objects and pictures on shared and turned pages, marks of other programs, protected, signed, changed and read-only files; a failure leaves the file as it was |
-| Pages and new files | `src-tauri/tests/pages.rs`, with the real helper program | Moving, turning, removing and adding pages, with marks and bookmarks; combining, splitting by parts and by size; protected files; nothing is replaced |
+| Pages and new files | `src-tauri/tests/pages.rs`, with the real helper program | Moving, turning, removing, adding, copying and cropping pages, with marks and bookmarks; headers, numbers and watermarks added, changed and removed; combining, splitting by parts and by size; protected files; nothing is replaced |
 | Passwords | `src-tauri/tests/protection.rs`, with the real helper program | Setting, changing and removing; permissions and who may change them; old encryption; wishes that would not protect |
 | Redaction | `src-tauri/tests/redaction.rs`, with the real helper program | Looks through the whole uncompressed new file for removed letters and pixels: all ways to write text, pictures with masks, shapes, form fields, texts for screen readers, hidden layers; pages that must become pictures; protected and rearranged files |
 | Real app | `.github/workflows/ci.yml` | Starts on Windows and macOS and draws three documents; also with a damaged database; menu keys and the print window on Windows |
@@ -245,6 +245,20 @@ Not done yet.
 | 4 | Press Ctrl+S (Cmd+S), choose Save a copy, open it in Acrobat Reader, Edge or Preview | Same order, nothing is missing; the original is as before |
 | 5 | Press Combine, add three files, change their order, press the main button | The new file opens with all pages in this order |
 | 6 | Press Split, choose Every 2 pages, press the main button | The files are in the folder that is named, and no other file was replaced |
+
+Not done yet.
+
+### Hand test of the remaining tools of Organize (Phase 4)
+
+| No. | Do | Expected |
+|---|---|---|
+| 1 | Choose a page, press Duplicate, then Undo in the message | The copy is the next page and says "copy of …"; Undo takes it away |
+| 2 | Press Crop, drag the handles, press Fit to content, then the main button | The page is smaller; Crop shows the whole page again, and Reset brings the edges back |
+| 3 | Add to pages, Header and footer, click a place, type words, press Page number, then Add | The words are on all pages and thumbnails, with the right number |
+| 4 | Add to pages, Page numbers, click another place, change Start at, then Add; move a page | The numbers follow the new order |
+| 5 | Add to pages, Watermark, move, resize and turn it, change its strength, then Add; do the same with a picture | It looks the same on every page |
+| 6 | Save a copy, open it in Acrobat Reader, Edge or Preview | It looks as in PhReader; the original is as before |
+| 7 | Open the copy in PhReader, change the watermark and remove the page numbers, save | Only the new watermark is there, and no numbers |
 
 Not done yet.
 

@@ -6,6 +6,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { makePdf } from '../pdf-builder.js';
 import { nativeCalls, openApp, openFiles, pretendNative } from './native-mock.js';
+import { choosePicture } from './choose-picture.js';
 import { drag, settledBox } from './pointer.js';
 
 /** @typedef {import('@playwright/test').Page} Page */
@@ -87,33 +88,6 @@ async function drawShape(page, name, y) {
   await page.getByRole('menuitem', { name }).click();
   await drag(page, await place(page, 20, y), await place(page, 160, y + 70));
   await expect(frame(page, name)).toBeFocused();
-}
-
-/**
- * Sets the picture that the file dialog gives next.
- *
- * @param {Page} page The page.
- * @param {'png' | 'jpeg' | 'text'} kind What the file is.
- */
-async function choosePicture(page, kind) {
-  await page.evaluate(async (kind) => {
-    const canvas = document.createElement('canvas');
-    Object.assign(canvas, { width: 80, height: 40 });
-    const context = canvas.getContext('2d');
-    if (context) {
-      context.fillStyle = '#1557b0';
-      context.fillRect(0, 0, kind === 'png' ? 40 : 80, 40);
-    }
-    /** @type {Blob} */
-    const blob =
-      kind === 'text'
-        ? new Blob(['no picture'])
-        : await new Promise((resolve) => {
-            canvas.toBlob((made) => resolve(made ?? new Blob()), `image/${kind}`);
-          });
-    const bytes = await blob.arrayBuffer();
-    /** @type {any} */ (window).nativeCommands.pick_picture = () => bytes;
-  }, kind);
 }
 
 test.beforeEach(async ({ page }) => {

@@ -75,6 +75,7 @@
     "rotateRight": "Rotate pages right",
     "movePagesUp": "Move pages up",
     "movePagesDown": "Move pages down",
+    "duplicatePages": "Duplicate pages",
     "deletePages": "Delete pages",
     "insertBlank": "Insert blank page",
     "insertPages": "Insert pages from a file…",
@@ -86,6 +87,9 @@
     "headerFooter": "Header and footer…",
     "pageNumbers": "Page numbers…",
     "watermark": "Watermark…",
+    "removeHeader": "Remove header and footer",
+    "removeNumbers": "Remove page numbers",
+    "removeWatermark": "Remove watermark",
     "fillForms": "Fill forms",
     "setPassword": "Set password…",
     "securityProperties": "Security properties…",
@@ -126,7 +130,8 @@
     "lastPage": "A document needs at least one page",
     "onePage": "It has only one page",
     "busy": "Wait until the new file is written",
-    "noMarks": "Mark something first"
+    "noMarks": "Mark something first",
+    "notAdded": "PhReader has not added one to this file"
   },
   "system": {
     "app": "PhReader",

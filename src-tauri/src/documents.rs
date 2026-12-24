@@ -379,7 +379,9 @@ impl Documents {
             .map(|stored| stored.picture.clone())
             .filter(|picture| {
                 let mut objects = changes.objects.iter();
+                let mut parts = changes.stamps.iter().flat_map(|stamp| &stamp.parts);
                 objects.any(|object| object.image.as_ref() == Some(&picture.id))
+                    || parts.any(|part| part.image.as_ref() == Some(&picture.id))
             })
             .collect();
         Ok((changes, files))

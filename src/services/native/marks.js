@@ -1,6 +1,7 @@
 /**
  * @file Reads the marks and comments of a document, and saves the changes to them, new objects on its
- * pages and another order of the pages. The native side always starts from the file as it was opened, so it gets all changes every time.
+ * pages, what is added to all pages, and another order of the pages. The native side always starts from
+ * the file as it was opened, so it gets all changes every time.
  */
 import * as v from 'valibot';
 import { callNative } from './call.js';
@@ -64,7 +65,22 @@ const markSchema = v.object({
   isLocked: v.boolean(),
 });
 
-const readingSchema = v.object({ marks: v.array(markSchema), isSigned: v.boolean() });
+const readingSchema = v.object({
+  marks: v.array(markSchema),
+  isSigned: v.boolean(),
+  // What PhReader added to all pages and can change, with the layer that hides it.
+  stamps: v.array(
+    v.object({
+      kind: v.picklist(['header', 'numbers', 'watermark']),
+      settings: v.string(),
+      layer: v.nullable(v.string()),
+    }),
+  ),
+  // The whole space of pages of which only a part is shown.
+  wider: v.array(
+    v.object({ page: count, rect: v.tuple([v.number(), v.number(), v.number(), v.number()]) }),
+  ),
+});
 const documentSchema = v.object({ id: count, name: v.string(), size: count });
 
 /**
@@ -84,17 +100,25 @@ const documentSchema = v.object({ id: count, name: v.string(), size: count });
  *   | { type: 'removeReply', id: string, replyId: string }
  *   | { type: 'setResolved', id: string, isResolved: boolean, author: string, at: string,
  *       stateId: string }
- *   | { type: 'pages', order: readonly Placed[], show?: number }} Operation One change, in step with
- *   `Operation` in `src-tauri/src/helper/marks.rs`. Two are not known there, because the native side
- *   gets the objects and pages in their final order: `arrange` puts an object one step forward or
- *   back, and `pages` gives all pages that the document has now, with the page to look at.
+ *   | { type: 'pages', order: readonly Placed[], show?: number }
+ *   | { type: 'stamp', kind: Stamp['kind'], stamp: Stamp | null }
+ *   | { type: 'group', operations: readonly Operation[] }} Operation One change, in step with
+ *   `Operation` in `src-tauri/src/helper/marks.rs`. Four are not known there, because the native side
+ *   gets the objects, pages and stamps as they are at the end: `arrange` puts an object one step
+ *   forward or back, `pages` gives all pages that the document has now, with the page to look at,
+ *   `stamp` gives the header, page numbers or watermark, or null for none, and `group` holds changes
+ *   that are one step for undo.
  *
- * @typedef {{ page: number, turns: number }} Placed A page in the order of the document: its lasting
- *   number (its place in the file as it was opened, or a number after the last page when it was added)
- *   and quarter turns to the right besides those of its file.
+ * @typedef {import('../stamps/settings.js').Stamp} Stamp
+ * @typedef {{ page: number, turns: number, crop?: Mark['rect'] }} Placed A page in the order of the
+ *   document: its lasting number (its place in the file as it was opened, or a number after the last
+ *   page when it was added), quarter turns to the right besides those of its file, and the part of it
+ *   that is shown when that is another one than in its file.
  * @typedef {{ type: 'blank', width: number, height: number }
- *   | { type: 'page', file: number, page: number }} Added A page that was added: an empty one with its
- *   size in points, or one of another file. `file` is its place among the files, `page` begins at 1.
+ *   | { type: 'page', file: number, page: number }
+ *   | { type: 'copy', page: number, without: string[] }} Added A page that was added: an empty one with
+ *   its size in points, one of another file, or a copy of a page of this file without some of its
+ *   marks. `file` is its place among the files, `page` begins at 1.
  *
  * @typedef {object} Source What the native side needs to make a changed version.
  * @property {number} id The document.
@@ -106,6 +130,9 @@ const documentSchema = v.object({ id: count, name: v.string(), size: count });
  *   pages come from.
  * @property {readonly Added[]} changes.added The pages that were added.
  * @property {readonly Placed[] | null} changes.order Its pages, or null when they are as they were.
+ * @property {readonly { kind: Stamp['kind'], settings: string | null,
+ *   parts: readonly import('../stamps/layout.js').Part[] }[]} changes.stamps The headers, page numbers
+ *   and watermarks that are different, with everything that they draw. Without settings they go.
  */
 
 /**

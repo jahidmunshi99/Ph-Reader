@@ -11,10 +11,12 @@ use std::time::Duration;
 use ph_reader_lib::documents::{Documents, NewFile, Source, SourcePages};
 use ph_reader_lib::helper::marks::{Font, Kind, Mark, Operation};
 use ph_reader_lib::helper::pages::{Added, Placed};
+use ph_reader_lib::helper::redaction::{Place, Redaction};
+use ph_reader_lib::helper::stamps::{Stamp, StampKind, StampPart};
 use ph_reader_lib::helper::{Changes, Helper, Input};
 use qpdf::{
     EncryptionParams, EncryptionParamsR6, PrintPermission, QPdf, QPdfArray, QPdfDictionary,
-    QPdfObjectLike,
+    QPdfObjectLike, QPdfObjectType, QPdfScalar, QPdfStream, StreamDecodeLevel,
 };
 use tempfile::TempDir;
 
@@ -151,7 +153,15 @@ fn pages(pdf: &QPdf) -> Vec<String> {
 
 fn order(pages: &[(u32, u32)]) -> Option<Vec<Placed>> {
     let pages = pages.iter();
-    Some(pages.map(|&(page, turns)| Placed { page, turns }).collect())
+    Some(
+        pages
+            .map(|&(page, turns)| Placed {
+                page,
+                turns,
+                crop: None,
+            })
+            .collect(),
+    )
 }
 
 fn at(from: &QPdfDictionary, path: &[&str]) -> QPdfDictionary {
@@ -556,4 +566,338 @@ fn a_file_that_gives_pages_is_not_the_open_document() {
     assert_eq!(desk.documents.open(&[path]).documents[0].id, id);
     desk.documents.close(apart);
     desk.documents.read(id, 0, 4).unwrap();
+}
+
+/// What is on a page, without what is in its drawings.
+fn content(pdf: &QPdf, page: u32) -> String {
+    let data = pdf.get_page(page - 1).unwrap();
+    String::from_utf8_lossy(&data.get_page_content_data().unwrap()).into_owned()
+}
+
+/// Everything in the file, with the data of its streams.
+fn everything(pdf: &QPdf) -> String {
+    let objects = (1..300).filter_map(|id| pdf.get_object_by_id(id, 0));
+    let texts = objects.map(|object| {
+        if object.get_type() != QPdfObjectType::Stream {
+            return object.to_string();
+        }
+        let stream = QPdfStream::from(object);
+        let data = stream.get_data(StreamDecodeLevel::All).unwrap();
+        // Without content there is no address that could be read.
+        let data = if data.is_empty() { &[][..] } else { &data[..] };
+        let about = stream.get_dictionary().to_string();
+        format!("{about} {}", String::from_utf8_lossy(data))
+    });
+    texts.collect::<Vec<_>>().join("\n")
+}
+
+fn part(page: u32, text: &str) -> StampPart {
+    StampPart {
+        page,
+        text: text.into(),
+        image: None,
+        font: Font::Sans,
+        is_bold: false,
+        color: "#336699".into(),
+        opacity: 0.25,
+        matrix: [9.0, 0.0, 0.0, 9.0, 40.0, 20.0],
+        is_behind: false,
+    }
+}
+
+fn stamp(kind: StampKind, settings: &str, parts: Vec<StampPart>) -> Stamp {
+    Stamp {
+        kind,
+        settings: Some(settings.into()),
+        parts,
+    }
+}
+
+fn stamps(stamps: Vec<Stamp>) -> Changes {
+    Changes {
+        stamps,
+        ..Changes::default()
+    }
+}
+
+/// The words of numbers are written as hexadecimal numbers.
+fn hex(words: &str) -> String {
+    words.bytes().map(|byte| format!("{byte:02x}")).collect()
+}
+
+fn copy(page: u32, without: &[&str]) -> Added {
+    let without = without.iter().map(|&id| id.into()).collect();
+    Added::Copy { page, without }
+}
+
+#[test]
+fn a_copy_does_not_get_marks_that_were_removed() {
+    let desk = Desk::new();
+    let mark = |id: &str| {
+        format!("<< /Type /Annot /Subtype /Text /NM ({id}) /Contents ({id}) /Rect [0 0 9 9] >>")
+    };
+    let answer =
+        "<< /Type /Annot /Subtype /Text /IRT 100 0 R /Contents (secret) /Rect [0 0 9 9] >>";
+    let marks = [mark("gone"), mark("kept"), answer.to_owned()];
+    let marks: Vec<_> = marks.iter().map(String::as_str).collect();
+    let file = pdf("a", &["/Annots [100 0 R 101 0 R 102 0 R]"], &marks, "");
+    let id = desk.open("a.pdf", &file);
+    let changes = Changes {
+        operations: vec![Operation::Remove { id: "gone".into() }],
+        added: vec![copy(1, &["gone"]), copy(1, &[])],
+        order: order(&[(1, 0), (2, 0), (3, 0)]),
+        ..Changes::default()
+    };
+    let after = desk.saved(id, changes);
+    let counts: Vec<_> = after
+        .get_pages()
+        .unwrap()
+        .iter()
+        .map(|page| QPdfArray::from(page.get("/Annots").unwrap()).len())
+        .collect();
+    assert_eq!(counts, [1, 1, 3]);
+}
+
+#[test]
+fn a_copy_of_a_page_is_a_page_of_its_own() {
+    let desk = Desk::new();
+    let id = desk.open("a.pdf", &report());
+    let changes = Changes {
+        added: vec![copy(1, &[]), copy(2, &[])],
+        order: order(&[(1, 0), (5, 1), (2, 0), (6, 0), (3, 0), (4, 0)]),
+        ..Changes::default()
+    };
+    let after = desk.saved(id, changes);
+    let found = pages(&after);
+    assert_eq!(found[..4], ["a 1", "a 1 turned 90", "a 2", "a 2"]);
+    let all = after.get_pages().unwrap();
+    // The same content is there once.
+    let content_of = |at: usize| all[at].get("/Contents").unwrap().get_id();
+    assert_eq!(content_of(0), content_of(1));
+    // The link of the copy leads to the same page as before.
+    let link = |at: usize| QPdfArray::from(all[at].get("/Annots").unwrap()).get(0);
+    let link = QPdfDictionary::from(link(1).unwrap());
+    let place = QPdfArray::from(link.get("/Dest").unwrap()).get(0).unwrap();
+    assert_eq!(place.get_id(), all[4].get_id());
+    // Fields are not shared as one object.
+    let field = |at: usize| QPdfArray::from(all[at].get("/Annots").unwrap()).get(0);
+    assert_ne!(field(2).unwrap().get_id(), field(3).unwrap().get_id());
+
+    let wrong = Changes {
+        added: vec![copy(9, &[])],
+        order: order(&[(1, 0), (5, 0)]),
+        ..Changes::default()
+    };
+    let target = desk.path("wrong.pdf");
+    let result = desk.documents.save(&desk.helper, id, None, wrong, &target);
+    assert_eq!(result.unwrap_err().code(), "INTERNAL");
+}
+
+#[test]
+fn a_cropped_page_keeps_what_is_outside() {
+    let desk = Desk::new();
+    let file = pdf("a", &["", "/CropBox [0 0 300 9000]"], &[], "");
+    let id = desk.open("a.pdf", &file);
+    let reading = desk.documents.read_marks(&desk.helper, id, None).unwrap();
+    assert_eq!(reading.wider.len(), 1);
+    assert_eq!(reading.wider[0].page, 2);
+    assert_eq!(reading.wider[0].rect, [0.0, 0.0, 600.0, 800.0]);
+
+    let cropped = |crop: [f64; 4]| Changes {
+        order: Some(vec![
+            Placed {
+                page: 1,
+                turns: 0,
+                crop: Some(crop),
+            },
+            Placed {
+                page: 2,
+                turns: 0,
+                crop: Some([0.0, 0.0, 600.0, 800.0]),
+            },
+        ]),
+        ..Changes::default()
+    };
+    // More than the page is not possible.
+    let after = desk.saved(id, cropped([50.0, 60.0, 500.5, 1000.0]));
+    let boxes: Vec<_> = after
+        .get_pages()
+        .unwrap()
+        .iter()
+        .map(|page| QPdfArray::from(page.get("/CropBox").unwrap()))
+        .map(|list| {
+            list.iter()
+                .map(|n| QPdfScalar::from(n).as_f64())
+                .collect::<Vec<_>>()
+        })
+        .collect();
+    assert_eq!(boxes[0], [50.0, 60.0, 500.5, 800.0]);
+    assert_eq!(boxes[1], [0.0, 0.0, 600.0, 800.0]);
+    assert_eq!(pages(&after), ["a 1", "a 2"]);
+
+    for nothing in [[700.0, 0.0, 800.0, 100.0], [10.0, 10.0, 10.0, 90.0]] {
+        let target = desk.path("wrong.pdf");
+        let changes = cropped(nothing);
+        let result = desk
+            .documents
+            .save(&desk.helper, id, None, changes, &target);
+        assert_eq!(result.unwrap_err().code(), "INTERNAL");
+    }
+}
+
+#[test]
+fn what_was_added_to_pages_is_found_changed_and_taken_out() {
+    let desk = Desk::new();
+    let id = desk.open("a.pdf", &pdf("a", &["", "", ""], &[], ""));
+    let mut behind = part(2, "DRAFT");
+    behind.is_behind = true;
+    let first = desk.saved(
+        id,
+        stamps(vec![
+            stamp(
+                StampKind::Numbers,
+                "{\"start\":1}",
+                vec![part(1, "one"), part(2, "two"), part(3, "three")],
+            ),
+            stamp(StampKind::Watermark, "ক", vec![behind]),
+        ]),
+    );
+    let all = everything(&first);
+    for words in ["one", "two", "three", "DRAFT"] {
+        assert_eq!(all.matches(&hex(words)).count(), 1, "{words}");
+    }
+    // The watermark is below the page, the number above it.
+    let second = content(&first, 2);
+    let place = |words: &str| second.find(words).unwrap();
+    assert!(place("Do") < place("(a 2)") && place("(a 2)") < second.rfind("Do").unwrap());
+
+    // Open what was saved.
+    let id = desk.open("again.pdf", &fs::read(desk.path("after.pdf")).unwrap());
+    let read = |id| desk.documents.read_marks(&desk.helper, id, None).unwrap();
+    let found = read(id).stamps;
+    assert_eq!(found.len(), 2);
+    assert_eq!(found[0].kind, StampKind::Numbers);
+    assert_eq!(found[0].settings, "{\"start\":1}");
+    assert!(found[0].layer.as_ref().unwrap().ends_with('R'));
+    assert_eq!(found[1].settings, "ক");
+
+    // Change one, and take the other one out.
+    let gone = Stamp {
+        kind: StampKind::Watermark,
+        settings: None,
+        parts: vec![],
+    };
+    let numbers = stamp(StampKind::Numbers, "new", vec![part(3, "drei")]);
+    let target = desk.path("second.pdf");
+    let changes = stamps(vec![numbers, gone]);
+    desk.documents
+        .save(&desk.helper, id, None, changes, &target)
+        .unwrap();
+    let second = QPdf::read_from_memory(fs::read(&target).unwrap()).unwrap();
+    let all = everything(&second);
+    for words in ["one", "two", "three", "DRAFT"] {
+        assert!(!all.contains(&hex(words)), "{words}");
+    }
+    assert!(all.contains(&hex("drei")));
+    assert_eq!(content(&second, 1).trim(), "(a 1) Tj");
+
+    // Without the last one nothing of PhReader is left.
+    let other = Desk::new();
+    let id = other.open("a.pdf", &fs::read(target).unwrap());
+    let reading = other.documents.read_marks(&other.helper, id, None).unwrap();
+    assert_eq!(reading.stamps[0].settings, "new");
+    let gone = Stamp {
+        kind: StampKind::Numbers,
+        settings: None,
+        parts: vec![],
+    };
+    let third = other.saved(id, stamps(vec![gone]));
+    let all = everything(&third);
+    assert!(!all.contains("PhReader") && !all.contains("OCG"), "{all}");
+    assert_eq!(pages(&third), ["a 1", "a 2", "a 3"]);
+}
+
+#[test]
+fn a_file_with_layers_keeps_them() {
+    let desk = Desk::new();
+    let file = pdf(
+        "a",
+        &[""],
+        &["<< /Type /OCG /Name (Own) >>"],
+        "/OCProperties << /OCGs [100 0 R] /D << /Order [100 0 R] /BaseState /OFF >> >>",
+    );
+    let id = desk.open("a.pdf", &file);
+    let header = |parts| stamp(StampKind::Header, "x", parts);
+    let after = desk.saved(id, stamps(vec![header(vec![part(1, "top")])]));
+    let layers = at(&after.get_root().unwrap(), &["/OCProperties"]);
+    assert_eq!(QPdfArray::from(layers.get("/OCGs").unwrap()).len(), 2);
+    let usual = at(&layers, &["/D"]);
+    assert_eq!(QPdfArray::from(usual.get("/Order").unwrap()).len(), 1);
+    // It is visible even where layers are usually not.
+    assert_eq!(QPdfArray::from(usual.get("/ON").unwrap()).len(), 1);
+}
+
+#[test]
+fn a_stamp_that_cannot_be_written_changes_nothing() {
+    let desk = Desk::new();
+    let id = desk.open("a.pdf", &pdf("a", &[""], &[], ""));
+    let faults: [fn(&mut StampPart); 6] = [
+        |part| part.page = 2,
+        |part| part.text = "ক".into(),
+        |part| part.color = "red".into(),
+        |part| part.opacity = 2.0,
+        |part| part.matrix[4] = 1e9,
+        |part| part.image = Some("missing".into()),
+    ];
+    for (number, fault) in faults.into_iter().enumerate() {
+        let mut wrong = part(1, "fine");
+        fault(&mut wrong);
+        let changes = stamps(vec![stamp(StampKind::Header, "x", vec![wrong])]);
+        let target = desk.path("after.pdf");
+        let result = desk
+            .documents
+            .save(&desk.helper, id, None, changes, &target);
+        assert_eq!(result.unwrap_err().code(), "INTERNAL", "{number}");
+    }
+    assert_eq!(desk.files(), ["a.pdf"]);
+}
+
+#[test]
+fn a_new_file_does_not_say_that_its_stamps_can_be_changed() {
+    let desk = Desk::new();
+    let id = desk.open("a.pdf", &pdf("a", &["", ""], &[], ""));
+    let parts = vec![part(1, "one"), part(2, "two")];
+    let mut from = take(id, &[2], None);
+    from.source.changes = stamps(vec![stamp(StampKind::Numbers, "x", parts.clone())]);
+    let new = desk.collected(vec![from], false);
+    let all = everything(&new);
+    assert!(all.contains(&hex("two")) && !all.contains(&hex("one")));
+    assert!(!all.contains("PhReaderPart /Numbers"), "{all}");
+    assert!(!all.contains("PieceInfo"));
+
+    // Nor does a document of which something was taken out.
+    let file = String::from_utf8(pdf("a", &["", ""], &[], "")).unwrap();
+    let file = file
+        .replace("(a 1) Tj", "0 0 9 rg")
+        .replace("(a 2) Tj", "0 0 9 rg");
+    let id = desk.open("b.pdf", file.as_bytes());
+    let mut source = source(id);
+    source.changes = stamps(vec![stamp(StampKind::Numbers, "x", parts)]);
+    let redaction = Redaction {
+        places: vec![Place {
+            page: 1,
+            rect: [30.0, 10.0, 200.0, 40.0],
+        }],
+        ..Redaction::default()
+    };
+    let (path, removed) = desk
+        .documents
+        .redact(&desk.helper, source, redaction)
+        .unwrap()
+        .unwrap();
+    assert_eq!(removed.letters, 3);
+    let after = QPdf::read_from_memory(fs::read(&path).unwrap()).unwrap();
+    let all = everything(&after);
+    assert!(!all.contains(&hex("one")) && all.contains(&hex("two")));
+    assert!(!all.contains("PieceInfo"));
 }

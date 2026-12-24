@@ -69,12 +69,13 @@ Items marked **(post-1.0)** are outside the proposed 1.0 scope (see
 -   [ ] Insert blank pages (Testing)
 -   [ ] Insert pages from another PDF (Testing)
 -   [ ] Delete, extract, replace (Testing)
--   [ ] Duplicate pages
+-   [ ] Duplicate pages (Testing)
 -   [ ] Reorder pages (Testing)
 -   [ ] Rotate pages (Testing)
--   [ ] Crop pages
+-   [ ] Crop pages (Testing; hides, does not remove)
 -   [ ] Merge and split PDFs (Testing)
--   [ ] Page numbers, headers, footers, watermarks
+-   [ ] Page numbers, headers, footers, watermarks (Testing; Western
+    letters only)
 -   [ ] Detect blank pages **(post-1.0)**
 
 ## Creation and Conversion

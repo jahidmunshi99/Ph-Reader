@@ -6,13 +6,16 @@
 use std::collections::{HashMap, HashSet};
 use std::hash::{DefaultHasher, Hash, Hasher};
 
-use qpdf::{QPdf, QPdfDictionary, QPdfObject, QPdfObjectLike, QPdfScalar};
+use qpdf::{QPdf, QPdfDictionary, QPdfObject, QPdfObjectLike, QPdfObjectType, QPdfScalar};
 use serde::{Deserialize, Serialize};
 
 use super::copying::Copying;
-use super::reading::{DEEPEST, ObjectId, array, dictionary, id_of, inherited, list, turns_of};
+use super::marks::Rect;
+use super::reading::{
+    DEEPEST, Entry, ObjectId, array, dictionary, entries, id_of, inherited, list, turns_of,
+};
 use super::writing::{numbers as new_numbers, wrong};
-use super::{Changes, Failure, Problem, describe, fields, open, outline};
+use super::{Changes, Failure, Input, Problem, describe, fields, open, outline, stamps, writing};
 
 /// The longest side of a page in points that all programs can show.
 const LONGEST_SIDE: f64 = 14_400.0;
@@ -35,16 +38,27 @@ pub enum Added {
         /// Its number there, from 1.
         page: u32,
     },
+    /// Another one like a page of the document as it was opened.
+    Copy {
+        /// Its number, from 1.
+        page: u32,
+        /// The marks of the file that the copy does not get, by [`super::marks::Mark::id`].
+        #[serde(default)]
+        without: Vec<String>,
+    },
 }
 
 /// A page in the new order.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Placed {
     /// Its lasting number, from 1.
     pub page: u32,
     /// Quarter turns to the right, besides those that it has in its file.
     pub turns: u32,
+    /// The part of it that is shown, in its own units, when it is another one than in its file.
+    #[serde(default)]
+    pub crop: Option<Rect>,
 }
 
 /// What a page shows, to compare it with the one that was written.
@@ -52,6 +66,7 @@ pub struct Placed {
 pub(super) struct Look {
     drawn: u64,
     space: Vec<f64>,
+    shown: Rect,
     turns: u32,
 }
 
@@ -65,19 +80,73 @@ impl Look {
         {
             content.hash(&mut drawn);
         }
-        let space = inherited(page, "/MediaBox").map(Into::into);
         Self {
             drawn: drawn.finish(),
-            space: space.map_or_else(Vec::new, |space| list(&space)),
+            space: box_of(page, "/MediaBox").map_or_else(Vec::new, Vec::from),
+            shown: shown(page),
             turns: turns_of(page),
         }
     }
 }
 
+/// The size of a page that does not say one.
+const LETTER: Rect = [0.0, 0.0, 612.0, 792.0];
+/// The shortest side of what is shown of a page, in points.
+const SHORTEST_SIDE: f64 = 1.0;
+
+/// Reads a box of a page, with its lower left corner first.
+fn box_of(page: &QPdfDictionary, key: &str) -> Option<Rect> {
+    let value = inherited(page, key).filter(|value| value.get_type() == QPdfObjectType::Array)?;
+    let [x1, y1, x2, y2] = list(&value.into()).try_into().ok()?;
+    let sorted = [x1.min(x2), y1.min(y2), x1.max(x2), y1.max(y2)];
+    has_space(sorted).then_some(sorted)
+}
+
+fn has_space([left, bottom, right, top]: Rect) -> bool {
+    right > left && top > bottom
+}
+
+/// The whole space of a page.
+pub(super) fn whole(page: &QPdfDictionary) -> Rect {
+    box_of(page, "/MediaBox").unwrap_or(LETTER)
+}
+
+/// What is shown of a page: its crop box as far as it is on the page.
+pub(super) fn shown(page: &QPdfDictionary) -> Rect {
+    let whole = whole(page);
+    let crop = box_of(page, "/CropBox").map(|crop| common(whole, crop));
+    crop.filter(|crop| has_space(*crop)).unwrap_or(whole)
+}
+
+fn common(a: Rect, b: Rect) -> Rect {
+    [
+        a[0].max(b[0]),
+        a[1].max(b[1]),
+        a[2].min(b[2]),
+        a[3].min(b[3]),
+    ]
+}
+
+/// Shows only a part of a page. What is outside stays in the file.
+fn crop(pdf: &QPdf, page: &QPdfDictionary, wanted: Rect) -> Result<(), Failure> {
+    let [left, bottom, right, top] = common(whole(page), wanted);
+    // Also false for something that is not a number.
+    if right - left >= SHORTEST_SIDE && top - bottom >= SHORTEST_SIDE {
+        page.set("/CropBox", new_numbers(pdf, &[left, bottom, right, top]));
+        Ok(())
+    } else {
+        Err(wrong("nothing of the page would be shown"))
+    }
+}
+
+/// Gives how all pages look.
+pub(super) fn looks(pdf: &QPdf) -> Result<Vec<Look>, Failure> {
+    Ok(all(pdf)?.iter().map(Look::of).collect())
+}
+
 /// Fails when the pages of a file do not look as they should.
 pub(super) fn check(written: &QPdf, expected: &[Look]) -> Result<(), Failure> {
-    let found: Vec<_> = all(written)?.iter().map(Look::of).collect();
-    if found == expected {
+    if looks(written)? == expected {
         Ok(())
     } else {
         Err(Failure::new(Problem::NotValid, "the pages differ"))
@@ -95,13 +164,16 @@ pub(super) fn damaged(error: &qpdf::QPdfError) -> Failure {
 }
 
 /// Puts all added pages after the last one, where they have their lasting numbers.
-pub(super) fn add(pdf: &QPdf, changes: &Changes) -> Result<(), Failure> {
+pub(super) fn add(pdf: &QPdf, input: &Input, changes: &Changes) -> Result<(), Failure> {
     if changes.added.is_empty() {
         return Ok(());
     }
     let order = changes.order.iter().flatten();
     let used: HashSet<u32> = order.map(|placed| placed.page).collect();
+    let own = all(pdf)?;
     let first = pdf.get_num_pages().map_err(|error| damaged(&error))? + 1;
+    let mut copies: Vec<Original> = Vec::new();
+    let mut unwanted = Vec::new();
     let mut files: HashMap<usize, (Copying, Vec<QPdfDictionary>)> = HashMap::new();
     for (number, added) in (first..).zip(&changes.added) {
         match added {
@@ -118,6 +190,8 @@ pub(super) fn add(pdf: &QPdf, changes: &Changes) -> Result<(), Failure> {
                 if !files.contains_key(file) {
                     let input = changes.files.get(*file);
                     let from = open(input.ok_or_else(|| wrong("the file is not named"))?)?;
+                    // What PhReader added to that file cannot be changed in this one.
+                    stamps::settle(&from)?;
                     let pages = all(&from)?;
                     files.insert(*file, (Copying::new(from), pages));
                 }
@@ -128,14 +202,92 @@ pub(super) fn add(pdf: &QPdf, changes: &Changes) -> Result<(), Failure> {
                 let page = page.ok_or_else(|| wrong("the page is not in the other file"))?;
                 copying.add(pdf, page)?;
             }
+            Added::Copy { page, without } => {
+                let at = page.checked_sub(1).map(|at| at as usize);
+                let old = at.and_then(|at| Some((at, own.get(at)?)));
+                let (at, old) = old.ok_or_else(|| wrong("the page is not in the file"))?;
+                // Copies of one page must not share its marks and fields, so each comes from another
+                // reading of the file.
+                let place = copies.iter().position(|from| !from.used.contains(&at));
+                let place = place.unwrap_or(copies.len());
+                if place == copies.len() {
+                    copies.push(Original::read(input)?);
+                }
+                if let Some(from) = copies.get_mut(place) {
+                    let (new, gone) = from.copy(pdf, at, without)?;
+                    share_content(&new, old);
+                    unwanted.extend(gone);
+                }
+            }
         }
     }
+    for from in copies {
+        from.copying.finish_copies(pdf)?;
+    }
+    writing::remove(pdf, &unwanted)?;
     let mut files: Vec<_> = files.into_iter().collect();
     files.sort_by_key(|(file, _)| *file);
     for (_, (copying, _)) in files {
         copying.finish(pdf)?;
     }
     Ok(())
+}
+
+/// The document as it was opened, for copies of its pages.
+struct Original {
+    copying: Copying,
+    pages: Vec<QPdfDictionary>,
+    marks: Vec<Entry>,
+    /// The pages that were copied, from 0.
+    used: HashSet<usize>,
+}
+
+impl Original {
+    fn read(input: &Input) -> Result<Self, Failure> {
+        let from = open(input)?;
+        Ok(Self {
+            pages: all(&from)?,
+            marks: entries(&from)?,
+            copying: Copying::new(from),
+            used: HashSet::new(),
+        })
+    }
+
+    /// Adds a page to the end of `to`. Gives it with those of its marks that it should not have.
+    fn copy(
+        &mut self,
+        to: &QPdf,
+        at: usize,
+        without: &[String],
+    ) -> Result<(QPdfDictionary, Vec<ObjectId>), Failure> {
+        let page = self.pages.get(at);
+        let page = page.ok_or_else(|| wrong("the page is not in the file"))?;
+        self.used.insert(at);
+        let is_unwanted = |item: QPdfObject| {
+            let id = id_of(&item);
+            let mark = self.marks.iter().find(|mark| mark.object == id);
+            mark.is_some_and(|mark| without.contains(&mark.id))
+        };
+        let list = array(page, "/Annots");
+        let places = list.iter().flat_map(|list| list.iter());
+        let places: Vec<_> = places.map(is_unwanted).collect();
+        let new = self.copying.add(to, page)?;
+        let list = array(&new, "/Annots");
+        let copies = list.iter().flat_map(|list| list.iter());
+        let gone = copies.zip(places).filter(|(_, is_gone)| *is_gone);
+        let gone = gone.map(|(item, _)| id_of(&item)).collect();
+        Ok((new, gone))
+    }
+}
+
+/// Lets a copy use the content of the page that it is like, so that the file does not get larger.
+fn share_content(copy: &QPdfDictionary, old: &QPdfDictionary) {
+    for key in ["/Contents", "/Resources"] {
+        match inherited(old, key) {
+            Some(value) => copy.set(key, value),
+            None => copy.remove(key),
+        }
+    }
 }
 
 fn add_blank(pdf: &QPdf, width: f64, height: f64) -> Result<(), Failure> {
@@ -161,13 +313,14 @@ pub(super) fn arrange(pdf: &QPdf, order: &[Placed]) -> Result<Vec<Look>, Failure
         if !kept.insert(placed.page) {
             return Err(wrong("a page is there twice"));
         }
-        let mut look = Look::of(page);
-        look.turns = (look.turns + placed.turns % 4) % 4;
         if !placed.turns.is_multiple_of(4) {
-            let angle = i64::from(look.turns) * 90;
-            page.set("/Rotate", pdf.new_integer(angle));
+            let turns = (turns_of(page) + placed.turns % 4) % 4;
+            page.set("/Rotate", pdf.new_integer(i64::from(turns) * 90));
         }
-        looks.push(look);
+        if let Some(wanted) = placed.crop {
+            crop(pdf, page, wanted)?;
+        }
+        looks.push(Look::of(page));
         chosen.push(page);
     }
     if chosen.is_empty() {
@@ -233,7 +386,7 @@ fn read_labels(pdf: &QPdf) -> Option<Vec<(i64, QPdfDictionary)>> {
         let Some(items) = array(node, "/Nums") else {
             let kids = array(node, "/Kids").filter(|_| depth < DEEPEST);
             for kid in kids.iter().flat_map(|kids| kids.iter()) {
-                if kid.get_type() == qpdf::QPdfObjectType::Dictionary {
+                if kid.get_type() == QPdfObjectType::Dictionary {
                     read(&kid.into(), depth + 1, found);
                 }
             }
@@ -241,8 +394,8 @@ fn read_labels(pdf: &QPdf) -> Option<Vec<(i64, QPdfDictionary)>> {
         };
         for at in (0..items.len()).step_by(2) {
             if let (Some(first), Some(label)) = (items.get(at), items.get(at + 1))
-                && first.get_type() == qpdf::QPdfObjectType::Integer
-                && label.get_type() == qpdf::QPdfObjectType::Dictionary
+                && first.get_type() == QPdfObjectType::Integer
+                && label.get_type() == QPdfObjectType::Dictionary
             {
                 found.push((QPdfScalar::from(first).as_i64(), label.into()));
             }

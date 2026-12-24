@@ -13,6 +13,13 @@ use super::{Failure, Picture, Problem};
 /// The most groups of pages that are looked through for something that a page inherits.
 const DEEPEST: usize = 64;
 
+/// Says in a piece of content which part of the work of PhReader it is.
+pub(super) const PART: &str = "/PhReaderPart";
+/// The bracket before the content that a page had.
+pub(super) const OPEN: &str = "/Open";
+/// The bracket after it.
+pub(super) const CLOSE: &str = "/Close";
+
 /// Adds the objects in their order, so that the last one is on top.
 pub(super) fn add(pdf: &QPdf, objects: &[Mark], pictures: &[Picture]) -> Result<(), Failure> {
     let mut pages: Vec<u32> = objects.iter().map(|object| object.page).collect();
@@ -33,7 +40,7 @@ pub(super) fn add(pdf: &QPdf, objects: &[Mark], pictures: &[Picture]) -> Result<
 "
             );
         }
-        append(pdf, &page, content);
+        append(pdf, &page, &pdf.new_stream(content));
     }
     Ok(())
 }
@@ -124,7 +131,7 @@ pub(super) fn read_picture(pdf: &QPdf, picture: &Picture) -> Result<QPdfStream, 
 }
 
 /// Gives a page its own list of drawings. Pages often share one, and the others must not change.
-fn own_resources(pdf: &QPdf, page: &QPdfDictionary) -> QPdfDictionary {
+pub(super) fn own_resources(pdf: &QPdf, page: &QPdfDictionary) -> QPdfDictionary {
     let copy = |from: Option<QPdfDictionary>| {
         let to = pdf.new_dictionary();
         for (key, from) in from
@@ -163,7 +170,7 @@ fn inherited(page: &QPdfDictionary, key: &str) -> Option<QPdfDictionary> {
     at
 }
 
-fn free_name(list: &QPdfDictionary) -> String {
+pub(super) fn free_name(list: &QPdfDictionary) -> String {
     let mut number = 1;
     loop {
         let name = format!("/PhReader{number}");
@@ -176,10 +183,14 @@ fn free_name(list: &QPdfDictionary) -> String {
 
 /// Puts content after that of the page. What the page sets for itself, such as a scale, must not
 /// change it, so the old content is put in brackets.
-fn append(pdf: &QPdf, page: &QPdfDictionary, content: String) {
+pub(super) fn append(pdf: &QPdf, page: &QPdfDictionary, content: &QPdfStream) {
     let parts: QPdfArray = pdf.new_array();
-    let part = |content: &str| pdf.new_stream(content);
-    parts.push(part("q\n"));
+    let bracket = |content: &str, name: &str| {
+        let stream = pdf.new_stream(content);
+        stream.get_dictionary().set(PART, pdf.new_name(name));
+        stream
+    };
+    parts.push(bracket("q\n", OPEN));
     if let Some(old) = page.get("/Contents") {
         match old.get_type() {
             QPdfObjectType::Array => {
@@ -191,7 +202,7 @@ fn append(pdf: &QPdf, page: &QPdfDictionary, content: String) {
             _ => {}
         }
     }
-    parts.push(part("\nQ\n"));
-    parts.push(part(&content));
+    parts.push(bracket("\nQ\n", CLOSE));
+    parts.push(content);
     page.set("/Contents", &parts);
 }
