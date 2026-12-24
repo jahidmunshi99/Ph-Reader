@@ -292,6 +292,7 @@ impl Documents {
         let folder = target.parent().unwrap_or(Path::new("."));
         let new = new_file(folder).map_err(not_saved)?.into_temp_path();
         helper.write(&original, password, changes, &new)?;
+        let new = lasting(new).map_err(not_saved)?;
         if let Some(before) = before {
             fs::set_permissions(&new, before).map_err(not_saved)?;
         }
@@ -469,6 +470,13 @@ fn new_file(folder: &Path) -> std::io::Result<NamedTempFile> {
     #[cfg(unix)]
     builder.permissions(rights);
     builder.tempfile_in(folder)
+}
+
+/// Takes the mark of a temporary file away, which Windows would keep under the new name. Programs for
+/// backups leave such files out. The file is still deleted when it does not get its name.
+fn lasting(file: TempPath) -> std::io::Result<TempPath> {
+    let path = file.keep().map_err(|error| error.error)?;
+    TempPath::try_from_path(path)
 }
 
 fn name_of(path: &Path) -> String {

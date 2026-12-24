@@ -8,7 +8,7 @@ use std::sync::Arc;
 use serde::Deserialize;
 use tempfile::TempPath;
 
-use super::{Documents, name_of, new_file};
+use super::{Documents, lasting, name_of, new_file};
 use crate::errors::AppError;
 use crate::helper::{Changes, Helper, Input, Output, Part, Take};
 
@@ -89,6 +89,7 @@ impl Documents {
         };
         helper.collect(parts, vec![output], keeps_bookmarks)?;
         store(&new)?;
+        let new = lasting(new).map_err(not_saved)?;
         fs::rename(&new, target).map_err(not_saved)?;
         // It has another name now, so there is nothing left to delete.
         let _ = new.keep();

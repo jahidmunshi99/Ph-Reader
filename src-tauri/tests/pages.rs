@@ -5,7 +5,7 @@
 #![allow(clippy::unwrap_used)]
 
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use ph_reader_lib::documents::{Documents, NewFile, Source, SourcePages};
@@ -23,6 +23,18 @@ struct Desk {
     folder: TempDir,
     helper: Helper,
     documents: Documents,
+}
+
+/// Checks that Windows does not take a new file for a temporary one.
+fn assert_lasting(path: &Path) {
+    #[cfg(windows)]
+    {
+        const TEMPORARY: u32 = 0x100;
+        let about = fs::metadata(path).unwrap();
+        let attributes = std::os::windows::fs::MetadataExt::file_attributes(&about);
+        assert_eq!(attributes & TEMPORARY, 0);
+    }
+    assert!(path.is_file());
 }
 
 impl Desk {
@@ -50,7 +62,9 @@ impl Desk {
         self.documents
             .save(&self.helper, id, None, changes, &target)
             .unwrap();
-        QPdf::read(target).unwrap()
+        assert_lasting(&target);
+        // A file that is open in qpdf could not be replaced on Windows.
+        QPdf::read_from_memory(fs::read(target).unwrap()).unwrap()
     }
 
     fn collected(&self, sources: Vec<SourcePages>, keeps_bookmarks: bool) -> QPdf {
@@ -58,7 +72,9 @@ impl Desk {
         self.documents
             .collect(&self.helper, sources, keeps_bookmarks, &target)
             .unwrap();
-        QPdf::read(target).unwrap()
+        assert_lasting(&target);
+        // A file that is open in qpdf could not be replaced on Windows.
+        QPdf::read_from_memory(fs::read(target).unwrap()).unwrap()
     }
 
     fn files(&self) -> Vec<String> {
@@ -489,6 +505,7 @@ fn splits_into_files_that_replace_nothing() {
     let names = desk.documents.split(&desk.helper, changed, parts).unwrap();
     assert_eq!(names, ["a part 1 (2).pdf", "_a part 2.pdf"]);
     assert_eq!(fs::read(desk.path("a part 1.pdf")).unwrap(), b"other");
+    assert_lasting(&desk.path(&names[1]));
     let second = QPdf::read(desk.path(&names[1])).unwrap();
     assert_eq!(pages(&second), ["a 3", "a 1"]);
     assert_eq!(
