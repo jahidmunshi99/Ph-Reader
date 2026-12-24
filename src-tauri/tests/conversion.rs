@@ -146,7 +146,10 @@ fn loose(folder: &Path) -> PathBuf {
         pdf.add_page(page.into_indirect(), false).unwrap();
     }
     let path = folder.join("loose.pdf");
-    pdf.writer().compress_streams(false).write(&path).unwrap();
+    // Not written by qpdf itself: on Windows it locks the file, and a program that another test starts
+    // at that moment would inherit the lock.
+    let content = pdf.writer().compress_streams(false).write_to_memory();
+    fs::write(&path, content.unwrap()).unwrap();
     path
 }
 
@@ -192,7 +195,9 @@ fn saves_pictures_beside_each_other_and_nothing_else() {
     let folder = tempfile::tempdir().unwrap();
     let path = loose(folder.path());
     let documents = Documents::default();
-    let id = documents.open(&[path]).documents[0].id;
+    let opened = documents.open(&[path]);
+    assert!(opened.failures.is_empty(), "{opened:?}");
+    let id = opened.documents[0].id;
     let save = |name: &str, content: &[u8]| documents.save_picture(id, name, content);
     let name = |path: PathBuf| path.file_name().unwrap().to_string_lossy().into_owned();
     assert_eq!(name(save("a-1", PNG).unwrap()), "a-1.png");
