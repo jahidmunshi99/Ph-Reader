@@ -175,6 +175,9 @@ export function createViewer({ container, pdf, view, onChange, onLink, onLayers 
     'keydown',
     (event) => {
       if (event.ctrlKey || event.metaKey || event.altKey) return;
+      // These keys belong to a field that has the focus.
+      if (event.target instanceof Element && event.target.closest('input, select, textarea'))
+        return;
       const isBackSpace = event.key === ' ' && event.shiftKey;
       const step = isBackSpace
         ? -1
@@ -272,6 +275,7 @@ export function createViewer({ container, pdf, view, onChange, onLink, onLayers 
       }),
     updateLayers,
     replaceMarks: layers.replace,
+    redrawPages: layers.redraw,
     // Goes to a mark, unless it can be seen already.
     showMark: (
       /** @type {Pick<import('../native/marks.js').Mark, 'page' | 'rect'>} */ { page, rect },

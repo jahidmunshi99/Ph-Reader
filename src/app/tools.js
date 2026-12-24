@@ -12,6 +12,7 @@ import {
   Type,
   Upload,
 } from 'lucide-react';
+import { openForms, openWorkspace, showDialog } from '../stores/window-store.js';
 
 /** @typedef {(typeof TOOLS)[number]} Tool */
 
@@ -25,3 +26,14 @@ export const TOOLS = /** @type {const} */ ([
   { id: 'recognise', icon: ScanText, workspace: 'process' },
   { id: 'convert', icon: Upload, workspace: 'process' },
 ]);
+
+/**
+ * Opens a tool.
+ *
+ * @param {Tool} tool Which one.
+ */
+export function openTool({ id, workspace }) {
+  if (id === 'forms') openForms();
+  else openWorkspace(workspace);
+  if (id === 'combine') showDialog('combine');
+}

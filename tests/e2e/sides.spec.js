@@ -108,9 +108,9 @@ test('the list has names while reading and only icons beside the panels of a too
   await expect(page.getByRole('toolbar', { name: 'Edit tools' })).toBeVisible();
   expect(await width(list(page))).toBeLessThan(60);
 
-  const forms = list(page).getByRole('button', { name: 'Fill forms' });
-  await expect(forms).toHaveAttribute('aria-disabled', 'true');
-  await forms.focus();
+  const recognise = list(page).getByRole('button', { name: 'Recognise text' });
+  await expect(recognise).toHaveAttribute('aria-disabled', 'true');
+  await recognise.focus();
   await expect(page.getByRole('tooltip')).toContainText('Not built yet');
 });
 

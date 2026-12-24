@@ -7,7 +7,7 @@ use qpdf::{
 };
 
 use super::marks::{Font, Kind, Mark, OWN_ID, Rect, Reply, color_name};
-use super::{Failure, Problem, Reading, Wider, describe, pages, stamps};
+use super::{Failure, Problem, Reading, Wider, describe, forms, pages, stamps};
 
 /// Colour of marks that name none.
 const NO_COLOR: &str = "#000000";
@@ -168,6 +168,7 @@ pub(super) fn read(pdf: &QPdf) -> Result<Reading, Failure> {
         stamps: stamps::read(pdf)?,
         wider,
         is_signed: is_signed(pdf),
+        labels: forms::labels(&entries),
     })
 }
 
@@ -357,7 +358,7 @@ fn border_width(from: &QPdfDictionary) -> f64 {
     )
 }
 
-fn color(parts: &[f64]) -> String {
+pub(super) fn color(parts: &[f64]) -> String {
     match *parts {
         [grey] => color_name([grey; 3]),
         [red, green, blue] => color_name([red, green, blue]),

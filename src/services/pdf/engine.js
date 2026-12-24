@@ -141,18 +141,20 @@ export function openPdf({ id, size }, on) {
  *
  * @param {Pdf} pdf The document.
  * @returns {Promise<{ mayComment: boolean, mayEdit: boolean, mayOrganize: boolean,
- *   mayExtract: boolean }>} Comments, changes of what is on the pages, changes of their order, and
- *   taking pages out. Everything is allowed unless it is forbidden.
+ *   mayExtract: boolean, mayFill: boolean }>} Comments, changes of what is on the pages, changes of
+ *   their order, taking pages out, and filling in forms. Everything is allowed unless it is forbidden.
  */
 export async function permissionsOf(pdf) {
   const allowed = await pdf.getPermissions();
   const may = (/** @type {number} */ flag) => !allowed || allowed.has(flag);
-  const { MODIFY_ANNOTATIONS, MODIFY_CONTENTS, ASSEMBLE, COPY } = pdfjs.PermissionFlag;
+  const { MODIFY_ANNOTATIONS, MODIFY_CONTENTS, ASSEMBLE, COPY, FILL_INTERACTIVE_FORMS } =
+    pdfjs.PermissionFlag;
   return {
     mayComment: may(MODIFY_ANNOTATIONS),
     mayEdit: may(MODIFY_CONTENTS),
     mayOrganize: may(MODIFY_CONTENTS) || may(ASSEMBLE),
     mayExtract: may(COPY),
+    mayFill: may(MODIFY_ANNOTATIONS) || may(FILL_INTERACTIVE_FORMS),
   };
 }
 

@@ -115,10 +115,10 @@ Items marked **(post-1.0)** are outside the proposed 1.0 scope (see
 
 ## Forms
 
--   [ ] Fill supported forms
--   [ ] Text fields, checkboxes, radio buttons, lists
--   [ ] Save and print completed forms
--   [ ] Import/export form data where supported
+-   [ ] Fill supported forms (Testing; Western letters only)
+-   [ ] Text fields, checkboxes, radio buttons, lists (Testing)
+-   [ ] Save and print completed forms (Testing)
+-   [ ] Import/export form data (FDF, XFDF) **(post-1.0)**
 -   [ ] Create supported form fields **(post-1.0)**
 -   [ ] XFA forms **(post-1.0; reported as unsupported in 1.0)** (the
     notice is in Testing)

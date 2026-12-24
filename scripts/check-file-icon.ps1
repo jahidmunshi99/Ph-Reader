@@ -82,7 +82,7 @@ Set-Item "$classes\$auto\shell\open\command" "`"$oldFolder\ph-reader.exe`" `"%1`
 
 Start-Process $Installer -ArgumentList '/S' -Wait
 Test-Icon 'after the new version took its place'
-if (Test-Path $oldFolder) { throw 'The folder of the old version is still there' }
+if (Test-Path $oldFolder) { throw "The folder of the old version is still there, with: $((Get-ChildItem $oldFolder -Recurse).Name -join ', ')" }
 if (Test-Path "$apps\Ph Reader") { throw 'Windows still lists the old version' }
 if (-not (Test-Path "$apps\PhReader")) { throw 'Windows does not list the new version' }
 $menu = [Environment]::GetFolderPath('Programs')

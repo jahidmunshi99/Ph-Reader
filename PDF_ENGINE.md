@@ -29,7 +29,7 @@ path.
 Role: authoritative content engine (non-XFA build, via
 `pdfium-render`, in a separate helper process). - PDF parsing and
 rendering for native tasks. - Text extraction. - Adding text, image,
-and path objects. - Form filling. Not in the app today.
+and path objects. Not in the app today.
 
 Phase 1A tested platform builds, packaging, signing and helper-process
 isolation. Memory ownership and all bundled third-party notices must
@@ -38,7 +38,8 @@ still be reviewed when it is added to the app.
 ### qpdf
 
 Role: - Marks and comments (ADR 0008), page operations, combining and
-splitting (ADR 0009), passwords and permissions, in the app today. - Linearization. - Encryption and
+splitting (ADR 0009), filling in forms (ADR 0012), passwords and
+permissions, in the app today. - Linearization. - Encryption and
 decryption (AES-256), permissions. - Repair of damaged files. -
 Structural validation of saved output.
 

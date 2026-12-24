@@ -152,6 +152,7 @@ export async function pretendNative(page, system, start = {}, recent = []) {
         isSigned: false,
         stamps: [],
         wider: [],
+        labels: [],
         ...(readings[files.get(id)?.name ?? ''] ?? {}),
       }),
       preview_document: ({ id }) => {

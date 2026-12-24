@@ -16,12 +16,13 @@ import { create } from 'zustand';
  * @property {import('../features/settings/sections.js').SectionId | 'search' | null} settingsTarget
  *   Where Settings should go next; the page sets it back to null.
  * @property {WorkspaceId} workspace The workspace, also while Tools or Settings is shown.
+ * @property {boolean} isForms Whether Read shows the tools for filling in a form.
  * @property {'jobs' | 'search' | null} panel The one right panel.
  * @property {boolean} isLeftSideOpen Whether the left side of a document is shown at all.
  * @property {LeftPanel} leftPanel What is open there.
  * @property {LeftPanel} organizePanel The same for Organize, which begins with its pages.
  * @property {boolean} isRightSideOpen Whether the list of tools beside a document is shown.
- * @property {'palette' | 'about' | 'print' | 'licences' | 'sourceCode' | 'reportProblem' | 'question' | 'sourcePages' | 'combine' | 'split' | 'setPassword' | 'security' | 'redact' | 'redactReport' | null} dialog
+ * @property {'palette' | 'about' | 'print' | 'licences' | 'sourceCode' | 'reportProblem' | 'question' | 'sourcePages' | 'combine' | 'split' | 'setPassword' | 'security' | 'redact' | 'redactReport' | 'clearForm' | null} dialog
  *   The one open dialog. For the question see `saving.js`.
  */
 
@@ -34,6 +35,7 @@ export const INITIAL_WINDOW = {
   isSettingsOpen: false,
   settingsTarget: null,
   workspace: 'home',
+  isForms: false,
   panel: null,
   isLeftSideOpen: true,
   leftPanel: globalThis.matchMedia?.(WIDE).matches ? 'navigator' : null,
@@ -52,7 +54,12 @@ const { setState: set } = useWindowStore;
  * @param {WorkspaceId} workspace Which one.
  */
 export function openWorkspace(workspace) {
-  set({ tab: 'workspace', workspace });
+  set({ tab: 'workspace', workspace, isForms: false });
+}
+
+/** Opens the tools for filling in a form, which are a part of Read. */
+export function openForms() {
+  set({ tab: 'workspace', workspace: 'read', isForms: true });
 }
 
 /** Opens the page with all tools. */

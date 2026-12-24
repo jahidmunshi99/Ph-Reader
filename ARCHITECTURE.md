@@ -95,6 +95,11 @@ over the pages, and gives the same drawings to the helper
 (`src-tauri/src/helper/stamps.rs`), which also keeps the settings in the
 file (ADR 0011).
 
+What is filled in on a form is in the list too. PDF.js reads the fields
+(`src/services/pdf/forms.js`), the interface works out where each word
+goes (`src/services/forms/fields.js`), and the helper writes the values
+and draws the words there (`src-tauri/src/helper/forms.rs`, ADR 0012).
+
 ## 5. Architecture Rules
 
 -   React components must not directly manipulate arbitrary local files.

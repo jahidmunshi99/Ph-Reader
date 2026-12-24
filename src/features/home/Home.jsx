@@ -6,11 +6,10 @@ import { Button as AriaButton } from 'react-aria-components';
 import { useTranslation } from 'react-i18next';
 import { runCommand } from '../../app/commands/registry.js';
 import { useCommandView } from '../../app/commands/use-command.js';
-import { TOOLS } from '../../app/tools.js';
+import { openTool, TOOLS } from '../../app/tools.js';
 import { Button, LinkButton } from '../../components/common/Button.jsx';
 import { Shortcut } from '../../components/common/Shortcut.jsx';
 import { useRecentStore } from '../../stores/recent-store.js';
-import { openWorkspace } from '../../stores/window-store.js';
 import { RecentFiles } from './RecentFiles.jsx';
 
 /** Combining is part of Organize pages here; the Tools page has it on its own. */
@@ -58,16 +57,16 @@ export function Home() {
           </LinkButton>
         </div>
         <div className="grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-3">
-          {POPULAR.map(({ id, icon: Icon, workspace }) => (
+          {POPULAR.map((tool) => (
             <AriaButton
-              key={id}
-              onPress={() => openWorkspace(workspace)}
+              key={tool.id}
+              onPress={() => openTool(tool)}
               className="focus-ring state-surface-raised flex min-h-13.5 items-center gap-3 rounded-card border border-line-divider px-3 text-left font-semibold"
             >
               <span className="grid size-8 shrink-0 place-content-center rounded-control bg-accent-soft text-accent-base">
-                <Icon size={16} aria-hidden="true" />
+                <tool.icon size={16} aria-hidden="true" />
               </span>
-              {t(`tool.${id}`)}
+              {t(`tool.${tool.id}`)}
             </AriaButton>
           ))}
         </div>

@@ -331,8 +331,8 @@ test('uses a picture as a watermark', async ({ page }) => {
   expect(parts[0].image).toBe(JSON.parse(settings).image);
 });
 
-test('the bar of every tool fits', async ({ page }) => {
-  for (const size of [960, 1279, 1280]) {
+for (const size of [960, 1279, 1280]) {
+  test(`the bar of every tool fits at ${size} px`, async ({ page }) => {
     await page.setViewportSize({ width: size, height: 720 });
     for (const [name, title] of /** @type {const} */ ([
       ['Header and footer…', 'Header & footer'],
@@ -356,8 +356,8 @@ test('the bar of every tool fits', async ({ page }) => {
       expect(hidden, `${title}, ${size} px`).toBeLessThanOrEqual(1);
       await own.getByRole('button', { name: 'Cancel' }).click();
     }
-  }
-});
+  });
+}
 
 test('keeps every control in reach in a small window', async ({ page }) => {
   await page.setViewportSize({ width: 960, height: 600 });

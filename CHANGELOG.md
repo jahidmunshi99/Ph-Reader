@@ -41,6 +41,12 @@ The project follows Semantic Versioning.
     drawings under the marks are gone, and on request also comments,
     properties and hidden content. The new file is checked, and a report
     says where marked words still are.
+-   Forms workspace: type into the fields of a form, tick boxes and choose
+    from lists, with the mouse or with Tab. A list names all fields and
+    says which required ones are empty. The filled form is saved as a copy
+    or printed, and can be cleared. Only Western letters can be written.
+    Scripts of a form never run, so sums are not worked out; XFA forms are
+    not supported.
 -   Undo and redo, Save and Save a copy. PhReader asks before it replaces
     an original, and before changes are lost when a tab or the window is
     closed. A signed file is only saved as a copy.

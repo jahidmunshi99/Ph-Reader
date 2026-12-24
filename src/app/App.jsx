@@ -14,6 +14,7 @@ import { AboutDialog } from '../features/help/AboutDialog.jsx';
 import { LicencesDialog } from '../features/help/LicencesDialog.jsx';
 import { PROJECT_LINKS } from '../features/help/links.js';
 import { LinkDialog } from '../features/reader/LinkDialog.jsx';
+import { ClearFormDialog } from '../features/forms/ClearFormDialog.jsx';
 import { Home } from '../features/home/Home.jsx';
 import { JobsPanel } from '../features/jobs/JobsPanel.jsx';
 import { SettingsProblem } from '../features/problems/SettingsProblem.jsx';
@@ -119,6 +120,7 @@ export function App() {
       <AboutDialog />
       <OrganizeDialogs />
       <ProtectDialogs />
+      <ClearFormDialog />
       {dialog === 'licences' && <LicencesDialog />}
       {(dialog === 'sourceCode' || dialog === 'reportProblem') && (
         <LinkDialog

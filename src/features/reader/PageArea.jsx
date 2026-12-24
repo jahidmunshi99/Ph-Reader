@@ -8,6 +8,7 @@ import { getPdf } from '../../services/pdf/engine.js';
 import { createViewer } from '../../services/pdf/viewer.js';
 import { changeView, useDocumentsStore } from '../../stores/documents-store.js';
 import { useOrganizeStore } from '../../stores/organize-store.js';
+import { FormLayers } from '../forms/FormLayers.jsx';
 import { hintOf, PageNote } from '../organize/PageNote.jsx';
 import { StampLayers } from '../organize/StampLayers.jsx';
 import { RedactLayers } from '../protect/RedactLayers.jsx';
@@ -34,7 +35,7 @@ export function PageArea({ document, isFocusColumn, onLink }) {
   const tool = useDocumentsStore((state) => state.tool);
   const { id, revision } = document;
   const hasOwnTools = useWindowStore(
-    ({ workspace }) => workspace === 'review' || workspace === 'edit',
+    ({ workspace, isForms }) => workspace === 'review' || workspace === 'edit' || isForms,
   );
   const organizeTool = useOrganizeStore((state) => (state.tool?.id === id ? state.tool : null));
   const hasTools = organizeTool !== null || hasOwnTools;
@@ -92,6 +93,7 @@ export function PageArea({ document, isFocusColumn, onLink }) {
       <MarkLayers document={document} layers={layers} area={container} />
       <RedactLayers document={document} layers={layers} area={container} />
       <StampLayers document={document} layers={layers} />
+      <FormLayers document={document} layers={layers} />
       <FloatingToolbar area={container} />
       {isOrganize && <PageNote id={id} />}
       {/* Above the pages, which would cover an outline of the area itself. */}

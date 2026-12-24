@@ -32,6 +32,9 @@ import { baseOf, pageAt, positionOf } from './arranged.js';
  */
 const hiddenMarks = new WeakMap();
 
+/** Free space beside a part of a wide page that is gone to, in pixels of the screen. */
+const SPACE_LEFT = 24;
+
 /**
  * Keeps the layers in step with the pages.
  *
@@ -141,6 +144,15 @@ export function createMarkLayers({ container, eventBus, viewer, pdf, onLayers })
       pdf.annotationStorage.remove(name);
       pages.add(page);
     }
+    redraw(pages);
+  }
+
+  /**
+   * Draws pages again, because something on them is different.
+   *
+   * @param {Set<number>} pages Their lasting numbers.
+   */
+  function redraw(pages) {
     // Only pages that were drawn; the others learn it when their time comes.
     for (const page of pages) {
       const position = positionOf(pdf, page);
@@ -154,14 +166,19 @@ export function createMarkLayers({ container, eventBus, viewer, pdf, onLayers })
    *
    * @param {number} page The lasting number of the page.
    * @param {Mark['rect']} rect The part.
-   * @returns {boolean} True when all of its height can be seen.
+   * @returns {boolean} True when all of its height and its left edge can be seen.
    */
   function isVisible(page, rect) {
     const layer = layers.get(positionOf(pdf, page) ?? 0);
     if (!layer?.element.isConnected) return false;
     const area = container.getBoundingClientRect();
     const place = toScreen(layer, rect);
-    return place.top >= area.top && place.bottom <= area.bottom && place.left < area.right;
+    return (
+      place.top >= area.top &&
+      place.bottom <= area.bottom &&
+      place.left >= area.left &&
+      place.left < area.right
+    );
   }
 
   /**
@@ -178,7 +195,13 @@ export function createMarkLayers({ container, eventBus, viewer, pdf, onLayers })
       destArray: [null, { name: 'XYZ' }, rect[0], rect[3], null],
       allowNegativeOffset: true,
     });
-    container.scrollBy({ top: -container.clientHeight / 4, behavior: 'instant' });
+    // PDF.js puts the point at the left edge, also when the page is wider than the area.
+    const { div, viewport } = viewer.getPageView(position - 1);
+    const [from] = viewport.convertToViewportPoint(rect[0], rect[1]);
+    const [to] = viewport.convertToViewportPoint(rect[2], rect[3]);
+    const start = div.getBoundingClientRect().left + Math.min(from, to);
+    const left = Math.min(0, start - container.getBoundingClientRect().left - SPACE_LEFT);
+    container.scrollBy({ left, top: -container.clientHeight / 4, behavior: 'instant' });
   }
 
   const destroy = () => {
@@ -188,7 +211,7 @@ export function createMarkLayers({ container, eventBus, viewer, pdf, onLayers })
     document.adoptedStyleSheets = document.adoptedStyleSheets.filter((sheet) => sheet !== styles);
   };
 
-  return { replace, isVisible, scrollTo, destroy };
+  return { replace, redraw, isVisible, scrollTo, destroy };
 }
 
 /**

@@ -28,8 +28,15 @@
       !insertmacro CheckIfAppIsRunning "$R9\${MAINBINARYNAME}.exe" "${OLD_NAME}"
       ; "_?=" lets it run where it is, so that it can be waited for. It cannot delete itself then.
       ExecWait '"$R9\uninstall.exe" /S _?=$R9'
-      Delete "$R9\uninstall.exe"
-      RMDir "$R9"
+      ; Windows, or a virus scanner, can hold the program for a moment after its end.
+      ${For} $R8 1 20
+        Delete "$R9\uninstall.exe"
+        RMDir "$R9"
+        ${IfNot} ${FileExists} "$R9\*.*"
+          ${ExitFor}
+        ${EndIf}
+        Sleep 250
+      ${Next}
       SetOutPath $INSTDIR
     ${EndIf}
   ${EndIf}

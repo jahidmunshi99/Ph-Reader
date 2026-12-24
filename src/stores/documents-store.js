@@ -8,7 +8,7 @@ import { logProblem } from '../services/native/log.js';
 import { FIRST_VIEW } from '../services/pdf/view.js';
 import { answerPassword, freeFile, loadEngine, loadFile, NOT_LOADED } from './loading.js';
 import { rememberDocument } from './recent-store.js';
-import { INITIAL_WINDOW, openWorkspace, useWindowStore } from './window-store.js';
+import { INITIAL_WINDOW, openForms, openWorkspace, useWindowStore } from './window-store.js';
 
 /**
  * @typedef {import('../services/pdf/view.js').View} View
@@ -238,8 +238,9 @@ export function renameDocument(id, name) {
  */
 export function showDocument(id) {
   set({ activeId: id, isQuickJumpOpen: false });
-  const { workspace } = useWindowStore.getState();
-  openWorkspace(workspace === 'home' ? 'read' : workspace);
+  const { workspace, isForms } = useWindowStore.getState();
+  if (isForms) openForms();
+  else openWorkspace(workspace === 'home' ? 'read' : workspace);
 }
 
 /**

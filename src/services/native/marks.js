@@ -76,6 +76,8 @@ const readingSchema = v.object({
       layer: v.nullable(v.string()),
     }),
   ),
+  // Words for fields of forms that their places on the pages do not have.
+  labels: v.array(v.object({ object: v.string(), text: v.string() })),
   // The whole space of pages of which only a part is shown.
   wider: v.array(
     v.object({ page: count, rect: v.tuple([v.number(), v.number(), v.number(), v.number()]) }),
@@ -102,12 +104,13 @@ const documentSchema = v.object({ id: count, name: v.string(), size: count });
  *       stateId: string }
  *   | { type: 'pages', order: readonly Placed[], show?: number }
  *   | { type: 'stamp', kind: Stamp['kind'], stamp: Stamp | null }
+ *   | { type: 'field', key: string, value: readonly string[], at: string }
  *   | { type: 'group', operations: readonly Operation[] }} Operation One change, in step with
- *   `Operation` in `src-tauri/src/helper/marks.rs`. Four are not known there, because the native side
- *   gets the objects, pages and stamps as they are at the end: `arrange` puts an object one step
+ *   `Operation` in `src-tauri/src/helper/marks.rs`. Five are not known there, because the native side
+ *   gets the objects, pages, stamps and fields as they are at the end: `arrange` puts an object one step
  *   forward or back, `pages` gives all pages that the document has now, with the page to look at,
- *   `stamp` gives the header, page numbers or watermark, or null for none, and `group` holds changes
- *   that are one step for undo.
+ *   `stamp` gives the header, page numbers or watermark, or null for none, `field` gives what a field of
+ *   a form holds, and `group` holds changes that are one step for undo.
  *
  * @typedef {import('../stamps/settings.js').Stamp} Stamp
  * @typedef {{ page: number, turns: number, crop?: Mark['rect'] }} Placed A page in the order of the
@@ -119,6 +122,24 @@ const documentSchema = v.object({ id: count, name: v.string(), size: count });
  *   | { type: 'copy', page: number, without: string[] }} Added A page that was added: an empty one with
  *   its size in points, one of another file, or a copy of a page of this file without some of its
  *   marks. `file` is its place among the files, `page` begins at 1.
+ *
+ * @typedef {object} FieldLook One place of a field, in step with `Look` in
+ *   `src-tauri/src/helper/forms.rs`.
+ * @property {string} object Name of its object in the file as it was opened.
+ * @property {boolean} isOn Whether this button is on.
+ * @property {{ x: number, y: number, text: string }[]} lines The words, from the lower left corner.
+ * @property {number[][]} chosen The chosen rows of a list.
+ * @property {number} fontSize Size of the words.
+ * @property {Mark['font']} font Their font.
+ * @property {boolean} isBold Whether they are bold.
+ * @property {boolean} isItalic Whether they lean.
+ * @property {string} color Their colour.
+ *
+ * @typedef {object} Filled A field of a form with what it holds now.
+ * @property {{ type: 'text', text: string, option: number | null }
+ *   | { type: 'list', values: readonly string[], options: number[] }
+ *   | { type: 'button' }} value The value.
+ * @property {FieldLook[]} looks All its places.
  *
  * @typedef {object} Source What the native side needs to make a changed version.
  * @property {number} id The document.
@@ -133,6 +154,7 @@ const documentSchema = v.object({ id: count, name: v.string(), size: count });
  * @property {readonly { kind: Stamp['kind'], settings: string | null,
  *   parts: readonly import('../stamps/layout.js').Part[] }[]} changes.stamps The headers, page numbers
  *   and watermarks that are different, with everything that they draw. Without settings they go.
+ * @property {readonly Filled[]} changes.fields The fields of forms that hold something else.
  */
 
 /**
