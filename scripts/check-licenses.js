@@ -6,6 +6,11 @@
 import { execFileSync } from 'node:child_process';
 
 const SHIPPED = ['MIT', 'ISC', 'Apache-2.0', 'BSD-2-Clause', 'BSD-3-Clause', '0BSD', 'Unlicense'];
+/**
+ * Packages that were looked at one by one. This font is used unchanged; its licence allows that in any
+ * program and asks for its text, which is in the list of licences of the app.
+ */
+const REVIEWED = new Map([['@fontsource/dancing-script', 'OFL-1.1']]);
 const TOOLS = [
   ...SHIPPED,
   'MIT-0',
@@ -49,7 +54,9 @@ function findProblems(group, approved) {
   return Object.entries(byLicense)
     .filter(([license]) => !isApproved(license, approved))
     .flatMap(([license, packages]) =>
-      packages.map((item) => `${item.name} ${item.versions.join(', ')}: ${license} (${group})`),
+      packages
+        .filter(({ name }) => REVIEWED.get(name) !== license)
+        .map((item) => `${item.name} ${item.versions.join(', ')}: ${license} (${group})`),
     );
 }
 
