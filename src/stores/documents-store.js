@@ -3,30 +3,25 @@
  * data itself stays in `services/pdf/engine.js`.
  */
 import { create } from 'zustand';
-import { closeDocumentFile, pickDocuments, startDocuments } from '../services/native/documents.js';
+import { pickDocuments, startDocuments } from '../services/native/documents.js';
 import { logProblem } from '../services/native/log.js';
 import { FIRST_VIEW } from '../services/pdf/view.js';
+import { answerPassword, freeFile, loadEngine, loadFile, NOT_LOADED } from './loading.js';
 import { rememberDocument } from './recent-store.js';
 import { INITIAL_WINDOW, openWorkspace, useWindowStore } from './window-store.js';
 
 /**
  * @typedef {import('../services/pdf/view.js').View} View
  * @typedef {import('../services/native/documents.js').Opened} Opened
- * @typedef {import('../services/pdf/engine.js').OpenErrorCode} OpenErrorCode
  *
- * @typedef {object} OpenDocument
+ * @typedef {object} Shown
  * @property {number} id Number from the native side.
  * @property {string} name File name.
  * @property {number} size Bytes.
- * @property {'opening' | 'locked' | 'ready' | 'failed'} state How far it is. `locked` waits for a
- *   password.
- * @property {boolean} isPasswordWrong Whether the last password did not fit.
- * @property {boolean} isProtected Whether it needed a password.
- * @property {OpenErrorCode | null} problem Why it failed.
- * @property {number} pageCount Pages; 0 until it is ready.
- * @property {boolean} mayComment Whether its author allows comments.
- * @property {boolean} mayEdit Whether its author allows changes of the pages.
+ * @property {number} revision Grows whenever its pages are others or in another order.
  * @property {View} view How it is shown.
+ *
+ * @typedef {import('./loading.js').Loaded & Shown} OpenDocument
  *
  * @typedef {object} DocumentsState
  * @property {OpenDocument[]} documents In the order of their tabs.
@@ -54,20 +49,6 @@ export const useDocumentsStore = create(() => INITIAL_DOCUMENTS);
 
 const { setState: set, getState: get } = useDocumentsStore;
 
-/** Functions that take the password, for the documents that wait for one. */
-const passwordTakers = new Map();
-
-/**
- * Passwords of the open documents. Saving needs them again. They are forgotten when the document is
- * closed and never written down.
- *
- * @type {Map<number, string>}
- */
-const passwords = new Map();
-
-// PDF.js is large, so it is loaded with the first document and not with the window.
-const loadEngine = () => import('../services/pdf/engine.js');
-
 /**
  * Finds the active document.
  *
@@ -76,6 +57,18 @@ const loadEngine = () => import('../services/pdf/engine.js');
  */
 export function activeDocument(state) {
   return state.documents.find(({ id }) => id === state.activeId) ?? null;
+}
+
+/**
+ * Tells a component when the pages of a document change.
+ *
+ * @param {number} id The document, or a file that only gives pages, which never change.
+ * @returns {number} Another number after every change.
+ */
+export function useRevision(id) {
+  return useDocumentsStore(
+    (state) => state.documents.find((document) => document.id === id)?.revision ?? 0,
+  );
 }
 
 /**
@@ -140,14 +133,9 @@ export function addDocuments({ documents, failures }) {
     documents: [
       ...state.documents,
       ...added.map((file) => ({
+        ...NOT_LOADED,
         ...file,
-        state: /** @type {const} */ ('opening'),
-        isPasswordWrong: false,
-        isProtected: false,
-        problem: null,
-        pageCount: 0,
-        mayComment: false,
-        mayEdit: false,
+        revision: 0,
         view: FIRST_VIEW,
       })),
     ],
@@ -163,33 +151,51 @@ export function addDocuments({ documents, failures }) {
  */
 async function load(file) {
   const { id } = file;
-  const fail = (/** @type {unknown} */ error) => {
-    const code = /** @type {{ code?: OpenErrorCode }} */ (error).code ?? 'PDF_UNREADABLE';
-    patch(id, { state: 'failed', problem: code });
-    const cause = error instanceof Error ? (error.cause ?? error) : error;
-    void logProblem(`document (${code})`, cause);
-  };
-  try {
-    const { mayComment, mayEdit, openPdf } = await loadEngine();
-    if (!get().documents.some((item) => item.id === id)) return;
-    const pdf = await openPdf(file, {
-      password: (give, isWrong) => {
-        passwordTakers.set(id, give);
-        patch(id, { state: 'locked', isPasswordWrong: isWrong, isProtected: true });
-      },
-      lost: fail,
-    });
-    patch(id, {
-      state: 'ready',
-      pageCount: pdf.numPages,
-      mayComment: await mayComment(pdf),
-      mayEdit: await mayEdit(pdf),
-    });
-    const document = get().documents.find((item) => item.id === id);
-    if (document) void rememberDocument(document);
-  } catch (error) {
-    fail(error);
-  }
+  const find = () => get().documents.find((item) => item.id === id);
+  await loadFile(
+    file,
+    (change) => patch(id, change),
+    () => find() !== undefined,
+  );
+  const document = find();
+  if (document?.state === 'ready') void rememberDocument(document);
+}
+
+/**
+ * Shows the pages of a document in another order. The place on the screen stays, or goes to where the
+ * change was made.
+ *
+ * @param {number} id The document.
+ * @param {Parameters<typeof import('../services/pdf/engine.js').arrangePdf>[1]} pages The order.
+ * @param {number} [show] Lasting number of a page to go to.
+ * @returns {Promise<void>} Resolves when it is shown.
+ */
+export async function arrangeDocument(id, pages, show) {
+  const [{ arrangePdf }, { pageAt, positionOf }] = await Promise.all([
+    loadEngine(),
+    import('../services/pdf/arranged.js'),
+  ]);
+  const document = get().documents.find((item) => item.id === id);
+  const result = document && arrangePdf(id, pages);
+  if (!result) return;
+  const { before, after } = result;
+  const pageCount = after.numPages;
+  const { page, place } = document.view;
+  // Without its page the one that took its place is shown.
+  const follow = (/** @type {number} */ position) =>
+    positionOf(after, pageAt(before, position).page) ?? Math.min(position, pageCount);
+  const wanted = show === undefined ? null : positionOf(after, show);
+  const view = wanted
+    ? { ...document.view, page: wanted, place: null }
+    : {
+        ...document.view,
+        page: follow(page),
+        place:
+          place && positionOf(after, pageAt(before, place.page).page)
+            ? { ...place, page: follow(place.page) }
+            : null,
+      };
+  patch(id, { pageCount, revision: document.revision + 1, view });
 }
 
 /**
@@ -199,22 +205,11 @@ async function load(file) {
  * @param {string} password What the person typed.
  */
 export function givePassword(id, password) {
-  const give = passwordTakers.get(id);
-  if (!give) return;
-  passwordTakers.delete(id);
-  passwords.set(id, password);
+  const document = get().documents.find((item) => item.id === id);
+  if (document?.state !== 'locked') return;
+  // First, because the answer can come at once.
   patch(id, { state: 'opening' });
-  give(password);
-}
-
-/**
- * Gives the password of an open document.
- *
- * @param {number} id The document.
- * @returns {string | null} The password, or null when it has none.
- */
-export function passwordOf(id) {
-  return passwords.get(id) ?? null;
+  answerPassword(id, password);
 }
 
 /**
@@ -253,14 +248,7 @@ export function closeDocument(id) {
   if (left.length === 0 && useWindowStore.getState().tab === 'workspace') {
     openWorkspace(INITIAL_WINDOW.workspace);
   }
-  passwordTakers.delete(id);
-  passwords.delete(id);
-  const free = async () => {
-    const { closePdf } = await loadEngine();
-    await closePdf(id);
-    await closeDocumentFile(id);
-  };
-  free().catch((error) => logProblem('close', error));
+  freeFile(id);
 }
 
 /** Hides the message about files that could not be opened. */

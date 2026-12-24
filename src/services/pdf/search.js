@@ -1,6 +1,7 @@
 /**
  * @file Searches the text of whole documents, a few pages at a time.
  */
+import { baseOf, pageAt } from './arranged.js';
 import { getPdf } from './engine.js';
 import { findOnPage, joinItems, toPattern } from './text-search.js';
 
@@ -15,7 +16,7 @@ import { findOnPage, joinItems, toPattern } from './text-search.js';
 /** Milliseconds of work before the window may draw again and the results are reported. */
 const SLICE = 40;
 
-/** Texts of pages that were read already. @type {WeakMap<Pdf, Map<number, PageText>>} */
+/** Texts of pages that were read already, by their lasting numbers. @type {WeakMap<Pdf, Map<number, PageText>>} */
 const texts = new WeakMap();
 
 /**
@@ -26,9 +27,11 @@ const texts = new WeakMap();
  * @returns {Promise<PageText>} Its text; empty when the page cannot be read.
  */
 async function readText(pdf, number) {
-  const kept = texts.get(pdf) ?? new Map();
-  texts.set(pdf, kept);
-  let text = kept.get(number);
+  const base = baseOf(pdf);
+  const kept = texts.get(base) ?? new Map();
+  texts.set(base, kept);
+  const lasting = pageAt(pdf, number).page;
+  let text = kept.get(lasting);
   if (!text) {
     try {
       const page = await pdf.getPage(number);
@@ -38,7 +41,7 @@ async function readText(pdf, number) {
       // Its pages without text are named to the person, and so is this one.
       text = joinItems([]);
     }
-    kept.set(number, text);
+    kept.set(lasting, text);
   }
   return text;
 }

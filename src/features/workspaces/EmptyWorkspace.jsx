@@ -1,7 +1,7 @@
 /**
  * @file What a workspace shows without a document: that it needs one, and the way to open it.
  */
-import { FolderOpen } from 'lucide-react';
+import { Combine, FolderOpen } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { runCommand } from '../../app/commands/registry.js';
 import { useCommandView } from '../../app/commands/use-command.js';
@@ -35,6 +35,11 @@ export function EmptyWorkspace({ workspace }) {
         >
           {open.name}
         </Button>
+        {workspace === 'organize' && (
+          <Button icon={Combine} onPress={() => runCommand('combineFiles')}>
+            {view('combineFiles').name}
+          </Button>
+        )}
       </div>
     </div>
   );

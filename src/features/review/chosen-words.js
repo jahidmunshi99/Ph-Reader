@@ -72,7 +72,7 @@ function join(places, place) {
  */
 export function chosenWords(layers) {
   return layers
-    .toSorted((a, b) => a.page - b.page)
+    .toSorted((a, b) => a.position - b.position)
     .flatMap((layer) => {
       const page = layer.element.parentElement;
       const places = page ? placesOn(page) : [];

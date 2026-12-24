@@ -4,9 +4,10 @@
 import { useEffect, useState } from 'react';
 import { logProblem } from '../../services/native/log.js';
 import { getPdf } from '../../services/pdf/engine.js';
+import { useRevision } from '../../stores/documents-store.js';
 
 /**
- * Reads something from a document once. A problem is logged and gives the fallback.
+ * Reads something from a document, and again when its pages change. A problem is logged and gives the fallback.
  *
  * @template Value
  * @param {number} id The document. Use it as the key of the component.
@@ -18,6 +19,7 @@ import { getPdf } from '../../services/pdf/engine.js';
 export function useLoaded(id, read, fallback) {
   const [value, setValue] = useState(/** @type {Value | null} */ (null));
   const [ifNot] = useState(fallback);
+  const revision = useRevision(id);
   useEffect(() => {
     let isHere = true;
     const pdf = getPdf(id);
@@ -33,6 +35,6 @@ export function useLoaded(id, read, fallback) {
     return () => {
       isHere = false;
     };
-  }, [id, read, ifNot]);
+  }, [id, read, ifNot, revision]);
   return value;
 }

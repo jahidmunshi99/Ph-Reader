@@ -9,6 +9,7 @@ import { FilterChip, IconToggle } from '../../components/common/Choice.jsx';
 import { SearchField } from '../../components/common/Field.jsx';
 import { Notice } from '../../components/common/Message.jsx';
 import { RightPanel } from '../../components/layout/RightPanel.jsx';
+import { writePageRanges } from '../../services/pdf/page-ranges.js';
 import { useDocumentsStore } from '../../stores/documents-store.js';
 import {
   changeSearch,
@@ -45,8 +46,9 @@ export function SearchPanel() {
     field.current?.focus();
     field.current?.select();
   }, [asked]);
-  // Another document may not have been searched yet.
-  useEffect(() => void search(), [activeId, ready]);
+  // Another document may not have been searched yet, and changed pages are searched again.
+  const revisions = documents.reduce((sum, { revision }) => sum + revision, 0);
+  useEffect(() => void search(), [activeId, ready, revisions]);
 
   const close = () => {
     togglePanel('search');
@@ -149,7 +151,7 @@ export function SearchPanel() {
                 isEverywhere
                   ? t('reader.search.maybeScans')
                   : t('reader.search.maybeScansOn', {
-                      pages: toRanges(searched[0]?.withoutText ?? []),
+                      pages: writePageRanges(searched[0]?.withoutText ?? []),
                     })
               }
             />
@@ -272,20 +274,3 @@ const Results = memo(
     );
   },
 );
-
-/**
- * Writes pages the short way.
- *
- * @param {number[]} pages Pages in order.
- * @returns {string} For example `5–6, 40–42`.
- */
-export function toRanges(pages) {
-  /** @type {[number, number][]} */
-  const ranges = [];
-  for (const page of pages) {
-    const last = ranges.at(-1);
-    if (last && last[1] === page - 1) last[1] = page;
-    else ranges.push([page, page]);
-  }
-  return ranges.map(([from, to]) => (from === to ? from : `${from}–${to}`)).join(', ');
-}

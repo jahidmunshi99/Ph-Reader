@@ -16,10 +16,9 @@ const HEAD = 4.5;
  *
  * @param {object} props
  * @param {Mark} props.mark The mark.
- * @param {number} props.turns Turns of the page.
  * @returns {import('react').JSX.Element | null} The shape.
  */
-export function MarkShape({ mark, turns }) {
+export function MarkShape({ mark }) {
   const { kind, color, width, rect, quads, strokes, line } = mark;
   const [left, bottom, right, top] = rect;
   const pen = {
@@ -83,8 +82,8 @@ export function MarkShape({ mark, turns }) {
     case 'note':
     case 'image':
       return (
-        <g transform={uprightMatrix(rect, turns)}>
-          <Upright mark={mark} {...sizeOf(rect, turns)} />
+        <g transform={uprightMatrix(rect, mark.turns)}>
+          <Upright mark={mark} {...sizeOf(rect, mark.turns)} />
         </g>
       );
     default:

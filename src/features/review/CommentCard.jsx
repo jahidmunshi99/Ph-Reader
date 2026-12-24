@@ -28,7 +28,7 @@ import { Button, IconButton, LinkButton } from '../../components/common/Button.j
 import { SegmentedChoice, Swatches } from '../../components/common/Choice.jsx';
 import { complete, isMovable } from '../../services/marks/geometry.js';
 import { isOwn, newId } from '../../services/marks/replay.js';
-import { changeMark, edit } from '../../stores/edits-store.js';
+import { changeMark, edit, usePosition } from '../../stores/edits-store.js';
 import {
   MARKER_COLORS,
   PEN_COLORS,
@@ -77,7 +77,8 @@ const ICONS = {
  */
 export function CommentCard({ id, mark, isActive, isWriting, mayChange, draft, onDraft }) {
   const { t } = useTranslation();
-  const { kind, page, author, created, text, replies, isResolved } = mark;
+  const { kind, author, created, text, replies, isResolved } = mark;
+  const page = usePosition(id, mark.page);
   const Icon = ICONS[kind];
   const name = author || t('review.nobody');
   if (kind === 'hidden') {

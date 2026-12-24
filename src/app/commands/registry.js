@@ -6,6 +6,16 @@
  * unavailable with that reason, never as a button that does nothing.
  */
 import { addImage, startObjectTool } from '../../features/edit/edit-actions.js';
+import {
+  askForSource,
+  deletePages,
+  extractPages,
+  insertBlank,
+  movePages,
+  orderOf,
+  pagesInUse,
+  rotatePages,
+} from '../../features/organize/organize-actions.js';
 import { startTool } from '../../features/review/review-actions.js';
 import { shownDocument, withViewer } from '../../features/reader/reader-actions.js';
 import {
@@ -19,6 +29,7 @@ import {
 import { canStar, isStarred, toggleStar } from '../../stores/recent-store.js';
 import { askForSearch, moveToMatch } from '../../stores/search-store.js';
 import { canStep, hasChanges, step } from '../../stores/edits-store.js';
+import { useOrganizeStore } from '../../stores/organize-store.js';
 import { useReviewStore } from '../../stores/review-store.js';
 import { closeCurrentTab, saveChanges, saveCopy } from '../../stores/saving.js';
 import { currentTab, hasTabs, moveToTab } from '../../stores/tabs.js';
@@ -158,6 +169,53 @@ function objectCommand(id, run, tool) {
       tool &&
       (() =>
         useWindowStore.getState().workspace === 'edit' && useReviewStore.getState().tool === tool),
+  };
+}
+
+/**
+ * Makes the command that changes the chosen pages.
+ *
+ * @param {string} id Its id.
+ * @param {() => unknown} run What it does.
+ * @param {(count: number, all: number) => string | null} [check] Gives the reason why it cannot be used
+ *   for so many of all pages.
+ * @returns {Command} The command.
+ */
+function pagesCommand(id, run, check) {
+  return {
+    id,
+    workspace: 'organize',
+    run,
+    unavailable: () => {
+      const document = shownDocument();
+      if (!document) return 'noDocument';
+      if (!document.mayOrganize) return 'changesForbidden';
+      const { pages } = pagesInUse(document);
+      return check?.(pages.length, orderOf(document).length) ?? null;
+    },
+  };
+}
+
+/**
+ * Makes the command that takes pages out of the document into new files.
+ *
+ * @param {string} id Its id.
+ * @param {() => unknown} run What it does.
+ * @param {(pageCount: number) => string | null} [check] Gives the reason why it cannot be used.
+ * @returns {Command} The command.
+ */
+function newFilesCommand(id, run, check) {
+  return {
+    id,
+    workspace: 'organize',
+    run,
+    unavailable: () => {
+      const document = shownDocument();
+      if (!document) return 'noDocument';
+      if (!document.mayExtract) return 'copyForbidden';
+      if (useOrganizeStore.getState().isMaking) return 'busy';
+      return check?.(document.pageCount) ?? null;
+    },
   };
 }
 
@@ -404,14 +462,33 @@ export const MENUS = [
     id: 'pages',
     groups: [
       [
-        { id: 'rotatePages', workspace: 'organize' },
-        { id: 'insertPages', workspace: 'organize' },
-        { id: 'extractPages', workspace: 'organize' },
-        { id: 'deletePages', workspace: 'organize' },
+        pagesCommand('rotateLeft', () => rotatePages(-1)),
+        pagesCommand('rotateRight', () => rotatePages(1)),
+        pagesCommand('movePagesUp', () => movePages(-1)),
+        pagesCommand('movePagesDown', () => movePages(1)),
+        pagesCommand('deletePages', deletePages, (count, all) =>
+          count === all ? 'lastPage' : null,
+        ),
       ],
       [
-        { id: 'combineFiles', workspace: 'organize' },
-        { id: 'splitFile', workspace: 'organize' },
+        pagesCommand('insertBlank', insertBlank),
+        pagesCommand('insertPages', () => askForSource('insert')),
+        pagesCommand('replacePages', () => askForSource('replace')),
+        newFilesCommand('extractPages', extractPages),
+      ],
+      [
+        { id: 'combineFiles', workspace: 'organize', run: () => showDialog('combine') },
+        newFilesCommand(
+          'splitFile',
+          () => showDialog('split'),
+          (count) => (count < 2 ? 'onePage' : null),
+        ),
+      ],
+      [
+        { id: 'cropPages', workspace: 'organize' },
+        { id: 'headerFooter', workspace: 'organize' },
+        { id: 'pageNumbers', workspace: 'organize' },
+        { id: 'watermark', workspace: 'organize' },
       ],
     ],
   },

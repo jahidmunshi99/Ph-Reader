@@ -1,6 +1,7 @@
 /**
  * @file What a document carries besides its pages: attached files and layers.
  */
+import { baseOf } from './arranged.js';
 
 /**
  * @typedef {import('./engine.js').Pdf} Pdf
@@ -70,8 +71,9 @@ const configs = new WeakMap();
  * @returns {Promise<LayerConfig>} The layers for the viewer.
  */
 export function getLayerConfig(pdf) {
-  const config = configs.get(pdf) ?? pdf.getOptionalContentConfig();
-  configs.set(pdf, config);
+  const base = baseOf(pdf);
+  const config = configs.get(base) ?? base.getOptionalContentConfig();
+  configs.set(base, config);
   return config;
 }
 
