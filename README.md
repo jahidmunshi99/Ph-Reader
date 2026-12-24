@@ -103,7 +103,7 @@ All 24 screens are described in [docs/design](docs/design/README.md).
 | Organizing, combining and splitting | ✅ Done, in the next version |
 | Passwords, permissions and redaction | ✅ Done, in the next version |
 | Filling in forms | ✅ Done, in the next version |
-| Checking signatures, visual signatures | 🚧 Being tested |
+| Checking signatures, visual signatures | ✅ Done, in the next version |
 | Text recognition (OCR) | 🚧 Being tested |
 | Export | Planned |
 | First public release (Preview 0.1.0) | ✅ Done |

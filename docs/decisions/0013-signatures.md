@@ -1,7 +1,7 @@
 # 0013 — Signatures are checked on this computer, with five separate answers
 
 - **Date:** 2026-12-24
-- **Status:** Proposed
+- **Status:** Accepted
 - **Builds on:** [0008](0008-marks-with-qpdf.md) (the helper program with qpdf)
 
 ## Context

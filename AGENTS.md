@@ -73,7 +73,7 @@ trade-offs and wait for approval before major changes.
     followed on the same day, after the owner asked to go on with the next
     work; it is built and merged. Checking signatures and visual
     signatures (S16) followed, also at the owner's request; they are
-    built and in testing. Of Phase 6, text recognition (S12) followed in the
+    built and merged. Of Phase 6, text recognition (S12) followed in the
     same way; it is built and in testing, conversion and export are not
     started. Phases 5 and 8 have not been started, except printing, which
     was built early in Phase 2.
