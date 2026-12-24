@@ -1,0 +1,297 @@
+//! Makes new files from pages of open documents: combining, extracting and splitting. The documents
+//! stay as they are.
+
+use std::fs::{self, File};
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+
+use serde::Deserialize;
+use tempfile::TempPath;
+
+use super::{Documents, name_of, new_file};
+use crate::errors::AppError;
+use crate::helper::{Changes, Helper, Input, Output, Part, Take};
+
+/// The longest name of a new file, without its ending. File systems allow a little more.
+const LONGEST_NAME: usize = 120;
+
+/// An open document with its changes.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Source {
+    /// Its number.
+    pub id: u32,
+    /// Its password, when it has one.
+    pub password: Option<String>,
+    /// What is different in it.
+    pub changes: Changes,
+}
+
+/// Pages of a document for a new file.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SourcePages {
+    /// The document.
+    pub source: Source,
+    /// Its pages after the changes, from 1.
+    pub pages: Vec<u32>,
+    /// Words of a bookmark that leads to them.
+    pub title: Option<String>,
+}
+
+/// A part of a document that gets a file of its own.
+#[derive(Debug, Clone, Deserialize)]
+pub struct NewFile {
+    /// The name that the person wants, without a folder. It can become another one, when a file has
+    /// that name already or the system does not allow it.
+    pub name: String,
+    /// Its pages, from 1.
+    pub pages: Vec<u32>,
+}
+
+impl Documents {
+    /// Writes a new file with pages of several documents. It has no password.
+    ///
+    /// # Errors
+    ///
+    /// As [`Helper::write`], and `FILE_NOT_SAVED` when `target` is the file of an open document.
+    /// What was at `target` before is still there then.
+    pub fn collect(
+        &self,
+        helper: &Helper,
+        sources: Vec<SourcePages>,
+        keeps_bookmarks: bool,
+        target: &Path,
+    ) -> Result<(), AppError> {
+        if self.is_open(target) {
+            let detail = "a document is open there";
+            return Err(AppError::FileNotSaved(detail.into()));
+        }
+        let mut parts = Vec::new();
+        let mut takes = Vec::new();
+        let mut files = Vec::new();
+        for (
+            part,
+            SourcePages {
+                source,
+                pages,
+                title,
+            },
+        ) in sources.into_iter().enumerate()
+        {
+            parts.push(self.part(source, &mut files)?);
+            takes.push(Take { part, pages, title });
+        }
+        let new = beside(target.parent())?;
+        let output = Output {
+            target: new.to_path_buf(),
+            takes,
+        };
+        helper.collect(parts, vec![output], keeps_bookmarks)?;
+        store(&new)?;
+        fs::rename(&new, target).map_err(not_saved)?;
+        // It has another name now, so there is nothing left to delete.
+        let _ = new.keep();
+        Ok(())
+    }
+
+    /// Finds how many pages each part of a document can have, so that no part is larger than
+    /// `limit` bytes.
+    ///
+    /// # Errors
+    ///
+    /// As [`Helper::divide`].
+    pub fn divide(
+        &self,
+        helper: &Helper,
+        source: Source,
+        limit: u64,
+    ) -> Result<Vec<u32>, AppError> {
+        let mut files = Vec::new();
+        helper.divide(self.part(source, &mut files)?, limit)
+    }
+
+    /// Gives the folder for the parts of a document, or chooses another one.
+    ///
+    /// # Errors
+    ///
+    /// `INTERNAL` when the document is not open.
+    pub fn parts_folder(&self, id: u32, choice: Option<PathBuf>) -> Result<PathBuf, AppError> {
+        let mut list = self.list();
+        let entry = list.entry_mut(id)?;
+        if choice.is_some() {
+            entry.parts_folder = choice;
+        }
+        let own = entry.path.parent().map(Path::to_path_buf);
+        Ok(entry.parts_folder.clone().or(own).unwrap_or_default())
+    }
+
+    /// Writes the parts of a document into [`Documents::parts_folder`]. No file is replaced. Gives
+    /// the names of the new files.
+    ///
+    /// # Errors
+    ///
+    /// As [`Helper::write`]. There is no new file then.
+    pub fn split(
+        &self,
+        helper: &Helper,
+        source: Source,
+        parts: Vec<NewFile>,
+    ) -> Result<Vec<String>, AppError> {
+        let folder = self.parts_folder(source.id, None)?;
+        let mut files = Vec::new();
+        let document = self.part(source, &mut files)?;
+        let mut new = Vec::new();
+        let mut outputs = Vec::new();
+        for NewFile { name, pages } in parts {
+            let file = beside(Some(&folder))?;
+            outputs.push(Output {
+                target: file.to_path_buf(),
+                takes: vec![Take {
+                    part: 0,
+                    pages,
+                    title: None,
+                }],
+            });
+            new.push((file, name));
+        }
+        helper.collect(vec![document], outputs, true)?;
+        let mut done: Vec<PathBuf> = Vec::new();
+        for (file, name) in new {
+            let placed = store(&file).and_then(|()| place(file, &folder, &safe_name(&name)));
+            match placed {
+                Ok(path) => done.push(path),
+                Err(error) => {
+                    // All of them or none.
+                    for path in done {
+                        let _ = fs::remove_file(path);
+                    }
+                    return Err(error);
+                }
+            }
+        }
+        Ok(done.iter().map(|path| name_of(path)).collect())
+    }
+
+    /// Finds everything that the helper needs to know about a document. The files are there as long
+    /// as what is added to `files`.
+    fn part(&self, source: Source, files: &mut Vec<Arc<TempPath>>) -> Result<Part, AppError> {
+        let original = self.original(source.id)?;
+        let path = original.to_path_buf();
+        let (changes, more) = self.complete(source.id, source.changes)?;
+        files.push(original);
+        files.extend(more);
+        Ok(Part {
+            input: Input {
+                document: source.id,
+                path,
+                password: source.password,
+            },
+            changes,
+        })
+    }
+}
+
+fn not_saved(error: std::io::Error) -> AppError {
+    AppError::FileNotSaved(error.kind().to_string())
+}
+
+/// Makes an empty file in the folder where it will get its name.
+fn beside(folder: Option<&Path>) -> Result<TempPath, AppError> {
+    let folder = folder.unwrap_or(Path::new("."));
+    Ok(new_file(folder).map_err(not_saved)?.into_temp_path())
+}
+
+/// Waits until a file is on the disk.
+fn store(path: &Path) -> Result<(), AppError> {
+    let file = File::options().write(true).open(path);
+    file.and_then(|file| file.sync_all()).map_err(not_saved)
+}
+
+/// Gives a file its name, or the next free one such as "Report (2).pdf".
+fn place(mut file: TempPath, folder: &Path, name: &str) -> Result<PathBuf, AppError> {
+    let mut count = 1;
+    loop {
+        let path = folder.join(if count == 1 {
+            format!("{name}.pdf")
+        } else {
+            format!("{name} ({count}).pdf")
+        });
+        match file.persist_noclobber(&path) {
+            Ok(()) => return Ok(path),
+            Err(error) if error.error.kind() == std::io::ErrorKind::AlreadyExists => {
+                file = error.path;
+                count += 1;
+            }
+            Err(error) => return Err(not_saved(error.error)),
+        }
+    }
+}
+
+/// Makes a name, without its ending, that Windows and macOS allow and that cannot lead to another
+/// folder.
+fn safe_name(name: &str) -> String {
+    const RESERVED: [&str; 4] = ["CON", "PRN", "AUX", "NUL"];
+    let name = name.trim();
+    let end = name.len().saturating_sub(4);
+    let has_ending = name
+        .get(end..)
+        .is_some_and(|ending| ending.eq_ignore_ascii_case(".pdf"));
+    let name = if has_ending { &name[..end] } else { name };
+    let name: String = name
+        .chars()
+        .map(|sign| match sign {
+            '<' | '>' | ':' | '"' | '/' | '\\' | '|' | '?' | '*' => '_',
+            sign if sign.is_control() => '_',
+            sign => sign,
+        })
+        .collect();
+    let mut short = String::new();
+    for sign in name.trim_start_matches(['.', ' ']).chars() {
+        if short.len() + sign.len_utf8() > LONGEST_NAME {
+            break;
+        }
+        short.push(sign);
+    }
+    let short = short.trim_end_matches(['.', ' ']);
+    let first = short.split('.').next().unwrap_or_default();
+    let first = first.trim_end().to_ascii_uppercase();
+    let is_port = |name: &str| {
+        let digit = name.strip_prefix("COM").or(name.strip_prefix("LPT"));
+        digit.is_some_and(|digit| digit.len() == 1 && digit.as_bytes()[0].is_ascii_digit())
+    };
+    if short.is_empty() {
+        "Part".into()
+    } else if RESERVED.contains(&first.as_str()) || is_port(&first) {
+        format!("_{short}")
+    } else {
+        short.into()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_name_cannot_lead_to_another_folder() {
+        let names = [
+            ("Report part 1", "Report part 1"),
+            ("Report.PDF", "Report"),
+            ("../../etc/passwd", "_.._etc_passwd"),
+            (r"C:\Windows\a", "C__Windows_a"),
+            ("রিপোর্ট ১", "রিপোর্ট ১"),
+            ("a. . ", "a"),
+            ("..", "Part"),
+            ("", "Part"),
+            ("con", "_con"),
+            ("COM1.x", "_COM1.x"),
+            ("Common", "Common"),
+            ("a\nb", "a_b"),
+        ];
+        for (name, expected) in names {
+            assert_eq!(safe_name(name), expected, "{name}");
+        }
+        assert!(safe_name(&"ক".repeat(200)).len() <= LONGEST_NAME);
+    }
+}

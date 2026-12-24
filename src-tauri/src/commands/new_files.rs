@@ -1,0 +1,120 @@
+//! Makes new files from pages of open documents: combining, extracting and splitting.
+
+use tauri::{AppHandle, Runtime, State, Window};
+use tauri_plugin_dialog::DialogExt;
+
+use super::documents::choose;
+use super::marks::choose_target;
+use crate::documents::{Documents, NewFile, Opened, Source, SourcePages};
+use crate::errors::AppError;
+use crate::helper::Helper;
+
+/// The most parts that a document can be split into at once.
+const MOST_PARTS: usize = 1_000;
+
+/// Shows the file dialog and opens what the person chooses only to take pages from it. Close each
+/// file like a document.
+///
+/// # Errors
+///
+/// Never fails as a whole; files that cannot be opened are in [`Opened::failures`].
+#[tauri::command(async)]
+pub fn pick_sources<R: Runtime>(
+    app: AppHandle<R>,
+    window: Window<R>,
+    documents: State<'_, Documents>,
+    is_several: bool,
+) -> Result<Opened, AppError> {
+    Ok(documents.open_sources(&choose(&app, &window, is_several)))
+}
+
+/// Asks where to save, writes a new file with the pages there and opens it. Gives nothing when the
+/// person cancels.
+///
+/// # Errors
+///
+/// As [`Documents::collect`].
+#[tauri::command(async)]
+pub fn collect_pages<R: Runtime>(
+    window: Window<R>,
+    documents: State<'_, Documents>,
+    helper: State<'_, Helper>,
+    sources: Vec<SourcePages>,
+    keeps_bookmarks: bool,
+    name: String,
+) -> Result<Opened, AppError> {
+    let first = sources.first().map(|pages| pages.source.id);
+    let first = first.ok_or_else(|| AppError::Internal("no pages".into()))?;
+    let (path, _) = documents.file_of(first)?;
+    let Some(target) = choose_target(&window, path.parent(), &name) else {
+        return Ok(Opened::default());
+    };
+    documents
+        .collect(&helper, sources, keeps_bookmarks, &target)
+        .inspect_err(|error| log::error!("A new file was not made: {error}"))?;
+    Ok(documents.open(&[target]))
+}
+
+/// Finds how many pages each part of a document can have, so that no part is larger than `limit`
+/// bytes.
+///
+/// # Errors
+///
+/// As [`Documents::divide`].
+#[tauri::command(async)]
+pub fn divide_document(
+    documents: State<'_, Documents>,
+    helper: State<'_, Helper>,
+    source: Source,
+    limit: u64,
+) -> Result<Vec<u32>, AppError> {
+    documents
+        .divide(&helper, source, limit)
+        .inspect_err(|error| log::error!("The parts cannot be found: {error}"))
+}
+
+/// Gives the name of the folder for the parts of a document. With `is_choosing` the person can choose
+/// another one first.
+///
+/// # Errors
+///
+/// `INTERNAL` when the document is not open.
+#[tauri::command(async)]
+pub fn parts_folder<R: Runtime>(
+    window: Window<R>,
+    documents: State<'_, Documents>,
+    id: u32,
+    is_choosing: bool,
+) -> Result<String, AppError> {
+    let now = documents.parts_folder(id, None)?;
+    let choice = is_choosing.then(|| {
+        let dialog = window.dialog().file().set_directory(&now);
+        // The dialog belongs to the window, except on Linux, where only tests run.
+        #[cfg(any(windows, target_os = "macos"))]
+        let dialog = dialog.set_parent(&window);
+        dialog.blocking_pick_folder()?.into_path().ok()
+    });
+    let folder = documents.parts_folder(id, choice.flatten())?;
+    let name = folder.file_name().unwrap_or(folder.as_os_str());
+    Ok(name.to_string_lossy().into_owned())
+}
+
+/// Writes the parts of a document as new files and gives their names.
+///
+/// # Errors
+///
+/// As [`Documents::split`], and `INTERNAL` for too many parts.
+#[tauri::command(async)]
+pub fn split_document(
+    documents: State<'_, Documents>,
+    helper: State<'_, Helper>,
+    source: Source,
+    parts: Vec<NewFile>,
+) -> Result<Vec<String>, AppError> {
+    if parts.is_empty() || parts.len() > MOST_PARTS {
+        return Err(AppError::Internal("wrong number of parts".into()));
+    }
+    documents
+        .split(&helper, source, parts)
+        .inspect_err(|error| log::error!("A document was not split: {error}"))
+}

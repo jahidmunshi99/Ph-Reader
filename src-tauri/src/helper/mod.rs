@@ -6,23 +6,30 @@
 
 mod appearance;
 mod client;
+mod collecting;
+mod copying;
+mod fields;
 pub mod marks;
 mod objects;
+mod outline;
+pub mod pages;
 mod reading;
+mod sizes;
 mod writing;
 
 use std::io::{self, Read, Write};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use qpdf::{QPdf, QPdfErrorCode};
 use serde::{Deserialize, Serialize};
 
 pub use client::Helper;
 use marks::{Mark, Operation};
+use pages::{Added, Placed};
 
 /// Version of the request and the answer. The app and the helper are always installed together, so
 /// another version means a broken installation.
-pub const VERSION: u32 = 1;
+pub const VERSION: u32 = 2;
 
 /// A task for the helper.
 #[derive(Debug, Serialize, Deserialize)]
@@ -30,12 +37,22 @@ pub const VERSION: u32 = 1;
 pub struct Request {
     /// Must be [`VERSION`].
     pub version: u32,
-    /// The PDF to read. It is never changed.
-    pub source: PathBuf,
-    /// Its password, when it has one.
-    pub password: Option<String>,
     /// What to do.
     pub work: Work,
+}
+
+/// A PDF to read. It is never changed.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Input {
+    /// Its number in the app, which knows where it is. The helper does not need it.
+    #[serde(default)]
+    pub document: u32,
+    /// Where it is. The interface cannot choose that: the app always writes it.
+    #[serde(default)]
+    pub path: PathBuf,
+    /// Its password, when it has one.
+    pub password: Option<String>,
 }
 
 /// A picture for the content of a page, in files that the helper reads.
@@ -70,6 +87,49 @@ pub struct Changes {
     /// The pictures of the objects.
     #[serde(default)]
     pub pictures: Vec<Picture>,
+    /// Other files that pages come from.
+    #[serde(default)]
+    pub files: Vec<Input>,
+    /// The pages that were added. They have the numbers after the last page of the file, and keep
+    /// them wherever they are; marks and objects use these numbers too.
+    #[serde(default)]
+    pub added: Vec<Added>,
+    /// The pages of the new version in their order, when it is another one.
+    #[serde(default)]
+    pub order: Option<Vec<Placed>>,
+}
+
+/// A document that gives pages to new files, with its changes.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Part {
+    /// The document.
+    #[serde(flatten)]
+    pub input: Input,
+    /// What is different in it.
+    pub changes: Changes,
+}
+
+/// Pages that go into a new file one after the other.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Take {
+    /// Which of the parts.
+    pub part: usize,
+    /// Its pages as they are after the changes, from 1.
+    pub pages: Vec<u32>,
+    /// Words of a bookmark that leads to the first of them.
+    pub title: Option<String>,
+}
+
+/// A new file.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Output {
+    /// Where to write. What is there is replaced.
+    pub target: PathBuf,
+    /// Its pages.
+    pub takes: Vec<Take>,
 }
 
 /// What the helper can do.
@@ -77,14 +137,34 @@ pub struct Changes {
 #[serde(rename_all = "camelCase", tag = "type")]
 pub enum Work {
     /// Lists the marks and comments.
-    Read,
-    /// Writes a new file with changed marks and checks it.
+    Read {
+        /// The document.
+        input: Input,
+    },
+    /// Writes a changed version of a document and checks it.
     Write {
+        /// The document.
+        input: Input,
         /// Where to write. What is there is replaced.
         target: PathBuf,
         /// What is different.
-        #[serde(flatten)]
         changes: Changes,
+    },
+    /// Writes new files with pages of documents and checks them.
+    Collect {
+        /// The documents.
+        parts: Vec<Part>,
+        /// The new files.
+        outputs: Vec<Output>,
+        /// Whether bookmarks that lead to their pages come along.
+        keeps_bookmarks: bool,
+    },
+    /// Finds where to split a document so that no part is larger than a limit.
+    Divide {
+        /// The document.
+        part: Part,
+        /// The limit in bytes.
+        limit: u64,
     },
 }
 
@@ -94,8 +174,13 @@ pub enum Work {
 pub enum Answer {
     /// For [`Work::Read`].
     Read(Reading),
-    /// The new file is complete and was read again without a difference.
+    /// The new files are complete and were read again without a difference.
     Written,
+    /// For [`Work::Divide`].
+    Divided {
+        /// How many pages each part has.
+        lengths: Vec<u32>,
+    },
     /// Nothing useful was written.
     Failed {
         /// Why.
@@ -171,32 +256,82 @@ fn work(request: &Request) -> Result<Answer, Failure> {
     if request.version != VERSION {
         return Err(Failure::new(Problem::Request, "another version"));
     }
-    let pdf = open(&request.source, request.password.as_deref())?;
     match &request.work {
-        Work::Read => Ok(Answer::Read(reading::read(&pdf)?)),
-        Work::Write { target, changes } => {
-            writing::apply(&pdf, &changes.operations)?;
-            objects::add(&pdf, &changes.objects, &changes.pictures)?;
-            let expected = content_of(&pdf, &changes.objects)?;
-            pdf.writer()
-                .minimum_pdf_version("1.5")
-                .write(target)
-                .map_err(|error| Failure::new(Problem::NotWritten, describe(&error)))?;
+        Work::Read { input } => Ok(Answer::Read(reading::read(&open(input)?)?)),
+        Work::Write {
+            input,
+            target,
+            changes,
+        } => {
+            let (pdf, looks) = prepare(input, changes)?;
+            // Pages in another order are compared by their looks, which hold the objects.
+            let objects = if looks.is_none() {
+                &changes.objects[..]
+            } else {
+                &[]
+            };
+            let expected = content_of(&pdf, objects)?;
+            write(&pdf, target, "1.5")?;
             // What counts is what another program will find in the file.
-            let written = open(target, request.password.as_deref())
-                .map_err(|failure| Failure::new(Problem::NotValid, failure.to_string()))?;
-            if content_of(&written, &changes.objects)? != expected {
+            let written = reopen(target, input.password.clone())?;
+            if content_of(&written, objects)? != expected {
                 return Err(Failure::new(Problem::NotValid, "the new file differs"));
             }
+            if let Some(looks) = looks {
+                pages::check(&written, &looks)?;
+            }
             Ok(Answer::Written)
+        }
+        Work::Collect {
+            parts,
+            outputs,
+            keeps_bookmarks,
+        } => {
+            collecting::collect(parts, outputs, *keeps_bookmarks)?;
+            Ok(Answer::Written)
+        }
+        Work::Divide { part, limit } => {
+            let (pdf, _) = prepare(&part.input, &part.changes)?;
+            let lengths = sizes::divide(&pdf, *limit)?;
+            Ok(Answer::Divided { lengths })
         }
     }
 }
 
-fn open(path: &std::path::Path, password: Option<&str>) -> Result<QPdf, Failure> {
-    match password {
-        Some(password) => QPdf::read_encrypted(path, password),
-        None => QPdf::read(path),
+/// Opens a document and changes it in memory. When its pages have another order, it also gives how
+/// each page must look then.
+fn prepare(input: &Input, changes: &Changes) -> Result<(QPdf, Option<Vec<pages::Look>>), Failure> {
+    let pdf = open(input)?;
+    pages::add(&pdf, changes)?;
+    writing::apply(&pdf, &changes.operations)?;
+    objects::add(&pdf, &changes.objects, &changes.pictures)?;
+    let looks = match &changes.order {
+        Some(order) => Some(pages::arrange(&pdf, order)?),
+        None => None,
+    };
+    Ok((pdf, looks))
+}
+
+fn write(pdf: &QPdf, target: &Path, version: &str) -> Result<(), Failure> {
+    pdf.writer()
+        .minimum_pdf_version(version)
+        .write(target)
+        .map_err(|error| Failure::new(Problem::NotWritten, describe(&error)))
+}
+
+fn reopen(target: &Path, password: Option<String>) -> Result<QPdf, Failure> {
+    let input = Input {
+        path: target.to_owned(),
+        password,
+        ..Input::default()
+    };
+    open(&input).map_err(|failure| Failure::new(Problem::NotValid, failure.to_string()))
+}
+
+fn open(input: &Input) -> Result<QPdf, Failure> {
+    match &input.password {
+        Some(password) => QPdf::read_encrypted(&input.path, password),
+        None => QPdf::read(&input.path),
     }
     .map_err(|error| {
         let problem = match error.error_code() {
@@ -230,6 +365,8 @@ fn content_of(pdf: &QPdf, objects: &[Mark]) -> Result<Content, Failure> {
         let page = last.checked_sub(1).and_then(|index| pdf.get_page(index));
         let data = page.map(|page| page.get_page_content_data()).transpose();
         let data = data.map_err(|error| Failure::new(Problem::NotValid, describe(&error)))?;
+        // Without content qpdf gives no address, which must not be read.
+        let data = data.filter(|data| !data.is_empty());
         drawn.push(data.map(|data| data.to_vec()).unwrap_or_default());
     }
     Ok((pages, reading, drawn))
