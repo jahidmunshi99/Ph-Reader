@@ -66,9 +66,10 @@ trade-offs and wait for approval before major changes.
 -   Phase 4 (page operations) was started by the owner on 2026-12-24. The
     Organize workspace, Combine and Split are built and merged.
 -   Phase 7: the owner started passwords and permissions (S14) and then
-    redaction (S15) on 2026-12-24. They are built and in testing.
-    Signatures and forms have not been started, and neither have Phases 5,
-    6 and 8, except printing, which was built early in Phase 2.
+    redaction (S15) on 2026-12-24. They are built and merged; the hand
+    tests in `TESTING.md` are not done yet. Signatures have not been
+    started, and neither have Phases 5, 6 and 8, except
+    printing, which was built early in Phase 2.
 -   Documentation, desk research, architecture analysis, and
     non-functional visual mockups are allowed before that.
 -   Never proceed to the next phase without the owner's explicit

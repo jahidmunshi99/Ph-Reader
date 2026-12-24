@@ -1,7 +1,7 @@
 # 0010 — Redaction rewrites pages with qpdf, or makes them pictures
 
 - **Date:** 2026-12-24
-- **Status:** Proposed; it is accepted when the owner has redaction merged
+- **Status:** Accepted on 2026-12-24, when the owner had redaction merged
 - **Changes:** `docs/modules/security/redaction.md` and `PDF_ENGINE.md`, which named PDFium for removing objects
 
 ## Context
