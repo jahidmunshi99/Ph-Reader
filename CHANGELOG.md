@@ -68,7 +68,16 @@ The project follows Semantic Versioning.
     become searchable in a new PDF, or their text is saved as a text file.
     English and Bengali, three qualities, all on this computer. The search
     offers it for pages without text.
--   The Jobs panel lists text recognition, with its progress and Cancel.
+-   Export pages as PNG or JPEG images with 150, 300 or 600 dots per inch,
+    in colour or in shades of grey, with or without comments. Save the text
+    of a document as a text file, and the images that are inside it.
+-   Make a PDF from images, from a text file (Western letters), or from an
+    office file. Office files need LibreOffice, a separate free program that
+    PhReader finds but does not install.
+-   Make a file smaller without changing its images and text. When that
+    saves nothing, PhReader says so and makes no file.
+-   The Jobs panel lists text recognition and exports, with their progress,
+    Cancel or Stop, and for exported images Show in folder.
 
 ### Changed
 

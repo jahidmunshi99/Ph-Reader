@@ -85,6 +85,16 @@ jobs:
       - run: pnpm get:tesseract
       - run: cargo clippy --locked --all-targets -- -D warnings
         working-directory: src-tauri
+      # Only for the tests; it is never a part of the app.
+      - name: Install LibreOffice
+        if: matrix.file != 'mac-intel-preview'
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then
+            choco install libreoffice-fresh --yes --no-progress
+          else
+            brew install --cask libreoffice
+          fi
+          echo "PH_OFFICE_TESTS=1" >> "$GITHUB_ENV"
       - run: cargo test --locked
         working-directory: src-tauri
       - run: pnpm tauri build --bundles ${{ matrix.bundle }} -- --locked

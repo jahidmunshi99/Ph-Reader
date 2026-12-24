@@ -165,7 +165,7 @@ export function ImagesDialog({ document }) {
               <img
                 src={preview.url}
                 alt={t('convert.images.preview', { page: first })}
-                className="max-h-72 max-w-full border border-line-divider bg-white"
+                className="max-h-72 max-w-full border border-line-divider bg-page-paper"
               />
             )}
           </div>

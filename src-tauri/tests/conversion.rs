@@ -8,6 +8,7 @@ use std::fs;
 use std::io::Read;
 use std::net::TcpListener;
 use std::path::{Path, PathBuf};
+use std::process::Command;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::thread;
@@ -203,10 +204,16 @@ fn saves_pictures_beside_each_other_and_nothing_else() {
     assert_eq!(fs::read_dir(folder.path()).unwrap().count(), 5);
 }
 
+/// CI installs LibreOffice and sets this, so that these tests cannot be left out there unseen.
+fn is_office_needed() -> bool {
+    std::env::var_os("PH_OFFICE_TESTS").is_some()
+}
+
 /// Gives LibreOffice, or says that it is not there.
 fn libreoffice() -> Option<PathBuf> {
     let program = office::find(None);
     if program.is_none() {
+        assert!(!is_office_needed(), "LibreOffice is not installed");
         eprintln!("LibreOffice is not installed, so this is not tried");
     }
     program
@@ -243,6 +250,26 @@ fn converts_an_office_file_without_the_internet() {
     drop(converted);
     assert!(!path.exists());
     assert_eq!(fs::read_dir(folder.path()).unwrap().count(), 1);
+
+    // Without the settings of PhReader it does ask, so the test above says something. Some packages of
+    // LibreOffice can load nothing at all.
+    let plain = tempfile::tempdir().unwrap();
+    let same = plain.path().join("document.fodt");
+    fs::copy(&source, &same).unwrap();
+    let profile = plain.path().to_str().unwrap().replace('\\', "/");
+    let status = Command::new(&program)
+        .arg(format!(
+            "-env:UserInstallation=file:///{}/profile",
+            profile.trim_start_matches('/')
+        ))
+        .args(["--headless", "--convert-to", "pdf", "--outdir"])
+        .arg(plain.path())
+        .arg(&same)
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let can_ask = was_asked.load(Ordering::Relaxed);
+    assert!(can_ask || !is_office_needed(), "it never loads pictures");
 }
 
 #[test]

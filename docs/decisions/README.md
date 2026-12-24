@@ -18,4 +18,5 @@ Each major decision is recorded as `NNNN-title.md` with context, decision, alter
 | [0011](0011-page-additions-with-qpdf.md) | Headers, page numbers and watermarks are marked content that PhReader can change | Accepted |
 | [0012](0012-forms-with-qpdf.md) | Forms are filled in with qpdf, and their scripts never run | Accepted |
 | [0013](0013-signatures.md) | Signatures are checked on this computer, with five separate answers | Accepted |
-| [0014](0014-text-recognition.md) | Text is recognized by Tesseract, built from its source | Proposed |
+| [0014](0014-text-recognition.md) | Text is recognized by Tesseract, built from its source | Accepted |
+| [0015](0015-export-and-conversion.md) | Pictures come from PDF.js, new files from qpdf, and office files from an installed LibreOffice | Proposed |

@@ -134,6 +134,9 @@ Built; see above.
 -   `value_json` TEXT NOT NULL
 -   `updated_at` TEXT NOT NULL
 
+The key `officeProgram` holds the place of LibreOffice when the person
+showed it. It is not a part of the settings that the interface gets.
+
 ### batch_jobs
 
 -   `id` TEXT PRIMARY KEY

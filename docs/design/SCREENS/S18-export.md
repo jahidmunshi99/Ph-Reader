@@ -14,6 +14,15 @@ Dialogs for images, text and office files, with a preview and the names of the f
 - Office files need LibreOffice, a separate free program. If it is missing the dialog says so and offers the download page.
 - Long exports continue in the background.
 
+## Built differently
+
+- Colour is full colour or shades of grey.
+- The PNG and JPEG images are saved beside each other under new names; no file is ever replaced.
+- Extracting the images inside a PDF, making a PDF from images or from a text file, and making a file smaller have dialogs of the same kind. They were not drawn.
+- An office file has a dialog of its own, with Get LibreOffice, Check again and Show where it is.
+- When an export ends in the background, a message at the top says so.
+- In the Process workspace, Convert and Export are menus. Without a document it offers to make a new PDF.
+
 ## Components
 
 Dialog, radio, segmented choice, text field, notice, progress. Rules: [COMPONENTS.md](../COMPONENTS.md).

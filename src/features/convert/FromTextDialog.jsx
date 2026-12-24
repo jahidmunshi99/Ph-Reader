@@ -244,7 +244,7 @@ function FirstPage({ page: { page, object } }) {
       role="img"
       aria-label={t('convert.fromText.preview')}
       viewBox={`0 0 ${width} ${height}`}
-      className="max-h-80 max-w-full border border-line-divider bg-white"
+      className="max-h-80 max-w-full border border-line-divider bg-page-paper"
     >
       {lines.map((line, index) => (
         <text

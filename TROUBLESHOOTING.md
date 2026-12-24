@@ -49,6 +49,21 @@ the list of tools to make a searchable copy.
 -   Try the quality **Best**. Scans with 300 dots per inch work best.
 -   Handwriting is not recognized.
 
+## An Office File Is Not Converted
+
+-   Office files need [LibreOffice](https://www.libreoffice.org/). If it is installed in an unusual place, choose **Show where
+    it is…** and pick `LibreOffice.app` on a Mac or `soffice.exe` on Windows.
+-   Files with a password cannot be converted. Save a copy without it first.
+-   Pictures that a file only links to are missing in the PDF. Put them into
+    the file.
+-   The PDF can look different from Microsoft Office, most often because a
+    font is missing on this computer.
+
+## A Smaller File Is Not Much Smaller
+
+PhReader packs a file more tightly but does not make its photos worse.
+Files with large photos or scans stay about as large.
+
 ## Editing Looks Different After Saving
 
 Possible causes: - Font is not embedded or unavailable. - The operation
