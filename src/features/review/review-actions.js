@@ -278,7 +278,8 @@ export async function putMark(id, mark) {
 
 /**
  * Moves the keyboard focus to the frame of the chosen mark, at once when it is there and otherwise
- * when it is drawn. Keys that are pressed right after a button must not be lost.
+ * when it is drawn. Keys that are pressed right after a button must not be lost. When the person has
+ * gone somewhere else before it is drawn, the focus stays there.
  *
  * @param {string} markId The mark.
  */
@@ -288,5 +289,10 @@ export function focusFrame(markId) {
     if (frame instanceof HTMLElement) frame.focus({ preventScroll: true });
     return frame !== null;
   };
-  if (!focus()) requestAnimationFrame(focus);
+  if (focus()) return;
+  const before = document.activeElement;
+  requestAnimationFrame(() => {
+    const now = document.activeElement;
+    if (now === before || now === document.body) focus();
+  });
 }
