@@ -101,7 +101,7 @@ All 24 screens are described in [docs/design](docs/design/README.md).
 | Opening and reading PDFs | ✅ Done |
 | Comments, new text and images, saving | ✅ Done, in the next version |
 | Organizing, combining and splitting | ✅ Done, in the next version |
-| Passwords, permissions and redaction | 🚧 Being tested |
+| Passwords, permissions and redaction | ✅ Done, in the next version |
 | Filling in forms | 🚧 Being tested |
 | OCR, signatures | Planned |
 | First public release (Preview 0.1.0) | ✅ Done |

@@ -68,10 +68,11 @@ trade-offs and wait for approval before major changes.
     Organize workspace, Combine and Split are built and merged. Duplicate,
     crop, headers, page numbers and watermarks are built and in testing.
 -   Phase 7: the owner started passwords and permissions (S14) and then
-    redaction (S15) on 2026-12-24. They are built and in testing.
-    Filling in forms (S13) followed on the same day, after the owner asked
-    to go on with the next work; it is built and in testing. Signatures
-    have not been started, and neither have Phases 5, 6 and 8, except
+    redaction (S15) on 2026-12-24. They are built and merged; the hand
+    tests in `TESTING.md` are not done yet. Filling in forms (S13)
+    followed on the same day, after the owner asked to go on with the next
+    work; it is built and in testing. Signatures have not been started,
+    and neither have Phases 5, 6 and 8, except
     printing, which was built early in Phase 2.
 -   Documentation, desk research, architecture analysis, and
     non-functional visual mockups are allowed before that.
