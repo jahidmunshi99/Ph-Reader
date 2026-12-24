@@ -615,7 +615,11 @@ fn areas_are_on_the_pages_as_they_were_arranged() {
         id,
         password: None,
         changes: Changes {
-            order: Some(vec![Placed { page: 2, turns: 1 }]),
+            order: Some(vec![Placed {
+                page: 2,
+                turns: 1,
+                crop: None,
+            }]),
             ..Changes::default()
         },
     };

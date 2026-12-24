@@ -198,7 +198,11 @@ fn keeps_what_was_changed_in_the_document() {
         id,
         password: Some("owner".into()),
         changes: Changes {
-            order: Some(vec![Placed { page: 2, turns: 1 }]),
+            order: Some(vec![Placed {
+                page: 2,
+                turns: 1,
+                crop: None,
+            }]),
             ..Changes::default()
         },
     };

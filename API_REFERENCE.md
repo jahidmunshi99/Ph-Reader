@@ -133,7 +133,7 @@ Tests: `src-tauri/tests/protection.rs`, `src-tauri/tests/redaction.rs`,
 ### Helper program
 
 `ph-reader-helper` is started for one task. It gets one JSON request on
-its standard input, `{ version: 4, work }`. `work.type` is `read` (marks of
+its standard input, `{ version: 5, work }`. `work.type` is `read` (marks of
 a file), `write` (a changed version of a file), `collect` (new files from
 pages), `divide` (where to split by size), `inspect` (how a file is
 protected) or `redact` (a new file without some content). It answers with one JSON object: `read` with the marks,

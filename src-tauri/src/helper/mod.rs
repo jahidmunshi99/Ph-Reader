@@ -17,6 +17,7 @@ pub mod protection;
 mod reading;
 pub mod redaction;
 mod sizes;
+pub mod stamps;
 mod writing;
 
 use std::io::{self, Read, Write};
@@ -26,14 +27,15 @@ use qpdf::{QPdf, QPdfErrorCode, QPdfWriter};
 use serde::{Deserialize, Serialize};
 
 pub use client::Helper;
-use marks::{Mark, Operation};
+use marks::{Mark, Operation, Rect};
 use pages::{Added, Placed};
 use protection::{Protection, Wanted};
 use redaction::{Outcome, Redaction, Removed};
+use stamps::{Stamp, Stored};
 
 /// Version of the request and the answer. The app and the helper are always installed together, so
 /// another version means a broken installation.
-pub const VERSION: u32 = 4;
+pub const VERSION: u32 = 5;
 
 /// A task for the helper.
 #[derive(Debug, Serialize, Deserialize)]
@@ -101,6 +103,9 @@ pub struct Changes {
     /// The pages of the new version in their order, when it is another one.
     #[serde(default)]
     pub order: Option<Vec<Placed>>,
+    /// The headers, page numbers and watermarks that are different, one for each kind.
+    #[serde(default)]
+    pub stamps: Vec<Stamp>,
 }
 
 /// A document that gives pages to new files, with its changes.
@@ -228,8 +233,22 @@ pub enum Answer {
 pub struct Reading {
     /// All marks, by page and in the order they are drawn.
     pub marks: Vec<Mark>,
+    /// The headers, page numbers and watermarks that PhReader added and can change.
+    pub stamps: Vec<Stored>,
+    /// The pages of which only a part is shown.
+    pub wider: Vec<Wider>,
     /// Whether a digital signature is in the file, which any change makes invalid.
     pub is_signed: bool,
+}
+
+/// A page that is larger than what is shown of it.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Wider {
+    /// The page, from 1.
+    pub page: u32,
+    /// Its whole space, in its own units.
+    pub rect: Rect,
 }
 
 /// Why the helper could not do its work.
@@ -363,15 +382,15 @@ fn redact(
     redaction: &Redaction,
 ) -> Result<Answer, Failure> {
     let (pdf, _) = prepare(input, changes)?;
+    // The content is taken apart, so these are ordinary parts of the pages from now on. What was said
+    // about them could also repeat words that are taken out.
+    stamps::settle(&pdf)?;
     let removed = match redaction::apply(&pdf, redaction, &changes.pictures)? {
         Outcome::Done(removed) => removed,
         Outcome::NeedsPictures(pages) => return Ok(Answer::NeedsPictures { pages }),
     };
     let expected = content_of(&pdf, &[])?;
-    let mut looks = Vec::new();
-    for page in pages::all(&pdf)? {
-        looks.push(pages::Look::of(&page));
-    }
+    let looks = pages::looks(&pdf)?;
     let mut writer = pdf.writer();
     writer.minimum_pdf_version("1.5");
     write(&writer, target)?;
@@ -384,15 +403,19 @@ fn redact(
     Ok(Answer::Redacted(removed))
 }
 
-/// Opens a document and changes it in memory. When its pages have another order, it also gives how
-/// each page must look then.
+/// Opens a document and changes it in memory. When its pages have another order or something was put
+/// on all of them, it also gives how each page must look then.
 fn prepare(input: &Input, changes: &Changes) -> Result<(QPdf, Option<Vec<pages::Look>>), Failure> {
     let pdf = open(input)?;
-    pages::add(&pdf, changes)?;
+    pages::add(&pdf, input, changes)?;
     writing::apply(&pdf, &changes.operations)?;
     objects::add(&pdf, &changes.objects, &changes.pictures)?;
+    for stamp in &changes.stamps {
+        stamps::apply(&pdf, stamp, &changes.pictures)?;
+    }
     let looks = match &changes.order {
         Some(order) => Some(pages::arrange(&pdf, order)?),
+        None if !changes.stamps.is_empty() => Some(pages::looks(&pdf)?),
         None => None,
     };
     Ok((pdf, looks))
@@ -439,6 +462,9 @@ fn content_of(pdf: &QPdf, objects: &[Mark]) -> Result<Content, Failure> {
     for mark in &mut reading.marks {
         // Objects get new numbers.
         mark.object = None;
+    }
+    for stamp in &mut reading.stamps {
+        stamp.layer = None;
     }
     let mut drawn = Vec::new();
     let mut last = 0;
