@@ -10,12 +10,14 @@ import {
   locateRecentFile,
   openRecentFile,
   rememberRecent,
+  starRecentFile,
 } from '../services/native/recent.js';
 import { addDocuments } from './documents-store.js';
 import { useSettingsStore } from './settings-store.js';
 
 /**
  * @typedef {import('../services/native/recent.js').RecentFile} RecentFile
+ * @typedef {import('./documents-store.js').OpenDocument} OpenDocument
  *
  * @typedef {object} RecentState
  * @property {RecentFile[] | null} files The files, the newest first, or null until they are read.
@@ -23,7 +25,7 @@ import { useSettingsStore } from './settings-store.js';
 
 export const useRecentStore = create(() => /** @type {RecentState} */ ({ files: null }));
 
-const { setState: set } = useRecentStore;
+const { setState: set, getState: get } = useRecentStore;
 
 /** Pages of a document that are drawn for its preview. */
 const PREVIEW_PAGES = [1, 2];
@@ -61,23 +63,23 @@ export function loadRecent() {
 /**
  * Puts an open document on the list, and adds the pictures of its first pages when they are drawn.
  *
- * @param {number} id The open document.
- * @param {{ pageCount: number, isProtected: boolean }} about What is known about it.
+ * @param {OpenDocument} document The document, ready to be shown.
  */
-export async function rememberDocument(id, about) {
+export async function rememberDocument({ id, pageCount, isProtected }) {
   const { rememberFiles, showPreviews } = useSettingsStore.getState().settings;
-  if (!rememberFiles) return;
   await change(async () => {
+    // It can be on the list from before, with a star.
+    if (!rememberFiles) return;
     /** @type {string[]} */
     let previews = [];
-    if (showPreviews && !about.isProtected) {
+    if (showPreviews && !isProtected) {
       const { getThumbnail } = await import('../services/pdf/thumbnails.js');
       const { signal } = new AbortController();
-      const wanted = PREVIEW_PAGES.filter((page) => page <= about.pageCount);
+      const wanted = PREVIEW_PAGES.filter((page) => page <= pageCount);
       const drawn = await Promise.all(wanted.map((page) => getThumbnail(id, page, signal)));
       previews = drawn.filter((picture) => picture !== null);
     }
-    await rememberRecent(id, { ...about, previews });
+    await rememberRecent(id, { pageCount, isProtected, previews });
   });
 }
 
@@ -89,6 +91,58 @@ export async function rememberDocument(id, about) {
  */
 export function openRecent(id) {
   return change(async () => addDocuments(await openRecentFile(id)));
+}
+
+/**
+ * Finds an open document on the list.
+ *
+ * @param {number} documentId The open document.
+ * @returns {RecentFile | undefined} The file, when it is on the list.
+ */
+function fileOf(documentId) {
+  return get().files?.find((file) => file.documentId === documentId);
+}
+
+/**
+ * Tells if an open document has a star.
+ *
+ * @param {number} documentId The open document.
+ * @returns {boolean} Whether it has one.
+ */
+export function isStarred(documentId) {
+  return fileOf(documentId)?.isStarred ?? false;
+}
+
+/**
+ * Tells if an open document can get a star. For that its place has to be remembered.
+ *
+ * @param {number} documentId The open document.
+ * @returns {boolean} False when it is not on the list and may not be put there.
+ */
+export function canStar(documentId) {
+  return useSettingsStore.getState().settings.rememberFiles || fileOf(documentId) !== undefined;
+}
+
+/**
+ * Gives a file of the list a star, or takes it away.
+ *
+ * @param {RecentFile} file The file.
+ * @returns {Promise<boolean>} False when it could not be saved.
+ */
+export function toggleFileStar({ id, isStarred }) {
+  return change(() => starRecentFile(id, !isStarred));
+}
+
+/**
+ * Gives an open document a star, or takes it away. One that is not on the list, for example because
+ * the list was cleared, is put there first.
+ *
+ * @param {OpenDocument} document The document.
+ */
+export async function toggleStar(document) {
+  if (!fileOf(document.id)) await rememberDocument(document);
+  const file = fileOf(document.id);
+  if (file) await toggleFileStar(file);
 }
 
 /**

@@ -392,6 +392,13 @@ impl Documents {
         Ok(Arc::clone(original))
     }
 
+    /// Finds the number of an open document by the path that [`Self::file_of`] gave.
+    pub fn id_of(&self, path: &Path) -> Option<u32> {
+        let list = self.list();
+        let entry = list.entries.values().find(|entry| entry.path == path);
+        entry.map(|entry| entry.document.id)
+    }
+
     /// Tells if a path is the file of an open document, so that it is not overwritten.
     pub fn is_open(&self, path: &Path) -> bool {
         fs::canonicalize(path)
@@ -477,6 +484,9 @@ mod tests {
         let opened = documents.open(&[path.clone(), roundabout]);
         assert_eq!(opened.documents[0], opened.documents[1]);
         assert!(documents.is_open(&path));
+        let (stored, _) = documents.file_of(opened.documents[0].id).unwrap();
+        assert_eq!(documents.id_of(&stored), Some(opened.documents[0].id));
+        assert_eq!(documents.id_of(folder.path()), None);
         assert!(!documents.is_open(folder.path()));
         documents.close(opened.documents[0].id);
         assert_ne!(

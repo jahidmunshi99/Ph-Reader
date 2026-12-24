@@ -259,3 +259,35 @@ test('the smallest window has a strip that opens the properties', async ({ page 
   await panel(page).getByRole('button', { name: 'Close' }).click();
   await expect(panel(page)).toBeHidden();
 });
+
+test('undo and save are in the toolbar of the document, and the tools fit below it', async ({
+  page,
+}) => {
+  await openApp(page);
+  await openFiles(page, report);
+  await page.keyboard.press('Control+4');
+  await page.setViewportSize({ width: 960, height: 600 });
+  await drawShape(page, 'Rectangle', 40);
+  for (const [key, name] of /** @type {const} */ ([
+    ['3', 'Review tools'],
+    ['4', 'Edit tools'],
+  ])) {
+    await page.keyboard.press(`Control+${key}`);
+    const row = page.getByRole('toolbar', { name }).locator('..');
+    await expect(row).toBeVisible();
+    expect(await row.evaluate((row) => row.scrollWidth - row.clientWidth), name).toBe(0);
+  }
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const bar = page.getByRole('toolbar', { name: 'Document tools' });
+  const button = (/** @type {string} */ name) => bar.getByRole('button', { name, exact: true });
+  await button('Undo').click();
+  await expect(button('Undo')).toHaveAttribute('aria-disabled', 'true');
+  await expect(button('Save')).toHaveAttribute('aria-disabled', 'true');
+  await button('Redo').click();
+  await expect(button('Redo')).toHaveAttribute('aria-disabled', 'true');
+  await button('Save').click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  expect((await savedChanges(page)).objects).toHaveLength(1);
+});

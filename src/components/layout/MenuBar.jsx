@@ -4,21 +4,13 @@
  * It follows the WAI-ARIA menu bar pattern: one stop with Tab, arrows move between the menus, Alt or
  * F10 goes to it and back, and so does an arrow to the side while Alt is held. Commands that cannot be used stay reachable and say why.
  */
-import { Check } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import {
-  Button,
-  Menu,
-  MenuItem,
-  MenuSection,
-  MenuTrigger,
-  Popover,
-  Separator,
-} from 'react-aria-components';
+import { Button, Menu, MenuSection, MenuTrigger, Popover, Separator } from 'react-aria-components';
 import { useTranslation } from 'react-i18next';
 import { MENUS, runCommand } from '../../app/commands/registry.js';
 import { useCommandView } from '../../app/commands/use-command.js';
 import { classNames } from '../../utils/class-names.js';
+import { CommandItem } from '../common/CommandItem.jsx';
 
 /**
  * Draws the menu bar.
@@ -145,47 +137,6 @@ export function MenuBar() {
         </MenuTrigger>
       ))}
     </div>
-  );
-}
-
-/**
- * One command in a menu.
- *
- * @param {object} props
- * @param {import('../../app/commands/use-command.js').CommandView} props.command What to show.
- * @param {() => void} props.onRun Runs it.
- * @returns {import('react').JSX.Element} The item.
- */
-function CommandItem({ command, onRun }) {
-  const { name, keys, reason, isCurrent } = command;
-  return (
-    <MenuItem
-      id={command.id}
-      textValue={name}
-      shouldCloseOnSelect={!reason}
-      onAction={() => {
-        if (!reason) onRun();
-      }}
-      render={(props) => {
-        const own = /** @type {import('react').ComponentProps<'div'>} */ (
-          /** @type {unknown} */ (props)
-        );
-        return (
-          <div
-            {...own}
-            aria-disabled={reason ? true : undefined}
-            aria-current={isCurrent || undefined}
-          />
-        );
-      }}
-      className="flex min-h-7.5 items-center gap-2.5 rounded-control px-2 text-primary outline-none data-focused:bg-accent-soft"
-    >
-      <span className="grid size-4 shrink-0 place-content-center">
-        {isCurrent && <Check size={16} aria-hidden="true" />}
-      </span>
-      <span className={classNames('flex-1', reason && 'text-tertiary')}>{name}</span>
-      <span className="text-small text-secondary">{reason ?? keys}</span>
-    </MenuItem>
   );
 }
 

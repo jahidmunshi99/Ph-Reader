@@ -26,7 +26,7 @@ test.describe('on Windows', () => {
         'aria-current',
         'page',
       );
-      await expect(page).toHaveTitle(`${name} — Ph Reader`);
+      await expect(page).toHaveTitle(`${name} • Ph Reader`);
     }
   });
 
@@ -34,6 +34,23 @@ test.describe('on Windows', () => {
     await page.keyboard.press('Control+2');
     await expect(page.getByText('Open a file to use Read')).toBeVisible();
     await page.getByRole('button', { name: 'Go to Home' }).click();
+    await expect(page.getByRole('heading', { name: 'Welcome to Ph Reader' })).toBeVisible();
+  });
+
+  test('Home and Tools are always in the tab row', async ({ page }) => {
+    const row = page.getByRole('toolbar', { name: 'Open tabs' });
+    const home = row.getByRole('button', { name: 'Home' });
+    const tools = row.getByRole('button', { name: 'Tools' });
+    await expect(home).toHaveAttribute('aria-current', 'page');
+    await tools.click();
+    await expect(page.getByRole('heading', { name: 'Tools' })).toBeVisible();
+    await expect(tools).toHaveAttribute('aria-current', 'page');
+    await expect(home).not.toHaveAttribute('aria-current');
+    await expect(page).toHaveTitle('Tools • Ph Reader');
+    await page.getByRole('button', { name: 'Combine files' }).click();
+    await expect(page.getByText('Open a file to use Organize')).toBeVisible();
+    await expect(tools).not.toHaveAttribute('aria-current');
+    await home.click();
     await expect(page.getByRole('heading', { name: 'Welcome to Ph Reader' })).toBeVisible();
   });
 
@@ -172,7 +189,7 @@ test.describe('on Windows', () => {
     await page.keyboard.press('Control+,');
     await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Welcome to Ph Reader' })).toBeHidden();
-    await expect(page).toHaveTitle('Settings — Ph Reader');
+    await expect(page).toHaveTitle('Settings • Ph Reader');
     const tabs = page.getByRole('toolbar', { name: 'Open tabs' });
     const settings = tabs.getByRole('button', { name: 'Settings', exact: true });
     await expect(settings).toHaveAttribute('aria-current', 'page');
@@ -185,10 +202,10 @@ test.describe('on Windows', () => {
 
     await page.keyboard.press('Control+w');
     await expect(page.getByRole('heading', { name: 'Welcome to Ph Reader' })).toBeVisible();
-    await expect(tabs).toHaveCount(0);
+    await expect(settings).toHaveCount(0);
     await page.keyboard.press('Control+,');
     await tabs.getByRole('button', { name: 'Close Settings' }).click();
-    await expect(tabs).toHaveCount(0);
+    await expect(settings).toHaveCount(0);
   });
 
   test('Settings changes the theme at once, saves it and can be searched', async ({ page }) => {
@@ -241,12 +258,12 @@ test.describe('on Windows', () => {
           region.contains(document.activeElement),
         ),
       );
-    for (const region of [0, 1, 2, 0]) {
+    for (const region of [0, 1, 2, 3, 0]) {
       await page.keyboard.press('F6');
       expect(await at()).toBe(region);
     }
     await page.keyboard.press('Shift+F6');
-    expect(await at()).toBe(2);
+    expect(await at()).toBe(3);
     await page.keyboard.press('Control+,');
     await page.keyboard.press('F6');
     await page.keyboard.press('F6');
@@ -293,6 +310,9 @@ test.describe('on Windows', () => {
         const result = await new AxeBuilder({ page }).disableRules(without).analyze();
         expect(result.violations).toEqual([]);
       };
+      await check();
+      await page.getByRole('button', { name: 'Tools', exact: true }).click();
+      await expect(page.getByRole('heading', { name: 'Tools' })).toBeVisible();
       await check();
       await page.keyboard.press('Control+,');
       await expect(page.getByRole('heading', { name: 'Appearance' })).toBeVisible();

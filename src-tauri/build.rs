@@ -20,6 +20,7 @@ fn main() {
         "recent_documents",
         "remember_document",
         "open_recent",
+        "star_recent",
         "locate_recent",
         "clear_recent",
         "open_link",

@@ -21,6 +21,7 @@ Items marked **(post-1.0)** are outside the proposed 1.0 scope (see
 -   [ ] Multiple document tabs (Testing)
 -   [ ] Drag and drop (Testing)
 -   [ ] Recent documents (Testing)
+-   [ ] Stars for files (Testing)
 -   [ ] Page navigation and page number input (Testing)
 -   [ ] Single-page, continuous, and facing-page modes (Testing)
 -   [ ] Zoom, fit width, fit page (Testing)

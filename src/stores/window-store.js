@@ -8,12 +8,12 @@ import { create } from 'zustand';
  * @typedef {import('../app/workspaces.js').WorkspaceId} WorkspaceId
  *
  * @typedef {object} WindowState
- * @property {'workspace' | 'settings'} tab The active tab. For documents see
+ * @property {'workspace' | 'tools' | 'settings'} tab The active tab. For documents see
  *   `documents-store.js`; they are shown in the workspaces.
  * @property {boolean} isSettingsOpen Whether the Settings tab exists.
  * @property {import('../features/settings/sections.js').SectionId | 'search' | null} settingsTarget
  *   Where Settings should go next; the page sets it back to null.
- * @property {WorkspaceId} workspace The workspace the rail shows outside Settings.
+ * @property {WorkspaceId} workspace The workspace, also while Tools or Settings is shown.
  * @property {'jobs' | 'document' | 'search' | null} panel The one right panel.
  * @property {'palette' | 'about' | 'print' | 'licences' | 'sourceCode' | 'reportProblem' | 'question' | null} dialog
  *   The one open dialog. For the question see `saving.js`.
@@ -40,6 +40,11 @@ const { setState: set } = useWindowStore;
  */
 export function openWorkspace(workspace) {
   set({ tab: 'workspace', workspace });
+}
+
+/** Opens the page with all tools. */
+export function openTools() {
+  set({ tab: 'tools' });
 }
 
 /**

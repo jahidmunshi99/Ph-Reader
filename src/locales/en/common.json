@@ -2,7 +2,7 @@
   "app": {
     "name": "Ph Reader",
     "dateLocale": "en-GB",
-    "title": "{{view}} — Ph Reader"
+    "title": "{{view}} • {{app}}"
   },
   "control": {
     "on": "On",
@@ -57,7 +57,10 @@
     "intro": "Open a PDF, or drop one anywhere in this window.",
     "tools": "Popular tools",
     "allTools": "All tools",
+    "starred": "Starred",
     "recent": "Recent",
+    "allStarred": "All your recent files have a star",
+    "star": "Star {{name}}",
     "emptyTitle": "Your recent files will appear here",
     "emptyText": "Only this computer remembers them. You can switch that off in Settings.",
     "offTitle": "Recent files are switched off",
@@ -73,15 +76,31 @@
     "missing": "File moved or deleted",
     "protected": "No preview: protected",
     "noPreview": "No preview",
-    "locate": "Locate…",
-    "tool": {
-      "comment": "Comment",
-      "edit": "Edit",
-      "organize": "Organize pages",
-      "forms": "Fill forms",
-      "protect": "Protect",
-      "recognise": "Recognise text",
-      "convert": "Convert"
+    "locate": "Locate…"
+  },
+  "tool": {
+    "comment": "Comment",
+    "edit": "Edit",
+    "organize": "Organize pages",
+    "combine": "Combine files",
+    "forms": "Fill forms",
+    "protect": "Protect",
+    "recognise": "Recognise text",
+    "convert": "Convert"
+  },
+  "tools": {
+    "title": "Tools",
+    "usedOn": "Used on {{name}}",
+    "needsFile": "Choose a tool, then open a PDF.",
+    "about": {
+      "comment": "Highlights, notes and drawings",
+      "edit": "Add text and images",
+      "organize": "Rotate, insert, delete and move pages",
+      "combine": "Make one PDF from several",
+      "forms": "Type into the fields of a form",
+      "protect": "Password, redaction and signature",
+      "recognise": "Make scans searchable",
+      "convert": "To Word, images and more"
     }
   },
   "workspace": {
@@ -91,15 +110,15 @@
   },
   "reader": {
     "pages": "Pages of {{name}}",
-    "toolbar": "Reading tools",
+    "toolbar": "Document tools",
+    "more": "More tools",
     "opening": "Opening {{name}}…",
     "failed": "{{name}} cannot be shown",
     "openOther": "Open another file…",
     "tool": "What dragging does",
-    "layout": "Pages",
+    "layout": "Page view, {{name}}",
     "zoom": "Zoom, {{percent}}",
     "percent": "{{value}} %",
-    "page": "Page",
     "pageOf": "Page, of {{count}}",
     "pageCount": "/ {{count}}",
     "notOpened_one": "{{names}} was not opened",
@@ -222,7 +241,6 @@
     "shapes": "Shapes",
     "stamps": "Stamps",
     "stampTool": "Stamp: {{word}}",
-    "page": "Page {{page}} / {{count}}",
     "stream": "Comments",
     "chosenWords": "Tools for the chosen words",
     "highlight": "Highlight",
@@ -461,7 +479,7 @@
       "clear": "Clear…",
       "empty": "Nothing is stored",
       "title": "Clear the recent files?",
-      "question": "The list on Home and its previews are removed. The files themselves stay where they are.",
+      "question": "The list on Home is removed, with its stars and previews. The files themselves stay where they are.",
       "confirm": "Clear",
       "failed": "The list was not cleared. Check that the disk is not full, then try again."
     },

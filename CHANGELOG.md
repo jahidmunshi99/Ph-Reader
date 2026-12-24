@@ -25,10 +25,16 @@ The project follows Semantic Versioning.
 -   The name on comments can be set in Settings.
 -   A helper program with qpdf (ADR 0008) that reads and writes the files
     apart from the app.
+-   Tools page with every tool, beside Home in the tab row.
+-   Stars: a file with a star comes first on Home and stays on the list.
+-   Previous and next page in the toolbar.
 
 ### Changed
 
 -   Printing includes marks that are not saved yet.
+-   New top bar: logo, file name and app name in the title bar; Home, Tools
+    and the open files in one row; one toolbar for the document in every
+    workspace.
 
 ## \[0.1.0\] --- 2026-12-23 (Preview)
 

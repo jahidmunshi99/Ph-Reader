@@ -22,6 +22,17 @@ const pages = (/** @type {Page} */ page) => page.getByRole('region', { name: /^P
 const pageField = (/** @type {Page} */ page) => page.getByRole('textbox', { name: /^Page, of/ });
 const tabs = (/** @type {Page} */ page) => page.getByRole('toolbar', { name: 'Open tabs' });
 
+/**
+ * Chooses how the pages are placed.
+ *
+ * @param {Page} page The page.
+ * @param {string} name Name of the way.
+ */
+async function placePages(page, name) {
+  await page.getByRole('button', { name: /^Page view, / }).click();
+  await page.getByRole('menuitem', { name }).click();
+}
+
 test.beforeEach(async ({ page }) => {
   await pretendNative(page, { os: 'windows', arch: 'x86_64' });
   await openApp(page);
@@ -33,7 +44,7 @@ test('opens a file, draws its pages and names it', async ({ page }) => {
   await expect(pages(page)).toBeFocused();
   await expect(page.getByText('Page 1 of the report')).toBeVisible();
   await expect.poll(() => inkOn(page, 1)).toBeGreaterThan(200);
-  await expect(page).toHaveTitle('Report.pdf — Ph Reader');
+  await expect(page).toHaveTitle('Report.pdf • Ph Reader');
   await expect(page.getByRole('status').first()).toHaveText('Read, Report.pdf is open');
   await expect(pageField(page)).toHaveValue('1');
   await expect(page.getByText('/ 12')).toBeVisible();
@@ -82,7 +93,7 @@ test('zooms with the keys, the list and the window', async ({ page }) => {
 test('shows one page, all pages or two, and turns the view', async ({ page }) => {
   await openFiles(page, report);
   await expect(page.getByText('Page 1 of the report')).toBeVisible();
-  await page.getByRole('radio', { name: 'Single page' }).click();
+  await placePages(page, 'Single page');
   await expect(page.locator('.page')).toHaveCount(1);
   await pages(page).focus();
   await expect(async () => {
@@ -92,10 +103,10 @@ test('shows one page, all pages or two, and turns the view', async ({ page }) =>
   await page.keyboard.press('End');
   await expect(page.getByText('Page 12 of the report')).toBeVisible();
 
-  await page.getByRole('radio', { name: 'Two pages' }).click();
+  await placePages(page, 'Two pages');
   await expect(page.locator('.spread')).toHaveCount(6);
   await expect(page.getByText('Page 12 of the report')).toBeInViewport();
-  await page.getByRole('radio', { name: 'Continuous' }).click();
+  await placePages(page, 'Continuous');
   await expect(page.locator('.page')).toHaveCount(12);
 
   const box = await page.locator('.page').first().boundingBox();
@@ -167,7 +178,20 @@ test('another workspace keeps the document and its page', async ({ page }) => {
   await expect(page.getByText('Page 5 of the report')).toBeInViewport();
   await page.keyboard.press('Control+3');
   await expect(page.getByRole('toolbar', { name: 'Review tools' })).toBeVisible();
+  // The toolbar of the document is there in every workspace.
+  await expect(pageField(page)).toHaveValue('5');
   await expect(page.getByText('Page 5 of the report')).toBeInViewport();
+});
+
+test('the toolbar fits in every window', async ({ page }) => {
+  await openFiles(page, report);
+  const toolbar = page.getByRole('toolbar', { name: 'Document tools' });
+  await expect(toolbar).toBeVisible();
+  for (const width of [960, 1100, 1120, 1280, 1920]) {
+    await page.setViewportSize({ width, height: 720 });
+    const hidden = await toolbar.evaluate((bar) => bar.scrollWidth - bar.clientWidth);
+    expect(hidden, `${width} px`).toBe(0);
+  }
 });
 
 test('asks for a password until it fits, and never logs it', async ({ page }) => {
@@ -192,7 +216,7 @@ test('cancelling the password closes the document', async ({ page }) => {
   await openFiles(page, secret);
   await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click();
   await expect(page.getByRole('heading', { name: 'Welcome to Ph Reader' })).toBeVisible();
-  await expect(tabs(page)).toHaveCount(0);
+  await expect(tabs(page).getByRole('button', { name: 'Secret.pdf' })).toHaveCount(0);
 });
 
 test('says what is wrong with files that cannot be shown', async ({ page }) => {
@@ -252,13 +276,22 @@ test('the reader works in the smallest window and with F6', async ({ page }) => 
   await page.setViewportSize({ width: 960, height: 600 });
   await openFiles(page, report);
   await expect(page.getByText('Page 1 of the report')).toBeVisible();
-  for (const control of [pageField(page), page.getByRole('button', { name: 'Rotate view' })]) {
+  const more = page.getByRole('button', { name: 'More tools' });
+  for (const control of [pageField(page), page.getByRole('button', { name: /^Page view/ }), more]) {
     await expect(control).toBeInViewport({ ratio: 1 });
   }
   await page.keyboard.press('Shift+F6');
   await expect(page.getByRole('button', { name: 'Navigator', exact: true })).toBeFocused();
   await page.keyboard.press('F6');
   await expect(pages(page)).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Rotate view' })).toBeHidden();
+  await more.click();
+  await expect(page.getByRole('menuitem', { name: /^Undo/ })).toHaveAttribute(
+    'aria-disabled',
+    'true',
+  );
+  await page.getByRole('menuitem', { name: 'Focus column' }).click();
+  await expect(page.getByRole('slider', { name: 'Place in the document' })).toBeVisible();
 });
 
 for (const scheme of /** @type {const} */ (['light', 'dark'])) {

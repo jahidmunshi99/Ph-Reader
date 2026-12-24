@@ -1,8 +1,7 @@
 /**
- * @file The open tabs, above the content and next to the rail: one for each document, then Settings.
- * Home has none, because it is the first place on the rail, so without tabs the bar is not there.
- * These are places to go to, like those on the rail, and not ARIA tabs: on Home none of them is the
- * current one.
+ * @file The row above the content and next to the rail: Home and Tools, then a tab for each document
+ * and for Settings. All of them are places to go to, like those on the rail, and not ARIA tabs: in a
+ * workspace without a document none of them is the current one.
  */
 import { FileText, Plus, Settings, X } from 'lucide-react';
 import { useEffect, useRef } from 'react';
@@ -13,14 +12,21 @@ import { useCommandView } from '../../app/commands/use-command.js';
 import { showDocument, useDocumentsStore } from '../../stores/documents-store.js';
 import { hasChanges, useEditsStore } from '../../stores/edits-store.js';
 import { requestClose } from '../../stores/saving.js';
-import { closeSettings, openSettings, useWindowStore } from '../../stores/window-store.js';
+import {
+  closeSettings,
+  openSettings,
+  openTools,
+  openWorkspace,
+  useWindowStore,
+} from '../../stores/window-store.js';
 import { classNames } from '../../utils/class-names.js';
 import { IconButton } from '../common/Button.jsx';
+import { Tooltip } from '../common/Tooltip.jsx';
 
 /**
- * Draws the tab bar when a tab is open.
+ * Draws the row.
  *
- * @returns {import('react').JSX.Element | null} The tab bar.
+ * @returns {import('react').JSX.Element} The row.
  */
 export function TabBar() {
   const { t } = useTranslation();
@@ -32,14 +38,21 @@ export function TabBar() {
   const activeId = useDocumentsStore((state) => state.activeId);
   // Drawn again when something changed.
   useEditsStore();
-  if (!isSettingsOpen && documents.length === 0) return null;
   const isDocumentShown = tab === 'workspace' && workspace !== 'home';
   return (
     <nav data-region aria-label={t('window.tabs')}>
       <Toolbar
         aria-label={t('window.tabs')}
-        className="flex h-8.5 shrink-0 items-center gap-1 border-b border-line-divider px-2"
+        className="flex h-10 shrink-0 items-center gap-1 border-b border-line-divider bg-surface-strip px-1.5"
       >
+        <Place
+          name={view('workspace.home').name}
+          shortcut={view('workspace.home').keys}
+          isCurrent={tab === 'workspace' && workspace === 'home'}
+          onShow={() => openWorkspace('home')}
+        />
+        <Place name={t('tools.title')} isCurrent={tab === 'tools'} onShow={openTools} />
+        <span className="mx-1 h-5 shrink-0 border-l border-line-divider" />
         <div className="flex h-full min-w-0 items-center gap-1 overflow-x-auto [scrollbar-width:none]">
           {documents.map(({ id, name }) => (
             <Tab
@@ -75,6 +88,34 @@ export function TabBar() {
 }
 
 /**
+ * Home or Tools, which are always there.
+ *
+ * @param {object} props
+ * @param {string} props.name Its name.
+ * @param {string} [props.shortcut] Keys that go there.
+ * @param {boolean} props.isCurrent Whether it is shown now.
+ * @param {() => void} props.onShow Goes to it.
+ * @returns {import('react').JSX.Element} The button.
+ */
+function Place({ name, shortcut, isCurrent, onShow }) {
+  const button = (
+    <Button
+      aria-current={isCurrent ? 'page' : undefined}
+      onPress={onShow}
+      className={classNames(
+        'focus-ring state-overlay h-full shrink-0 border-y-3 border-t-transparent px-4 text-title-s outline-offset-[-3px]',
+        isCurrent
+          ? 'border-b-accent-base font-semibold text-accent-base'
+          : 'border-b-transparent font-normal text-secondary',
+      )}
+    >
+      {name}
+    </Button>
+  );
+  return shortcut ? <Tooltip text={shortcut}>{button}</Tooltip> : button;
+}
+
+/**
  * One tab with its close button.
  *
  * @param {object} props
@@ -97,8 +138,10 @@ function Tab({ name, icon: Icon, isCurrent, isUnsaved, onShow, onClose }) {
     <div
       ref={element}
       className={classNames(
-        'flex h-full shrink-0 items-center border-t-3 pr-1.5',
-        isCurrent ? 'border-accent-base bg-surface-raised font-semibold' : 'border-transparent',
+        'flex h-full shrink-0 items-center border-x border-t-3 pr-1.5',
+        isCurrent
+          ? 'border-x-line-divider border-t-accent-base bg-surface-raised font-semibold'
+          : 'border-transparent text-secondary',
       )}
     >
       <Button

@@ -39,6 +39,49 @@ test('Home lists what was opened, with previews', async ({ page }) => {
   await expect(page.getByText('Page 1 of the report')).toBeVisible();
 });
 
+test('a star keeps a file on top of Home', async ({ page }) => {
+  await pretendNative(page, windows, {}, [{ ...old, isMissing: false }]);
+  await openApp(page);
+  await openFiles(page, report);
+  const star = page.getByRole('button', { name: 'Star this file' });
+  await star.click();
+  await expect(star).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Control+1');
+  const starred = page.getByRole('region', { name: 'Starred' });
+  const recent = page.getByRole('region', { name: 'Recent' });
+  await expect(starred.getByRole('button', { name: /^Report\.pdf Today/ })).toBeVisible();
+  await expect(recent.getByRole('button', { name: /^Report\.pdf/ })).toHaveCount(0);
+  await recent.getByRole('button', { name: 'Star Old-Floor-Plan.pdf' }).click();
+  await expect(page.getByText('All your recent files have a star')).toBeVisible();
+  await starred.getByRole('button', { name: 'Star Report.pdf' }).click();
+  await expect(recent.getByRole('button', { name: /^Report\.pdf Today/ })).toBeVisible();
+  await page.keyboard.press('Control+Tab');
+  await expect(star).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('a document can get a star after the list was cleared, but not when it is off', async ({
+  page,
+}) => {
+  await pretendNative(page, windows);
+  await openApp(page);
+  await openFiles(page, report);
+  const star = page.getByRole('button', { name: 'Star this file' });
+  await expect(star).toHaveAttribute('aria-pressed', 'false');
+  await page.keyboard.press('Control+,');
+  await page.getByRole('button', { name: 'Clear…' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Clear', exact: true }).click();
+  await page.keyboard.press('Control+Tab');
+  await star.click();
+  await expect(star).toHaveAttribute('aria-pressed', 'true');
+
+  await page.keyboard.press('Control+,');
+  await page.getByRole('switch', { name: 'Remember recent files' }).press('Space');
+  await page.getByRole('button', { name: 'Clear…' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Clear', exact: true }).click();
+  await page.keyboard.press('Control+Tab');
+  await expect(star).toHaveAttribute('aria-disabled', 'true');
+});
+
 test('protected files have no preview', async ({ page }) => {
   await pretendNative(page, windows);
   await openApp(page);

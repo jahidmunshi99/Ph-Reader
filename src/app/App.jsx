@@ -1,5 +1,5 @@
 /**
- * @file The main window (S01): title bar, menu bar, tabs, rail, content and one right panel.
+ * @file The main window (S01): title bar, menu bar, rail, tabs, content and one right panel.
  */
 import { useEffect } from 'react';
 import { I18nProvider } from 'react-aria-components';
@@ -21,6 +21,7 @@ import { SettingsProblem } from '../features/problems/SettingsProblem.jsx';
 import { FailedFiles } from '../features/reader/FailedFiles.jsx';
 import { Reader } from '../features/reader/Reader.jsx';
 import { SettingsScreen } from '../features/settings/SettingsScreen.jsx';
+import { ToolsScreen } from '../features/tools/ToolsScreen.jsx';
 import { EmptyWorkspace } from '../features/workspaces/EmptyWorkspace.jsx';
 import { useRegionKeys } from '../hooks/use-region-keys.js';
 import { useReducedMotion, useTheme } from '../hooks/use-theme.js';
@@ -48,10 +49,15 @@ export function App() {
   const workspace = useWindowStore((state) => state.workspace);
   const panel = useWindowStore((state) => state.panel);
   const dialog = useWindowStore((state) => state.dialog);
-  const place = view(tab === 'settings' ? 'settings' : `workspace.${workspace}`).name;
+  const place = {
+    workspace: view(`workspace.${workspace}`).name,
+    tools: t('tools.title'),
+    settings: view('settings').name,
+  }[tab];
   const active = useDocumentsStore(activeDocument);
   const document = tab === 'workspace' && workspace !== 'home' ? active : null;
-  const title = t('app.title', { view: document?.name ?? place });
+  const name = document?.name ?? place;
+  const title = t('app.title', { view: name, app: t('app.name') });
 
   const settings = useSettingsStore((state) => state.settings);
 
@@ -68,7 +74,7 @@ export function App() {
     <I18nProvider locale={i18n.language}>
       <div className="flex h-screen flex-col overflow-hidden">
         <header className="on-rail">
-          <TitleBar title={title} />
+          <TitleBar name={name} />
           {os !== 'macos' && (
             <div
               data-region
@@ -102,8 +108,9 @@ export function App() {
               className="relative min-h-0 flex-1 overflow-y-auto outline-none"
             >
               {tab === 'settings' && <SettingsScreen />}
-              {tab !== 'settings' && workspace === 'home' && <Home />}
-              {tab !== 'settings' && workspace !== 'home' && !document && (
+              {tab === 'tools' && <ToolsScreen />}
+              {tab === 'workspace' && workspace === 'home' && <Home />}
+              {tab === 'workspace' && workspace !== 'home' && !document && (
                 <EmptyWorkspace workspace={workspace} />
               )}
               {document && <Reader document={document} workspace={workspace} />}

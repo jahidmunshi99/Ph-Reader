@@ -264,12 +264,7 @@ export async function writeDocument(id, isCopy) {
       renameDocument(id, document.name);
       patch(id, { saved: last, mayReplace: true });
       const about = useDocumentsStore.getState().documents.find((item) => item.id === id);
-      if (isCopy && about) {
-        void rememberDocument(id, {
-          pageCount: about.pageCount,
-          isProtected: source.password !== null,
-        });
-      }
+      if (isCopy && about) void rememberDocument(about);
     }
     return document !== null;
   } catch (error) {

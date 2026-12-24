@@ -1,5 +1,6 @@
 /**
- * @file A document in a workspace: the toolbar above and the pages, or how far opening is.
+ * @file A document in a workspace: the toolbars above and the pages, or how far
+ * opening is.
  */
 import { FolderOpen, Save } from 'lucide-react';
 import { lazy, Suspense } from 'react';
@@ -20,7 +21,8 @@ const BUILT = ['read', 'review', 'edit'];
 const DocumentArea = lazy(() => import('./DocumentArea.jsx'));
 
 /**
- * Draws the document. The pages stay the same in every workspace; only the tools change.
+ * Draws the document. The pages and the first toolbar stay the same in every workspace. A workspace
+ * with tools of its own has them in a second row.
  *
  * @param {object} props
  * @param {import('../../stores/documents-store.js').OpenDocument} props.document The active one.
@@ -34,17 +36,22 @@ export function Reader({ document, workspace }) {
   const opening = <Opening name={name} />;
   return (
     <div className="flex h-full flex-col">
-      <div
-        data-region
-        className="flex h-11 shrink-0 items-center gap-3 border-b border-line-divider bg-surface-raised px-4"
-      >
-        <h1 className="border-r border-line-divider pr-3 text-title-s font-bold">{place}</h1>
-        {!BUILT.includes(workspace) && (
-          <p className="text-secondary">{t('workspace.toolsNotBuilt')}</p>
+      <div data-region className="shrink-0 bg-surface-raised">
+        <div className="flex h-12 items-center border-b border-line-divider px-1.5 compact:px-3">
+          {state === 'ready' && <ReadToolbar document={document} />}
+        </div>
+        {workspace === 'read' ? (
+          <h1 className="sr-only">{place}</h1>
+        ) : (
+          <div className="flex h-10.5 items-center gap-3 border-b border-line-divider bg-surface-chrome px-4">
+            <h1 className="border-r border-line-divider pr-3 text-title-s font-bold">{place}</h1>
+            {!BUILT.includes(workspace) && (
+              <p className="text-secondary">{t('workspace.toolsNotBuilt')}</p>
+            )}
+            {workspace === 'review' && state === 'ready' && <ReviewToolbar />}
+            {workspace === 'edit' && state === 'ready' && <EditToolbar document={document} />}
+          </div>
         )}
-        {workspace === 'read' && state === 'ready' && <ReadToolbar document={document} />}
-        {workspace === 'review' && state === 'ready' && <ReviewToolbar document={document} />}
-        {workspace === 'edit' && state === 'ready' && <EditToolbar document={document} />}
       </div>
       <NotSaved id={id} name={name} />
       {state === 'failed' && (

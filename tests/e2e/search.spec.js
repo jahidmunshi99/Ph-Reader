@@ -111,7 +111,7 @@ test('searches all open documents and shows the one that was chosen', async ({ p
     .getByRole('button', { name: /limit Arsenical compounds/ })
     .last()
     .click();
-  await expect(page).toHaveTitle('Water.pdf — Ph Reader');
+  await expect(page).toHaveTitle('Water.pdf • Ph Reader');
   await expect(panel(page).getByText('3 of 4')).toBeVisible();
   await expect(page.locator('.search-marks .current')).toBeInViewport();
 });

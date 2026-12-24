@@ -38,11 +38,9 @@ export const SHAPES = /** @type {const} */ ([
 /**
  * Draws the tools.
  *
- * @param {object} props
- * @param {import('../../stores/documents-store.js').OpenDocument} props.document The document.
  * @returns {import('react').JSX.Element} The tools.
  */
-export function ReviewToolbar({ document }) {
+export function ReviewToolbar() {
   const { t } = useTranslation();
   const view = useCommandView();
   const tool = useReviewStore((state) => state.tool);
@@ -84,10 +82,7 @@ export function ReviewToolbar({ document }) {
           }}
         />
       </Toolbar>
-      <div className="ml-auto flex shrink-0 items-center gap-3">
-        <p className="text-secondary">
-          {t('review.page', { page: document.view.page, count: document.pageCount })}
-        </p>
+      <div className="ml-auto shrink-0">
         <IconToggle
           name={t('review.stream')}
           icon={PanelRight}

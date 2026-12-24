@@ -39,6 +39,7 @@ Screens use the names, never raw values. The PDF page stays white in every theme
 | `surface/canvas` | `#D9DCE1` | `#0E1013` | `#000000` |
 | `surface/hover` | `#E9EBEE` | `#262B32` | `#1A1A1A` |
 | `surface/rail` | `#1E2227` | `#0B0D10` | `#000000` |
+| `surface/strip` | `#E9EBEE` | `#101317` | `#000000` |
 | `text/primary` | `#111418` | `#F1F3F5` | `#FFFFFF` |
 | `text/secondary` | `#4A525D` | `#A3ACB7` | `#FFFFFF` |
 | `text/tertiary` | `#5F6772` | `#8A939E` | `#D9D9D9` |
@@ -74,7 +75,7 @@ Screens use the names, never raw values. The PDF page stays white in every theme
 
 ### Contrast, calculated
 
-150 pairs, all pass WCAG 2.2 AA. Unavailable controls and decorative dividers are exempt from the rule.
+159 pairs, all pass WCAG 2.2 AA. Unavailable controls and decorative dividers are exempt from the rule.
 
 | On top | Behind | Needed | Light | Dark | High contrast |
 |---|---|---|---|---|---|
@@ -109,6 +110,9 @@ Screens use the names, never raw values. The PDF page stays white in every theme
 | `text/on-accent` | `accent/base` | 4.5:1 | 6.9 | 8.0 | 14.4 |
 | `text/on-danger` | `danger/base` | 4.5:1 | 7.0 | 8.6 | 8.4 |
 | `text/on-rail` | `surface/rail` | 4.5:1 | 9.7 | 8.5 | 21.0 |
+| `text/primary` | `surface/strip` | 4.5:1 | 15.5 | 16.7 | 21.0 |
+| `text/secondary` | `surface/strip` | 4.5:1 | 6.6 | 8.1 | 21.0 |
+| `accent/base` | `surface/strip` | 4.5:1 | 5.8 | 8.7 | 14.4 |
 | `text/primary` | `warning/soft` | 4.5:1 | 17.0 | 12.2 | 21.0 |
 | `text/primary` | `danger/soft` | 4.5:1 | 16.1 | 13.7 | 21.0 |
 | `text/primary` | `success/soft` | 4.5:1 | 16.3 | 12.4 | 21.0 |
@@ -152,7 +156,7 @@ Bengali keeps the same size with about 25 % more line height. Labels may be 30 %
 - Gaps: 4, 8, 12, 16, 24, 32, 40 px.
 - Corners: 3 keys and checkboxes, 6 buttons and fields, 8 notifications, 10 dialogs and cards.
 - Control heights: 24 chips, 28 toolbar (32 in Read), 32 dialogs, 38 main action on Home. No target is smaller than 24 × 24 px.
-- Window parts: title bar 32, menu bar 28 with 10 free below it, tabs 34, toolbar 44, rail 68 wide (48 with icons only).
+- Window parts: title bar 32, menu bar 28 with 10 free below it, tabs 40, toolbar 48 with 42 for the row of the workspace, rail 68 wide (48 with icons only).
 - Compact spacing in Settings takes 4 px off rows.
 
 | Window | Rule |
@@ -168,7 +172,7 @@ An open book on a dark blue tile. Files and rules: [LOGO.md](LOGO.md).
 
 ## Icons
 
-Lucide (ISC licence) is the base: 24-unit grid, one line width. Icons for redaction, text recognition and page insertion are drawn for Ph Reader. 16 px in toolbars and menus, 20 px in the rail. The mockup icons are close drawings, not the final files.
+Lucide (ISC licence) is the base: 24-unit grid, one line width. Icons for redaction, text recognition and page insertion are drawn for Ph Reader. 18 px in the toolbar of the document, 16 px in other toolbars and menus, 20 px in the rail. The mockup icons are close drawings, not the final files.
 
 ## Motion
 

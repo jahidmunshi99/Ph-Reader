@@ -20,9 +20,12 @@ const PREVIEW_START: &str = "data:image/jpeg;base64,";
 #[serde(rename_all = "camelCase")]
 pub struct Recent {
     id: i64,
+    /// Its number while it is open.
+    document_id: Option<u32>,
     name: String,
     page_count: u32,
     is_protected: bool,
+    is_starred: bool,
     /// Whether the file is not where it was.
     is_missing: bool,
     previews: Vec<String>,
@@ -38,15 +41,18 @@ pub struct Recent {
 pub fn recent_documents<R: Runtime>(
     app: AppHandle<R>,
     store: State<'_, Store>,
+    documents: State<'_, Documents>,
 ) -> Result<Vec<Recent>, AppError> {
     let files = store.open(&app, |database| recent::list(&database.connection))?;
     // After the database is free again, because asking a slow disk can take long.
     let listed = files.into_iter().map(|file| Recent {
         id: file.id,
+        document_id: documents.id_of(&file.path),
         is_missing: !file.path.is_file(),
         name: file.name,
         page_count: file.page_count,
         is_protected: file.is_protected,
+        is_starred: file.is_starred,
         previews: file.previews,
         opened_at: file.opened_at,
     });
@@ -114,8 +120,24 @@ pub fn open_recent<R: Runtime>(
     Ok(documents.open(path.as_slice()))
 }
 
-/// Lets the person show where a moved file is now, and opens it. Its old place leaves the list; the
-/// new one is added like every document that is opened.
+/// Marks a file of the list with a star, or takes the star away.
+///
+/// # Errors
+///
+/// `STORAGE` when it cannot be written.
+#[tauri::command(async)]
+pub fn star_recent<R: Runtime>(
+    app: AppHandle<R>,
+    store: State<'_, Store>,
+    id: i64,
+    is_starred: bool,
+) -> Result<(), AppError> {
+    store.open(&app, |database| {
+        recent::star(&database.connection, id, is_starred)
+    })
+}
+
+/// Lets the person show where a moved file is now, and opens it. The list gets its new place.
 ///
 /// # Errors
 ///
@@ -132,8 +154,11 @@ pub fn locate_recent<R: Runtime>(
         return Ok(Opened::default());
     };
     let opened = documents.open(&[path]);
-    if !opened.documents.is_empty() {
-        store.open(&app, |database| recent::forget(&database.connection, id))?;
+    if let Some(document) = opened.documents.first() {
+        let (path, name) = documents.file_of(document.id)?;
+        store.open(&app, |database| {
+            recent::relocate(&mut database.connection, id, &path, &name)
+        })?;
     }
     Ok(opened)
 }

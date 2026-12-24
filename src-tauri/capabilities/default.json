@@ -23,6 +23,7 @@
     "allow-pick-picture",
     "allow-add-picture",
     "allow-save-settings",
+    "allow-star-recent",
     "allow-start-documents",
     "core:event:allow-listen",
     "core:event:allow-unlisten",
