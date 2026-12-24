@@ -565,7 +565,8 @@ fn a_protected_file_stays_protected() {
     let folder = TempDir::new().unwrap();
     let path = folder.path().join("a.pdf");
     let plain = QPdf::read_from_memory(two_pages()).unwrap();
-    plain
+    // On Windows nobody else can open a file that qpdf wrote as long as `plain` is there.
+    let locked = plain
         .writer()
         .encryption_params(EncryptionParams::R6(EncryptionParamsR6 {
             user_password: "open".into(),
@@ -579,8 +580,9 @@ fn a_protected_file_stays_protected() {
             allow_print: PrintPermission::Full,
             encrypt_metadata: true,
         }))
-        .write(&path)
+        .write_to_memory()
         .unwrap();
+    fs::write(&path, locked).unwrap();
     let documents = Documents::default();
     let id = documents.open(std::slice::from_ref(&path)).documents[0].id;
     let source = Source {
