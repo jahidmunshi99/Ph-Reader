@@ -46,6 +46,145 @@
     outline-offset: 1px;
   }
 
+  /* Marks over the pages. Only what can be used takes the pointer. */
+  .pdfViewer .mark-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  /* PDF.js numbers its annotations from 1 up; the tools must be above all of them. */
+  .review .mark-layer:not(.markers, .objects) {
+    z-index: 99999;
+  }
+
+  .mark-layer svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .pdfViewer .mark-layer.objects {
+    z-index: 1;
+  }
+
+  .pdfViewer .mark-layer.markers {
+    z-index: 1;
+    mix-blend-mode: multiply;
+  }
+
+  .mark-layer .target {
+    fill: transparent;
+    stroke: transparent;
+    pointer-events: all;
+    cursor: pointer;
+  }
+
+  .mark-layer .target[fill='none'] {
+    fill: none;
+    pointer-events: stroke;
+  }
+
+  .mark-layer .target.cursor-move {
+    cursor: move;
+  }
+
+  .mark-layer .paper {
+    position: absolute;
+    inset: 0;
+    pointer-events: auto;
+    touch-action: none;
+    cursor: crosshair;
+  }
+
+  .mark-layer .outline-only {
+    fill: none;
+    stroke: var(--accent-on-page);
+    vector-effect: non-scaling-stroke;
+  }
+
+  .mark-layer .frame {
+    position: absolute;
+    outline: 2px solid var(--accent-on-page);
+    outline-offset: 1px;
+  }
+
+  .mark-layer .frame:focus-visible {
+    box-shadow:
+      0 0 0 3px var(--page-paper),
+      0 0 0 6px var(--accent-on-page);
+  }
+
+  /* 8 px to see and 24 px to hit. */
+  .mark-layer .handle {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    margin: -12px;
+    pointer-events: auto;
+    touch-action: none;
+  }
+
+  .mark-layer .handle::after {
+    content: '';
+    position: absolute;
+    inset: 8px;
+    border: 1px solid var(--page-paper);
+    border-radius: 2px;
+    background-color: var(--accent-on-page);
+  }
+
+  .mark-layer .text-editor {
+    position: absolute;
+    pointer-events: auto;
+  }
+
+  .mark-layer .text-editor textarea {
+    width: 100%;
+    height: 100%;
+    resize: none;
+    overflow: hidden;
+    background-color: color-mix(in srgb, var(--page-paper) 85%, transparent);
+    outline: 2px solid var(--accent-on-page);
+    user-select: text;
+  }
+
+  .mark-layer .text-editor p {
+    position: absolute;
+    top: calc(100% + 6px);
+    width: max-content;
+    max-width: 280px;
+    padding: 4px 8px;
+    border-radius: var(--radius-control);
+    background-color: var(--surface-raised);
+    color: var(--text-primary);
+    box-shadow: var(--shadow-popover);
+    font-size: var(--text-small);
+  }
+
+  .mark-layer .text-editor p[role='alert'] {
+    color: var(--danger-base);
+  }
+
+  .mark-layer .not-shown {
+    position: absolute;
+    display: grid;
+    place-content: center;
+    overflow: hidden;
+    border: 1px dashed #5f6772;
+    background-color: color-mix(in srgb, var(--page-paper) 80%, transparent);
+    color: #4a525d;
+  }
+
+  /* The comments are beside the pages, so PDF.js need not show them. */
+  .review .annotationLayer .popupAnnotation {
+    display: none;
+  }
+
   .hand-tool .textLayer {
     user-select: none;
     cursor: inherit;

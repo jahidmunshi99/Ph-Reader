@@ -38,24 +38,29 @@ Items marked **(post-1.0)** are outside the proposed 1.0 scope (see
 
 ## Editing
 
--   [ ] Add text
+-   [ ] Add text (Testing; Western letters, three fonts; until the file is
+    closed it can be changed)
 -   [ ] Add shaped Bengali text **(post-1.0)**
 -   [ ] Edit existing text objects where supported **(post-1.0)**
--   [ ] Insert, replace, resize, crop, and remove images
+-   [ ] Insert and resize new images (Testing)
+-   [ ] Replace, crop, and remove images that a file already has
 -   [ ] Select and manipulate supported objects
--   [ ] Shapes and freehand drawing
--   [ ] Undo and redo
--   [ ] Save and Save As
+-   [ ] Shapes (Testing) and freehand drawing (in Review only)
+-   [ ] Overlays that only cover, with a warning (Testing)
+-   [ ] Undo and redo (Testing; for marks, comments and new objects)
+-   [ ] Save and Save As (Testing; for marks, comments and new objects)
 -   [ ] Autosave and recovery
 -   [ ] Explicit warnings for unsupported edits
 
 ## Annotation
 
--   [ ] Highlight, underline, strikethrough
--   [ ] Sticky notes and comments
--   [ ] Freehand drawing and shapes
--   [ ] Stamps
--   [ ] Comment list and filtering
+-   [ ] Highlight, underline, strikethrough (Testing; words must be chosen
+    with the mouse)
+-   [ ] Sticky notes and comments (Testing)
+-   [ ] Freehand drawing and shapes (Testing)
+-   [ ] Text boxes (Testing; Western letters only)
+-   [ ] Stamps (Testing)
+-   [ ] Comment list and filtering (Testing)
 -   [ ] Annotation import/export where supported
 -   [ ] Flatten annotations with confirmation
 
@@ -98,7 +103,7 @@ Items marked **(post-1.0)** are outside the proposed 1.0 scope (see
 -   [ ] Digital signature creation **(post-1.0)**
 -   [ ] Visual signature annotation, labelled as not a digital signature
 -   [ ] Signature verification and trust reporting
--   [ ] Signature invalidation warnings
+-   [ ] Signature invalidation warnings (Testing; when saving)
 -   [ ] True content redaction
 -   [ ] Metadata sanitization
 -   [ ] Suspicious action/link warnings

@@ -57,6 +57,8 @@ const EXTRA_TEXTS = /** @type {[RegExp, () => string[]][]} */ ([
   [/^selectors$/, () => crateTexts('cssparser')],
   [/^alloc-stdlib$/, () => crateTexts('alloc-no-stdlib')],
   [/^rusqlite_migration$/, () => crateTexts('tao', /^LICENSE$/)],
+  // Free to use under the MIT or the Apache licence; the text of the latter is in the package.
+  [/^qpdf(-sys)?$/, () => [qpdfText('qpdf/LICENSE.txt')]],
   [/^client-only$/, () => npmTexts('react')],
 ]);
 
@@ -85,6 +87,27 @@ function read(file) {
  */
 function ownText(name) {
   return read(path.join(ROOT, 'scripts/licences', `${name}.txt`));
+}
+
+/**
+ * Reads a file of qpdf or of the libraries that come with it.
+ *
+ * @param {string} file Its path in the Rust package that builds them.
+ * @returns {string} The text.
+ */
+function qpdfText(file) {
+  return read(path.join(crateFolders.get('qpdf-sys') ?? '', file));
+}
+
+/**
+ * Reads the terms of the JPEG library, which are one part of its long introduction.
+ *
+ * @returns {string} The text.
+ */
+function jpegText() {
+  const terms = /\nLEGAL ISSUES\n=+\n[^]*?(?=\n+REFERENCES\n=+\n)/.exec(qpdfText('jpeg/README'));
+  if (!terms) throw new Error('The terms of the JPEG library were not found');
+  return terms[0].trim();
 }
 
 /**
@@ -231,7 +254,7 @@ function rustComponents() {
 }
 
 /**
- * Lists what others brought into PDF.js, and what is in the app without being a package.
+ * Lists what others brought into PDF.js, and what is in the app without being a package of its own.
  *
  * @returns {Component[]} The parts.
  */
@@ -257,6 +280,27 @@ function otherComponents() {
     part('OpenJPEG', 'BSD-2-Clause', 'wasm/LICENSE_OPENJPEG', 'wasm/LICENSE_PDFJS_OPENJPEG'),
     part('PDFium JBIG2 decoder', 'BSD-3-Clause', 'wasm/LICENSE_JBIG2', 'wasm/LICENSE_PDFJS_JBIG2'),
     part('qcms', 'MIT', 'wasm/LICENSE_QCMS', 'wasm/LICENSE_PDFJS_QCMS'),
+    {
+      name: 'qpdf (C++)',
+      version: '',
+      licence: 'Apache-2.0',
+      source: 'https://github.com/qpdf/qpdf',
+      texts: [qpdfText('qpdf/LICENSE.txt'), qpdfText('qpdf/NOTICE.md')],
+    },
+    {
+      name: 'zlib',
+      version: '',
+      licence: 'Zlib',
+      source: 'https://zlib.net',
+      texts: [qpdfText('zlib/LICENSE')],
+    },
+    {
+      name: 'JPEG library of the Independent JPEG Group',
+      version: '',
+      licence: 'IJG',
+      source: 'https://ijg.org',
+      texts: [jpegText()],
+    },
     {
       name: 'SQLite',
       version: '',

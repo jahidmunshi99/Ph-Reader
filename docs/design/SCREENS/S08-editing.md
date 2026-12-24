@@ -19,6 +19,14 @@ Edit toolbar (select, text, image, shape, font, overlay) and an inspector for th
 
 - Handles use the page accent, so they are clear on white in every theme.
 
+## As built (2026-12-23)
+
+- Three fonts that every PDF program has (Helvetica, Times, Courier) and Western letters only; the notice about Bengali shaping is not shown, because 1.0 has none.
+- The inspector also has line width, fill and a button to write the words again. The height of a text box follows from its words and can only be read.
+- An image goes to the middle of the visible page at once; it is chosen in the file dialog of the system.
+- Objects can be changed until the document is closed. After that they are part of the page like everything else.
+- Images that a file already has cannot be moved or removed ([ADR 0008](../../decisions/0008-marks-with-qpdf.md)).
+
 ## Components
 
 Toolbar, right panel, stepper field, list, selected object, notice. Rules: [COMPONENTS.md](../COMPONENTS.md).

@@ -17,6 +17,10 @@ pnpm install
 pnpm tauri dev
 ```
 
+This also builds the helper program that reads and writes PDF files, with
+qpdf in it. The first time that takes a few minutes; if Tauri stops waiting,
+run `pnpm dev:helper` once and start again.
+
 Checks, all of which also run for every pull request
 (`.github/workflows/ci.yml`):
 
@@ -80,7 +84,7 @@ actions:
 |---|---|
 | Interface | `pnpm check`, and the browser tests in Chromium and WebKit |
 | Native rules and licences | `cargo fmt`, `cargo deny` |
-| Build (Windows, Mac Apple Silicon, Mac Intel preview) | Rust checks and tests, the app and its installer, signature on macOS, a start, a second start with a damaged database, on Windows also installing, the icon of PDF files and uninstalling, a test build to download |
+| Build (Windows, Mac Apple Silicon, Mac Intel preview) | Rust checks and tests, the app and its installer, signature on macOS, the helper program, a start, a second start with a damaged database, on Windows also installing, the icon of PDF files and uninstalling, a test build to download |
 
 GitHub often has no free Apple Silicon machine and then cancels that job
 after about 15 minutes. Run it again later.

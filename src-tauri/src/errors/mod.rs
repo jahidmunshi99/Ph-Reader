@@ -23,6 +23,18 @@ pub enum AppError {
     /// A new file could not be written, for example because the disk is full.
     #[error("the file cannot be written: {0}")]
     FileNotSaved(String),
+    /// The file was changed by another program after it was opened here.
+    #[error("the file was changed by another program")]
+    FileChanged,
+    /// The PDF can be shown but not changed.
+    #[error("the PDF cannot be changed: {0}")]
+    PdfNotEditable(String),
+    /// The helper program is missing, crashed or took too long.
+    #[error("the helper failed: {0}")]
+    EngineFailed(String),
+    /// A file was written but does not hold what it should, so it was thrown away.
+    #[error("the new file is not right: {0}")]
+    OutputNotValid(String),
     /// The address of a link is of a kind that is never opened.
     #[error("this kind of link is not opened")]
     LinkNotAllowed,
@@ -40,6 +52,10 @@ impl AppError {
             Self::PermissionDenied => "PERMISSION_DENIED",
             Self::FileUnreadable(_) => "FILE_UNREADABLE",
             Self::FileNotSaved(_) => "FILE_NOT_SAVED",
+            Self::FileChanged => "FILE_CHANGED",
+            Self::PdfNotEditable(_) => "PDF_NOT_EDITABLE",
+            Self::EngineFailed(_) => "ENGINE_FAILED",
+            Self::OutputNotValid(_) => "OUTPUT_NOT_VALID",
             Self::LinkNotAllowed => "LINK_NOT_ALLOWED",
             Self::Storage(_) => "STORAGE",
         }

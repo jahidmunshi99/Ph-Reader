@@ -8,11 +8,12 @@ import { useWindowStore } from '../../stores/window-store.js';
 import { usePlatform } from '../platform.js';
 import { getCommand, MENUS, runCommand } from './registry.js';
 import { useCommandView } from './use-command.js';
+import { FIELD_COMMANDS, isField } from './use-shortcuts.js';
 
 /** @typedef {import('../../services/native/menu.js').NativeMenuItem} NativeMenuItem */
 
 /** Commands that macOS keeps in the app menu, or provides itself. */
-const MOVED = ['settings', 'exit', 'about', 'undo', 'redo', 'minimize', 'maximize'];
+const MOVED = ['settings', 'exit', 'about', 'minimize', 'maximize'];
 
 /** @type {NativeMenuItem} */
 const SEPARATOR = { system: 'Separator' };
@@ -40,12 +41,14 @@ export function buildSystemMenus(view, t) {
   const item = (/** @type {string} */ id) => {
     const { name, reason, isCurrent } = view(id);
     const { shortcut, macShortcut } = getCommand(id);
-    const keys = reason ? undefined : (macShortcut ?? shortcut);
+    const isForField = FIELD_COMMANDS.includes(id);
+    const keys = reason && !isForField ? undefined : (macShortcut ?? shortcut);
     return {
       id,
       text: name,
       accelerator: keys?.replace('Mod', 'Cmd'),
-      enabled: !reason,
+      // While someone types they undo that, whatever happened to the document.
+      enabled: !reason || isForField,
       checked: isCurrent,
     };
   };
@@ -59,14 +62,12 @@ export function buildSystemMenus(view, t) {
     [{ ...item('settings'), text: t('system.Settings') }],
     [system('Services')],
     [system('Hide'), system('HideOthers'), system('ShowAll')],
-    [system('Quit')],
+    // The item of macOS itself would end the app without asking about changes.
+    [{ ...item('exit'), text: t('system.Quit'), accelerator: 'Cmd+Q' }],
   ]);
   /** @type {Partial<Record<import('./registry.js').MenuId, NativeMenuItem[][]>>} */
   const extra = {
-    edit: [
-      [system('Undo'), system('Redo')],
-      [system('Cut'), system('Copy'), system('Paste'), system('SelectAll')],
-    ],
+    edit: [[system('Cut'), system('Copy'), system('Paste'), system('SelectAll')]],
     window: [[system('Minimize'), system('Maximize')]],
   };
   return [
@@ -94,6 +95,11 @@ export function useSystemMenu() {
   useEffect(() => {
     if (!wanted) return;
     void setSystemMenu(JSON.parse(wanted), (id) => {
+      if (FIELD_COMMANDS.includes(id) && isField(document.activeElement)) {
+        // Old, but still the only way to reach the undo of a field.
+        document.execCommand(id);
+        return;
+      }
       if (!useWindowStore.getState().dialog) runCommand(id);
     });
   }, [wanted]);

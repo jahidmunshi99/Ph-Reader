@@ -31,6 +31,9 @@ export async function pretendNative(page, system, start = {}, recent = []) {
     /** @type {{ documents: object[], failures: object[] }} */
     let chosen = { documents: [], failures: [] };
     let nextId = 1;
+    /** What `read_marks` finds in each file. */
+    /** @type {Record<string, object>} */
+    const readings = {};
     let listed = /** @type {any[]} */ (recent).map((item) => ({ isStarred: false, ...item }));
     const answers = /** @type {Record<string, unknown>} */ ({
       app_info: { version: '0.1.0', ...info },
@@ -41,13 +44,17 @@ export async function pretendNative(page, system, start = {}, recent = []) {
           rememberFiles: true,
           showPreviews: true,
           recentAsList: false,
+          commentName: '',
         },
         notice: null,
         dataFolder: '/data',
         logFile: '/logs/ph-reader.log',
+        accountName: 'Test Person',
         ...start,
       },
       start_documents: { documents: [], failures: [] },
+      // No picture is chosen.
+      pick_picture: new ArrayBuffer(0),
       'plugin:menu|new': [1, 'menu'],
       'plugin:window|is_fullscreen': false,
     });
@@ -72,6 +79,19 @@ export async function pretendNative(page, system, start = {}, recent = []) {
         return null;
       },
       save_attachment: () => true,
+      read_marks: ({ id }) => readings[files.get(id)?.name ?? ''] ?? { marks: [], isSigned: false },
+      preview_document: ({ id }) => {
+        const file = files.get(id);
+        if (!file) throw { code: 'INTERNAL', message: 'not open' };
+        files.set(nextId, file);
+        return { id: nextId++, name: file.name, size: file.bytes.length };
+      },
+      save_document: ({ id, isCopy }) => {
+        const file = files.get(id);
+        if (!file) throw { code: 'INTERNAL', message: 'not open' };
+        if (isCopy) file.name = file.name.replace('.pdf', ' (copy).pdf');
+        return { id, name: file.name, size: file.bytes.length };
+      },
       remember_document: ({ id, pageCount, isProtected, previews }) => {
         const name = files.get(id)?.name ?? '';
         const openedAt = new Date().toISOString();
@@ -114,6 +134,9 @@ export async function pretendNative(page, system, start = {}, recent = []) {
       isTauri: true,
       nativeCalls: calls,
       nativeFiles: files,
+      nativeReadings: readings,
+      // Lets a test answer in another way.
+      nativeCommands: commands,
       // Sets what the file dialog gives.
       setChosenFiles: (
         /** @type {{ name: string, base64: string }[]} */ given,

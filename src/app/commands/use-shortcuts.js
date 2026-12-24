@@ -8,7 +8,7 @@ import { COMMANDS, runCommand, shortcutOf } from './registry.js';
 import { matchesShortcut } from './shortcuts.js';
 
 /** Commands that a text field does itself while the person types in it. */
-const FIELD_COMMANDS = ['undo', 'redo'];
+export const FIELD_COMMANDS = ['undo', 'redo'];
 
 /**
  * Tells if the person is typing in a field.
@@ -16,7 +16,7 @@ const FIELD_COMMANDS = ['undo', 'redo'];
  * @param {EventTarget | null} target Where the key was pressed.
  * @returns {boolean} True for fields.
  */
-function isField(target) {
+export function isField(target) {
   return target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement;
 }
 

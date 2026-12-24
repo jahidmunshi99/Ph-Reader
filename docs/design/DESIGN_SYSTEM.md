@@ -69,6 +69,7 @@ Screens use the names, never raw values. The PDF page stays white in every theme
 - The title bar and the menu bar have the colours of the rail in every theme (`surface/rail`, `text/on-rail`, `accent/on-rail`). The owner asked for this on 2026-12-22, after the first test build; the pictures of the screens still show the earlier light bar.
 - On the dark rail use `accent/on-rail`; on the PDF page use `accent/on-page`.
 - Information messages are grey, so they do not look like something to press.
+- People in comments have one of five colours behind their initials, `--person-1` to `--person-5` in `tokens.css`. White letters on them have at least 4.5 : 1. The name is always beside them.
 - Colour never carries meaning alone. It comes with an icon, words or an outline.
 - With a Windows contrast theme the app uses the system's own colours. The high-contrast column is the example drawn in the mockups.
 

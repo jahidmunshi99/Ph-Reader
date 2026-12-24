@@ -11,15 +11,18 @@ import { defineConfig } from 'vitest/config';
 
 /**
  * Puts the files that PDF.js loads by itself at `/pdfjs/`: character maps, standard fonts, colour
- * profile and image decoders, with their licences. The script engine for forms stays out.
+ * profile, image decoders and the signs for notes, with their licences. The script engine for forms stays out.
  *
  * @returns {import('vite').Plugin} The plugin.
  */
 function pdfjsAssets() {
   const root = path.dirname(createRequire(import.meta.url).resolve('pdfjs-dist/package.json'));
-  const files = ['cmaps', 'standard_fonts', 'iccs', 'wasm']
+  const images = 'legacy/web/images';
+  const files = ['cmaps', 'standard_fonts', 'iccs', 'wasm', images]
     .flatMap((folder) => readdirSync(path.join(root, folder)).map((name) => `${folder}/${name}`))
-    .filter((name) => !name.toLowerCase().includes('quickjs'));
+    .filter((name) => !name.toLowerCase().includes('quickjs'))
+    // Of the pictures only the signs for notes are used; the others belong to its own window.
+    .filter((name) => !name.startsWith(images) || name.includes('/annotation-'));
   return {
     name: 'pdfjs-assets',
     configureServer(server) {
@@ -27,6 +30,7 @@ function pdfjsAssets() {
         const name = (request.url ?? '').slice(1);
         if (!files.includes(name)) return next();
         if (name.endsWith('.wasm')) response.setHeader('Content-Type', 'application/wasm');
+        if (name.endsWith('.svg')) response.setHeader('Content-Type', 'image/svg+xml');
         return response.end(readFileSync(path.join(root, name)));
       });
     },

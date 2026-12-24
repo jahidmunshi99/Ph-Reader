@@ -53,6 +53,8 @@ pub struct Start {
     pub data_folder: String,
     /// The log file.
     pub log_file: String,
+    /// Name of the person's account, for comments until they choose another one; can be empty.
+    pub account_name: String,
 }
 
 /// Reads the settings. Opens the database and, when it is damaged, replaces it.
@@ -75,6 +77,8 @@ pub fn load_settings<R: Runtime>(
         notice,
         data_folder: data.display().to_string(),
         log_file: logs.join(logging::FILE_NAME).display().to_string(),
+        account_name: std::env::var(if cfg!(windows) { "USERNAME" } else { "USER" })
+            .unwrap_or_default(),
     })
 }
 

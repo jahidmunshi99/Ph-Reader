@@ -19,8 +19,8 @@ const menus = buildSystemMenus(
 const items = menus.flatMap((menu) => menu.items);
 
 it('has every command exactly once', () => {
-  // macOS provides these four itself, and quitting takes the place of Exit.
-  const provided = ['exit', 'undo', 'redo', 'minimize', 'maximize'];
+  // macOS provides these two itself.
+  const provided = ['minimize', 'maximize'];
   const expected = COMMANDS.map(({ id }) => id).filter((id) => !provided.includes(id));
   expect(items.flatMap((item) => item.id ?? []).sort()).toEqual(expected.sort());
 });
@@ -28,13 +28,13 @@ it('has every command exactly once', () => {
 it('puts Settings, About and Quit in the app menu', () => {
   const app = menus[0]?.items ?? [];
   expect(app.map((item) => item.id ?? item.system)).toEqual(
-    expect.arrayContaining(['about', 'settings', 'Services', 'Quit']),
+    expect.arrayContaining(['about', 'settings', 'Services', 'exit']),
   );
 });
 
 it('has the text commands of macOS, without which Copy and Paste do not work in fields', () => {
   const systems = items.map((item) => item.system);
-  expect(systems).toEqual(expect.arrayContaining(['Undo', 'Cut', 'Copy', 'Paste', 'SelectAll']));
+  expect(systems).toEqual(expect.arrayContaining(['Cut', 'Copy', 'Paste', 'SelectAll']));
 });
 
 it('gives no keys to a command that cannot be used', () => {

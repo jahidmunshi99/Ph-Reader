@@ -28,9 +28,18 @@ today:
 -   Licences and known security problems of Rust packages are checked for
     every pull request.
 
+-   Marks are read and written by a helper program with a time limit, not
+    in the app. It gets a request from the app only and has no network
+    code.
+-   Saving writes a new file next to the target, reads it again, compares
+    its pages and marks, and only then puts it in place. A file that
+    another program changed meanwhile is not replaced.
+-   Ph Reader asks before it replaces an original. A signed file is only
+    saved as a copy.
 -   Files are opened only by the system's dialog, by dropping them, at the
     start of the app, or from the recent files. The interface gets a
-    number, never a path, and can only read.
+    number, never a path. It can only read, and ask to save a document in
+    its place or where the person chooses.
 -   PDF.js runs in a worker without scripts and without `eval`. The policy
     allows WebAssembly (`'wasm-unsafe-eval'`) for the picture decoders and
     `data:` and `blob:` pictures for previews and
@@ -40,8 +49,17 @@ today:
     nothing.
 -   Attachments are never opened, only saved where the user says, and
     never over an open document.
--   Passwords are kept only in memory, never in the log or the database. A
-    protected file has no previews.
+-   Passwords are kept only in memory while the file is open, because
+    saving needs them, and never in the log or the database. A protected
+    file has no previews and stays protected when it is saved.
+-   While a document is open, its state at opening is kept in a file of
+    the system's temporary folder. It is removed when the document is
+    closed; after a crash it stays until the system cleans the folder.
+-   A picture for a page is known by its first bytes, not by its name, and
+    decoded only by the web view. Its copy is a temporary file that is
+    removed when the document is closed.
+-   An overlay only covers. The app says so when the tool is taken and
+    whenever an overlay is chosen.
 -   The user can switch off recent files and previews, and clear them.
 
 Redaction, signatures and updates are not built yet.

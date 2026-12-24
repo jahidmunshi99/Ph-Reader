@@ -17,7 +17,7 @@ import {
 } from '../../stores/recent-store.js';
 import { changeSettings, useSettingsStore } from '../../stores/settings-store.js';
 import { classNames } from '../../utils/class-names.js';
-import { formatOpened } from './format-opened.js';
+import { formatOpened } from '../../utils/format-opened.js';
 
 /** @typedef {import('../../stores/recent-store.js').RecentFile} RecentFile */
 

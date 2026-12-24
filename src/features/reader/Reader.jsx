@@ -2,15 +2,21 @@
  * @file A document in a workspace: the toolbars above and the pages, or how far
  * opening is.
  */
-import { FolderOpen } from 'lucide-react';
+import { FolderOpen, Save } from 'lucide-react';
 import { lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { runCommand } from '../../app/commands/registry.js';
 import { useCommandView } from '../../app/commands/use-command.js';
 import { Button } from '../../components/common/Button.jsx';
 import { Banner } from '../../components/common/Message.jsx';
+import { closeSaveProblem, useEditsStore, writeDocument } from '../../stores/edits-store.js';
+import { EditToolbar } from '../edit/EditToolbar.jsx';
+import { ReviewToolbar } from '../review/ReviewToolbar.jsx';
 import { PasswordDialog } from './PasswordDialog.jsx';
 import { ReadToolbar } from './ReadToolbar.jsx';
+
+/** Workspaces that have their tools. @type {string[]} */
+const BUILT = ['read', 'review', 'edit'];
 
 const DocumentArea = lazy(() => import('./DocumentArea.jsx'));
 
@@ -39,10 +45,15 @@ export function Reader({ document, workspace }) {
         ) : (
           <div className="flex h-10.5 items-center gap-3 border-b border-line-divider bg-surface-chrome px-4">
             <h1 className="border-r border-line-divider pr-3 text-title-s font-bold">{place}</h1>
-            <p className="text-secondary">{t('workspace.toolsNotBuilt')}</p>
+            {!BUILT.includes(workspace) && (
+              <p className="text-secondary">{t('workspace.toolsNotBuilt')}</p>
+            )}
+            {workspace === 'review' && state === 'ready' && <ReviewToolbar />}
+            {workspace === 'edit' && state === 'ready' && <EditToolbar document={document} />}
           </div>
         )}
       </div>
+      <NotSaved id={id} name={name} />
       {state === 'failed' && (
         <Banner
           tone="danger"
@@ -65,6 +76,33 @@ export function Reader({ document, workspace }) {
         )}
       </div>
     </div>
+  );
+}
+
+/**
+ * Says that the last saving failed.
+ *
+ * @param {object} props
+ * @param {number} props.id The document.
+ * @param {string} props.name File name.
+ * @returns {import('react').JSX.Element | null} The message.
+ */
+function NotSaved({ id, name }) {
+  const { t } = useTranslation();
+  const edits = useEditsStore((state) => state[id]);
+  if (edits?.state !== 'ready' || !edits.problem) return null;
+  return (
+    <Banner
+      tone="danger"
+      title={t('saving.failed', { name })}
+      text={t(`error.${edits.problem}`)}
+      onClose={() => closeSaveProblem(id)}
+      actions={
+        <Button look="primary" icon={Save} onPress={() => void writeDocument(id, true)}>
+          {t('saving.copy')}
+        </Button>
+      }
+    />
   );
 }
 

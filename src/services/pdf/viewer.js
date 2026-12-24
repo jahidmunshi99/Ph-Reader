@@ -10,8 +10,10 @@ import {
   ScrollMode,
   SpreadMode,
 } from 'pdfjs-dist/legacy/web/pdf_viewer.mjs';
+import { ASSETS } from './engine.js';
 import { createHighlights } from './highlights.js';
 import { getLayerConfig } from './extras.js';
+import { createMarkLayers } from './mark-layers.js';
 import { LARGEST_SCALE, SMALLEST_SCALE } from './view.js';
 
 /**
@@ -36,9 +38,11 @@ const WHEEL_TO_TURN = 120;
  * @param {(change: Partial<View>) => void} options.onChange Called when the view changes, also by
  *   scrolling.
  * @param {(url: string) => void} options.onLink Called when a link to somewhere else is chosen.
+ * @param {(layers: import('./mark-layers.js').MarkLayer[]) => void} options.onLayers Called when
+ *   other pages are drawn. Each has a layer for marks.
  * @returns Actions of the viewer.
  */
-export function createViewer({ container, pdf, view, onChange, onLink }) {
+export function createViewer({ container, pdf, view, onChange, onLink, onLayers }) {
   const stop = new AbortController();
   const eventBus = new EventBus();
   const linkService = new PDFLinkService({ eventBus, ignoreDestinationZoom: true });
@@ -57,7 +61,9 @@ export function createViewer({ container, pdf, view, onChange, onLink }) {
     container,
     eventBus,
     linkService,
-    annotationMode: AnnotationMode.ENABLE,
+    // Draws no form fields, but leaves out what `mark-layers.js` hides.
+    annotationMode: AnnotationMode.ENABLE_STORAGE,
+    imageResourcesPath: `${ASSETS}legacy/web/images/`,
     annotationEditorMode: AnnotationEditorType.DISABLE,
     enableAutoLinking: false,
     // Missing in the types of PDF.js, but the only way to stop its listeners.
@@ -224,6 +230,8 @@ export function createViewer({ container, pdf, view, onChange, onLink }) {
     if (!stop.signal.aborted) viewer.optionalContentConfigPromise = Promise.resolve(config);
   };
 
+  const layers = createMarkLayers({ container, eventBus, viewer, pdf, onLayers });
+
   const highlight = createHighlights({ container, eventBus, showPage });
   const showMatches = (/** @type {Parameters<typeof highlight>} */ ...found) => {
     if (isReady) highlight(...found);
@@ -244,6 +252,7 @@ export function createViewer({ container, pdf, view, onChange, onLink }) {
   const destroy = () => {
     stop.abort();
     resize.disconnect();
+    layers.destroy();
     viewer.setDocument(/** @type {any} */ (null));
     linkService.setDocument(null);
   };
@@ -261,6 +270,11 @@ export function createViewer({ container, pdf, view, onChange, onLink }) {
         ignoreDestinationZoom: true,
       }),
     updateLayers,
+    replaceMarks: layers.replace,
+    // Goes to a mark, unless it can be seen already.
+    showMark: (/** @type {import('../native/marks.js').Mark} */ { page, rect }) => {
+      if (!layers.isVisible(page, rect)) layers.scrollTo(page, rect);
+    },
     showMatches,
     nextPage: () => void viewer.nextPage(),
     previousPage: () => void viewer.previousPage(),

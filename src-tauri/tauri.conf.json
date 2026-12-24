@@ -3,7 +3,7 @@
   "productName": "Ph Reader",
   "identifier": "io.github.jahidmunshi99.phreader",
   "build": {
-    "beforeDevCommand": "pnpm dev",
+    "beforeDevCommand": "pnpm dev:helper && pnpm dev",
     "devUrl": "http://localhost:1420",
     "beforeBuildCommand": "pnpm build",
     "frontendDist": "../dist"

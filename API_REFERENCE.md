@@ -26,9 +26,11 @@ answer against a schema. A command must also be listed in
 
 -   **Purpose:** settings to draw the first window with.
 -   **Input:** none.
--   **Output:** `{ settings, notice, dataFolder, logFile }`. `settings` is
-    `{ theme: "system" | "light" | "dark", reduceMotion, rememberFiles,
-    showPreviews, recentAsList }`, all but the first `boolean`.
+-   **Output:** `{ settings, notice, dataFolder, logFile, accountName }`.
+    `settings` is `{ theme: "system" | "light" | "dark", reduceMotion,
+    rememberFiles, showPreviews, recentAsList, commentName }`; the last is
+    a text, the others `boolean`. `accountName` is the name of the person's
+    account on this computer, used when `commentName` is empty.
     `notice` is `null`, `DATABASE_REPLACED`, `DATABASE_NEWER` or
     `DATABASE_UNAVAILABLE` (see `DATABASE.md`).
 -   **Errors:** `STORAGE`, `INTERNAL`.
@@ -70,6 +72,38 @@ a file that is already open keeps its `id`.
 
 Dropped files arrive as an event with an `Opened`.
 
+### Marks and saving
+
+JavaScript: `src/services/native/marks.js`. Rust:
+`src-tauri/src/commands/marks.rs`. `changes` is `{ operations, objects }`:
+all changes of marks since the document was opened, and the new objects on
+its pages, the lowest first. The types `Mark` (also used for objects) and
+`Operation` are in `src-tauri/src/helper/marks.rs`, `Changes` is in
+`src-tauri/src/helper/mod.rs`. The password is passed on and not kept.
+
+| Command | Input | Output | Notes |
+|---|---|---|---|
+| `read_marks` | `{ id, password }` | `{ marks, isSigned }` | |
+| `preview_document` | `{ id, password, changes }` | `{ id, name, size }` | A changed copy to print; closed like a document |
+| `save_document` | `{ id, password, changes, isCopy }` | The document, or `null` when cancelled | With `isCopy` the save dialog is shown and the document becomes the copy; otherwise its file is replaced |
+| `pick_picture` | none | Raw bytes, empty when cancelled | Shows the file dialog for pictures; at most 100 MB |
+| `add_picture` | Raw bytes: the data, then the alpha channel; the header `picture` holds `{ document, id, width, height, isJpeg, isGray, alpha }` as JSON | `null` | Keeps the picture as temporary files until the document is closed; `alpha` is the number of bytes at the end |
+
+The two commands for pictures are in `src/services/native/pictures.js` and
+`src-tauri/src/commands/pictures.rs`. The data is a JPEG file or the pixels
+compressed with Deflate, made in `src/services/marks/pictures.js`.
+
+Tests: `src-tauri/tests/marks.rs`, `tests/e2e/review.spec.js`,
+`tests/e2e/edit.spec.js`.
+
+### Helper program
+
+`ph-reader-helper` is started for one task. It gets one JSON request on
+its standard input, `{ version: 1, source, password, work }`, where `work`
+is `{ type: "read" }` or `{ type: "write", target, operations, objects, pictures }`. It answers
+with one JSON object: `read` with the marks, `written`, or `failed` with
+`problem` and `detail`. See `src-tauri/src/helper/mod.rs`.
+
 ### Recent files
 
 JavaScript: `src/services/native/recent.js`. Recent files have their own
@@ -96,7 +130,7 @@ ids.
 The interface also uses these commands of Tauri itself. The Rust tests
 check that others, such as `set_size`, are refused.
 
--   `core:window`: close, minimize, toggle maximize, full screen, set the
+-   `core:window`: close, close without asking again (`destroy`), minimize, toggle maximize, full screen, set the
     title, and move the window by its title bar. **JavaScript:**
     `controlWindow()` and `setWindowTitle()` in
     `src/services/native/window.js`.
@@ -120,6 +154,10 @@ not contain document text or personal paths.
 | `PERMISSION_DENIED` | Native side | The system does not let the app read the file |
 | `FILE_UNREADABLE` | Native side | The file cannot be read for another reason |
 | `FILE_NOT_SAVED` | Native side | A new file could not be written |
+| `FILE_CHANGED` | Native side | Another program changed the file since it was opened |
+| `PDF_NOT_EDITABLE` | Native side | The engine cannot read this file |
+| `ENGINE_FAILED` | Native side | The helper program is missing, crashed or took too long |
+| `OUTPUT_NOT_VALID` | Native side | The new file was not right, so it was thrown away |
 | `LINK_NOT_ALLOWED` | Native side | This kind of link is never opened |
 | `NATIVE_UNAVAILABLE` | Interface | The native side is not there |
 | `INVALID_RESPONSE` | Interface | The answer did not match its schema |
@@ -181,8 +219,8 @@ not contain document text or personal paths.
 
 ### Helper processes
 
--   PDFium, qpdf, and Tesseract helpers use a versioned
-    request/response protocol, documented here once defined.
+-   PDFium and Tesseract helpers will use the same kind of protocol as
+    the one above.
 
 ### Updates
 

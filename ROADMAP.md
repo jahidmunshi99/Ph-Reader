@@ -128,7 +128,11 @@ in `TESTING.md`, section 7.
 **Exit criteria:** reader compatibility suite passes for the defined MVP
 corpus.
 
-## Phase 3 --- Safe Editing Foundation
+## Phase 3 --- Safe Editing Foundation (in progress)
+
+Started by the owner on 2026-12-23. Built: the operation log with undo,
+safe saving, the Review workspace with marks and comments, and the Edit
+workspace with new text, images, shapes and overlays.
 
 -   Working-copy model and mandatory operation log (undo/redo by replay).
 -   Save As and atomic save workflow.

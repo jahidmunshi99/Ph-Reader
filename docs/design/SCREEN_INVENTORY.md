@@ -37,21 +37,23 @@ What each screen must cover, the 18 workflows and what is left for after 1.0 are
 |---|---|---|
 | S01, S06 | Title bar, menus, rail, document tabs, command palette | Toolbars of the other workspaces, tools |
 | S03 | Page, tools, recent files as cards or list, opening | Badge for scanned files |
-| S04 | Pages, toolbar, focus column, progress line, go to page | Pencil button (Phase 3), full screen reading |
+| S04 | Pages, toolbar, focus column, progress line, go to page | Pencil button, full screen reading |
 | S05 | Navigator, attachments, layers | Sizes of attachments, own bookmarks |
+| S07 | Tools, marks, floating toolbar, comments with answers, filters and order, read-only annotations | Exporting comments |
+| S08 | New text, images, shapes and overlays, inspector, order | Images that a file already has |
 | S11 | Search in one or all open documents | Search in comments |
 | S14 | Asking for the password of a file | Protecting a file |
 | S19 | Choice of pages, then the system's print window | The rest of the dialog |
-| S20 | Search, Appearance, Privacy with recent files, Keyboard shortcuts, Advanced | The other sections |
+| S20 | Search, Appearance, name on comments, Privacy with recent files, Keyboard shortcuts, Advanced | The other sections |
 | S22 | About, shortcut list (in Settings) | Licences, help |
 | S23 | Empty Jobs panel | Jobs |
-| S24 | Banners for settings, native problems and XFA forms, files that cannot be opened, crash screen | Recovery, saving |
+| S24 | Banners for settings, native problems and XFA forms, files that cannot be opened, crash screen, questions before saving and closing, failed saving | Recovery |
 
 The other screens are not built.
 
 ## Still to draw before the parts are built
 
-- Close-tab question about unsaved work, full screen, loading and damaged files (S04, S24).
+- Full screen, loading and damaged files (S04, S24).
 - The smallest window for the 17 screens that only have a written rule.
 - Windows wider than 1440 px and 150 % and 200 % scaling.
 

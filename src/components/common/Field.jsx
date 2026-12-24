@@ -19,6 +19,7 @@ import {
   Label,
   ListBox,
   ListBoxItem,
+  NumberField as AriaNumberField,
   Popover,
   SearchField as AriaSearchField,
   Select as AriaSelect,
@@ -198,6 +199,47 @@ export function SearchField({ label, placeholder, value, onChange, inputRef, chi
 }
 
 /**
+ * A number with a unit. Arrow keys change it by one; it is used after Enter or when the person leaves.
+ *
+ * @param {object} props
+ * @param {string} props.label Name above the field.
+ * @param {string} props.unit What it is counted in.
+ * @param {number} props.value The number.
+ * @param {(value: number) => void} [props.onChange] Called with a new number; without it the field
+ *   can only be read.
+ * @param {number} [props.least] The smallest number.
+ * @returns {import('react').JSX.Element} The field.
+ */
+export function NumberField({ label, unit, value, onChange, least }) {
+  return (
+    <AriaNumberField
+      value={Math.round(value * 10) / 10}
+      minValue={least}
+      isReadOnly={!onChange}
+      formatOptions={{ maximumFractionDigits: 1 }}
+      onChange={(next) => {
+        if (!Number.isNaN(next)) onChange?.(next);
+      }}
+      className="flex min-w-0 flex-1 flex-col gap-1"
+    >
+      <Label className="text-small text-secondary">{label}</Label>
+      <span className="relative">
+        <Input
+          className={classNames(
+            BOX,
+            'pr-8 pl-2.5 data-focused:border-accent-base data-focused:outline-accent-base',
+            !onChange && 'border-line-divider bg-transparent',
+          )}
+        />
+        <span className="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-secondary">
+          {unit}
+        </span>
+      </span>
+    </AriaNumberField>
+  );
+}
+
+/**
  * A list that opens below. Type to find, arrows and Enter to choose.
  *
  * @template {string} Value
@@ -207,9 +249,10 @@ export function SearchField({ label, placeholder, value, onChange, inputRef, chi
  * @param {import('./Choice.jsx').Option<Value>[]} props.options The choices.
  * @param {Value} props.value The chosen one.
  * @param {(value: Value) => void} props.onChange Called with the new choice.
+ * @param {string} [props.className] Classes for its width.
  * @returns {import('react').JSX.Element} The list.
  */
-export function Select({ name, descriptionId, options, value, onChange }) {
+export function Select({ name, descriptionId, options, value, onChange, className = 'min-w-52' }) {
   return (
     <AriaSelect
       aria-label={name}
@@ -223,7 +266,8 @@ export function Select({ name, descriptionId, options, value, onChange }) {
       <AriaButton
         className={classNames(
           BOX,
-          'flex min-w-52 items-center px-2.5 text-left data-focus-visible:outline-accent-base',
+          'flex items-center px-2.5 text-left data-focus-visible:outline-accent-base',
+          className,
         )}
       >
         <SelectValue className="flex-1 truncate">{({ selectedText }) => selectedText}</SelectValue>

@@ -3,13 +3,16 @@
 
 use std::collections::HashMap;
 use std::fs::{self, File};
-use std::io::{Read, Seek, SeekFrom};
+use std::io::{Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::time::SystemTime;
 
 use serde::Serialize;
+use tempfile::{NamedTempFile, TempPath};
 
 use crate::errors::AppError;
+use crate::helper::{Changes, Helper, Picture, Reading};
 
 /// The most bytes that one call of [`Documents::read`] returns.
 pub const LONGEST_READ: u64 = 32 * 1024 * 1024;
@@ -49,12 +52,68 @@ struct Entry {
     path: PathBuf,
     /// Stays open, so that the document can be read to the end even when its file is replaced.
     file: Arc<Mutex<File>>,
+    /// The file at `path` when this app read or wrote it last.
+    stamp: Stamp,
+    /// A copy of the file as it was opened. Every change starts from it, so that another program
+    /// that changes the file meanwhile cannot mix with them.
+    original: Option<Arc<TempPath>>,
+    /// Pictures that the person added, until the document is closed.
+    pictures: Vec<StoredPicture>,
+    /// Keeps the file of a preview until it is closed.
+    _preview: Option<TempPath>,
+}
+
+/// A picture in files for temporary data, which are deleted with it.
+#[derive(Debug)]
+struct StoredPicture {
+    picture: Picture,
+    _files: Vec<TempPath>,
 }
 
 #[derive(Debug, Default)]
 struct List {
     last_id: u32,
     entries: HashMap<u32, Entry>,
+}
+
+/// Size and time of a file, to notice that another program changed it.
+type Stamp = (u64, Option<SystemTime>);
+
+impl List {
+    fn entry(&self, id: u32) -> Result<&Entry, AppError> {
+        self.entries.get(&id).ok_or_else(not_open)
+    }
+
+    fn entry_mut(&mut self, id: u32) -> Result<&mut Entry, AppError> {
+        self.entries.get_mut(&id).ok_or_else(not_open)
+    }
+
+    fn add(
+        &mut self,
+        name: String,
+        path: PathBuf,
+        file: File,
+        about: &fs::Metadata,
+        preview: Option<TempPath>,
+    ) -> Document {
+        self.last_id += 1;
+        let document = Document {
+            id: self.last_id,
+            name,
+            size: about.len(),
+        };
+        let entry = Entry {
+            document: document.clone(),
+            path,
+            file: Arc::new(Mutex::new(file)),
+            stamp: stamp_of(about),
+            original: None,
+            pictures: Vec::new(),
+            _preview: preview,
+        };
+        self.entries.insert(document.id, entry);
+        document
+    }
 }
 
 /// Every open document.
@@ -86,25 +145,18 @@ impl Documents {
         if !fs::metadata(&path)?.is_file() {
             return Err(AppError::FileUnreadable("not a file".into()));
         }
+        let known = |list: &List| {
+            let entry = list.entries.values().find(|entry| entry.path == path);
+            entry.map(|entry| entry.document.clone())
+        };
         let file = File::open(&path)?;
-        let size = file.metadata()?.len();
+        let about = file.metadata()?;
         let mut list = self.list();
-        if let Some(entry) = list.entries.values().find(|entry| entry.path == path) {
-            return Ok(entry.document.clone());
+        if let Some(document) = known(&list) {
+            return Ok(document);
         }
-        list.last_id += 1;
-        let document = Document {
-            id: list.last_id,
-            name: name_of(&path),
-            size,
-        };
-        let entry = Entry {
-            document: document.clone(),
-            path,
-            file: Arc::new(Mutex::new(file)),
-        };
-        list.entries.insert(document.id, entry);
-        Ok(document)
+        let name = name_of(&path);
+        Ok(list.add(name, path, file, &about, None))
     }
 
     /// Reads the bytes from `begin` up to `end`, without `end`.
@@ -116,10 +168,7 @@ impl Documents {
     pub fn read(&self, id: u32, begin: u64, end: u64) -> Result<Vec<u8>, AppError> {
         let (file, size) = {
             let list = self.list();
-            let entry = list
-                .entries
-                .get(&id)
-                .ok_or_else(|| AppError::Internal("the document is not open".into()))?;
+            let entry = list.entry(id)?;
             (Arc::clone(&entry.file), entry.document.size)
         };
         if begin > end || end > size || end - begin > LONGEST_READ {
@@ -141,10 +190,206 @@ impl Documents {
     /// `INTERNAL` when it is not open.
     pub fn file_of(&self, id: u32) -> Result<(PathBuf, String), AppError> {
         let list = self.list();
-        let entry = list.entries.get(&id);
-        entry
-            .map(|entry| (entry.path.clone(), entry.document.name.clone()))
-            .ok_or_else(|| AppError::Internal("the document is not open".into()))
+        let entry = list.entry(id)?;
+        Ok((entry.path.clone(), entry.document.name.clone()))
+    }
+
+    /// Lists the marks and comments of a document.
+    ///
+    /// # Errors
+    ///
+    /// As [`Helper::read`], and like [`Documents::read`] when the file cannot be copied.
+    pub fn read_marks(
+        &self,
+        helper: &Helper,
+        id: u32,
+        password: Option<String>,
+    ) -> Result<Reading, AppError> {
+        helper.read(&self.original(id)?, password)
+    }
+
+    /// Opens a changed version of a document that is only for looking at. Its file is in the folder
+    /// for temporary files and is deleted when it is closed. A protected document stays protected.
+    ///
+    /// # Errors
+    ///
+    /// As [`Helper::write`].
+    pub fn preview(
+        &self,
+        helper: &Helper,
+        id: u32,
+        password: Option<String>,
+        changes: Changes,
+    ) -> Result<Document, AppError> {
+        let original = self.original(id)?;
+        let changes = self.with_pictures(id, changes)?;
+        let (_, name) = self.file_of(id)?;
+        let preview = NamedTempFile::new()?.into_temp_path();
+        helper.write(&original, password, changes, &preview)?;
+        let file = File::open(&preview)?;
+        let about = file.metadata()?;
+        let path = preview.to_path_buf();
+        Ok(self.list().add(name, path, file, &about, Some(preview)))
+    }
+
+    /// Saves a changed version of a document. From then on the document is the file at `target`, but
+    /// what is read of it stays as it was opened, so that all changes can still be undone.
+    ///
+    /// The new version is written beside its final place and checked. Only then it goes there in one
+    /// step, so what was there before is never half replaced.
+    ///
+    /// # Errors
+    ///
+    /// As [`Helper::write`], and `FILE_CHANGED` when `target` is the file of the document and
+    /// another program changed it, or `FILE_NOT_SAVED` when it is that of another open document.
+    /// Whatever happens, the old file is still there.
+    pub fn save(
+        &self,
+        helper: &Helper,
+        id: u32,
+        password: Option<String>,
+        changes: Changes,
+        target: &Path,
+    ) -> Result<Document, AppError> {
+        let not_saved = |error: std::io::Error| AppError::FileNotSaved(error.kind().to_string());
+        let original = self.original(id)?;
+        let changes = self.with_pictures(id, changes)?;
+        let (path, _) = self.file_of(id)?;
+        let is_same = fs::canonicalize(target).is_ok_and(|target| target == path);
+        // Through a link the file behind it is replaced, not the link.
+        let target = if is_same { &path } else { target };
+        if !is_same && self.is_open(target) {
+            let detail = "another document is open there";
+            return Err(AppError::FileNotSaved(detail.into()));
+        }
+        let before = fs::metadata(target).ok().map(|about| about.permissions());
+        if before.as_ref().is_some_and(fs::Permissions::readonly) {
+            return Err(AppError::FileNotSaved("the file is read-only".into()));
+        }
+        let folder = target.parent().unwrap_or(Path::new("."));
+        let new = new_file(folder).map_err(not_saved)?.into_temp_path();
+        helper.write(&original, password, changes, &new)?;
+        if let Some(before) = before {
+            fs::set_permissions(&new, before).map_err(not_saved)?;
+        }
+        File::options()
+            .write(true)
+            .open(&new)
+            .and_then(|file| file.sync_all())
+            .map_err(not_saved)?;
+        let about = fs::metadata(&new).map_err(not_saved)?;
+        if is_same {
+            self.check_unchanged(id)?;
+        }
+        if let Err(error) = fs::rename(&new, target) {
+            if !is_same {
+                return Err(not_saved(error));
+            }
+            // Windows replaces an open file only on some disks. The copy holds the same.
+            let file = Arc::clone(&self.list().entry(id)?.file);
+            *file.lock().unwrap_or_else(PoisonError::into_inner) = File::open(&*original)?;
+            fs::rename(&new, target).map_err(not_saved)?;
+        }
+        // It has another name now, so there is nothing left to delete.
+        let _ = new.keep();
+        let path = fs::canonicalize(target)?;
+        let mut list = self.list();
+        let entry = list.entry_mut(id)?;
+        entry.document.name = name_of(&path);
+        entry.path = path;
+        entry.stamp = stamp_of(&about);
+        Ok(entry.document.clone())
+    }
+
+    /// Keeps a picture for new objects on the pages of a document. `picture` says what it is; its
+    /// files are made here from `data` and `alpha`.
+    ///
+    /// # Errors
+    ///
+    /// `INTERNAL` when the document is not open or the disk is full.
+    pub fn add_picture(
+        &self,
+        id: u32,
+        mut picture: Picture,
+        data: &[u8],
+        alpha: Option<&[u8]>,
+    ) -> Result<(), AppError> {
+        let mut files = Vec::new();
+        let mut store = |content: &[u8]| {
+            let write = || {
+                let mut file = NamedTempFile::new()?;
+                file.write_all(content)?;
+                Ok(file.into_temp_path())
+            };
+            let path: TempPath =
+                write().map_err(|error: std::io::Error| AppError::Internal(error.to_string()))?;
+            let place = path.to_path_buf();
+            files.push(path);
+            Ok::<_, AppError>(place)
+        };
+        picture.data = store(data)?;
+        picture.alpha = alpha.map(&mut store).transpose()?;
+        self.list().entry_mut(id)?.pictures.push(StoredPicture {
+            picture,
+            _files: files,
+        });
+        Ok(())
+    }
+
+    /// Adds where the pictures of the objects are, which the interface does not know.
+    fn with_pictures(&self, id: u32, mut changes: Changes) -> Result<Changes, AppError> {
+        let list = self.list();
+        let pictures = list.entry(id)?.pictures.iter();
+        changes.pictures = pictures
+            .map(|stored| stored.picture.clone())
+            .filter(|picture| {
+                let mut objects = changes.objects.iter();
+                objects.any(|object| object.image.as_ref() == Some(&picture.id))
+            })
+            .collect();
+        Ok(changes)
+    }
+
+    /// Fails when another program changed the file after this one read or wrote it.
+    fn check_unchanged(&self, id: u32) -> Result<(), AppError> {
+        let list = self.list();
+        let entry = list.entry(id)?;
+        match fs::metadata(&entry.path) {
+            Ok(now) if stamp_of(&now) == entry.stamp => Ok(()),
+            // It was deleted, so saving puts it back.
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
+            _ => Err(AppError::FileChanged),
+        }
+    }
+
+    /// Closes everything and deletes the temporary copies. For the end of the app.
+    pub fn close_all(&self) {
+        self.list().entries.clear();
+    }
+
+    /// Gives the copy of a file as it was opened, and makes it the first time.
+    fn original(&self, id: u32) -> Result<Arc<TempPath>, AppError> {
+        let file = {
+            let list = self.list();
+            let entry = list.entry(id)?;
+            if let Some(original) = &entry.original {
+                return Ok(Arc::clone(original));
+            }
+            Arc::clone(&entry.file)
+        };
+        let mut copy = NamedTempFile::new()?;
+        {
+            let mut file = file.lock().unwrap_or_else(PoisonError::into_inner);
+            file.seek(SeekFrom::Start(0))?;
+            std::io::copy(&mut *file, &mut copy)?;
+        }
+        let mut list = self.list();
+        let entry = list.entry_mut(id)?;
+        // Another command may have been faster.
+        let original = entry
+            .original
+            .get_or_insert_with(|| Arc::new(copy.into_temp_path()));
+        Ok(Arc::clone(original))
     }
 
     /// Finds the number of an open document by the path that [`Self::file_of`] gave.
@@ -169,6 +414,26 @@ impl Documents {
         // Every change is one call on the map, so a panic cannot leave a half-done one.
         self.0.lock().unwrap_or_else(PoisonError::into_inner)
     }
+}
+
+fn not_open() -> AppError {
+    AppError::Internal("the document is not open".into())
+}
+
+fn stamp_of(about: &fs::Metadata) -> Stamp {
+    (about.len(), about.modified().ok())
+}
+
+/// Makes an empty file with the rights that a new file normally has. Temporary files can be read only
+/// by their owner.
+fn new_file(folder: &Path) -> std::io::Result<NamedTempFile> {
+    let mut builder = tempfile::Builder::new();
+    builder.prefix(".ph-reader-");
+    #[cfg(unix)]
+    let rights = std::os::unix::fs::PermissionsExt::from_mode(0o666);
+    #[cfg(unix)]
+    builder.permissions(rights);
+    builder.tempfile_in(folder)
 }
 
 fn name_of(path: &Path) -> String {

@@ -14,6 +14,10 @@ const NATIVE_CODES = /** @type {const} */ ([
   'FILE_UNREADABLE',
   'FILE_NOT_SAVED',
   'LINK_NOT_ALLOWED',
+  'FILE_CHANGED',
+  'PDF_NOT_EDITABLE',
+  'ENGINE_FAILED',
+  'OUTPUT_NOT_VALID',
 ]);
 
 const nativeErrorSchema = v.object({ code: v.picklist(NATIVE_CODES), message: v.string() });

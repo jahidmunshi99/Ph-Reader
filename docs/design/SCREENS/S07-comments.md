@@ -19,6 +19,12 @@ Review toolbar, page, and on the right a stream of comment threads joined to the
 - Text box, shapes and stamp are in the toolbar.
 - Single-letter shortcuts (H, U, N) are dropped, because WCAG 2.1.4 asks that such keys can be changed or switched off and 1.0 has a view-only list. Ctrl+Shift+H and Ctrl+Shift+N remain.
 
+## As built (2026-12-23)
+
+- The order (by page, newest first) is an icon button, so that the four filters fit in one row.
+- The chosen mark has a frame with handles. Arrow keys move it, Ctrl and arrow keys change its size, Delete removes it.
+- The first Save of an original asks: Save a copy (suggested) or Replace the original. Closing with changes asks: Save, Don't save or Cancel. Both use the standard dialog.
+
 ## Components
 
 Toolbar, filter chip, thread card, text field, floating toolbar, highlight. Rules: [COMPONENTS.md](../COMPONENTS.md).

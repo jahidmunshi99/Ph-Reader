@@ -17,6 +17,7 @@ const start = {
   notice: 'DATABASE_REPLACED',
   dataFolder: '/data',
   logFile: '/logs/ph-reader.log',
+  accountName: 'ana',
 };
 
 /**

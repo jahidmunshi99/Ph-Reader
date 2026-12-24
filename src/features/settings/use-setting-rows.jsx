@@ -8,6 +8,7 @@ import { useCommandView } from '../../app/commands/use-command.js';
 import { usePlatform } from '../../app/platform.js';
 import { RadioGroup, Switch } from '../../components/common/Choice.jsx';
 import { Shortcut } from '../../components/common/Shortcut.jsx';
+import { CommentName } from './CommentName.jsx';
 import { ClearHistory } from './ClearHistory.jsx';
 import { changeSettings, useSettingsStore } from '../../stores/settings-store.js';
 
@@ -30,7 +31,7 @@ export function useSettingRows() {
   const { t } = useTranslation();
   const { os } = usePlatform();
   const view = useCommandView();
-  const { settings, dataFolder, logFile } = useSettingsStore();
+  const { settings, dataFolder, logFile, accountName } = useSettingsStore();
   const themes = /** @type {const} */ (['system', 'light', 'dark']).map((value) => ({
     value,
     label: t(`settings.theme.${value}`, { os: t(`os.${os}`) }),
@@ -77,6 +78,15 @@ export function useSettingRows() {
       ),
     },
     switchRow('reduceMotion', 'appearance'),
+    {
+      id: 'commentName',
+      section: 'editing',
+      name: t('settings.commentName.name'),
+      text: t(accountName ? 'settings.commentName.text' : 'settings.commentName.textNobody', {
+        name: accountName,
+      }),
+      control: <CommentName />,
+    },
     {
       id: 'network',
       section: 'privacy',

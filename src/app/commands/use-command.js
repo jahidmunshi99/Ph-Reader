@@ -4,6 +4,8 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDocumentsStore } from '../../stores/documents-store.js';
+import { useEditsStore } from '../../stores/edits-store.js';
+import { useReviewStore } from '../../stores/review-store.js';
 import { useRecentStore } from '../../stores/recent-store.js';
 import { useSettingsStore } from '../../stores/settings-store.js';
 import { useWindowStore } from '../../stores/window-store.js';
@@ -31,14 +33,14 @@ export function useCommandView() {
   const { os } = usePlatform();
   const state = useWindowStore();
   const documents = useDocumentsStore();
+  const edits = useEditsStore();
+  const tool = useReviewStore((state) => state.tool);
   const recent = useRecentStore();
   const settings = useSettingsStore();
   return useMemo(() => {
     // Commands read the stores themselves; a new state means new answers.
     void state;
-    void documents;
-    void recent;
-    void settings;
+    void [documents, edits, tool, recent, settings];
     return (id) => {
       const command = getCommand(id);
       const shortcut = shortcutOf(command, os);
@@ -52,5 +54,5 @@ export function useCommandView() {
         workspace: command.workspace,
       };
     };
-  }, [t, os, state, documents, recent, settings]);
+  }, [t, os, state, documents, edits, tool, recent, settings]);
 }

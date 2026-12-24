@@ -1,0 +1,204 @@
+//! Puts new words, pictures and shapes into the content of pages. Unlike marks they are part of the
+//! page afterwards, and nothing else on it changes.
+
+use std::fs;
+
+use qpdf::{QPdf, QPdfArray, QPdfDictionary, QPdfObjectLike, QPdfObjectType, QPdfStream};
+
+use super::appearance::draw;
+use super::marks::{Kind, Mark};
+use super::reading::turns_of;
+use super::writing::{form_of, wrong};
+use super::{Failure, Picture, Problem};
+
+/// The most groups of pages that are looked through for something that a page inherits.
+const DEEPEST: usize = 64;
+
+/// Adds the objects in their order, so that the last one is on top.
+pub(super) fn add(pdf: &QPdf, objects: &[Mark], pictures: &[Picture]) -> Result<(), Failure> {
+    let mut pages: Vec<u32> = objects.iter().map(|object| object.page).collect();
+    pages.sort_unstable();
+    pages.dedup();
+    for number in pages {
+        let page = number.checked_sub(1).and_then(|index| pdf.get_page(index));
+        let page = page.ok_or_else(|| wrong("the page is not in the file"))?;
+        let turns = turns_of(&page);
+        let list = own_resources(pdf, &page);
+        let mut content = String::from("\n");
+        for object in objects.iter().filter(|object| object.page == number) {
+            let form = make(pdf, object, turns, pictures)?;
+            let name = free_name(&list);
+            list.set(&name, &form);
+            let [x, y] = place(object, turns);
+            content += &format!(
+                "q 1 0 0 1 {x:.3} {y:.3} cm {name} Do Q
+"
+            );
+        }
+        append(pdf, &page, content);
+    }
+    Ok(())
+}
+
+/// Draws one object.
+fn make(
+    pdf: &QPdf,
+    object: &Mark,
+    turns: u32,
+    pictures: &[Picture],
+) -> Result<QPdfStream, Failure> {
+    if let Some(fault) = object.fault() {
+        return Err(wrong(fault));
+    }
+    if !is_content(object.kind) {
+        return Err(wrong("this kind is not part of a page"));
+    }
+    let drawing = draw(object, turns).map_err(|_| wrong("a sign is not in the fonts"))?;
+    let form = form_of(pdf, &drawing);
+    if object.kind == Kind::Image {
+        let picture = pictures
+            .iter()
+            .find(|picture| Some(&picture.id) == object.image.as_ref())
+            .ok_or_else(|| wrong("the picture is missing"))?;
+        let images = pdf.new_dictionary();
+        images.set("/Im", read_picture(pdf, picture)?);
+        let resources = pdf.new_dictionary();
+        resources.set("/XObject", &images);
+        form.get_dictionary().set("/Resources", &resources);
+    }
+    Ok(form)
+}
+
+fn is_content(kind: Kind) -> bool {
+    matches!(
+        kind,
+        Kind::TextBox
+            | Kind::Rectangle
+            | Kind::Ellipse
+            | Kind::Line
+            | Kind::Arrow
+            | Kind::Image
+            | Kind::Cover
+    )
+}
+
+/// Where the drawing of an object begins on the page. What stands upright is drawn from its lower
+/// left corner on, as the person sees it, and turned around that; the rest is where it belongs.
+fn place(object: &Mark, turns: u32) -> [f64; 2] {
+    let [left, bottom, right, top] = object.rect;
+    match (object.kind, turns % 4) {
+        (Kind::TextBox | Kind::Image, 0) => [left, bottom],
+        (Kind::TextBox | Kind::Image, 1) => [right, bottom],
+        (Kind::TextBox | Kind::Image, 2) => [right, top],
+        (Kind::TextBox | Kind::Image, _) => [left, top],
+        _ => [0.0, 0.0],
+    }
+}
+
+/// Makes the picture from its files.
+fn read_picture(pdf: &QPdf, picture: &Picture) -> Result<QPdfStream, Failure> {
+    let read = |path| {
+        fs::read(path).map_err(|error| Failure::new(Problem::Request, error.kind().to_string()))
+    };
+    let about = |data: Vec<u8>, space: &str, is_jpeg: bool| {
+        let stream = pdf.new_stream([]);
+        let filter = if is_jpeg {
+            "/DCTDecode"
+        } else {
+            "/FlateDecode"
+        };
+        stream.replace_data(data, pdf.new_name(filter), pdf.new_null());
+        let dictionary = stream.get_dictionary();
+        dictionary.set("/Type", pdf.new_name("/XObject"));
+        dictionary.set("/Subtype", pdf.new_name("/Image"));
+        dictionary.set("/Width", pdf.new_integer(picture.width.into()));
+        dictionary.set("/Height", pdf.new_integer(picture.height.into()));
+        dictionary.set("/ColorSpace", pdf.new_name(space));
+        dictionary.set("/BitsPerComponent", pdf.new_integer(8));
+        stream
+    };
+    let space = if picture.is_gray {
+        "/DeviceGray"
+    } else {
+        "/DeviceRGB"
+    };
+    let image = about(read(&picture.data)?, space, picture.is_jpeg);
+    if let Some(alpha) = &picture.alpha {
+        let mask = about(read(alpha)?, "/DeviceGray", false);
+        image.get_dictionary().set("/SMask", &mask);
+    }
+    Ok(image)
+}
+
+/// Gives a page its own list of drawings. Pages often share one, and the others must not change.
+fn own_resources(pdf: &QPdf, page: &QPdfDictionary) -> QPdfDictionary {
+    let copy = |from: Option<QPdfDictionary>| {
+        let to = pdf.new_dictionary();
+        for (key, from) in from
+            .iter()
+            .flat_map(|from| from.keys().into_iter().map(move |key| (key, from)))
+        {
+            if let Some(value) = from.get(&key) {
+                to.set(&key, value);
+            }
+        }
+        to
+    };
+    let resources = copy(inherited(page, "/Resources"));
+    let list = copy(dictionary(&resources, "/XObject"));
+    resources.set("/XObject", &list);
+    page.set("/Resources", &resources);
+    list
+}
+
+fn dictionary(of: &QPdfDictionary, key: &str) -> Option<QPdfDictionary> {
+    let found = of.get(key)?;
+    (found.get_type() == QPdfObjectType::Dictionary).then(|| found.into())
+}
+
+/// Finds something of a page that can also stand in a group of pages above it.
+fn inherited(page: &QPdfDictionary, key: &str) -> Option<QPdfDictionary> {
+    let mut at = dictionary(page, key);
+    let mut above = dictionary(page, "/Parent");
+    for _ in 0..DEEPEST {
+        let Some(group) = above.filter(|_| at.is_none()) else {
+            break;
+        };
+        at = dictionary(&group, key);
+        above = dictionary(&group, "/Parent");
+    }
+    at
+}
+
+fn free_name(list: &QPdfDictionary) -> String {
+    let mut number = 1;
+    loop {
+        let name = format!("/PhReader{number}");
+        if !list.has(&name) {
+            return name;
+        }
+        number += 1;
+    }
+}
+
+/// Puts content after that of the page. What the page sets for itself, such as a scale, must not
+/// change it, so the old content is put in brackets.
+fn append(pdf: &QPdf, page: &QPdfDictionary, content: String) {
+    let parts: QPdfArray = pdf.new_array();
+    let part = |content: &str| pdf.new_stream(content);
+    parts.push(part("q\n"));
+    if let Some(old) = page.get("/Contents") {
+        match old.get_type() {
+            QPdfObjectType::Array => {
+                for item in QPdfArray::from(old).iter() {
+                    parts.push(item);
+                }
+            }
+            QPdfObjectType::Stream => parts.push(old),
+            _ => {}
+        }
+    }
+    parts.push(part("\nQ\n"));
+    parts.push(part(&content));
+    page.set("/Contents", &parts);
+}

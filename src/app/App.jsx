@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { Banner } from '../components/common/Message.jsx';
 import { CommandPalette } from '../components/layout/CommandPalette.jsx';
 import { MenuBar } from '../components/layout/MenuBar.jsx';
+import { QuestionDialog } from '../components/layout/QuestionDialog.jsx';
 import { Rail } from '../components/layout/Rail.jsx';
 import { TabBar } from '../components/layout/TabBar.jsx';
 import { CommandSearch, TitleBar } from '../components/layout/TitleBar.jsx';
@@ -24,9 +25,10 @@ import { ToolsScreen } from '../features/tools/ToolsScreen.jsx';
 import { EmptyWorkspace } from '../features/workspaces/EmptyWorkspace.jsx';
 import { useRegionKeys } from '../hooks/use-region-keys.js';
 import { useReducedMotion, useTheme } from '../hooks/use-theme.js';
-import { setWindowTitle } from '../services/native/window.js';
+import { setWindowTitle, watchClosing } from '../services/native/window.js';
 import { watchDroppedDocuments } from '../services/native/documents.js';
 import { activeDocument, addDocuments, useDocumentsStore } from '../stores/documents-store.js';
+import { hasUnsaved, settleAll } from '../stores/saving.js';
 import { useSettingsStore } from '../stores/settings-store.js';
 import { showDialog, useWindowStore } from '../stores/window-store.js';
 import { useCommandView } from './commands/use-command.js';
@@ -66,6 +68,7 @@ export function App() {
   useRegionKeys();
   useEffect(() => void setWindowTitle(title), [title]);
   useEffect(() => watchDroppedDocuments(addDocuments), []);
+  useEffect(() => watchClosing(hasUnsaved, settleAll), []);
 
   return (
     <I18nProvider locale={i18n.language}>
@@ -120,6 +123,7 @@ export function App() {
         </p>
       </div>
       <CommandPalette />
+      <QuestionDialog />
       <AboutDialog />
       {dialog === 'licences' && <LicencesDialog />}
       {(dialog === 'sourceCode' || dialog === 'reportProblem') && (

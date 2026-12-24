@@ -8,12 +8,30 @@ The project follows Semantic Versioning.
 
 ### Added
 
+-   Review workspace: highlight, underline and strike through words,
+    notes, text boxes, drawings, shapes, arrows and stamps, with colours
+    and line widths. All can be moved, resized and removed, also with the
+    keyboard.
+-   Comments beside the pages with answers, resolving, filters and order.
+    Comments of other programs are shown and can be answered.
+-   Edit workspace: add text in three fonts, images (PNG, JPEG, WebP, GIF,
+    BMP), rectangles, ellipses, lines, arrows, and overlays that only
+    cover. Place and size can be typed, and objects can be brought forward
+    or sent back. They become a part of the page when the file is saved.
+    Text that a file already has cannot be changed.
+-   Undo and redo, Save and Save a copy. Ph Reader asks before it replaces
+    an original, and before changes are lost when a tab or the window is
+    closed. A signed file is only saved as a copy.
+-   The name on comments can be set in Settings.
+-   A helper program with qpdf (ADR 0008) that reads and writes the files
+    apart from the app.
 -   Tools page with every tool, beside Home in the tab row.
 -   Stars: a file with a star comes first on Home and stays on the list.
 -   Previous and next page in the toolbar.
 
 ### Changed
 
+-   Printing includes marks that are not saved yet.
 -   New top bar: logo, file name and app name in the title bar; Home, Tools
     and the open files in one row; one toolbar for the document in every
     workspace.

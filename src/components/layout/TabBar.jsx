@@ -9,7 +9,9 @@ import { Button, Toolbar } from 'react-aria-components';
 import { useTranslation } from 'react-i18next';
 import { runCommand } from '../../app/commands/registry.js';
 import { useCommandView } from '../../app/commands/use-command.js';
-import { closeDocument, showDocument, useDocumentsStore } from '../../stores/documents-store.js';
+import { showDocument, useDocumentsStore } from '../../stores/documents-store.js';
+import { hasChanges, useEditsStore } from '../../stores/edits-store.js';
+import { requestClose } from '../../stores/saving.js';
 import {
   closeSettings,
   openSettings,
@@ -34,6 +36,8 @@ export function TabBar() {
   const workspace = useWindowStore((state) => state.workspace);
   const documents = useDocumentsStore((state) => state.documents);
   const activeId = useDocumentsStore((state) => state.activeId);
+  // Drawn again when something changed.
+  useEditsStore();
   const isDocumentShown = tab === 'workspace' && workspace !== 'home';
   return (
     <nav data-region aria-label={t('window.tabs')}>
@@ -57,7 +61,8 @@ export function TabBar() {
               icon={FileText}
               isCurrent={isDocumentShown && id === activeId}
               onShow={() => showDocument(id)}
-              onClose={() => closeDocument(id)}
+              isUnsaved={hasChanges(id)}
+              onClose={() => void requestClose(id)}
             />
           ))}
           {isSettingsOpen && (
@@ -117,11 +122,12 @@ function Place({ name, shortcut, isCurrent, onShow }) {
  * @param {string} props.name What is open.
  * @param {import('lucide-react').LucideIcon} props.icon Its sign.
  * @param {boolean} props.isCurrent Whether it is shown now.
+ * @param {boolean} [props.isUnsaved] Whether it has changes that are not saved.
  * @param {() => void} props.onShow Goes to it.
  * @param {() => void} props.onClose Closes it.
  * @returns {import('react').JSX.Element} The tab.
  */
-function Tab({ name, icon: Icon, isCurrent, onShow, onClose }) {
+function Tab({ name, icon: Icon, isCurrent, isUnsaved, onShow, onClose }) {
   const { t } = useTranslation();
   const view = useCommandView();
   const element = useRef(/** @type {HTMLDivElement | null} */ (null));
@@ -145,6 +151,12 @@ function Tab({ name, icon: Icon, isCurrent, onShow, onClose }) {
       >
         <Icon size={16} aria-hidden="true" className="shrink-0" />
         <span className="max-w-56 truncate">{name}</span>
+        {isUnsaved && (
+          <>
+            <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-accent-base" />
+            <span className="sr-only">{t('window.unsaved')}</span>
+          </>
+        )}
       </Button>
       <IconButton
         name={t('window.closeTab', { name })}

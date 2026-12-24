@@ -11,6 +11,7 @@ const settingsSchema = v.object({
   rememberFiles: v.boolean(),
   showPreviews: v.boolean(),
   recentAsList: v.boolean(),
+  commentName: v.string(),
 });
 
 const startSchema = v.object({
@@ -18,6 +19,7 @@ const startSchema = v.object({
   notice: v.nullable(v.picklist(['DATABASE_REPLACED', 'DATABASE_NEWER', 'DATABASE_UNAVAILABLE'])),
   dataFolder: v.string(),
   logFile: v.string(),
+  accountName: v.string(),
 });
 
 /** @typedef {v.InferOutput<typeof settingsSchema>} Settings */

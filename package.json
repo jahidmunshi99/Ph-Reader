@@ -11,6 +11,7 @@
   },
   "scripts": {
     "dev": "vite",
+    "dev:helper": "cargo build --manifest-path src-tauri/Cargo.toml --bin ph-reader-helper",
     "build": "vite build",
     "preview": "vite preview",
     "tauri": "tauri",

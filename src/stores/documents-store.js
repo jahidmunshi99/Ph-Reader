@@ -24,6 +24,8 @@ import { INITIAL_WINDOW, openWorkspace, useWindowStore } from './window-store.js
  * @property {boolean} isProtected Whether it needed a password.
  * @property {OpenErrorCode | null} problem Why it failed.
  * @property {number} pageCount Pages; 0 until it is ready.
+ * @property {boolean} mayComment Whether its author allows comments.
+ * @property {boolean} mayEdit Whether its author allows changes of the pages.
  * @property {View} view How it is shown.
  *
  * @typedef {object} DocumentsState
@@ -54,6 +56,14 @@ const { setState: set, getState: get } = useDocumentsStore;
 
 /** Functions that take the password, for the documents that wait for one. */
 const passwordTakers = new Map();
+
+/**
+ * Passwords of the open documents. Saving needs them again. They are forgotten when the document is
+ * closed and never written down.
+ *
+ * @type {Map<number, string>}
+ */
+const passwords = new Map();
 
 // PDF.js is large, so it is loaded with the first document and not with the window.
 const loadEngine = () => import('../services/pdf/engine.js');
@@ -136,6 +146,8 @@ export function addDocuments({ documents, failures }) {
         isProtected: false,
         problem: null,
         pageCount: 0,
+        mayComment: false,
+        mayEdit: false,
         view: FIRST_VIEW,
       })),
     ],
@@ -158,7 +170,7 @@ async function load(file) {
     void logProblem(`document (${code})`, cause);
   };
   try {
-    const { openPdf } = await loadEngine();
+    const { mayComment, mayEdit, openPdf } = await loadEngine();
     if (!get().documents.some((item) => item.id === id)) return;
     const pdf = await openPdf(file, {
       password: (give, isWrong) => {
@@ -167,7 +179,12 @@ async function load(file) {
       },
       lost: fail,
     });
-    patch(id, { state: 'ready', pageCount: pdf.numPages });
+    patch(id, {
+      state: 'ready',
+      pageCount: pdf.numPages,
+      mayComment: await mayComment(pdf),
+      mayEdit: await mayEdit(pdf),
+    });
     const document = get().documents.find((item) => item.id === id);
     if (document) void rememberDocument(document);
   } catch (error) {
@@ -176,7 +193,7 @@ async function load(file) {
 }
 
 /**
- * Tries a password. When it does not fit, the document asks again. It is not kept anywhere.
+ * Tries a password. When it does not fit, the document asks again.
  *
  * @param {number} id The document.
  * @param {string} password What the person typed.
@@ -185,8 +202,29 @@ export function givePassword(id, password) {
   const give = passwordTakers.get(id);
   if (!give) return;
   passwordTakers.delete(id);
+  passwords.set(id, password);
   patch(id, { state: 'opening' });
   give(password);
+}
+
+/**
+ * Gives the password of an open document.
+ *
+ * @param {number} id The document.
+ * @returns {string | null} The password, or null when it has none.
+ */
+export function passwordOf(id) {
+  return passwords.get(id) ?? null;
+}
+
+/**
+ * Remembers that a document has another file now, because it was saved there.
+ *
+ * @param {number} id The document.
+ * @param {string} name Name of the file.
+ */
+export function renameDocument(id, name) {
+  patch(id, { name });
 }
 
 /**
@@ -216,6 +254,7 @@ export function closeDocument(id) {
     openWorkspace(INITIAL_WINDOW.workspace);
   }
   passwordTakers.delete(id);
+  passwords.delete(id);
   const free = async () => {
     const { closePdf } = await loadEngine();
     await closePdf(id);

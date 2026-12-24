@@ -15,6 +15,7 @@ import { logProblem } from '../../services/native/log.js';
 import { getPdf } from '../../services/pdf/engine.js';
 import { readPageRanges } from '../../services/pdf/page-ranges.js';
 import { mayPrint, preparePrint } from '../../services/pdf/print.js';
+import { openChanged } from './open-changed.js';
 import { useLoaded } from './use-loaded.js';
 
 /**
@@ -42,12 +43,18 @@ export function PrintDialog({ document: { id, pageCount, view }, onClose }) {
   }[choice]();
 
   const print = async () => {
-    const pdf = getPdf(id);
-    if (!pdf || !pages) return;
+    const shown = getPdf(id);
+    if (!shown || !pages) return;
     const { signal } = (stop.current = new AbortController());
     setHasFailed(false);
     setDrawn(0);
+    let close = async () => {};
     try {
+      // With marks that are not in the open file, a temporary file with them is printed.
+      const changed = await openChanged(id);
+      if (changed) ({ close } = changed);
+      const pdf = changed?.pdf ?? shown;
+      signal.throwIfAborted();
       const open = await preparePrint(pdf, pages, { signal, onDrawn: setDrawn });
       onClose();
       // Lets this dialog disappear first, because the one of the system stops the window.
@@ -58,6 +65,8 @@ export function PrintDialog({ document: { id, pageCount, view }, onClose }) {
       setDrawn(null);
       setHasFailed(true);
       await logProblem('print', error);
+    } finally {
+      close().catch((error) => logProblem('print', error));
     }
   };
 

@@ -96,7 +96,8 @@ All 24 screens are described in [docs/design](docs/design/README.md).
 | Design of all 24 screens | ✅ Done |
 | App foundation: window, menus, themes, settings | ✅ Done |
 | Opening and reading PDFs | ✅ Done |
-| Comments, editing, pages, printing, OCR, forms, protection | Planned |
+| Comments and saving | 🚧 Being tested |
+| Editing, pages, OCR, forms, protection | Planned |
 | First public release (Preview 0.1.0) | ✅ Done |
 
 The full plan is in the [roadmap](ROADMAP.md), and finished work is in the [changelog](CHANGELOG.md).

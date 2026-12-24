@@ -41,6 +41,12 @@
   /* Controls move towards this colour: 9 % on hover, 18 % when pressed. */
   --shade: #000000;
   --rail-active-sign: #ffffff;
+  /* Circles with the letters of a name, in white, in every theme. */
+  --person-1: #1f5fbf;
+  --person-2: #23784a;
+  --person-3: #a8447c;
+  --person-4: #8a5a00;
+  --person-5: #6a4bb5;
 }
 
 [data-theme='dark'] {
