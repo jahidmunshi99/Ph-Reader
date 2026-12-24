@@ -14,11 +14,12 @@ import {
 import { writePageRanges } from '../../services/pdf/page-ranges.js';
 import { readSpaces } from '../../services/pdf/spaces.js';
 import { firstStamp } from '../../services/stamps/settings.js';
-import { arrangeDocument, useDocumentsStore } from '../../stores/documents-store.js';
+import { arrangeDocument, changeView, useDocumentsStore } from '../../stores/documents-store.js';
 import { edit, keepPicture, pagesOf, useEditsStore } from '../../stores/edits-store.js';
 import { loadEngine } from '../../stores/loading.js';
 import { changeDraft, changeTool, useOrganizeStore } from '../../stores/organize-store.js';
 import { useWindowStore } from '../../stores/window-store.js';
+import { shownDocument, withViewer } from '../reader/reader-actions.js';
 import { announce, fail, orderOf, setOrder, withPages } from './organize-actions.js';
 
 /**
@@ -51,11 +52,32 @@ export function pagesOfTool(
   return pages.length > 0 ? pages : [tool.page];
 }
 
+/**
+ * Shows whole pages while a tool is used, because it works on their edges too.
+ *
+ * @param {OpenDocument} document The document.
+ * @param {number} [position] The page to go to.
+ * @returns {import('../../stores/organize-store.js').Tool['zoom']} The size that they had.
+ */
+function fitPages({ id, view }, position) {
+  changeView(id, { zoom: 'page-fit' });
+  withViewer((viewer) => {
+    if (position && position !== view.page) viewer.showPage(position);
+    viewer.setZoom('page-fit');
+  });
+  return view.zoom;
+}
+
 /** Puts the tool away. The document stays as it was. */
 export function endTool() {
   const { tool } = useOrganizeStore.getState();
   if (!tool) return;
   useOrganizeStore.setState({ tool: null });
+  // Unless the person chose another size meanwhile.
+  if (find(tool.id)?.view.zoom === 'page-fit') {
+    changeView(tool.id, { zoom: tool.zoom });
+    if (shownDocument()?.id === tool.id) withViewer((viewer) => viewer.setZoom(tool.zoom));
+  }
   if (tool.kind === 'crop') void arrangeDocument(tool.id, pagesOf(tool.id));
 }
 
@@ -97,9 +119,10 @@ function wholePages(document) {
  * @returns {Promise<void>} Resolves when the frame can be shown.
  */
 export function startCrop() {
-  return withPages(async (document, order, { pages }) => {
+  return withPages(async ({ id }, order, { pages }) => {
     endTool();
-    const { id } = document;
+    const document = find(id);
+    if (!document) return;
     const page = pages[0] ?? 1;
     const { withPages: arranged, getPdf } = await loadEngine();
     const { pages: whole, isOther } = wholePages(document);
@@ -111,8 +134,9 @@ export function startCrop() {
     const turns = all.rotate / 90;
     const now = /** @type {CropTool['whole']} */ (shown.view);
     const margins = marginsOf(space, turns, now);
+    const zoom = fitPages(document, position);
     if (isOther) await arrangeDocument(id, whole, page);
-    const tool = { id, page, scope: /** @type {const} */ ('chosen') };
+    const tool = { id, page, zoom, scope: /** @type {const} */ ('chosen') };
     useOrganizeStore.setState({
       tool: { ...tool, kind: 'crop', whole: space, turns, margins },
       problem: null,
@@ -193,8 +217,8 @@ export function applyCrop() {
  * @returns {Promise<void>} Resolves when it can be used.
  */
 export function startStamp(kind) {
-  return withPages(async ({ id, name }, order, { pages }) => {
-    endTool();
+  return withPages(async (document, order, { pages }) => {
+    const { id, name } = document;
     const edits = useEditsStore.getState()[id];
     const known = edits?.now.stamps[kind];
     const about = {
@@ -208,10 +232,12 @@ export function startStamp(kind) {
       const found = await pictureInFile(id, order.length);
       draft = { ...draft, image: found?.image ?? null };
     }
+    endTool();
+    const zoom = fitPages(find(id) ?? document);
     const page = pages[0] ?? 1;
     const scope = draft.pages ? 'same' : 'all';
     useOrganizeStore.setState({
-      tool: { kind: 'stamp', id, page, scope, draft, isNew: !known },
+      tool: { kind: 'stamp', id, page, zoom, scope, draft, isNew: !known },
       problem: null,
       said: null,
     });
@@ -273,7 +299,7 @@ export function applyStamp() {
   const { id, draft, isNew } = tool;
   const { kind } = draft;
   const stamp = { ...draft, pages: pagesOfTool(tool, orderOf(document)) };
-  useOrganizeStore.setState({ tool: null });
+  endTool();
   edit(id, { type: 'stamp', kind, stamp });
   announce(id, `${isNew ? 'stamped' : 'changed'}.${kind}`, {}, true);
 }

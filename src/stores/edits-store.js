@@ -8,7 +8,7 @@ import { readMarks, saveDocument } from '../services/native/marks.js';
 import { addPicture } from '../services/native/pictures.js';
 import { complete, isObject } from '../services/marks/geometry.js';
 import { forgetPictures, readPicture, showPicture } from '../services/marks/pictures.js';
-import { flatten, isOwn, newId, replay } from '../services/marks/replay.js';
+import { flatten, isInFile, isOwn, newId, replay } from '../services/marks/replay.js';
 import { partsOn } from '../services/stamps/layout.js';
 import { readStamp, STAMP_KINDS, writeStamp } from '../services/stamps/settings.js';
 import { arrangeDocument, renameDocument, useDocumentsStore } from './documents-store.js';
@@ -326,7 +326,7 @@ export function pagesOf(id) {
  */
 async function stampsOf(id, pages) {
   const { fileStamps, now } = get()[id] ?? FIRST_EDITS;
-  const kinds = STAMP_KINDS.filter((kind) => now.stamps[kind] !== fileStamps[kind]);
+  const kinds = STAMP_KINDS.filter((kind) => !isInFile(kind, now, fileStamps));
   if (kinds.every((kind) => !now.stamps[kind])) {
     return kinds.map((kind) => ({ kind, settings: null, parts: [] }));
   }

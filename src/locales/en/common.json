@@ -529,7 +529,7 @@
       "all": "Crop all pages",
       "frame": "The part that stays: {{width}} by {{height}} millimetres. Use the margins above to change it.",
       "size": "{{width}} × {{height}} mm",
-      "note": "Crop hides the edges. It does not remove what is in them. To remove something for good, use Protect."
+      "hint": "Crop hides the edges. It does not remove what is in them. To remove something for good, use Protect."
     },
     "header": {
       "title": "Header & footer",

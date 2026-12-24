@@ -17,7 +17,6 @@ import { useOrganizeStore } from '../../stores/organize-store.js';
 import { EditToolbar } from '../edit/EditToolbar.jsx';
 import { OrganizeNotices } from '../organize/OrganizeNotices.jsx';
 import { OrganizeToolbar } from '../organize/OrganizeToolbar.jsx';
-import { PageNote } from '../organize/PageNote.jsx';
 import { ToolBar } from '../organize/ToolBar.jsx';
 import { ProtectToolbar } from '../protect/ProtectToolbar.jsx';
 import { ReviewToolbar } from '../review/ReviewToolbar.jsx';
@@ -85,7 +84,6 @@ export function Reader({ document, workspace }) {
               <DocumentArea key={id} document={document} />
             </Suspense>
           )}
-          {workspace === 'organize' && isReady && <PageNote id={id} />}
         </div>
         <ToolList />
       </div>

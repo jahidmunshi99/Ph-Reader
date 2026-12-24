@@ -103,7 +103,7 @@ export function firstStamp(kind, { date, file }) {
     case 'header':
       return { kind, ...every, ...small, slots: ['', '', '', '', '', ''], date, file };
     case 'numbers':
-      return { kind, ...every, ...small, format: 'plain', start: 1, place: 4 };
+      return { kind, ...every, ...small, format: 'ofTotal', start: 1, place: 4 };
     default:
       return {
         kind: 'watermark',

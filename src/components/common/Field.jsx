@@ -266,7 +266,7 @@ export function NumberField({ label, unit, value, onChange, least, most, isInlin
       )}
     >
       <Label className={classNames('text-secondary', !isInline && 'text-small')}>{label}</Label>
-      <span className={classNames('relative', isInline && 'w-17')}>
+      <span className={classNames('relative', isInline && 'w-20')}>
         <Input
           className={classNames(
             BOX,
@@ -309,7 +309,7 @@ export function Select({ name, descriptionId, options, value, onChange, classNam
       <AriaButton
         className={classNames(
           BOX,
-          'flex items-center px-2.5 text-left data-focus-visible:outline-accent-base',
+          'flex items-center gap-1.5 px-2.5 text-left data-focus-visible:outline-accent-base',
           className,
         )}
       >

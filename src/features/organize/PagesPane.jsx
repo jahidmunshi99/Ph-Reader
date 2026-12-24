@@ -278,12 +278,6 @@ const PageOption = memo(
         role="option"
         aria-selected={isChosen}
         aria-current={isShown ? 'page' : undefined}
-        aria-label={[
-          t('reader.pageNumber', { page: position }),
-          source && t('organize.copyOf', { page: source }),
-        ]
-          .filter(Boolean)
-          .join(', ')}
         aria-posinset={position}
         aria-setsize={count}
         data-position={position}
@@ -311,7 +305,9 @@ const PageOption = memo(
           className="h-34 w-24"
         />
         <span className="flex items-baseline gap-1.5 text-small">
+          <span className="sr-only">{t('reader.pageNumber', { page: position })}</span>
           <span
+            aria-hidden="true"
             className={classNames(
               (isChosen || isShown) && 'font-semibold text-accent-base',
               isShown && 'underline underline-offset-4',

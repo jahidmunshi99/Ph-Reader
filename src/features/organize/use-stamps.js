@@ -3,6 +3,7 @@
  * are not in the file like this, and the one that is being made.
  */
 import { useMemo } from 'react';
+import { isInFile } from '../../services/marks/replay.js';
 import { STAMP_KINDS } from '../../services/stamps/settings.js';
 import { useEditsStore } from '../../stores/edits-store.js';
 import { useOrganizeStore } from '../../stores/organize-store.js';
@@ -38,7 +39,7 @@ export function useStamps(id) {
       const draft = tool?.draft.kind === kind ? tool.draft : null;
       const stamp =
         draft && tool ? { ...draft, pages: scopeOf(tool, now, chosen) } : now.stamps[kind];
-      if (!draft && stamp === fileStamps[kind]) continue;
+      if (!draft && isInFile(kind, now, fileStamps)) continue;
       if (stamp) stamps.push(stamp);
       const layer = stampLayers[kind];
       if (layer) hidden.push(layer);

@@ -155,3 +155,17 @@ function apply(mark, operation) {
       return undefined;
   }
 }
+
+/**
+ * Tells if a header, page numbers or a watermark is in the file as it must be. Lines with numbers are
+ * written again when pages were added, moved or cropped.
+ *
+ * @param {import('../stamps/settings.js').StampKind} kind Which one.
+ * @param {Marks} now The document as it is now.
+ * @param {Stamps} fileStamps What the file has.
+ * @returns {boolean} True when the file needs no change for it.
+ */
+export function isInFile(kind, now, fileStamps) {
+  const stamp = now.stamps[kind];
+  return stamp === fileStamps[kind] && (!stamp || kind === 'watermark' || !now.order);
+}

@@ -8,6 +8,7 @@ import { getPdf } from '../../services/pdf/engine.js';
 import { createViewer } from '../../services/pdf/viewer.js';
 import { changeView, useDocumentsStore } from '../../stores/documents-store.js';
 import { useOrganizeStore } from '../../stores/organize-store.js';
+import { hintOf, PageNote } from '../organize/PageNote.jsx';
 import { StampLayers } from '../organize/StampLayers.jsx';
 import { RedactLayers } from '../protect/RedactLayers.jsx';
 import { FloatingToolbar } from '../review/FloatingToolbar.jsx';
@@ -35,7 +36,10 @@ export function PageArea({ document, isFocusColumn, onLink }) {
   const hasOwnTools = useWindowStore(
     ({ workspace }) => workspace === 'review' || workspace === 'edit',
   );
-  const hasTools = useOrganizeStore((state) => state.tool?.id === id) || hasOwnTools;
+  const organizeTool = useOrganizeStore((state) => (state.tool?.id === id ? state.tool : null));
+  const hasTools = organizeTool !== null || hasOwnTools;
+  const hasHint = organizeTool !== null && hintOf(organizeTool) !== null;
+  const isOrganize = useWindowStore((state) => state.workspace === 'organize');
   const isFirst = useRef(true);
   const [layers, setLayers] = useState(
     /** @type {import('../../services/pdf/mark-layers.js').MarkLayer[]} */ ([]),
@@ -76,7 +80,8 @@ export function PageArea({ document, isFocusColumn, onLink }) {
         aria-label={t('reader.pages', { name: document.name })}
         {...drag}
         className={classNames(
-          'peer absolute inset-0 overflow-auto bg-surface-canvas outline-none',
+          'peer isolate absolute inset-x-0 top-0 overflow-auto bg-surface-canvas outline-none',
+          hasHint ? 'bottom-14' : 'bottom-0',
           isFocusColumn && 'focus-column',
           hasTools && 'review',
           tool === 'hand' && 'hand-tool cursor-grab active:cursor-grabbing',
@@ -88,6 +93,7 @@ export function PageArea({ document, isFocusColumn, onLink }) {
       <RedactLayers document={document} layers={layers} area={container} />
       <StampLayers document={document} layers={layers} />
       <FloatingToolbar area={container} />
+      {isOrganize && <PageNote id={id} />}
       {/* Above the pages, which would cover an outline of the area itself. */}
       <span className="pointer-events-none absolute inset-0 border-2 border-transparent peer-focus-visible:border-accent-base" />
     </>

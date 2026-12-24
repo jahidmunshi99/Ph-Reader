@@ -8,8 +8,20 @@ import { runCommand } from '../../app/commands/registry.js';
 import { IconButton, LinkButton } from '../../components/common/Button.jsx';
 import { useEditsStore } from '../../stores/edits-store.js';
 import { useOrganizeStore } from '../../stores/organize-store.js';
-import { isEmpty } from '../../services/stamps/layout.js';
+import { classNames } from '../../utils/class-names.js';
 import { withViewer } from '../reader/reader-actions.js';
+
+/**
+ * Gives the hint for a tool. It has a place of its own below the pages, so that it covers nothing.
+ *
+ * @param {import('../../stores/organize-store.js').CropTool
+ *   | import('../../stores/organize-store.js').StampTool} tool The tool.
+ * @returns {'crop' | 'header' | 'numbers' | null} Its key, or null when the tool needs none.
+ */
+export function hintOf(tool) {
+  if (tool.kind === 'crop') return 'crop';
+  return tool.draft.kind === 'watermark' ? null : tool.draft.kind;
+}
 
 const NOTE =
   'pointer-events-auto flex min-h-9 max-w-full items-center gap-2.5 rounded-notification border border-line-divider bg-surface-raised px-3.5 py-1.5 shadow-popover';
@@ -26,23 +38,21 @@ export function PageNote({ id }) {
   const now = useEditsStore((state) => state[id]?.now);
   const said = useOrganizeStore((state) => state.said);
   const tool = useOrganizeStore((state) => (state.tool?.id === id ? state.tool : null));
-  const hint =
-    tool?.kind === 'crop'
-      ? t('organize.crop.note')
-      : tool?.draft.kind === 'numbers'
-        ? t('organize.numbers.hint')
-        : tool?.draft.kind === 'header' && isEmpty(tool.draft)
-          ? t('organize.header.hint')
-          : null;
+  const hint = tool && hintOf(tool);
   // After the next change, or when it was undone, the message is not true any more.
   const done = !tool && said?.now !== undefined && said.now === now ? said : null;
   if (!hint && !done) return null;
   return (
-    <div className="pointer-events-none absolute inset-x-4 bottom-4 flex justify-center">
+    <div
+      className={classNames(
+        'pointer-events-none absolute inset-x-4 flex justify-center',
+        hint ? 'bottom-0 h-14 items-center' : 'bottom-4',
+      )}
+    >
       {hint ? (
         <p className={NOTE}>
           <Info size={16} aria-hidden="true" className="shrink-0 text-secondary" />
-          {hint}
+          {t(`organize.${hint}.hint`)}
         </p>
       ) : (
         // Screen readers hear it from the messages below the toolbar.

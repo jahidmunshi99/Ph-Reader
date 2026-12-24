@@ -205,7 +205,7 @@ function PagesSelect({ tool, order, chosen }) {
       options={options}
       value={tool.scope}
       onChange={(scope) => changeTool({ scope })}
-      className="w-32 wide:w-42"
+      className="min-w-34"
     />
   );
 }
@@ -440,6 +440,9 @@ function NumbersControls({ draft, count }) {
   );
   return (
     <>
+      <span aria-hidden="true" className="shrink-0 text-secondary max-wide:hidden">
+        {t('organize.numbers.looks')}
+      </span>
       <Select
         name={t('organize.numbers.looks')}
         options={NUMBER_FORMATS.map((format) => ({
@@ -448,7 +451,7 @@ function NumbersControls({ draft, count }) {
         }))}
         value={draft.format}
         onChange={(format) => changeDraft({ format })}
-        className="w-32 wide:w-36"
+        className="min-w-28"
       />
       <span className="contents max-wide:hidden">
         {start}
@@ -545,7 +548,7 @@ function WatermarkControls({ draft }) {
           ]}
           value={draft.isBehind ? 'behind' : 'front'}
           onChange={(order) => changeDraft({ isBehind: order === 'behind' })}
-          className="w-42"
+          className="min-w-38"
         />
       </Roomy>
     </>

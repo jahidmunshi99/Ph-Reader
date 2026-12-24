@@ -8,6 +8,7 @@ import { boxOf, MILLIMETRE, SHORTEST } from '../../services/pdf/cropping.js';
 import { toLayer, toPage } from '../../services/pdf/mark-layers.js';
 import { fromPage, upright } from '../../services/stamps/layout.js';
 import { changeTool } from '../../stores/organize-store.js';
+import { classNames } from '../../utils/class-names.js';
 import { placeStyle } from '../review/on-page.js';
 
 /** The corners and the middles of the sides: to the right and up. */
@@ -75,7 +76,13 @@ export function CropFrame({ tool, layer }) {
         style={placeStyle(layer, box)}
         className="frame"
       >
-        <span className="absolute bottom-2 left-1/2 -translate-x-1/2 rounded-control bg-(--accent-on-page) px-2 py-0.5 text-small font-semibold whitespace-nowrap text-white">
+        <span
+          className={classNames(
+            'absolute left-1/2 -translate-x-1/2 rounded-control bg-(--accent-on-page) px-2 py-0.5 text-small font-semibold whitespace-nowrap text-(--page-paper)',
+            // In a low frame it would lie on the words.
+            inner.height > 0.2 ? 'bottom-3' : '-bottom-9',
+          )}
+        >
           {t('organize.crop.size', {
             width: size(width - margins.left - margins.right),
             height: size(height - margins.top - margins.bottom),

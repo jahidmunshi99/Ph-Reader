@@ -18,6 +18,8 @@ import { useDocumentsStore } from './documents-store.js';
  * @property {number} id The document.
  * @property {number} page Lasting number of the page on the screen when it was taken. The tool works
  *   on that when no page is chosen.
+ * @property {import('../services/pdf/view.js').Zoom} zoom How large the pages were before the tool
+ *   showed them as wholes.
  * @property {'all' | 'chosen' | 'same'} scope Which pages get it: all, the chosen ones, or those that
  *   have it already.
  *
