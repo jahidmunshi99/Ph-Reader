@@ -71,7 +71,7 @@ trade-offs and wait for approval before major changes.
     redaction (S15) on 2026-12-24. They are built and merged; the hand
     tests in `TESTING.md` are not done yet. Filling in forms (S13)
     followed on the same day, after the owner asked to go on with the next
-    work; it is built and in testing. Checking signatures and visual
+    work; it is built and merged. Checking signatures and visual
     signatures (S16) followed, also at the owner's request; they are
     built and in testing. Phases 5, 6 and 8 have not been started, except
     printing, which was built early in Phase 2.

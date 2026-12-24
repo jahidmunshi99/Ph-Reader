@@ -147,7 +147,7 @@ workspace with new text, images, shapes and overlays.
 
 Started by the owner on 2026-12-24. Built and merged: moving, turning, deleting,
 inserting, replacing and extracting pages, combining and splitting files.
-Built and in testing: duplicate, crop, page numbers, headers and footers,
+Built and merged: duplicate, crop, page numbers, headers and footers,
 watermarks. Not built: batch operations.
 
 -   Merge, split, extract, insert, reorder.
