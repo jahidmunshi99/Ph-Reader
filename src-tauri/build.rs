@@ -13,6 +13,7 @@ fn main() {
         "close_document",
         "save_attachment",
         "read_marks",
+        "read_signatures",
         "preview_document",
         "save_document",
         "pick_sources",

@@ -135,18 +135,21 @@ JavaScript: `src/services/native/protection.js`. Rust:
 | `inspect_protection` | `{ id, password }` | `{ encryption, needsPassword, permissions, isOwner, mayChange }`, or `null` | `null` when the password does not fit |
 | `protect_document` | `{ source, protection, name }` | `Opened`, empty when cancelled | `protection` is `{ password, permissions, ownerPassword }`. Shows the save dialog, writes a new file and opens it. Refused when the password does not allow it |
 | `redact_document` | `{ source, redaction, name }` | `{ opened, removed, needsPictures }` | `redaction` is `{ places, flat, removesComments, removesMetadata, removesHidden }`. A place is `{ page, rect }` with the page in the new order. `flat` names pages that become pictures, `{ page, image }`, with an image from `add_picture`. When `needsPictures` lists pages, nothing was written. `removed` is `null` then, and when the save dialog was cancelled |
+| `read_signatures` | `{ id, password }` | `{ signatures, revisions, hasMore }` | About the file as it was opened. Each signature has `integrity`, `identity`, `validity`, `stamping`, `changed` and more; `revision` is an index. A revision is the start of the file up to `end`. Nothing is asked on the internet. See `src-tauri/src/helper/signatures.rs` |
 
 Tests: `src-tauri/tests/protection.rs`, `src-tauri/tests/redaction.rs`,
-`tests/e2e/protect.spec.js`, `tests/e2e/redact.spec.js`.
+`src-tauri/tests/signatures.rs`, `src-tauri/src/helper/signatures/tests.rs`,
+`tests/e2e/protect.spec.js`, `tests/e2e/redact.spec.js`,
+`tests/e2e/signatures.spec.js`.
 
 ### Helper program
 
 `ph-reader-helper` is started for one task. It gets one JSON request on
-its standard input, `{ version: 6, work }`. `work.type` is `read` (marks of
+its standard input, `{ version: 7, work }`. `work.type` is `read` (marks of
 a file), `write` (a changed version of a file), `collect` (new files from
 pages), `divide` (where to split by size), `inspect` (how a file is
-protected) or `redact` (a new file without some content). It answers with one JSON object: `read` with the marks,
-`written`, `divided` with the lengths, `protection`, `redacted` with what
+protected), `signatures` (checks them) or `redact` (a new file without some content). It answers with one JSON object: `read` with the marks,
+`written`, `divided` with the lengths, `protection`, `signatures`, `redacted` with what
 was removed, `needsPictures` with pages, or `failed` with `problem` and `detail`. See `src-tauri/src/helper/mod.rs`.
 
 ### Recent files

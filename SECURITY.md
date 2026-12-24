@@ -82,7 +82,14 @@ today:
     whenever an overlay is chosen.
 -   The user can switch off recent files and previews, and clear them.
 
-Signatures and updates are not built yet.
+-   Signatures are checked in the helper program without the internet, with
+    the roots that the computer trusts. Damaged messages are refused, and a
+    file can name at most 100 signatures (ADR 0013).
+-   A visual signature is remembered only when the person asks for it. It is
+    kept in the storage of the app's window on this computer, and is
+    forgotten when a signature is placed without that check mark.
+
+Updates are not built yet.
 
 ## 3. Required Controls
 
@@ -200,6 +207,19 @@ trust. - Certificate validity and revocation status, when available. -
 Timestamp status. - Whether document changes occurred after signing.
 
 Do not label a signature simply "valid" if trust cannot be established.
+
+How it is built ([ADR 0013](docs/decisions/0013-signatures.md)):
+
+-   Each answer has its own words and sign. When the content does not fit,
+    nothing is said about the person or the certificate.
+-   A signature that leaves out a part of its version is not intact.
+-   Everything that was added after signing is compared with the signed
+    version. When its author has forbidden such changes, that is said.
+-   SHA-1 and short RSA keys count as weak.
+
+Limits: whether a certificate was revoked is not checked. Trust is that of
+the computer, so many real signers are "cannot be established". Without a
+trusted timestamp the time is only what the signer's clock said.
 
 ## 6a. Signature scope in 1.0
 

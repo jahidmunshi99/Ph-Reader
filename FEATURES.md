@@ -105,8 +105,10 @@ Items marked **(post-1.0)** are outside the proposed 1.0 scope (see
     changing and removing)
 -   [ ] Encryption and permission inspection (Testing)
 -   [ ] Digital signature creation **(post-1.0)**
--   [ ] Visual signature annotation, labelled as not a digital signature
--   [ ] Signature verification and trust reporting
+-   [ ] Visual signature, labelled as not a digital signature (Testing)
+-   [ ] Signature verification and trust reporting (Testing; revocation is
+    not checked)
+-   [ ] Comparing a signed version with the file as it is now (Testing)
 -   [ ] Signature invalidation warnings (Testing; when saving)
 -   [ ] True content redaction (Testing)
 -   [ ] Metadata sanitization (Testing; as a part of redaction)

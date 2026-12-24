@@ -102,8 +102,9 @@ All 24 screens are described in [docs/design](docs/design/README.md).
 | Comments, new text and images, saving | ✅ Done, in the next version |
 | Organizing, combining and splitting | ✅ Done, in the next version |
 | Passwords, permissions and redaction | ✅ Done, in the next version |
-| Filling in forms | 🚧 Being tested |
-| OCR, signatures | Planned |
+| Filling in forms | ✅ Done, in the next version |
+| Checking signatures, visual signatures | 🚧 Being tested |
+| OCR, export | Planned |
 | First public release (Preview 0.1.0) | ✅ Done |
 
 The full plan is in the [roadmap](ROADMAP.md), and finished work is in the [changelog](CHANGELOG.md).

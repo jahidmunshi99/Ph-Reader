@@ -1,7 +1,7 @@
 # 0011 — Headers, page numbers and watermarks are marked content that PhReader can change
 
 - **Date:** 2026-12-24
-- **Status:** Proposed
+- **Status:** Accepted
 - **Builds on:** [0009](0009-pages-with-qpdf.md)
 
 ## Context

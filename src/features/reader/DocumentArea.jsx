@@ -13,6 +13,7 @@ import { showDialog, useWindowStore } from '../../stores/window-store.js';
 import { CoverNotice, EditNotices } from '../edit/EditNotices.jsx';
 import { FieldsPanel, useIsFieldListShown } from '../forms/FieldsPanel.jsx';
 import { RedactPanel, useIsRedactListShown } from '../protect/RedactPanel.jsx';
+import { SignaturesPanel, useIsSignaturesShown } from '../protect/SignaturesPanel.jsx';
 import { Connector } from '../review/Connector.jsx';
 import { ReviewPanel } from '../review/ReviewPanel.jsx';
 import { useIsStreamShown } from '../review/ReviewToolbar.jsx';
@@ -61,6 +62,7 @@ export default function DocumentArea({ document }) {
   );
   const isStreamShown = useIsStreamShown();
   const isRedactListShown = useIsRedactListShown();
+  const isSignaturesShown = useIsSignaturesShown();
   const isFieldListShown = useIsFieldListShown();
   const isPrinting = useWindowStore((state) => state.dialog === 'print');
   const hasXfa = useLoaded(id, hasXfaForm, false);
@@ -86,6 +88,7 @@ export default function DocumentArea({ document }) {
         {isStreamShown && <ReviewPanel document={document} />}
         {isStreamShown && <Connector />}
         {isRedactListShown && <RedactPanel document={document} />}
+        {isSignaturesShown && <SignaturesPanel document={document} />}
         {isFieldListShown && <FieldsPanel document={document} />}
         {panel === 'search' && <SearchPanel />}
         {isPrinting && <PrintDialog document={document} onClose={() => showDialog(null)} />}

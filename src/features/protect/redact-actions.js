@@ -11,6 +11,7 @@ import { sourceOf, startEdits, useEditsStore } from '../../stores/edits-store.js
 import { expectPassword, passwordOf } from '../../stores/loading.js';
 import { addMarks, marksOf, useRedactStore } from '../../stores/redact-store.js';
 import { askForSearch, useSearchStore } from '../../stores/search-store.js';
+import { useSignaturesStore } from '../../stores/signatures-store.js';
 import { openPanel, openWorkspace, showDialog } from '../../stores/window-store.js';
 import { shownDocument } from '../reader/reader-actions.js';
 import { chosenWords } from '../review/chosen-words.js';
@@ -27,6 +28,7 @@ import { drawnLayers } from '../review/review-actions.js';
  */
 export function startRedactTool(tool) {
   openWorkspace('protect');
+  useSignaturesStore.setState({ isOpen: false });
   if (tool === 'text' && markWords()) return;
   const isOn = useRedactStore.getState().tool === tool;
   useRedactStore.setState({ tool: isOn ? null : tool, selectedId: null });
@@ -71,6 +73,7 @@ export async function markMatches() {
   const { getPdf, placesOfMatches } = await loadPdfParts();
   const pdf = getPdf(document.id);
   if (!pdf) return;
+  useSignaturesStore.setState({ isOpen: false });
   addMarks(document.id, await placesOfMatches(pdf, matches));
   openPanel(null);
 }

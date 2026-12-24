@@ -1,0 +1,557 @@
+{
+  "certified-commented": {
+    "hasMore": false,
+    "revisions": [
+      {
+        "changed": null,
+        "end": 9352,
+        "pages": 2,
+        "time": "2026-12-24T15:46:10Z"
+      },
+      {
+        "changed": {
+          "added": 1,
+          "edited": 0,
+          "fields": 0,
+          "other": false,
+          "pageCount": null,
+          "pages": [],
+          "places": [
+            {
+              "author": "F. Akter",
+              "isField": false,
+              "page": 1,
+              "rect": [
+                300.0,
+                300.0,
+                320.0,
+                320.0
+              ]
+            }
+          ],
+          "proofs": false,
+          "properties": false,
+          "removed": 0,
+          "signatures": 0
+        },
+        "end": 10000,
+        "pages": 2,
+        "time": "2026-12-24T15:46:10Z"
+      }
+    ],
+    "signatures": [
+      {
+        "allowed": "forms",
+        "certificate": {
+          "fingerprint": "9B 91 E8 65 81 6B 87 1F 02 9A 5A 1D 63 C3 4E D8 6E C0 C2 B1 5F D4 0F 18 D8 E8 7E B2 56 9B EB 50",
+          "from": "2026-01-01T00:00:00Z",
+          "issuer": "Riverside Notary CA",
+          "organization": "Riverside Homes",
+          "serial": "37 0C 3F B6 03 F3 7F 1F BD 5F 48 42 47 59 06 CB 40 0B C2 56",
+          "subject": "Abdul Karim",
+          "until": "2036-01-01T00:00:00Z"
+        },
+        "changed": {
+          "added": 1,
+          "edited": 0,
+          "fields": 0,
+          "other": false,
+          "pageCount": null,
+          "pages": [],
+          "places": [
+            {
+              "author": "F. Akter",
+              "isField": false,
+              "page": 1,
+              "rect": [
+                300.0,
+                300.0,
+                320.0,
+                320.0
+              ]
+            }
+          ],
+          "proofs": false,
+          "properties": false,
+          "removed": 0,
+          "signatures": 0
+        },
+        "field": "Landlord",
+        "identity": "trusted",
+        "integrity": "intact",
+        "isAgainst": true,
+        "isOver": false,
+        "kind": "certification",
+        "location": "",
+        "page": 1,
+        "reason": "",
+        "rect": [
+          60.0,
+          100.0,
+          260.0,
+          150.0
+        ],
+        "revision": 0,
+        "root": "PhReader test root",
+        "signer": "Abdul Karim",
+        "stamping": "none",
+        "time": "2026-12-24T15:46:09Z",
+        "timeService": "",
+        "validity": "valid"
+      }
+    ]
+  },
+  "signed": {
+    "hasMore": false,
+    "revisions": [
+      {
+        "changed": null,
+        "end": 9241,
+        "pages": 2,
+        "time": "2026-12-24T15:46:09Z"
+      }
+    ],
+    "signatures": [
+      {
+        "allowed": null,
+        "certificate": {
+          "fingerprint": "9B 91 E8 65 81 6B 87 1F 02 9A 5A 1D 63 C3 4E D8 6E C0 C2 B1 5F D4 0F 18 D8 E8 7E B2 56 9B EB 50",
+          "from": "2026-01-01T00:00:00Z",
+          "issuer": "Riverside Notary CA",
+          "organization": "Riverside Homes",
+          "serial": "37 0C 3F B6 03 F3 7F 1F BD 5F 48 42 47 59 06 CB 40 0B C2 56",
+          "subject": "Abdul Karim",
+          "until": "2036-01-01T00:00:00Z"
+        },
+        "changed": {
+          "added": 0,
+          "edited": 0,
+          "fields": 0,
+          "other": false,
+          "pageCount": null,
+          "pages": [],
+          "places": [],
+          "proofs": false,
+          "properties": false,
+          "removed": 0,
+          "signatures": 0
+        },
+        "field": "Landlord",
+        "identity": "trusted",
+        "integrity": "intact",
+        "isAgainst": false,
+        "isOver": false,
+        "kind": "approval",
+        "location": "Dhaka",
+        "page": 1,
+        "reason": "I agree",
+        "rect": [
+          60.0,
+          100.0,
+          260.0,
+          150.0
+        ],
+        "revision": 0,
+        "root": "PhReader test root",
+        "signer": "Abdul Karim",
+        "stamping": "none",
+        "time": "2026-12-24T15:46:09Z",
+        "timeService": "",
+        "validity": "valid"
+      }
+    ]
+  },
+  "signed-changed": {
+    "hasMore": false,
+    "revisions": [
+      {
+        "changed": null,
+        "end": 9241,
+        "pages": 2,
+        "time": "2026-12-24T15:46:09Z"
+      },
+      {
+        "changed": {
+          "added": 0,
+          "edited": 0,
+          "fields": 0,
+          "other": false,
+          "pageCount": null,
+          "pages": [
+            1
+          ],
+          "places": [],
+          "proofs": false,
+          "properties": false,
+          "removed": 0,
+          "signatures": 0
+        },
+        "end": 9845,
+        "pages": 2,
+        "time": "2026-12-24T15:46:09Z"
+      }
+    ],
+    "signatures": [
+      {
+        "allowed": null,
+        "certificate": {
+          "fingerprint": "9B 91 E8 65 81 6B 87 1F 02 9A 5A 1D 63 C3 4E D8 6E C0 C2 B1 5F D4 0F 18 D8 E8 7E B2 56 9B EB 50",
+          "from": "2026-01-01T00:00:00Z",
+          "issuer": "Riverside Notary CA",
+          "organization": "Riverside Homes",
+          "serial": "37 0C 3F B6 03 F3 7F 1F BD 5F 48 42 47 59 06 CB 40 0B C2 56",
+          "subject": "Abdul Karim",
+          "until": "2036-01-01T00:00:00Z"
+        },
+        "changed": {
+          "added": 0,
+          "edited": 0,
+          "fields": 0,
+          "other": false,
+          "pageCount": null,
+          "pages": [
+            1
+          ],
+          "places": [],
+          "proofs": false,
+          "properties": false,
+          "removed": 0,
+          "signatures": 0
+        },
+        "field": "Landlord",
+        "identity": "trusted",
+        "integrity": "intact",
+        "isAgainst": false,
+        "isOver": false,
+        "kind": "approval",
+        "location": "Dhaka",
+        "page": 1,
+        "reason": "I agree",
+        "rect": [
+          60.0,
+          100.0,
+          260.0,
+          150.0
+        ],
+        "revision": 0,
+        "root": "PhReader test root",
+        "signer": "Abdul Karim",
+        "stamping": "none",
+        "time": "2026-12-24T15:46:09Z",
+        "timeService": "",
+        "validity": "valid"
+      }
+    ]
+  },
+  "signed-commented": {
+    "hasMore": false,
+    "revisions": [
+      {
+        "changed": null,
+        "end": 9241,
+        "pages": 2,
+        "time": "2026-12-24T15:46:09Z"
+      },
+      {
+        "changed": {
+          "added": 1,
+          "edited": 0,
+          "fields": 0,
+          "other": false,
+          "pageCount": null,
+          "pages": [],
+          "places": [
+            {
+              "author": "F. Akter",
+              "isField": false,
+              "page": 1,
+              "rect": [
+                300.0,
+                300.0,
+                320.0,
+                320.0
+              ]
+            }
+          ],
+          "proofs": false,
+          "properties": false,
+          "removed": 0,
+          "signatures": 0
+        },
+        "end": 9889,
+        "pages": 2,
+        "time": "2026-12-24T15:46:09Z"
+      }
+    ],
+    "signatures": [
+      {
+        "allowed": null,
+        "certificate": {
+          "fingerprint": "9B 91 E8 65 81 6B 87 1F 02 9A 5A 1D 63 C3 4E D8 6E C0 C2 B1 5F D4 0F 18 D8 E8 7E B2 56 9B EB 50",
+          "from": "2026-01-01T00:00:00Z",
+          "issuer": "Riverside Notary CA",
+          "organization": "Riverside Homes",
+          "serial": "37 0C 3F B6 03 F3 7F 1F BD 5F 48 42 47 59 06 CB 40 0B C2 56",
+          "subject": "Abdul Karim",
+          "until": "2036-01-01T00:00:00Z"
+        },
+        "changed": {
+          "added": 1,
+          "edited": 0,
+          "fields": 0,
+          "other": false,
+          "pageCount": null,
+          "pages": [],
+          "places": [
+            {
+              "author": "F. Akter",
+              "isField": false,
+              "page": 1,
+              "rect": [
+                300.0,
+                300.0,
+                320.0,
+                320.0
+              ]
+            }
+          ],
+          "proofs": false,
+          "properties": false,
+          "removed": 0,
+          "signatures": 0
+        },
+        "field": "Landlord",
+        "identity": "trusted",
+        "integrity": "intact",
+        "isAgainst": false,
+        "isOver": false,
+        "kind": "approval",
+        "location": "Dhaka",
+        "page": 1,
+        "reason": "I agree",
+        "rect": [
+          60.0,
+          100.0,
+          260.0,
+          150.0
+        ],
+        "revision": 0,
+        "root": "PhReader test root",
+        "signer": "Abdul Karim",
+        "stamping": "none",
+        "time": "2026-12-24T15:46:09Z",
+        "timeService": "",
+        "validity": "valid"
+      }
+    ]
+  },
+  "signed-stamped": {
+    "hasMore": false,
+    "revisions": [
+      {
+        "changed": null,
+        "end": 15541,
+        "pages": 2,
+        "time": "2026-12-24T15:46:09Z"
+      }
+    ],
+    "signatures": [
+      {
+        "allowed": null,
+        "certificate": {
+          "fingerprint": "6D FB 97 34 6D CA CF 78 2A E8 7F 11 84 7F 3C 02 1F 07 81 6E C1 56 F8 8C 90 C8 7F 96 F4 28 92 54",
+          "from": "2026-01-01T00:00:00Z",
+          "issuer": "Riverside Notary CA",
+          "organization": "",
+          "serial": "15 38 58 F7 BE 34 99 E7 85 BB 50 7F 92 AB 16 EC 9C 58 2E 57",
+          "subject": "Olga Over",
+          "until": "2026-12-01T00:00:00Z"
+        },
+        "changed": {
+          "added": 0,
+          "edited": 0,
+          "fields": 0,
+          "other": false,
+          "pageCount": null,
+          "pages": [],
+          "places": [],
+          "proofs": false,
+          "properties": false,
+          "removed": 0,
+          "signatures": 0
+        },
+        "field": "Landlord",
+        "identity": "trusted",
+        "integrity": "intact",
+        "isAgainst": false,
+        "isOver": true,
+        "kind": "approval",
+        "location": "",
+        "page": 1,
+        "reason": "",
+        "rect": [
+          60.0,
+          100.0,
+          260.0,
+          150.0
+        ],
+        "revision": 0,
+        "root": "PhReader test root",
+        "signer": "Olga Over",
+        "stamping": "trusted",
+        "time": "2026-11-02T04:14:00Z",
+        "timeService": "PhReader test clock",
+        "validity": "valid"
+      }
+    ]
+  },
+  "signed-twice": {
+    "hasMore": false,
+    "revisions": [
+      {
+        "changed": null,
+        "end": 9241,
+        "pages": 2,
+        "time": "2026-12-24T15:46:09Z"
+      },
+      {
+        "changed": {
+          "added": 0,
+          "edited": 0,
+          "fields": 0,
+          "other": false,
+          "pageCount": null,
+          "pages": [],
+          "places": [
+            {
+              "author": "",
+              "isField": true,
+              "page": 1,
+              "rect": [
+                300.0,
+                100.0,
+                500.0,
+                150.0
+              ]
+            }
+          ],
+          "proofs": false,
+          "properties": true,
+          "removed": 0,
+          "signatures": 1
+        },
+        "end": 17157,
+        "pages": 2,
+        "time": "2026-12-24T15:46:09Z"
+      }
+    ],
+    "signatures": [
+      {
+        "allowed": null,
+        "certificate": {
+          "fingerprint": "9B 91 E8 65 81 6B 87 1F 02 9A 5A 1D 63 C3 4E D8 6E C0 C2 B1 5F D4 0F 18 D8 E8 7E B2 56 9B EB 50",
+          "from": "2026-01-01T00:00:00Z",
+          "issuer": "Riverside Notary CA",
+          "organization": "Riverside Homes",
+          "serial": "37 0C 3F B6 03 F3 7F 1F BD 5F 48 42 47 59 06 CB 40 0B C2 56",
+          "subject": "Abdul Karim",
+          "until": "2036-01-01T00:00:00Z"
+        },
+        "changed": {
+          "added": 0,
+          "edited": 0,
+          "fields": 0,
+          "other": false,
+          "pageCount": null,
+          "pages": [],
+          "places": [
+            {
+              "author": "",
+              "isField": true,
+              "page": 1,
+              "rect": [
+                300.0,
+                100.0,
+                500.0,
+                150.0
+              ]
+            }
+          ],
+          "proofs": false,
+          "properties": true,
+          "removed": 0,
+          "signatures": 1
+        },
+        "field": "Landlord",
+        "identity": "trusted",
+        "integrity": "intact",
+        "isAgainst": false,
+        "isOver": false,
+        "kind": "approval",
+        "location": "Dhaka",
+        "page": 1,
+        "reason": "I agree",
+        "rect": [
+          60.0,
+          100.0,
+          260.0,
+          150.0
+        ],
+        "revision": 0,
+        "root": "PhReader test root",
+        "signer": "Abdul Karim",
+        "stamping": "none",
+        "time": "2026-12-24T15:46:09Z",
+        "timeService": "",
+        "validity": "valid"
+      },
+      {
+        "allowed": null,
+        "certificate": {
+          "fingerprint": "8B 61 42 6A 2B F8 01 D0 17 6C BC 69 2F 43 D5 17 83 A0 6D 88 3A F7 4C 28 63 E6 1B FF 8C 68 65 4E",
+          "from": "2026-01-01T00:00:00Z",
+          "issuer": "Riverside Notary CA",
+          "organization": "",
+          "serial": "25 00 5F A7 38 18 A4 E8 66 79 89 F3 F0 70 45 6F FE D7 E6 38",
+          "subject": "Farhana Akter",
+          "until": "2036-01-01T00:00:00Z"
+        },
+        "changed": {
+          "added": 0,
+          "edited": 0,
+          "fields": 0,
+          "other": false,
+          "pageCount": null,
+          "pages": [],
+          "places": [],
+          "proofs": false,
+          "properties": false,
+          "removed": 0,
+          "signatures": 0
+        },
+        "field": "Tenant",
+        "identity": "trusted",
+        "integrity": "intact",
+        "isAgainst": false,
+        "isOver": false,
+        "kind": "approval",
+        "location": "",
+        "page": 1,
+        "reason": "",
+        "rect": [
+          300.0,
+          100.0,
+          500.0,
+          150.0
+        ],
+        "revision": 1,
+        "root": "PhReader test root",
+        "signer": "Farhana Akter",
+        "stamping": "none",
+        "time": "2026-12-24T15:46:09Z",
+        "timeService": "",
+        "validity": "valid"
+      }
+    ]
+  }
+}

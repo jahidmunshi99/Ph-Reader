@@ -78,6 +78,17 @@ export function objectBetween(tool, layer, from, to) {
  *   window says why.
  */
 export async function addImage() {
+  await placePicture(pickPicture);
+}
+
+/**
+ * Puts a picture in the middle of what can be seen of the page, where it can be moved.
+ *
+ * @param {() => Promise<Uint8Array<ArrayBuffer> | null>} getFile Gives its file, or null for none.
+ * @param {[width: number, height: number]} [largest] The most space that it takes, in points.
+ * @returns {Promise<void>} As {@link addImage}.
+ */
+export async function placePicture(getFile, largest) {
   openWorkspace('edit');
   takeTool(null);
   useReviewStore.setState({ pictureProblem: null });
@@ -85,7 +96,7 @@ export async function addImage() {
   if (!document) return;
   const { id } = document;
   try {
-    const file = await pickPicture();
+    const file = await getFile();
     if (!file) return;
     await startEdits(id);
     const picture = await keepPicture(id, file);
@@ -96,7 +107,7 @@ export async function addImage() {
     // The person can have gone to another page or document while the dialog was open.
     const now = shownDocument();
     const middle = now?.id === id ? middleOf(now.view.page) : null;
-    if (middle) await putMark(id, imageAt(middle, picture));
+    if (middle) await putMark(id, imageAt(middle, picture, largest));
   } catch (error) {
     const { code } = /** @type {import('../../services/native/call.js').NativeError} */ (error);
     useReviewStore.setState({ pictureProblem: code ?? 'INTERNAL' });
@@ -109,9 +120,10 @@ export async function addImage() {
  *
  * @param {{ layer: MarkLayer, point: [number, number] }} middle Its page and middle.
  * @param {{ image: string, width: number, height: number }} picture Its name and size in pixels.
+ * @param {[width: number, height: number]} [largest] The most space that it takes, in points.
  * @returns {Mark} The object.
  */
-function imageAt({ layer, point: [x, y] }, picture) {
+function imageAt({ layer, point: [x, y] }, picture, largest = [Infinity, Infinity]) {
   const { turns, box } = layer;
   const [pageWidth, pageHeight] = [box[2] - box[0], box[3] - box[1]];
   const [seenWidth, seenHeight] =
@@ -120,6 +132,8 @@ function imageAt({ layer, point: [x, y] }, picture) {
     POINTS,
     (seenWidth * LARGEST_PART) / picture.width,
     (seenHeight * LARGEST_PART) / picture.height,
+    largest[0] / picture.width,
+    largest[1] / picture.height,
   );
   const [width, height] = [picture.width * factor, picture.height * factor];
   const [dx, dy] = turnBack([-width / 2, height / 2], turns);

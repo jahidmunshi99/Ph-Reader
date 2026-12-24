@@ -345,7 +345,7 @@ pub(super) fn numbers(from: &QPdfDictionary, key: &str) -> Vec<f64> {
     array(from, key).map_or_else(Vec::new, |values| list(&values))
 }
 
-fn rect(from: &QPdfDictionary) -> Rect {
+pub(super) fn rect(from: &QPdfDictionary) -> Rect {
     let [x1, y1, x2, y2] = numbers(from, "/Rect").try_into().unwrap_or_default();
     [x1.min(x2), y1.min(y2), x1.max(x2), y1.max(y2)]
 }
@@ -393,7 +393,7 @@ fn created(from: &QPdfDictionary) -> String {
 }
 
 /// Turns `D:20261223101200+06'00'` into `2026-12-23T10:12:00+06:00`.
-fn iso_time(date: &str) -> Option<String> {
+pub(super) fn iso_time(date: &str) -> Option<String> {
     let date = date.strip_prefix("D:").unwrap_or(date);
     let end = date
         .find(|sign: char| !sign.is_ascii_digit())

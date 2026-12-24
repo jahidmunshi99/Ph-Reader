@@ -141,6 +141,10 @@ Maintain a tested matrix:
                  for pages that   content makes  not looked     `tests/
                  become pictures  a page a       into           redaction.rs`,
                                   picture                       ADR 0010
+
+  Checking       qpdf, ring,      RSA, PSS and   No revocation; Tested, see
+  signatures     rustls-webpki    ECDSA; time    roots of this  ADR 0013
+                                  stamps         computer only
   ----------------------------------------------------------------------------
 
 ## 5. Editing Model

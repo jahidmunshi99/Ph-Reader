@@ -85,6 +85,45 @@ function codeOf(error) {
 }
 
 /**
+ * Gives the way in which every file is opened.
+ *
+ * @param {FileTransport} range Gives its parts.
+ * @param {number} size Its size in bytes.
+ * @returns {import('pdfjs-dist/types/src/display/api.js').DocumentInitParameters} The options.
+ */
+function optionsFor(range, size) {
+  return {
+    range,
+    rangeChunkSize: CHUNK,
+    disableStream: true,
+    disableAutoFetch: size > LARGE_FILE,
+    cMapUrl: `${ASSETS}cmaps/`,
+    standardFontDataUrl: `${ASSETS}standard_fonts/`,
+    wasmUrl: `${ASSETS}wasm/`,
+    iccUrl: `${ASSETS}iccs/`,
+    enableXfa: false,
+    verbosity: pdfjs.VerbosityLevel.ERRORS,
+  };
+}
+
+/**
+ * Opens an earlier version of an open document. PDF programs add changes at the end of a file, so an
+ * earlier version is its start.
+ *
+ * @param {number} id The document, which must stay open.
+ * @param {number} end Where the version ends.
+ * @param {string | null} password Its password.
+ * @returns {{ ready: Promise<Pdf>, close: () => Promise<void> }} The version, which must be closed.
+ */
+export function openVersion(id, end, password) {
+  /** @type {PromiseWithResolvers<never>} */
+  const { promise: lost, reject } = Promise.withResolvers();
+  const range = new FileTransport(id, end, reject);
+  const task = pdfjs.getDocument({ ...optionsFor(range, end), password: password ?? undefined });
+  return { ready: Promise.race([task.promise, lost]), close: () => task.destroy() };
+}
+
+/**
  * Opens a document.
  *
  * @param {{ id: number, size: number }} file The open file.
@@ -106,18 +145,7 @@ export function openPdf({ id, size }, on) {
       const code = /** @type {{ code?: OpenErrorCode }} */ (error).code ?? 'FILE_UNREADABLE';
       on.lost(new PdfError(code, error));
     });
-    const task = pdfjs.getDocument({
-      range,
-      rangeChunkSize: CHUNK,
-      disableStream: true,
-      disableAutoFetch: size > LARGE_FILE,
-      cMapUrl: `${ASSETS}cmaps/`,
-      standardFontDataUrl: `${ASSETS}standard_fonts/`,
-      wasmUrl: `${ASSETS}wasm/`,
-      iccUrl: `${ASSETS}iccs/`,
-      enableXfa: false,
-      verbosity: pdfjs.VerbosityLevel.ERRORS,
-    });
+    const task = pdfjs.getDocument(optionsFor(range, size));
     openPdfs.set(id, { task, base: null, pdf: null });
     task.onPassword = (/** @type {GivePassword} */ give, /** @type {number} */ reason) =>
       on.password(give, reason === pdfjs.PasswordResponses.INCORRECT_PASSWORD);

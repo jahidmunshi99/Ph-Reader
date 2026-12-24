@@ -1,7 +1,7 @@
 # 0012 — Forms are filled in with qpdf, and their scripts never run
 
 - **Date:** 2026-12-24
-- **Status:** Proposed
+- **Status:** Accepted
 - **Builds on:** [0008](0008-marks-with-qpdf.md); changes decision D3 of [0000](0000-phase-0-decision-record.md), which gave the content of files to PDFium
 
 ## Context

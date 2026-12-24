@@ -147,7 +147,7 @@ workspace with new text, images, shapes and overlays.
 
 Started by the owner on 2026-12-24. Built and merged: moving, turning, deleting,
 inserting, replacing and extracting pages, combining and splitting files.
-Built and in testing: duplicate, crop, page numbers, headers and footers,
+Built and merged: duplicate, crop, page numbers, headers and footers,
 watermarks. Not built: batch operations.
 
 -   Merge, split, extract, insert, reorder.
@@ -181,8 +181,8 @@ both platforms.
 ## Phase 7 --- Advanced Features (security review gate)
 
 The owner started passwords and permissions, and then redaction, on
-2026-12-24. Form filling followed on the same day. The other parts have
-not been started.
+2026-12-24. Form filling and signatures followed on the same day. The
+other parts have not been started.
 
 -   Form filling.
 -   Encryption and permissions (qpdf).

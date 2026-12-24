@@ -39,6 +39,7 @@ import { askForSearch, moveToMatch } from '../../stores/search-store.js';
 import { canStep, hasChanges, step, useEditsStore } from '../../stores/edits-store.js';
 import { useFormStore } from '../../stores/form-store.js';
 import { useOrganizeStore } from '../../stores/organize-store.js';
+import { toggleSignatures, useSignaturesStore } from '../../stores/signatures-store.js';
 import { useReviewStore } from '../../stores/review-store.js';
 import { closeCurrentTab, saveChanges, saveCopy } from '../../stores/saving.js';
 import { currentTab, hasTabs, moveToTab } from '../../stores/tabs.js';
@@ -307,10 +308,10 @@ function formCommand(id, run, { check, isCurrent } = {}) {
 }
 
 /**
- * Makes a command that opens a part of the security properties.
+ * Makes a command that opens a dialog of Protect.
  *
  * @param {string} id Its id.
- * @param {'setPassword' | 'security'} dialog Which part.
+ * @param {'setPassword' | 'security' | 'visualSignature'} dialog Which one.
  * @returns {Command} The command.
  */
 function protectCommand(id, dialog) {
@@ -653,8 +654,26 @@ export const MENUS = [
         redactCommand('redactApply', () => showDialog('redact')),
       ],
       [
-        { id: 'visualSignature', workspace: 'protect' },
-        { id: 'verifySignatures', workspace: 'protect' },
+        {
+          ...protectCommand('visualSignature', 'visualSignature'),
+          unavailable: () => {
+            const document = shownDocument();
+            if (!document) return 'noDocument';
+            return document.mayEdit ? null : 'changesForbidden';
+          },
+        },
+        {
+          id: 'verifySignatures',
+          workspace: 'protect',
+          run: toggleSignatures,
+          unavailable: () => (shownDocument() ? null : 'noDocument'),
+          isCurrent: () => {
+            const { workspace, panel } = useWindowStore.getState();
+            return (
+              workspace === 'protect' && panel === null && useSignaturesStore.getState().isOpen
+            );
+          },
+        },
       ],
     ],
   },
