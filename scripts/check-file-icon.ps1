@@ -3,7 +3,7 @@
   Installs PhReader, checks the icon that Windows shows on PDF files, and uninstalls it again.
 .DESCRIPTION
   Windows protects the user's choice of the app for .pdf from scripts. So a file ending of our own
-  is given to PhReader, in both ways Windows knows, and a copy of the document gets that ending.
+  is given to PhReader, in the ways Windows knows, and a copy of the document gets that ending.
   Used in CI.
 .PARAMETER Installer
   Path of the setup program.
@@ -36,6 +36,7 @@ public static extern int AssocQueryString(uint flags, uint what, string extensio
 $classes = 'HKCU:\Software\Classes'
 $ending = '.ph-reader-check'
 $entries = 'PhReader.pdf', 'Applications\ph-reader.exe'
+$auto = 'pdf_auto_file' # Windows 10 makes it when someone picks ph-reader.exe by hand.
 
 # The icon that Windows has on record for the file ending.
 function Get-IconPath {
@@ -76,6 +77,8 @@ $null = New-Item "$classes\$ending"
 Set-Item "$classes\$ending" 'PhReader.pdf'
 [Native.Shell]::SHChangeNotify(0x08000000, 0x1000, [IntPtr]::Zero, [IntPtr]::Zero)
 Test-Icon 'with the old version'
+$null = New-Item "$classes\$auto\shell\open\command" -Force
+Set-Item "$classes\$auto\shell\open\command" "`"$oldFolder\ph-reader.exe`" `"%1`""
 
 Start-Process $Installer -ArgumentList '/S' -Wait
 Test-Icon 'after the new version took its place'
@@ -104,7 +107,9 @@ Test-Icon 'after removing and installing'
 Start-Process $Installer -ArgumentList '/S' -Wait
 Test-Icon 'after installing over it'
 
-foreach ($entry in $entries) {
+$opens = (Get-Item "$classes\$auto\shell\open\command").GetValue('')
+if ($opens -ne "`"$folder\ph-reader.exe`" `"%1`"") { throw "A double-click would start $opens" }
+foreach ($entry in $entries + $auto) {
   Set-Item "$classes\$ending" $entry
   [Native.Shell]::SHChangeNotify(0x08000000, 0x1000, [IntPtr]::Zero, [IntPtr]::Zero)
   $found = Get-IconPath
@@ -117,6 +122,12 @@ Remove-Item $path, "$classes\$ending"
 Start-Process "$folder\uninstall.exe" -ArgumentList '/S', "_?=$folder" -Wait
 foreach ($entry in $entries) { if (Test-Path "$classes\$entry") { throw "'$entry' is still there after uninstalling" } }
 if ((Get-Item "$classes\.pdf\OpenWithProgids").GetValueNames() -contains 'PhReader.pdf') { throw 'Still in the "Open with" list' }
+if (Test-Path "$classes\$auto\DefaultIcon") { throw "The icon of '$auto' is still set after uninstalling" }
+Set-Item "$classes\$auto\shell\open\command" '"C:\Other\reader.exe" "%1"'
+Start-Process $Installer -ArgumentList '/S' -Wait
+if (Test-Path "$classes\$auto\DefaultIcon") { throw 'The installer changed the entry of another app' }
+Start-Process "$folder\uninstall.exe" -ArgumentList '/S', "_?=$folder" -Wait
+Remove-Item "$classes\$auto" -Recurse
 if (Test-Path $icon) { throw 'The icon is still there after uninstalling' }
 if (Test-Path $helper) { throw 'The helper program is still there after uninstalling' }
 'Installed, shown and removed.'

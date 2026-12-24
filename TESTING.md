@@ -178,6 +178,7 @@ with Open Anyway in the system settings.
 | 9 | Settings: switch off previews, then clear the history | Home shows no pictures, then no files |
 | 10 | Windows: install, make PhReader the default app for PDF files, look at a folder with PDFs in large icons and in a list | Each file has the white page with the red book, not the logo |
 | 11 | Windows, with version 0.1.0 ("Ph Reader") installed and the default app for PDF files: install the new version, then double-click a PDF | Only PhReader is in the Start menu, it opens the PDF, the icon is still the red book, Home still has the recent files |
+| 12 | Windows 10: make the app the default with "Open with", "Choose another app", "Look for another app on this PC" and `ph-reader.exe`, then install the new version | PDFs have the red book icon and open with a double-click |
 
 The owner tested the build of CI run 51265547842 on Windows 11 on
 2026-12-23: all well, with three wishes (print button, more room between
