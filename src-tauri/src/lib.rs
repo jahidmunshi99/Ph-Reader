@@ -7,6 +7,7 @@ pub mod documents;
 pub mod errors;
 pub mod helper;
 pub mod logging;
+pub mod office;
 pub mod recognition;
 
 use tauri::Manager;
@@ -103,6 +104,8 @@ fn with_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Builde
         .manage(commands::settings::Store::default())
         .manage(documents::Documents::default())
         .manage(helper::Helper::default())
+        .manage(office::Office::default())
+        .manage(commands::conversion::Made::default())
         .invoke_handler(tauri::generate_handler![
             commands::app_info::app_info,
             commands::documents::pick_documents,
@@ -125,6 +128,14 @@ fn with_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Builde
             commands::recognition::recognize_page,
             commands::recognition::save_recognized,
             commands::recognition::save_text,
+            commands::conversion::save_picture,
+            commands::conversion::show_file,
+            commands::conversion::pick_material,
+            commands::conversion::create_document,
+            commands::conversion::shrink_document,
+            commands::conversion::find_office,
+            commands::conversion::convert_office,
+            commands::conversion::stop_office,
             commands::pictures::pick_picture,
             commands::pictures::add_picture,
             commands::links::open_link,
@@ -219,14 +230,23 @@ mod tests {
             ("redact_document", "source"),
             ("save_recognized", "source"),
             ("save_text", "id"),
+            ("show_file", "file"),
+            ("pick_material", "material"),
+            ("create_document", "id"),
+            ("shrink_document", "source"),
+            ("find_office", "isChoosing"),
+            ("convert_office", "id"),
         ] {
             let error = format!("{:?}", call(command));
             let expected = format!("missing required key {key}");
             assert!(error.contains(&expected), "{error}");
         }
         // It takes bytes, and there are none.
-        let error = format!("{:?}", call("add_picture"));
-        assert!(error.contains("the picture is not complete"), "{error}");
+        for command in ["add_picture", "save_picture"] {
+            let error = format!("{:?}", call(command));
+            assert!(error.contains("the picture is not complete"), "{error}");
+        }
+        call("stop_office").unwrap();
     }
 
     #[test]

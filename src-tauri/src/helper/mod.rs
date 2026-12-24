@@ -8,6 +8,7 @@ mod appearance;
 mod client;
 mod collecting;
 mod copying;
+pub mod creating;
 mod fields;
 pub mod forms;
 pub mod marks;
@@ -26,10 +27,11 @@ mod writing;
 use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
 
-use qpdf::{QPdf, QPdfErrorCode, QPdfWriter};
+use qpdf::{ObjectStreamMode, QPdf, QPdfErrorCode, QPdfWriter, StreamDecodeLevel};
 use serde::{Deserialize, Serialize};
 
 pub use client::Helper;
+use creating::NewPage;
 use forms::Filled;
 use marks::{Mark, Operation, Rect};
 use pages::{Added, Placed};
@@ -41,7 +43,7 @@ use stamps::{Stamp, Stored};
 
 /// Version of the request and the answer. The app and the helper are always installed together, so
 /// another version means a broken installation.
-pub const VERSION: u32 = 8;
+pub const VERSION: u32 = 9;
 
 /// A task for the helper.
 #[derive(Debug, Serialize, Deserialize)]
@@ -192,6 +194,27 @@ pub enum Work {
         changes: Changes,
         /// The text.
         texts: Vec<PageText>,
+    },
+    /// Writes a changed version of a document so that it takes less space, and checks it. Nothing on
+    /// its pages becomes less exact.
+    Shrink {
+        /// The document.
+        input: Input,
+        /// Where to write. What is there is replaced.
+        target: PathBuf,
+        /// What is different.
+        changes: Changes,
+    },
+    /// Writes a new document and checks it.
+    Create {
+        /// Where to write. What is there is replaced.
+        target: PathBuf,
+        /// Its pages.
+        pages: Vec<NewPage>,
+        /// What is on them.
+        objects: Vec<Mark>,
+        /// The pictures of the objects.
+        pictures: Vec<Picture>,
     },
     /// Finds out how a document is protected.
     Inspect {
@@ -402,7 +425,26 @@ fn work(request: &Request) -> Result<Answer, Failure> {
         } => {
             let (pdf, _) = prepare(input, changes)?;
             recognized::add(&pdf, texts)?;
-            write_same(&pdf, target, input.password.clone())?;
+            write_same(&pdf, target, input.password.clone(), false)?;
+            Ok(Answer::Written)
+        }
+        Work::Shrink {
+            input,
+            target,
+            changes,
+        } => {
+            let (pdf, _) = prepare(input, changes)?;
+            write_same(&pdf, target, input.password.clone(), true)?;
+            Ok(Answer::Written)
+        }
+        Work::Create {
+            target,
+            pages,
+            objects,
+            pictures,
+        } => {
+            let pdf = creating::make(pages, objects, pictures)?;
+            write_same(&pdf, target, None, true)?;
             Ok(Answer::Written)
         }
         Work::Collect {
@@ -440,18 +482,30 @@ fn redact(
         Outcome::Done(removed) => removed,
         Outcome::NeedsPictures(pages) => return Ok(Answer::NeedsPictures { pages }),
     };
-    let written = write_same(&pdf, target, input.password.clone())?;
+    let written = write_same(&pdf, target, input.password.clone(), false)?;
     redaction::check(&written, redaction)?;
     Ok(Answer::Redacted(removed))
 }
 
 /// Writes a file, protected as before, and fails when it differs from what was in memory. Gives it as
-/// it was read again.
-fn write_same(pdf: &QPdf, target: &Path, password: Option<String>) -> Result<QPdf, Failure> {
+/// it was read again. With `is_small` everything is packed that is not yet.
+fn write_same(
+    pdf: &QPdf,
+    target: &Path,
+    password: Option<String>,
+    is_small: bool,
+) -> Result<QPdf, Failure> {
     let expected = content_of(pdf, &[])?;
     let looks = pages::looks(pdf)?;
     let mut writer = pdf.writer();
     writer.minimum_pdf_version("1.5");
+    if is_small {
+        // Photos stay as they are: the level leaves out every way of packing that loses something.
+        writer
+            .object_stream_mode(ObjectStreamMode::Generate)
+            .compress_streams(true)
+            .stream_decode_level(StreamDecodeLevel::Generalized);
+    }
     write(&writer, target)?;
     let written = reopen(target, password)?;
     if content_of(&written, &[])? != expected {

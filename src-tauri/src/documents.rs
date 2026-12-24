@@ -17,7 +17,7 @@ use crate::errors::AppError;
 use crate::helper::signatures::Signatures;
 use crate::helper::{Changes, Helper, Picture, Reading};
 
-pub use new_files::{NewFile, Source, SourcePages};
+pub use new_files::{NewFile, Shrunk, Source, SourcePages};
 
 /// The most bytes that one call of [`Documents::read`] returns.
 pub const LONGEST_READ: u64 = 32 * 1024 * 1024;

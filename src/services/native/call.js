@@ -18,6 +18,8 @@ const NATIVE_CODES = /** @type {const} */ ([
   'PDF_NOT_EDITABLE',
   'ENGINE_FAILED',
   'OUTPUT_NOT_VALID',
+  'OFFICE_NOT_FOUND',
+  'OFFICE_FAILED',
 ]);
 
 const nativeErrorSchema = v.object({ code: v.picklist(NATIVE_CODES), message: v.string() });

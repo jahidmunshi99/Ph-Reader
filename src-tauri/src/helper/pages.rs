@@ -182,10 +182,6 @@ pub(super) fn add(pdf: &QPdf, input: &Input, changes: &Changes) -> Result<(), Fa
             // One that was taken away again only keeps its number.
             _ if !used.contains(&number) => add_blank(pdf, 1.0, 1.0)?,
             Added::Blank { width, height } => {
-                let sides = 1.0..=LONGEST_SIDE;
-                if !sides.contains(width) || !sides.contains(height) {
-                    return Err(wrong("no page can have this size"));
-                }
                 add_blank(pdf, *width, *height)?;
             }
             Added::Page { file, page } => {
@@ -294,7 +290,12 @@ fn share_content(copy: &QPdfDictionary, old: &QPdfDictionary) {
     }
 }
 
-fn add_blank(pdf: &QPdf, width: f64, height: f64) -> Result<(), Failure> {
+/// Adds an empty page to the end.
+pub(super) fn add_blank(pdf: &QPdf, width: f64, height: f64) -> Result<(), Failure> {
+    let sides = 1.0..=LONGEST_SIDE;
+    if !sides.contains(&width) || !sides.contains(&height) {
+        return Err(wrong("no page can have this size"));
+    }
     let page = pdf.new_dictionary();
     page.set("/Type", pdf.new_name("/Page"));
     page.set("/MediaBox", new_numbers(pdf, &[0.0, 0.0, width, height]));

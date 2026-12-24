@@ -18,7 +18,7 @@ const JPEG: &[u8] = &[0xff, 0xd8, 0xff];
 const LONGEST_SIDE: u32 = 20_000;
 
 /// Kinds of files that every web view can read.
-const ENDINGS: &[&str] = &["png", "jpg", "jpeg", "webp", "gif", "bmp"];
+pub(super) const ENDINGS: &[&str] = &["png", "jpg", "jpeg", "webp", "gif", "bmp"];
 /// The largest file that is read, 100 MB.
 const LARGEST_FILE: u64 = 100_000_000;
 

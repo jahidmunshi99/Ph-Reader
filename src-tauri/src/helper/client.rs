@@ -7,11 +7,15 @@ use std::sync::mpsc;
 use std::thread;
 use std::time::Duration;
 
+use super::creating::NewPage;
+use super::marks::Mark;
 use super::protection::{Protection, Wanted};
 use super::recognized::PageText;
 use super::redaction::{Redaction, Removed};
 use super::signatures::Signatures;
-use super::{Answer, Changes, Input, Output, Part, Problem, Reading, Request, VERSION, Work};
+use super::{
+    Answer, Changes, Input, Output, Part, Picture, Problem, Reading, Request, VERSION, Work,
+};
 use crate::errors::AppError;
 
 /// Name of the program, which is in the folder of the app.
@@ -212,6 +216,39 @@ impl Helper {
             target: target.to_owned(),
             changes,
             texts,
+        })
+    }
+
+    /// Writes a file so that it takes less space to `target`. The source is only read.
+    ///
+    /// # Errors
+    ///
+    /// As [`Helper::write`].
+    pub fn shrink(&self, Part { input, changes }: Part, target: &Path) -> Result<(), AppError> {
+        self.write_files(Work::Shrink {
+            input,
+            target: target.to_owned(),
+            changes,
+        })
+    }
+
+    /// Writes a new document to `target`.
+    ///
+    /// # Errors
+    ///
+    /// As [`Helper::write`], and `INTERNAL` when something cannot be on a page.
+    pub fn create(
+        &self,
+        pages: Vec<NewPage>,
+        objects: Vec<Mark>,
+        pictures: Vec<Picture>,
+        target: &Path,
+    ) -> Result<(), AppError> {
+        self.write_files(Work::Create {
+            target: target.to_owned(),
+            pages,
+            objects,
+            pictures,
         })
     }
 

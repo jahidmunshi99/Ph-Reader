@@ -35,6 +35,12 @@ pub enum AppError {
     /// A file was written but does not hold what it should, so it was thrown away.
     #[error("the new file is not right: {0}")]
     OutputNotValid(String),
+    /// LibreOffice is not on this computer, or not where it was.
+    #[error("LibreOffice was not found")]
+    OfficeNotFound,
+    /// LibreOffice did not make a PDF.
+    #[error("LibreOffice failed: {0}")]
+    OfficeFailed(String),
     /// The address of a link is of a kind that is never opened.
     #[error("this kind of link is not opened")]
     LinkNotAllowed,
@@ -56,6 +62,8 @@ impl AppError {
             Self::PdfNotEditable(_) => "PDF_NOT_EDITABLE",
             Self::EngineFailed(_) => "ENGINE_FAILED",
             Self::OutputNotValid(_) => "OUTPUT_NOT_VALID",
+            Self::OfficeNotFound => "OFFICE_NOT_FOUND",
+            Self::OfficeFailed(_) => "OFFICE_FAILED",
             Self::LinkNotAllowed => "LINK_NOT_ALLOWED",
             Self::Storage(_) => "STORAGE",
         }

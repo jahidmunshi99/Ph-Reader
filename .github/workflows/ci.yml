@@ -101,7 +101,7 @@ jobs:
           else
             helper="src-tauri/target/release/bundle/macos/PhReader.app/Contents/MacOS/ph-reader-helper"
           fi
-          ask() { echo "{\"version\":8,\"work\":$1}" | "$helper"; }
+          ask() { echo "{\"version\":9,\"work\":$1}" | "$helper"; }
           ask '{"type":"write","input":{"path":"tests/fixtures/form.pdf"},"target":"written.pdf","changes":{"operations":[]}}' | grep '"type":"written"'
           ask '{"type":"read","input":{"path":"written.pdf"}}' | grep '"type":"read"'
           rm written.pdf
