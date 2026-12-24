@@ -24,7 +24,7 @@ const dialog = (/** @type {Page} */ page) =>
   page.getByRole('dialog', { name: 'Recognise text (OCR)' });
 const list = (/** @type {Page} */ page) =>
   page.getByRole('complementary', { name: 'Recognised text' });
-/** The words belong to the box or circle beside them. */
+// The words belong to the box or circle beside them.
 const choose = (/** @type {Page} */ page, /** @type {string} */ words) =>
   dialog(page).locator('label').getByText(words, { exact: true }).click();
 const start = (/** @type {Page} */ page) => dialog(page).getByRole('button', { name: 'Start' });

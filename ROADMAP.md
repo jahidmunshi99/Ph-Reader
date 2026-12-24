@@ -169,6 +169,9 @@ both platforms.
 
 ## Phase 6 --- OCR and Conversion
 
+Text recognition was started on 2026-12-24, after the owner asked to go on
+with the remaining work. Conversion and export have not been started.
+
 -   Tesseract helper integration.
 -   English and Bengali language data, English preselected.
 -   Searchable PDF generation.

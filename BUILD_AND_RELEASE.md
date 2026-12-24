@@ -5,6 +5,8 @@
 -   Node.js 24 (`.nvmrc`) and pnpm; the version is in `package.json`.
 -   Rust through `rustup`; `rust-toolchain.toml` chooses the version.
 -   Windows: Microsoft C++ Build Tools. macOS: Xcode Command Line Tools.
+-   CMake 3.22 or later. On Windows it is a part of the C++ Build Tools; on
+    a Mac install it from cmake.org or with Homebrew.
 -   Optional: `cargo-deny` for the licence and security check.
 
 Always consult the current Tauri 2 documentation for exact
@@ -20,6 +22,11 @@ pnpm tauri dev
 This also builds the helper program that reads and writes PDF files, with
 qpdf in it. The first time that takes a few minutes; if Tauri stops waiting,
 run `pnpm dev:helper` once and start again.
+
+Before that, `pnpm get:tesseract` builds the program that recognizes text
+and fetches its language data, about 30 MB, into `src-tauri/binaries` and
+`src-tauri/tessdata`. That takes one to three minutes and happens once;
+later it only looks whether all is there. `cargo test` needs it too.
 
 Checks, all of which also run for every pull request
 (`.github/workflows/ci.yml`):
@@ -84,7 +91,7 @@ actions:
 |---|---|
 | Interface | `pnpm check`, and the browser tests in Chromium and WebKit |
 | Native rules and licences | `cargo fmt`, `cargo deny` |
-| Build (Windows, Mac Apple Silicon, Mac Intel preview) | Rust checks and tests, the app and its installer, signature on macOS, the helper program, a start, a second start with a damaged database, on Windows also installing over version 0.1.0, the icon of PDF files and uninstalling, a test build to download |
+| Build (Windows, Mac Apple Silicon, Mac Intel preview) | Rust checks and tests, the app and its installer, signature on macOS, the helper program, the program for text recognition, a start, a second start with a damaged database, on Windows also installing over version 0.1.0, the icon of PDF files and uninstalling, a test build to download |
 
 GitHub often has no free Apple Silicon machine and then cancels that job
 after about 15 minutes. Run it again later.

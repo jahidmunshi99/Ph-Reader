@@ -13,11 +13,19 @@ One dialog: languages, pages, result, quality. Progress goes to a notification a
 - Quality: Fast, Balanced, Best.
 - Runs on the computer; nothing is uploaded and the scan is kept.
 - Each page shows its state and confidence. Cancel keeps nothing half done.
-- Extra languages download only when asked (working assumption).
+- Only English and Bengali in 1.0, so there is no Manage button. More languages come after 1.0.
 
 ## Changed since the batch review
 
 - The page list moved to the right panel.
+
+## Built differently
+
+- English alone is preselected (ADR 0007), and it comes first.
+- The field for pages appears when Pages is chosen, as in the print dialog.
+- A line below Quality says what the choice means.
+- At the end it asks where to save. When that is cancelled, the message offers Save and Discard.
+- Several pages can be recognised at once.
 
 ## Components
 

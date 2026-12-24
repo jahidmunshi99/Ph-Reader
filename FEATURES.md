@@ -91,13 +91,16 @@ Items marked **(post-1.0)** are outside the proposed 1.0 scope (see
 
 ## OCR
 
--   [ ] OCR full document and selected pages
--   [ ] English language data
--   [ ] Bengali language data
--   [ ] Multilingual OCR
--   [ ] Searchable PDF output
--   [ ] OCR confidence and correction workflow
--   [ ] Offline processing
+-   [ ] OCR full document and selected pages (Testing)
+-   [ ] English language data (Testing)
+-   [ ] Bengali language data (Testing)
+-   [ ] Multilingual OCR (Testing; English and Bengali together)
+-   [ ] Searchable PDF output (Testing)
+-   [ ] Plain text output (Testing)
+-   [ ] OCR confidence for each page (Testing)
+-   [ ] Correcting recognized words **(post-1.0)**
+-   [ ] More languages **(post-1.0)**
+-   [ ] Offline processing (Testing)
 
 ## Security and Signatures
 

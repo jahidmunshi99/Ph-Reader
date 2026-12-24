@@ -39,8 +39,15 @@ the word.
 
 ## Text Is Not Selectable
 
-The document may contain scanned page images. Run OCR to create a
-searchable text layer if supported.
+The document may contain scanned page images. Choose **Recognise text** in
+the list of tools to make a searchable copy.
+
+## Recognised Text Has Errors
+
+-   Pages must stand upright. Turn them in Organize first and save.
+-   Tick the languages that are on the page, and no others.
+-   Try the quality **Best**. Scans with 300 dots per inch work best.
+-   Handwriting is not recognized.
 
 ## Editing Looks Different After Saving
 
