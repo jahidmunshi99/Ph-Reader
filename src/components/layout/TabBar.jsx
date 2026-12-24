@@ -11,6 +11,7 @@ import { runCommand } from '../../app/commands/registry.js';
 import { useCommandView } from '../../app/commands/use-command.js';
 import { showDocument, useDocumentsStore } from '../../stores/documents-store.js';
 import { hasChanges, useEditsStore } from '../../stores/edits-store.js';
+import { isOpenJob, useRecogniseStore } from '../../stores/recognise-store.js';
 import { requestClose } from '../../stores/saving.js';
 import {
   closeSettings,
@@ -38,6 +39,7 @@ export function TabBar() {
   const workspace = useWindowStore((state) => state.workspace);
   const documents = useDocumentsStore((state) => state.documents);
   const activeId = useDocumentsStore((state) => state.activeId);
+  const jobs = useRecogniseStore((state) => state.jobs.filter(isOpenJob).length);
   // Drawn again when something changed.
   useEditsStore();
   const isDocumentShown = tab === 'workspace' && workspace !== 'home';
@@ -85,12 +87,26 @@ export function TabBar() {
           onPress={() => runCommand('open')}
         />
         <span className="ml-auto" />
-        <IconToggle
-          name={view('jobs').name}
-          icon={Clock3}
-          isOn={Boolean(view('jobs').isCurrent)}
-          onChange={() => runCommand('jobs')}
-        />
+        <span className="relative">
+          <IconToggle
+            name={
+              jobs > 0
+                ? t('jobs.count', { name: view('jobs').name, count: jobs })
+                : view('jobs').name
+            }
+            icon={Clock3}
+            isOn={Boolean(view('jobs').isCurrent)}
+            onChange={() => runCommand('jobs')}
+          />
+          {jobs > 0 && (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-0.5 -right-0.5 grid h-4 min-w-4 place-content-center rounded-full bg-accent-base px-1 text-[0.625rem] leading-none font-bold text-on-accent"
+            >
+              {jobs}
+            </span>
+          )}
+        </span>
         <CommandButton id="settings" icon={Settings} />
       </Toolbar>
     </nav>

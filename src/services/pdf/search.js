@@ -26,7 +26,7 @@ const texts = new WeakMap();
  * @param {number} number The page.
  * @returns {Promise<PageText>} Its text; empty when the page cannot be read.
  */
-async function readText(pdf, number) {
+export async function readText(pdf, number) {
   const base = baseOf(pdf);
   const kept = texts.get(base) ?? new Map();
   texts.set(base, kept);

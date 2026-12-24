@@ -19,6 +19,7 @@ import { Home } from '../features/home/Home.jsx';
 import { JobsPanel } from '../features/jobs/JobsPanel.jsx';
 import { SettingsProblem } from '../features/problems/SettingsProblem.jsx';
 import { OrganizeDialogs } from '../features/organize/OrganizeDialogs.jsx';
+import { RecogniseDialog } from '../features/recognise/RecogniseDialog.jsx';
 import { ProtectDialogs } from '../features/protect/ProtectDialogs.jsx';
 import { FailedFiles } from '../features/reader/FailedFiles.jsx';
 import { Reader } from '../features/reader/Reader.jsx';
@@ -121,6 +122,7 @@ export function App() {
       <OrganizeDialogs />
       <ProtectDialogs />
       <ClearFormDialog />
+      <RecogniseDialog />
       {dialog === 'licences' && <LicencesDialog />}
       {(dialog === 'sourceCode' || dialog === 'reportProblem') && (
         <LinkDialog

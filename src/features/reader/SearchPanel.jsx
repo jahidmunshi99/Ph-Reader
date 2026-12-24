@@ -4,6 +4,7 @@
 import { Files, ScanText, TextSelect } from 'lucide-react';
 import { memo, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useCommandView } from '../../app/commands/use-command.js';
 import { Button } from '../../components/common/Button.jsx';
 import { FilterChip, IconToggle } from '../../components/common/Choice.jsx';
 import { SearchField } from '../../components/common/Field.jsx';
@@ -21,6 +22,7 @@ import {
 } from '../../stores/search-store.js';
 import { togglePanel, useWindowStore } from '../../stores/window-store.js';
 import { classNames } from '../../utils/class-names.js';
+import { askToRecognise } from '../recognise/recognise-actions.js';
 import { markMatches } from '../protect/redact-actions.js';
 import { withViewer } from './reader-actions.js';
 
@@ -36,6 +38,7 @@ const LISTED = 1000;
  */
 export function SearchPanel() {
   const { t } = useTranslation();
+  const view = useCommandView();
   const field = useRef(/** @type {HTMLInputElement | null} */ (null));
   const { query, isExact, isWholeWord, isEverywhere, found, isSearching, current, asked } =
     useSearchStore();
@@ -69,6 +72,8 @@ export function SearchPanel() {
   const groups = limit(searched);
   const position = positionOf(current, searched);
   const withoutText = searched.reduce((sum, item) => sum + item.withoutText.length, 0);
+  // One document at a time can be recognized: the one on the screen.
+  const scans = (activeId !== null && found[activeId]?.withoutText) || [];
   const isDone = query.trim() !== '' && !isSearching;
 
   // In Protect the matches of the document on the screen can be marked for redaction.
@@ -167,9 +172,15 @@ export function SearchPanel() {
                     })
               }
             />
-            <Button icon={ScanText} unavailableReason={t('commands:reason.notBuilt')}>
-              {t('reader.search.recognise', { count: withoutText })}
-            </Button>
+            {scans.length > 0 && (
+              <Button
+                icon={ScanText}
+                unavailableReason={view('recogniseText').reason}
+                onPress={() => askToRecognise(scans)}
+              >
+                {t('reader.search.recognise', { count: scans.length })}
+              </Button>
+            )}
           </>
         )}
         {groups.map(({ document, matches }) => (

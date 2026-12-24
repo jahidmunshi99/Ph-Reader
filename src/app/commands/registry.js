@@ -25,6 +25,7 @@ import {
   startRedactTool,
 } from '../../features/protect/redact-actions.js';
 import { startTool } from '../../features/review/review-actions.js';
+import { askToRecognise } from '../../features/recognise/recognise-actions.js';
 import { shownDocument, withViewer } from '../../features/reader/reader-actions.js';
 import {
   openFiles,
@@ -34,6 +35,7 @@ import {
   useDocumentsStore,
 } from '../../stores/documents-store.js';
 import { canStar, isStarred, toggleStar } from '../../stores/recent-store.js';
+import { isRecognising } from '../../stores/recognise-store.js';
 import { useRedactStore } from '../../stores/redact-store.js';
 import { askForSearch, moveToMatch } from '../../stores/search-store.js';
 import { canStep, hasChanges, step, useEditsStore } from '../../stores/edits-store.js';
@@ -689,7 +691,17 @@ export const MENUS = [
         { id: 'commandPalette', shortcut: 'Mod+K', run: () => showDialog('palette') },
       ],
       [
-        { id: 'recogniseText', workspace: 'process' },
+        {
+          id: 'recogniseText',
+          workspace: 'process',
+          run: () => askToRecognise(),
+          unavailable: () => {
+            const document = shownDocument();
+            if (!document) return 'noDocument';
+            if (!document.mayEdit && !document.mayExtract) return 'changesForbidden';
+            return isRecognising() ? 'recognising' : null;
+          },
+        },
         { id: 'convert', workspace: 'process' },
       ],
       [

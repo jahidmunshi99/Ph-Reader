@@ -47,7 +47,7 @@ test('lists matches by page and goes through them with Enter', async ({ page }) 
   await expect(panel(page).getByText(/\(p\. 3\)/)).toBeVisible();
   await expect(
     panel(page).getByRole('button', { name: 'Recognise text on 1 page…' }),
-  ).toHaveAttribute('aria-disabled', 'true');
+  ).toBeVisible();
 
   await page.keyboard.press('Enter');
   await expect(panel(page).getByText('1 of 3')).toBeVisible();

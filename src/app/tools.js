@@ -1,6 +1,6 @@
 /**
  * @file The tools as people look for them, on Home and on the Tools page. Each one opens the
- * workspace it is in, and Combine also its dialog. The names are in `locales/en/common.json` under `tool`.
+ * workspace it is in, and Combine and Recognise text also their dialogs. The names are in `locales/en/common.json` under `tool`.
  */
 import {
   Combine,
@@ -12,6 +12,7 @@ import {
   Type,
   Upload,
 } from 'lucide-react';
+import { askToRecognise } from '../features/recognise/recognise-actions.js';
 import { openForms, openWorkspace, showDialog } from '../stores/window-store.js';
 
 /** @typedef {(typeof TOOLS)[number]} Tool */
@@ -36,4 +37,5 @@ export function openTool({ id, workspace }) {
   if (id === 'forms') openForms();
   else openWorkspace(workspace);
   if (id === 'combine') showDialog('combine');
+  if (id === 'recognise') askToRecognise();
 }

@@ -73,7 +73,7 @@ export async function pretendNative(page, system, start = {}, recent = []) {
       'plugin:menu|new': [1, 'menu'],
       'plugin:window|is_fullscreen': false,
     });
-    /** @type {Record<string, (args: any) => unknown>} */
+    /** @type {Record<string, (args: any, headers?: any) => unknown>} */
     const commands = {
       recent_documents: () => {
         const open = new Map([...files].map(([id, { name }]) => [name, id]));
@@ -147,6 +147,32 @@ export async function pretendNative(page, system, start = {}, recent = []) {
         const document = { id: nextId++, name, size: files.get(nextId - 1)?.bytes.length };
         return { opened: { documents: [document], failures: [] }, removed, needsPictures: [] };
       },
+      // Two lines on every page, the second one a paragraph of its own. A test can answer otherwise.
+      recognize_page: (_, { page }) => {
+        const { width, height } = JSON.parse(page);
+        const words = (/** @type {string[]} */ texts) =>
+          texts.map((text, index) => ({
+            text,
+            from: index / texts.length,
+            to: (index + 0.9) / texts.length,
+            confidence: 94,
+          }));
+        const line = (/** @type {number} */ y, /** @type {string[]} */ texts) => ({
+          start: [width * 0.1, height * y],
+          end: [width * 0.6, height * y],
+          height: height * 0.02,
+          isFirst: true,
+          words: words(texts),
+        });
+        return [line(0.5, ['Water', 'report']), line(0.6, ['Second', 'paragraph'])];
+      },
+      save_recognized: ({ source, name }) => {
+        const file = files.get(source.id);
+        if (!file) throw { code: 'INTERNAL', message: 'not open' };
+        files.set(nextId, { ...file, name });
+        return { documents: [{ id: nextId++, name, size: file.bytes.length }], failures: [] };
+      },
+      save_text: () => true,
       read_marks: ({ id }) => ({
         marks: [],
         isSigned: false,
@@ -242,9 +268,15 @@ export async function pretendNative(page, system, start = {}, recent = []) {
           return nextId++;
         },
         unregisterCallback: (/** @type {number} */ id) => callbacks.delete(id),
-        invoke: async (/** @type {string} */ command, /** @type {unknown} */ args) => {
-          calls.push({ command, args });
-          return commands[command]?.(args) ?? answers[command] ?? null;
+        invoke: async (
+          /** @type {string} */ command,
+          /** @type {unknown} */ args,
+          /** @type {{ headers?: Record<string, string> } | undefined} */ options,
+        ) => {
+          // A picture of a page is large, and nobody looks at it here.
+          const isPicture = command === 'recognize_page';
+          calls.push({ command, args: isPicture ? options?.headers : args });
+          return commands[command]?.(args, options?.headers) ?? answers[command] ?? null;
         },
       },
       __TAURI_EVENT_PLUGIN_INTERNALS__: { unregisterListener: () => {} },
