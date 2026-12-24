@@ -172,24 +172,34 @@ test('clears the form in one step, which can be undone', async ({ page }) => {
 });
 
 test('shows on the page what was filled in when Forms is closed', async ({ page }) => {
-  await openIn(page, application);
+  await openFiles(page, application);
+  // At a zoom of its own the page keeps its size when the list goes, so that its ink can be compared.
+  const zoom = page.getByRole('button', { name: /^Zoom,/ });
+  await zoom.click();
+  await page.getByRole('menuitem', { name: '100 %' }).click();
+  await expect(zoom).toHaveText('100 %');
+  const canvas = page.locator('.page[data-page-number="1"] canvas').first();
+  const width = () => canvas.evaluate((element) => Number(element.getAttribute('width')));
+  await expect.poll(async () => Math.abs((await width()) - (595 * 96) / 72)).toBeLessThan(3);
+  let empty = 0;
+  const isSteady = async () => {
+    const before = empty;
+    empty = await inkOn(page, 1);
+    return empty > 0 && empty === before;
+  };
+  await expect.poll(isSteady).toBe(true);
+
+  await page
+    .getByRole('navigation', { name: 'Tools' })
+    .getByRole('button', { name: 'Fill forms' })
+    .click();
   await page.getByLabel('Address').fill('House 12, Road 4, Ward 7, Riverside');
   await button(page, 'Close Forms').click();
   await expect(page.locator('.form-field')).toHaveCount(0);
   await expect(list(page)).toBeHidden();
-  // The page gets a new size and is drawn again more than once.
-  let filled = 0;
-  await expect
-    .poll(async () => {
-      const before = filled;
-      filled = await inkOn(page, 1);
-      return filled > 0 && filled === before;
-    })
-    .toBe(true);
+  await expect.poll(() => inkOn(page, 1)).toBeGreaterThan(empty + 100);
   await page.keyboard.press('Control+z');
-  await expect.poll(() => inkOn(page, 1)).toBeLessThan(filled - 100);
-  await page.keyboard.press('Control+y');
-  await expect.poll(() => inkOn(page, 1)).toBe(filled);
+  await expect.poll(() => inkOn(page, 1)).toBe(empty);
 });
 
 test('can hide the colour of the fields and the list', async ({ page }) => {
