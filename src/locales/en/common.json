@@ -46,8 +46,14 @@
     "toolList": "Tools for this document",
     "leftSide": "Navigator and attachments",
     "side": {
-      "left": { "hide": "Hide the left side", "show": "Show the left side" },
-      "right": { "hide": "Hide the list of tools", "show": "Show the list of tools" }
+      "left": {
+        "hide": "Hide the left side",
+        "show": "Show the left side"
+      },
+      "right": {
+        "hide": "Hide the list of tools",
+        "show": "Show the list of tools"
+      }
     },
     "newTab": "Open file…",
     "closeTab": "Close {{name}}",
@@ -360,8 +366,6 @@
   },
   "edit": {
     "toolbar": "Edit tools",
-    "panel": "Properties",
-    "strip": "Properties and order",
     "select": "Select",
     "image": "Image",
     "shape": "Shape",
@@ -378,13 +382,11 @@
     "coverShort": "Only covers, not secure",
     "coverTitle": "An overlay only covers",
     "coverText": "What is below stays in the file, and others can copy or uncover it. Never hide secrets with it. Removing content for good is Redact, which is not built yet.",
-    "nothingChosen": "Nothing is chosen",
-    "howTo": "Take a tool above and click or drag on the page, or choose something that you added.",
     "limitTitle": "Text in the file stays as it is",
-    "limitText": "You can add text, images and shapes, but not change what the file already has. What you add can be changed until you close the file.",
     "forbidden": "This file does not allow changes",
     "failed": "This file cannot be changed",
     "place": {
+      "title": "Size and position",
       "x": "X",
       "y": "Y",
       "width": "Width",
@@ -394,8 +396,6 @@
     "lineColor": "Line colour",
     "fill": "Fill",
     "noFill": "None",
-    "preview": "Preview",
-    "arrange": "Arrange",
     "forward": "Bring forward",
     "back": "Send back",
     "isTop": "It is on top already",

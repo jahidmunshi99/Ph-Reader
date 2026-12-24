@@ -24,7 +24,6 @@ import { useWindowStore } from './window-store.js';
  * @property {'page' | 'newest'} order How they are sorted.
  * @property {{ marker: string, pen: string, width: number }} style Colours and width for new marks.
  * @property {ObjectStyle} objectStyle How new objects look.
- * @property {boolean} isInspectorOpen Whether the properties lie over the pages in a narrow window.
  * @property {import('../services/native/call.js').ErrorCode | 'NOT_A_PICTURE' | null} pictureProblem
  *   Why the last picture was not added.
  *
@@ -80,7 +79,6 @@ export const INITIAL_REVIEW = {
     width: 2,
     cover: '#ffffff',
   },
-  isInspectorOpen: false,
   pictureProblem: null,
 };
 

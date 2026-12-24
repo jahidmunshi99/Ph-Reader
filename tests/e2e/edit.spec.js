@@ -17,8 +17,33 @@ const report = {
 };
 
 const tools = (/** @type {Page} */ page) => page.getByRole('toolbar', { name: 'Edit tools' });
-const panel = (/** @type {Page} */ page) =>
-  page.getByRole('complementary', { name: 'Properties', exact: true });
+const placeDialog = (/** @type {Page} */ page) =>
+  page.getByRole('dialog', { name: 'Size and position' });
+
+/**
+ * Opens the place and size of the chosen object.
+ *
+ * @param {Page} page The page.
+ */
+const openPlace = async (page) => {
+  await tools(page).getByRole('button', { name: 'Size and position' }).click();
+  await expect(placeDialog(page)).toBeVisible();
+};
+
+/**
+ * Chooses a colour in the toolbar.
+ *
+ * @param {Page} page The page.
+ * @param {string} name What it is for.
+ * @param {string} color The colour.
+ */
+const chooseColor = async (page, name, color) => {
+  await tools(page)
+    .getByRole('button', { name: new RegExp(`^${name}:`) })
+    .click();
+  await page.getByRole('radio', { name: color, exact: true }).click();
+};
+
 const frame = (/** @type {Page} */ page, /** @type {string} */ kind) =>
   page.getByRole('group', { name: new RegExp(`^${kind} on page`) });
 
@@ -102,23 +127,26 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('adds words, changes their look and keeps comments apart', async ({ page }) => {
-  await expect(panel(page).getByText('Text in the file stays as it is')).toBeVisible();
   await tools(page).getByRole('button', { name: 'Add text' }).click();
   await page.mouse.click(...(await place(page, 260, 60)));
   await page.getByRole('textbox', { name: 'Words on the page' }).fill('Approved on Monday');
   await page.mouse.click(...(await place(page, 300, 500)));
-  await expect(panel(page).getByRole('heading', { name: 'Text box' })).toBeVisible();
+  await expect(tools(page).getByRole('button', { name: 'Edit the words' })).toBeVisible();
+  await expect(page.getByRole('complementary', { name: 'Properties' })).toHaveCount(0);
 
   await tools(page).getByRole('button', { name: 'Bold' }).click();
-  await panel(page).getByRole('button', { name: /Font$/ }).click();
+  await tools(page).getByRole('button', { name: /Font$/ }).click();
   await page.getByRole('option', { name: 'Times' }).click();
-  await panel(page).getByRole('radio', { name: 'Red' }).click();
-  await panel(page).getByRole('textbox', { name: 'X' }).fill('100');
+  await chooseColor(page, 'Colour', 'Red');
+  await openPlace(page);
+  await placeDialog(page).getByRole('textbox', { name: 'X' }).fill('100');
   await page.keyboard.press('Enter');
-  await panel(page).getByRole('textbox', { name: 'Y' }).fill('300');
+  await placeDialog(page).getByRole('textbox', { name: 'Y' }).fill('300');
   await page.keyboard.press('Tab');
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations).toEqual([]);
+  await page.keyboard.press('Escape');
+  await expect(placeDialog(page)).toBeHidden();
 
   // The object is no comment.
   await page.keyboard.press('Control+3');
@@ -149,16 +177,16 @@ test('words stay chosen after a click beside them, until the next click', async 
   await tools(page).getByRole('button', { name: 'Bold' }).click();
   await expect(page.locator('.objects text')).toHaveAttribute('font-weight', 'bold');
   await page.mouse.click(...(await place(page, 300, 400)));
-  await expect(panel(page).getByText('Nothing is chosen')).toBeVisible();
+  await expect(tools(page).getByRole('button', { name: 'Delete' })).toHaveCount(0);
 });
 
 test('fills shapes, puts one behind the other and undoes that', async ({ page }) => {
   await drawShape(page, 'Rectangle', 60);
-  await panel(page).getByRole('radiogroup', { name: 'Fill' }).getByLabel('Blue').click();
+  await chooseColor(page, 'Fill', 'Blue');
   await drawShape(page, 'Ellipse', 90);
-  const forward = panel(page).getByRole('button', { name: 'Bring forward' });
+  const forward = tools(page).getByRole('button', { name: 'Bring forward' });
   await expect(forward).toHaveAttribute('aria-disabled', 'true');
-  await panel(page).getByRole('button', { name: 'Send back' }).click();
+  await tools(page).getByRole('button', { name: 'Send back' }).click();
   await expect(forward).not.toHaveAttribute('aria-disabled');
   const kinds = async () => {
     const { objects } = await savedChanges(page);
@@ -175,25 +203,25 @@ test('fills shapes, puts one behind the other and undoes that', async ({ page })
 test('moves, resizes and removes an object with the keys', async ({ page }) => {
   await drawShape(page, 'Rectangle', 60);
   const shape = frame(page, 'Rectangle');
-  const x = panel(page).getByRole('textbox', { name: 'X' });
-  const before = Number(await x.inputValue());
+  const x = async () => (await savedChanges(page)).objects[0].rect[0];
+  const before = await x();
   await page.keyboard.press('Shift+ArrowRight');
-  await expect.poll(async () => Number(await x.inputValue())).toBeCloseTo(before + 10, 1);
+  await expect.poll(x).toBeCloseTo(before + 10, 1);
   await page.keyboard.press('ArrowLeft');
-  await expect.poll(async () => Number(await x.inputValue())).toBeCloseTo(before + 9, 1);
+  await expect.poll(x).toBeCloseTo(before + 9, 1);
   await page.keyboard.press('Delete');
   await expect(shape).toHaveCount(0);
-  await expect(panel(page).getByText('Nothing is chosen')).toBeVisible();
+  await expect(tools(page).getByRole('button', { name: 'Delete' })).toHaveCount(0);
 });
 
 test('says that an overlay is not secure', async ({ page }) => {
   await tools(page).getByRole('button', { name: 'Overlay' }).focus();
   await page.keyboard.press('Enter');
-  await expect(panel(page).getByText('An overlay only covers')).toBeVisible();
+  await expect(page.getByText('An overlay only covers')).toBeVisible();
   await page.getByRole('region', { name: /^Pages of/ }).focus();
   await page.keyboard.press('Enter');
   await expect(frame(page, 'Overlay')).toBeFocused();
-  await expect(panel(page).getByText(/Never hide secrets with it/)).toBeVisible();
+  await expect(page.getByText(/Never hide secrets with it/)).toBeVisible();
   const { objects } = await savedChanges(page);
   expect(objects[0]).toMatchObject({ kind: 'cover', color: '#ffffff', width: 0 });
 });
@@ -210,11 +238,12 @@ test('adds a picture and keeps its shape', async ({ page }) => {
       )
       .toHaveLength(kind === 'png' ? 1 : 2);
   }
-  const width = panel(page).getByRole('textbox', { name: 'Width' });
+  await openPlace(page);
+  const width = placeDialog(page).getByRole('textbox', { name: 'Width' });
   await expect(width).toHaveValue('60');
   await width.fill('120');
   await page.keyboard.press('Enter');
-  await expect(panel(page).getByRole('textbox', { name: 'Height' })).toHaveValue('60');
+  await expect(placeDialog(page).getByRole('textbox', { name: 'Height' })).toHaveValue('60');
   const { objects } = await savedChanges(page);
   expect(new Set(objects.map((/** @type {{ image: string }} */ { image }) => image)).size).toBe(2);
 });
@@ -244,20 +273,48 @@ test('stands upright on a page that is turned', async ({ page }) => {
   expect((top - bottom) / (right - left)).toBeCloseTo(2, 1);
 });
 
-test('the smallest window has a strip that opens the properties', async ({ page }) => {
+test('the controls of an object fit in the smallest window', async ({ page }) => {
   await page.setViewportSize({ width: 960, height: 600 });
-  await expect(panel(page)).toBeHidden();
+  await drawShape(page, 'Ellipse', 40);
   await drawShape(page, 'Rectangle', 60);
-  const strip = page.getByRole('group', { name: 'Properties and order' });
-  await strip.getByRole('button', { name: 'Properties' }).click();
-  await expect(panel(page).getByRole('heading', { name: 'Rectangle' })).toBeVisible();
+  await expect(tools(page).getByRole('button', { name: 'Send back' })).toBeHidden();
+  await openPlace(page);
+  await placeDialog(page).getByRole('button', { name: 'Send back' }).click();
+  const { objects } = await savedChanges(page);
+  expect(objects.map((/** @type {{ kind: string }} */ { kind }) => kind)).toEqual([
+    'rectangle',
+    'ellipse',
+  ]);
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations).toEqual([]);
-  // Every tool fits beside the name of the workspace.
-  const bar = await tools(page).boundingBox();
-  expect((bar?.x ?? 0) + (bar?.width ?? 0)).toBeLessThanOrEqual(960);
-  await panel(page).getByRole('button', { name: 'Close' }).click();
-  await expect(panel(page)).toBeHidden();
+});
+
+test('Delete in the bar gives the focus back to the pages', async ({ page }) => {
+  await drawShape(page, 'Rectangle', 60);
+  await tools(page).getByRole('button', { name: 'Delete' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(frame(page, 'Rectangle')).toHaveCount(0);
+  await expect(page.getByRole('region', { name: /^Pages of/ })).toBeFocused();
+  await page.keyboard.press('Control+z');
+  await expect.poll(async () => (await savedChanges(page)).objects.length).toBe(1);
+});
+
+test('the bar with a chosen object fits in every window', async ({ page }) => {
+  await tools(page).getByRole('button', { name: 'Add text' }).click();
+  await page.mouse.click(...(await place(page, 260, 60)));
+  await page.getByRole('textbox', { name: 'Words on the page' }).fill('Approved');
+  await page.mouse.click(...(await place(page, 300, 400)));
+  await expect(tools(page).getByRole('button', { name: 'Edit the words' })).toBeVisible();
+  const close = page.getByRole('button', { name: 'Close Edit' });
+  for (const width of [960, 1119, 1120, 1279, 1280, 1440]) {
+    await page.setViewportSize({ width, height: 720 });
+    await expect(close, `${width} px`).toBeInViewport({ ratio: 1 });
+    const hidden = await close.locator('..').evaluate((bar) => {
+      const parts = [bar, ...bar.children];
+      return Math.max(...parts.map((part) => part.scrollWidth - part.clientWidth));
+    });
+    expect(hidden, `${width} px`).toBeLessThanOrEqual(1);
+  }
 });
 
 test('undo and save stand before the tools, and all of them fit', async ({ page }) => {

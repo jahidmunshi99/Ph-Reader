@@ -11,7 +11,7 @@
 | S05 | [Navigation](SCREENS/S05-navigation.md) | C |
 | S06 | [Commands](SCREENS/S06-commands.md) | C, with a full menu bar |
 | S07 | [Comments](SCREENS/S07-comments.md) | 3, review stream |
-| S08 | [Editing](SCREENS/S08-editing.md) | 1, toolbar and inspector |
+| S08 | [Editing](SCREENS/S08-editing.md) | 1, toolbar; the inspector was [removed](changes/2026-12-24-edit-toolbar/README.md) |
 | S09 | [Organize pages](SCREENS/S09-pages.md) | 1, thumbnail pane |
 | S10 | [Combine and split](SCREENS/S10-combine-split.md) | 1, dialogs |
 | S11 | [Search](SCREENS/S11-search.md) | 2, right panel |
@@ -40,7 +40,7 @@ What each screen must cover, the 18 workflows and what is left for after 1.0 are
 | S04 | Pages, toolbar, focus column, progress line, go to page | Pencil button, full screen reading |
 | S05 | Navigator, attachments, layers | Sizes of attachments, own bookmarks |
 | S07 | Tools, marks, floating toolbar, comments with answers, filters and order, read-only annotations | Exporting comments |
-| S08 | New text, images, shapes and overlays, inspector, order | Images that a file already has |
+| S08 | New text, images, shapes and overlays, look, place and order in the toolbar | Images that a file already has |
 | S09 | Thumbnail pane, moving, turning, deleting, inserting, replacing, extracting | Crop, duplicate, header and footer, page numbers, watermark |
 | S10 | Combine and split dialogs | |
 | S11 | Search in one or all open documents | Search in comments |
