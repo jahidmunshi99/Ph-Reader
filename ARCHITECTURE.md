@@ -89,6 +89,12 @@ writes marks and objects, and arranges the pages last
 collect pages of documents, with their changes, into new files
 (`src-tauri/src/helper/collecting.rs`).
 
+Headers, page numbers and watermarks are in the same list. The interface
+works out what they draw on each page (`src/services/stamps/`), shows it
+over the pages, and gives the same drawings to the helper
+(`src-tauri/src/helper/stamps.rs`), which also keeps the settings in the
+file (ADR 0011).
+
 ## 5. Architecture Rules
 
 -   React components must not directly manipulate arbitrary local files.

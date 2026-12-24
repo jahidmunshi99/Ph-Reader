@@ -15,3 +15,4 @@ Each major decision is recorded as `NNNN-title.md` with context, decision, alter
 | [0008](0008-marks-with-qpdf.md) | Comments, marks and new objects are written with qpdf in a helper program | Accepted |
 | [0009](0009-pages-with-qpdf.md) | Pages are organized, combined and split with qpdf | Accepted |
 | [0010](0010-redaction-with-qpdf.md) | Redaction rewrites pages with qpdf, or makes them pictures | Proposed |
+| [0011](0011-page-additions-with-qpdf.md) | Headers, page numbers and watermarks are marked content that PhReader can change | Proposed |

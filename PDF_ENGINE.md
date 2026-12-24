@@ -104,6 +104,16 @@ Maintain a tested matrix:
   pages                                          other files
                                                  stay behind
 
+  Duplicate and  qpdf             Boxes in the   Cropping       Tested, see
+  crop pages                      page           hides and      `tests/pages.rs`
+                                                 removes        
+                                                 nothing        
+
+  Headers, page  qpdf             3 fonts,       Western        Tested, see
+  numbers and                     pictures; can  letters; one   `tests/pages.rs`
+  watermarks                      be changed     of each kind   
+                                  later          in a file      
+
   Combine and    qpdf             By ranges,     No password,   Tested, see
   split                           pages, book-   no signatures  `tests/pages.rs`
                                   marks or size  in new files
