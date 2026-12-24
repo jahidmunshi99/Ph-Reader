@@ -362,7 +362,7 @@ export function Slider({ label, value, least, onChange }) {
       className="flex shrink-0 items-center gap-2"
     >
       <Label className="text-secondary">{label}</Label>
-      <SliderTrack className="relative h-6 w-26">
+      <SliderTrack className="relative h-6 w-20">
         <span className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-line-control" />
         <span
           className="absolute left-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-accent-base"

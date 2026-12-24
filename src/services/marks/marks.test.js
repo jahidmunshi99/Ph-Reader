@@ -3,7 +3,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import * as geometry from './geometry.js';
-import { newId, replay } from './replay.js';
+import { newId, isInFile, replay } from './replay.js';
+import { firstStamp } from '../stamps/settings.js';
 import { breakLines, foreignSign } from './text.js';
 
 /** @typedef {import('../native/marks.js').Mark} Mark */
@@ -146,6 +147,31 @@ describe('words', () => {
     expect(foreignSign('Café – 5 € “ok”\n')).toBeNull();
     expect(foreignSign('ঠিক আছে')).toBe('ঠ');
     expect(foreignSign('ok 👍')).toBe('👍');
+  });
+});
+
+describe('headers and page numbers', () => {
+  const stamp = /** @type {const} */ ({ kind: 'numbers' });
+  const known = /** @type {import('../stamps/settings.js').Numbers} */ (
+    firstStamp('numbers', { date: '', file: '' })
+  );
+  const fileStamps = { [stamp.kind]: known };
+  const pages = /** @type {const} */ ({ type: 'pages', order: [{ page: 1, turns: 0 }] });
+
+  it('are written again when pages change, but stay in the file otherwise', () => {
+    expect(isInFile('numbers', replay([], [], fileStamps), fileStamps)).toBe(true);
+    expect(isInFile('numbers', replay([], [pages], fileStamps), fileStamps)).toBe(false);
+    expect(isInFile('header', replay([], [pages], fileStamps), fileStamps)).toBe(true);
+    const removed = replay([], [{ type: 'stamp', ...stamp, stamp: null }], fileStamps);
+    expect(removed.stamps.numbers).toBeUndefined();
+    expect(isInFile('numbers', removed, fileStamps)).toBe(false);
+  });
+
+  it('are changed in one step with other things', () => {
+    const { stamps, order } = replay([], [
+      { type: 'group', operations: [pages, { type: 'stamp', ...stamp, stamp: known }] },
+    ]); // prettier-ignore
+    expect([stamps.numbers, order]).toEqual([known, pages.order]);
   });
 });
 

@@ -205,7 +205,7 @@ function PagesSelect({ tool, order, chosen }) {
       options={options}
       value={tool.scope}
       onChange={(scope) => changeTool({ scope })}
-      className="min-w-34"
+      className="max-w-44 min-w-30"
     />
   );
 }
@@ -499,7 +499,7 @@ function WatermarkControls({ draft }) {
     <>
       <span className="contents max-wide:hidden">{kind}</span>
       {isText ? (
-        <div className="w-32 shrink-0">
+        <div className="w-28 shrink-0">
           <TextField
             label={t('organize.watermark.words')}
             isLabelHidden

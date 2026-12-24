@@ -5,6 +5,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { makePdf } from '../pdf-builder.js';
+import { choosePicture } from './choose-picture.js';
 import { fadedIn } from './fade.js';
 import { nativeCalls, openApp, openFiles, pretendNative } from './native-mock.js';
 import { inkOn } from './page-ink.js';
@@ -305,6 +306,57 @@ test('puts a watermark on chosen pages, with the mouse and the keyboard', async 
   expect(stamps[0].parts).toMatchObject([{ page: 2, text: 'SECRET', isBehind: true }]);
   await page.keyboard.press('Control+z');
   await expect(sheet(page, 2).locator('[data-stamps]')).toHaveCount(0);
+});
+
+test('uses a picture as a watermark', async ({ page }) => {
+  await add(page, 'Watermark…');
+  const watermark = bar(page, 'Watermark');
+  await choosePicture(page, 'text');
+  await watermark.getByRole('radio', { name: 'Picture' }).click();
+  await expect(page.getByText('The file is not an image')).toBeVisible();
+  await choosePicture(page, 'png');
+  await watermark.getByRole('radio', { name: 'Picture' }).click();
+  const drawn = sheet(page, 1).locator('.markers [data-stamps] image');
+  await expect(drawn).toBeVisible();
+  const [picture, whole] = [await settledBox(drawn), await settledBox(sheet(page, 1))];
+  expect(picture.width / whole.width).toBeCloseTo(0.5, 1);
+  expect(picture.width / picture.height).toBeCloseTo(2, 1);
+  await watermark.getByRole('button', { name: /^Behind the text/ }).click();
+  await page.getByRole('option', { name: 'In front of the text' }).click();
+  await expect(sheet(page, 1).locator('.objects [data-stamps] image')).toBeVisible();
+  await watermark.getByRole('button', { name: 'Add' }).click();
+  const { parts, settings } = (await savedChanges(page)).stamps[0];
+  expect(parts).toHaveLength(5);
+  expect(parts[0]).toMatchObject({ text: '', isBehind: false });
+  expect(parts[0].image).toBe(JSON.parse(settings).image);
+});
+
+test('the bar of every tool fits', async ({ page }) => {
+  for (const size of [960, 1279, 1280]) {
+    await page.setViewportSize({ width: size, height: 720 });
+    for (const [name, title] of /** @type {const} */ ([
+      ['Header and footer…', 'Header & footer'],
+      ['Page numbers…', 'Page numbers'],
+      ['Watermark…', 'Watermark'],
+      ['Crop pages…', 'Crop'],
+    ])) {
+      if (title === 'Crop') await tool(page, name).click();
+      else await add(page, name);
+      const own = bar(page, title);
+      if (title !== 'Crop') {
+        // The longest words that this list has here.
+        await own.getByRole('button', { name: /^All pages/ }).click();
+        await page.getByRole('option', { name: 'Chosen page (1)' }).click();
+      }
+      await expect(own.getByRole('button').last()).toBeInViewport({ ratio: 1 });
+      const hidden = await own.evaluate((element) => {
+        const parts = [element, ...element.children];
+        return Math.max(...parts.map((part) => part.scrollWidth - part.clientWidth));
+      });
+      expect(hidden, `${title}, ${size} px`).toBeLessThanOrEqual(1);
+      await own.getByRole('button', { name: 'Cancel' }).click();
+    }
+  }
 });
 
 test('keeps every control in reach in a small window', async ({ page }) => {
