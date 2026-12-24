@@ -30,4 +30,4 @@ The approved design (S18) exports pages as images and text, and makes PDFs from 
 - The helper protocol has version 9.
 - How well an office file is converted depends on LibreOffice and the fonts of the computer. The dialog says so; nothing here measures it.
 - The settings for LibreOffice are no sandbox. A mistake in LibreOffice itself could still do harm with a hostile file, as when the person opens it there.
-- CI installs LibreOffice on Windows and Apple Silicon only for the tests. It is the newest version. Versions before 26.8.2 could load linked content without asking (CVE-2026-5202). The settings above are meant to stop that too, but no such version is tested, so a current LibreOffice is the better choice.
+- CI installs LibreOffice on Windows and Apple Silicon only for the tests. It is the newest version. Versions before 26.8.2 could load linked content without asking (CVE-2026-5202). The settings above keep LibreOffice from every server, which CI checks, but no such old version is tested, so a current LibreOffice is the better choice.

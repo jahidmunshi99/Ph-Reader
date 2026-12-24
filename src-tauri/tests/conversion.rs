@@ -220,29 +220,11 @@ fn libreoffice() -> Option<PathBuf> {
     program
 }
 
-/// Settings that trust the documents in a folder and load what they link to, without asking.
-fn settings_that_load_links(folder: &Path) -> String {
-    // LibreOffice can write the folder in another way: Windows has short names, and macOS has links.
-    let full = fs::canonicalize(folder).unwrap();
-    let full = PathBuf::from(full.to_str().unwrap().trim_start_matches(r"\\?\"));
-    let trusted: String = [folder, &full]
-        .iter()
-        .map(|folder| format!("<it>{}</it>", Url::from_file_path(folder).unwrap()))
-        .collect();
-    format!(
-        r#"<?xml version="1.0" encoding="UTF-8"?>
-<oor:items xmlns:oor="http://openoffice.org/2001/registry" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
-<item oor:path="/org.openoffice.Office.Common/Security/Scripting"><prop oor:name="SecureURL" oor:op="fuse"><value>{trusted}</value></prop></item>
-<item oor:path="/org.openoffice.Office.Writer/Content/Update"><prop oor:name="Link" oor:op="fuse"><value>0</value></prop></item>
-</oor:items>
-"#
-    )
-}
+/// Settings that change nothing.
+const NO_SETTINGS: &str = r#"<oor:items xmlns:oor="http://openoffice.org/2001/registry"/>"#;
 
-#[test]
-fn converts_an_office_file_without_the_internet() {
-    let Some(program) = libreoffice() else { return };
-    // The document wants a picture from here.
+/// Listens on this computer. Says where, and whether anybody has come.
+fn listen() -> (u16, Arc<AtomicBool>) {
     let server = TcpListener::bind("127.0.0.1:0").unwrap();
     let port = server.local_addr().unwrap().port();
     let was_asked = Arc::new(AtomicBool::new(false));
@@ -253,6 +235,35 @@ fn converts_an_office_file_without_the_internet() {
             let _ = stream.read(&mut [0; 64]);
         }
     });
+    (port, was_asked)
+}
+
+/// Whether LibreOffice reaches a server when it is told to open a file there.
+fn reaches_a_server(program: &Path, settings: &str) -> bool {
+    let (port, was_asked) = listen();
+    let folder = tempfile::tempdir().unwrap();
+    let profile = folder.path().join("profile");
+    fs::create_dir_all(profile.join("user")).unwrap();
+    fs::write(profile.join("user/registrymodifications.xcu"), settings).unwrap();
+    // It cannot get the file in either case, so how it ends says nothing.
+    Command::new(program)
+        .arg(format!(
+            "-env:UserInstallation={}",
+            Url::from_directory_path(&profile).unwrap()
+        ))
+        .args(["--headless", "--convert-to", "pdf", "--outdir"])
+        .arg(folder.path())
+        .arg(format!("http://127.0.0.1:{port}/a.odt"))
+        .status()
+        .unwrap();
+    was_asked.load(Ordering::Relaxed)
+}
+
+#[test]
+fn converts_an_office_file_without_the_internet() {
+    let Some(program) = libreoffice() else { return };
+    // The document wants a picture from here.
+    let (port, was_asked) = listen();
     let folder = tempfile::tempdir().unwrap();
     let source = folder.path().join("--a name নদী.fodt");
     let text = format!(
@@ -271,28 +282,13 @@ fn converts_an_office_file_without_the_internet() {
     assert!(!path.exists());
     assert_eq!(fs::read_dir(folder.path()).unwrap().count(), 1);
 
-    // With settings that allow it, LibreOffice does load the picture, so the test above says something.
-    // Since 26.8.2 it needs to be told so. Some packages of LibreOffice can load nothing at all.
-    let plain = tempfile::tempdir().unwrap();
-    let same = plain.path().join("document.fodt");
-    fs::copy(&source, &same).unwrap();
-    let profile = plain.path().join("profile");
-    fs::create_dir_all(profile.join("user")).unwrap();
-    let settings = profile.join("user/registrymodifications.xcu");
-    fs::write(settings, settings_that_load_links(plain.path())).unwrap();
-    let status = Command::new(&program)
-        .arg(format!(
-            "-env:UserInstallation={}",
-            Url::from_directory_path(&profile).unwrap()
-        ))
-        .args(["--headless", "--convert-to", "pdf", "--outdir"])
-        .arg(plain.path())
-        .arg(&same)
-        .status()
-        .unwrap();
-    assert!(status.success());
-    let can_ask = was_asked.load(Ordering::Relaxed);
-    assert!(can_ask || !is_office_needed(), "it never loads pictures");
+    // Since 26.8.2 LibreOffice itself leaves out what a document links to. The settings of PhReader
+    // keep every version from the internet: also a file that it is told to open is out of reach.
+    assert!(!reaches_a_server(&program, office::SETTINGS));
+    // Without them it does get there, so the line above says something. Some packages of LibreOffice
+    // can load nothing at all.
+    let can_ask = reaches_a_server(&program, NO_SETTINGS);
+    assert!(can_ask || !is_office_needed(), "it never asks a server");
 }
 
 #[test]
