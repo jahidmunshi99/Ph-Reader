@@ -15,9 +15,9 @@ import { sourceOf } from '../../stores/edits-store.js';
  * @throws {import('../../services/native/call.js').NativeError} When the file cannot be made.
  */
 export async function openChanged(id) {
-  const source = sourceOf(id);
-  const { operations, objects, order } = source.changes;
-  if (operations.length === 0 && objects.length === 0 && !order) return null;
+  const source = await sourceOf(id);
+  const { operations, objects, order, stamps } = source.changes;
+  if (operations.length + objects.length + stamps.length === 0 && !order) return null;
   const file = await previewDocument(source);
   const close = async () => {
     await closePdf(file.id);

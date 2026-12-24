@@ -46,7 +46,7 @@ export function OrganizeNotices({ document: { id, mayOrganize, mayExtract, isPro
         <Banner
           tone="danger"
           title={t('organize.failed')}
-          text={t(`error.${problem}`)}
+          text={problem === 'NOT_A_PICTURE' ? t('edit.notAPicture') : t(`error.${problem}`)}
           onClose={() => useOrganizeStore.setState({ problem: null })}
         />
       )}

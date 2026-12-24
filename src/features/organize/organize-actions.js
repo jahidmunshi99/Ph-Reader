@@ -1,10 +1,11 @@
 /**
- * @file What the tools of Organize do: move, turn, add, replace, extract and remove pages. They work on
+ * @file What the tools of Organize do: move, turn, add, duplicate, replace, extract and remove pages. They work on
  * the chosen pages, or on the page on the screen when none is chosen. The file changes only when it is
  * saved.
  */
 import { collectPages } from '../../services/native/new-files.js';
 import { logProblem } from '../../services/native/log.js';
+import { newId } from '../../services/marks/replay.js';
 import { exchangePages, placePages, shiftPages, turnPages } from '../../services/pdf/page-order.js';
 import { writePageRanges } from '../../services/pdf/page-ranges.js';
 import { addDocuments, useDocumentsStore } from '../../stores/documents-store.js';
@@ -67,8 +68,9 @@ export function pagesInUse(
  *
  * @param {(document: OpenDocument, order: Order, inUse: ReturnType<typeof pagesInUse>) => unknown}
  *   action What to do.
+ * @returns {Promise<void>} Resolves when it is done, or when it failed and the window says why.
  */
-async function withPages(action) {
+export async function withPages(action) {
   const asked = shownDocument();
   if (!asked) return;
   openWorkspace('organize');
@@ -88,7 +90,7 @@ async function withPages(action) {
  *
  * @param {unknown} error What was thrown.
  */
-function fail(error) {
+export function fail(error) {
   const { code } = /** @type {import('../../services/native/call.js').NativeError} */ (error);
   useOrganizeStore.setState({ problem: code ?? 'INTERNAL' });
   void logProblem('organize', error);
@@ -102,10 +104,24 @@ function fail(error) {
  * @param {number | undefined} show Lasting number of the page to go to.
  * @param {string} key Key of what screen readers say about it, in `organize.said`.
  * @param {Record<string, unknown>} values Its values.
+ * @param {boolean} [isShown] Whether everybody sees it, and not only hears it.
  */
-function setOrder(id, order, show, key, values) {
+export function setOrder(id, order, show, key, values, isShown = false) {
   edit(id, { type: 'pages', order, show });
-  useOrganizeStore.setState({ problem: null, said: { key, values } });
+  announce(id, key, values, isShown);
+}
+
+/**
+ * Says what was done.
+ *
+ * @param {number} id The document.
+ * @param {string} key Key of the words, in `organize.said`.
+ * @param {Record<string, unknown>} values Its values.
+ * @param {boolean} isShown Whether everybody sees it over the pages, and not only hears it.
+ */
+export function announce(id, key, values, isShown) {
+  const now = isShown ? useEditsStore.getState()[id]?.now : undefined;
+  useOrganizeStore.setState({ problem: null, said: { key, values, now } });
 }
 
 /**
@@ -193,6 +209,57 @@ export function insertBlank() {
 }
 
 /**
+ * Copies the pages. The copies come after the last of them, with everything that is on them now.
+ *
+ * @returns {Promise<void>} Resolves when it is done.
+ */
+export function duplicatePages() {
+  return withPages((document, order, { pages, positions }) => {
+    const { id, filePages } = document;
+    const edits = useEditsStore.getState()[id];
+    if (!edits) return;
+    const { marks, drawn, replaced } = edits.now;
+    // A copy of a page that was added is the same page added once more.
+    const sources = pages.map((page) => {
+      const known = edits.added[page - filePages - 1];
+      if (known?.type === 'page') {
+        return { ...known, source: edits.files[known.file] ?? 0 };
+      }
+      const without = replaced.flatMap((mark) => (mark.page === page ? [mark.id] : []));
+      return known ?? { type: /** @type {const} */ ('copy'), page, without };
+    });
+    const added = keepPages(id, sources);
+    const [first] = added;
+    if (first === undefined) return;
+    // What is not in the file yet is copied here, and the rest with the page.
+    const copies = marks
+      .filter((mark) => pages.includes(mark.page) && drawn.has(mark.id))
+      .map((mark) => {
+        const page = added[pages.indexOf(mark.page)] ?? first;
+        const copy = { ...mark, id: newId(), object: null, page, replies: [], isResolved: false };
+        return { type: /** @type {const} */ ('add'), mark: copy };
+      });
+    const last = positions.at(-1) ?? order.length;
+    const placed = pages.map((page, index) => ({
+      ...(order.find((item) => item.page === page) ?? { turns: 0 }),
+      page: added[index] ?? first,
+    }));
+    const after = [...order.slice(0, last), ...placed, ...order.slice(last)];
+    choosePages(id, { pages: added, anchor: first, active: first });
+    edit(id, {
+      type: 'group',
+      operations: [{ type: 'pages', order: after, show: first }, ...copies],
+    });
+    const values = {
+      count: pages.length,
+      pages: writePageRanges(positions),
+      copies: writePageRanges(added.map((_, index) => last + index + 1)),
+    };
+    announce(id, 'duplicated', values, true);
+  });
+}
+
+/**
  * Puts new pages into a document and chooses them.
  *
  * @param {number} id The document.
@@ -271,7 +338,7 @@ export function extractPages() {
     const short = writePageRanges(positions.slice(0, 20));
     try {
       const file = `${name.replace(/\.pdf$/i, '')} p. ${short}.pdf`;
-      const sources = [{ source: sourceOf(id), pages: positions, title: null }];
+      const sources = [{ source: await sourceOf(id), pages: positions, title: null }];
       addDocuments(await collectPages(sources, true, file));
     } finally {
       useOrganizeStore.setState({ isMaking: false });

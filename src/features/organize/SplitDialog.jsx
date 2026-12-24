@@ -114,7 +114,7 @@ export default function SplitDialog({ document }) {
     setProblem(null);
     try {
       const files = parts.map(({ pages }, index) => ({ name: nameOf(index), pages }));
-      setMade(await splitDocument(sourceOf(id), files));
+      setMade(await splitDocument(await sourceOf(id), files));
     } catch (error) {
       showFailure(error);
     }
@@ -337,7 +337,8 @@ function useLengths(id, limit, isOn) {
     let isHere = true;
     // Waits until the number is typed.
     const timer = setTimeout(() => {
-      divideDocument(sourceOf(id), Math.round(limit * MEGABYTE)).then(
+      const measure = async () => divideDocument(await sourceOf(id), Math.round(limit * MEGABYTE));
+      measure().then(
         (lengths) => isHere && setAnswer({ limit, lengths, problem: null }),
         (error) => {
           void logProblem('split', error);

@@ -442,7 +442,30 @@
       "added_one": "1 page inserted",
       "added_other": "{{count}} pages inserted",
       "replaced_one": "Replaced by 1 page",
-      "replaced_other": "Replaced by {{count}} pages"
+      "replaced_other": "Replaced by {{count}} pages",
+      "duplicated_one": "Page {{pages}} was duplicated. The copy is page {{copies}}.",
+      "duplicated_other": "Pages {{pages}} were duplicated. The copies are pages {{copies}}.",
+      "cropped_one": "Page {{pages}} was cropped.",
+      "cropped_other": "{{count}} pages were cropped.",
+      "croppedSome_one": "Page {{pages}} was cropped. Pages that are too small for these margins stay as they were.",
+      "croppedSome_other": "{{count}} pages were cropped. Pages that are too small for these margins stay as they were.",
+      "tooSmall": "The page is too small for these margins. Nothing was cropped.",
+      "emptyPage": "This page is empty. The frame stays as it is.",
+      "stamped": {
+        "header": "The header and footer were added.",
+        "numbers": "Page numbers were added.",
+        "watermark": "The watermark was added."
+      },
+      "changed": {
+        "header": "The header and footer were changed.",
+        "numbers": "The page numbers were changed.",
+        "watermark": "The watermark was changed."
+      },
+      "unstamped": {
+        "header": "The header and footer were removed.",
+        "numbers": "The page numbers were removed.",
+        "watermark": "The watermark was removed."
+      }
     },
     "source": {
       "insert": "Insert pages from {{name}}",
@@ -464,6 +487,93 @@
       "replaceButton_one": "Replace with 1 page",
       "replaceButton_other": "Replace with {{count}} pages",
       "forms": "Comments and form fields of these pages come along. You see the comments in Review after you save the file and open it again."
+    },
+    "duplicate": "Duplicate",
+    "copyOf": "copy of {{page}}",
+    "addToPages": "Add to pages",
+    "inFile": "In this file",
+    "cancel": "Cancel",
+    "add": "Add",
+    "change": "Change",
+    "margins": "Margins",
+    "millimetre": "mm",
+    "notOnFirst": "Not on page 1",
+    "pagesFor": "Pages",
+    "scope": {
+      "all": "All pages",
+      "chosen_one": "Chosen page ({{pages}})",
+      "chosen_other": "Chosen pages ({{pages}})",
+      "same": "The same pages"
+    },
+    "undoIt": "Undo",
+    "closeNote": "Close message",
+    "nothingThere": "Fill in something first",
+    "place": {
+      "topLeft": "Header, left",
+      "top": "Header, centre",
+      "topRight": "Header, right",
+      "bottomLeft": "Footer, left",
+      "bottom": "Footer, centre",
+      "bottomRight": "Footer, right"
+    },
+    "crop": {
+      "title": "Crop",
+      "top": "Top",
+      "bottom": "Bottom",
+      "left": "Left",
+      "right": "Right",
+      "fit": "Fit to content",
+      "reset": "Reset",
+      "one": "Crop page {{pages}}",
+      "some_other": "Crop {{count}} pages",
+      "all": "Crop all pages",
+      "frame": "The part that stays: {{width}} by {{height}} millimetres. Use the margins above to change it.",
+      "size": "{{width}} × {{height}} mm",
+      "note": "Crop hides the edges. It does not remove what is in them. To remove something for good, use Protect."
+    },
+    "header": {
+      "title": "Header & footer",
+      "places": "Places for the header and footer",
+      "used": "{{name}}: {{words}}",
+      "hint": "Click a place on the page and write",
+      "look": "Text",
+      "sides": "Left and right",
+      "edges": "Top and bottom",
+      "token": {
+        "page": "Page number",
+        "pages": "Number of pages",
+        "date": "Date",
+        "file": "File name"
+      }
+    },
+    "numbers": {
+      "title": "Page numbers",
+      "places": "Places for the number",
+      "looks": "Looks like",
+      "start": "Start at",
+      "more": "More settings",
+      "hint": "Click a place on the page for the number"
+    },
+    "watermark": {
+      "title": "Watermark",
+      "kind": "Kind of watermark",
+      "text": "Text",
+      "picture": "Picture",
+      "words": "Words",
+      "choose": "Choose…",
+      "strength": "Strength",
+      "angle": "Angle",
+      "degree": "°",
+      "order": "Above or below the page",
+      "behind": "Behind the text",
+      "front": "In front of the text",
+      "look": "Look",
+      "frame": "Watermark. The arrow keys move it, with Ctrl they change its size."
+    },
+    "remove": {
+      "header": "Remove header & footer",
+      "numbers": "Remove page numbers",
+      "watermark": "Remove watermark"
     }
   },
   "combine": {

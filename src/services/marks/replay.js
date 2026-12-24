@@ -9,6 +9,8 @@ import { isObject } from './geometry.js';
  * @typedef {import('../native/marks.js').Mark} Mark
  * @typedef {import('../native/marks.js').Operation} Operation
  *
+ * @typedef {import('../stamps/settings.js').Stamps} Stamps
+ *
  * @typedef {object} Marks
  * @property {Mark[]} marks All marks on pages that are there, from the first page.
  * @property {readonly import('../native/marks.js').Placed[] | null} order The pages, or null when they
@@ -17,7 +19,20 @@ import { isObject } from './geometry.js';
  *   interface draws them until they are saved and opened again.
  * @property {Mark[]} replaced Marks of the file that must not be shown any more.
  * @property {Mark[]} touched Marks of the file of which anything is different.
+ * @property {Stamps} stamps The header, page numbers and watermark.
  */
+
+/**
+ * Lists changes one by one, also those that are one step for undo.
+ *
+ * @param {readonly Operation[]} operations The changes.
+ * @returns {Exclude<Operation, { type: 'group' }>[]} All changes in order.
+ */
+export function flatten(operations) {
+  return operations.flatMap((operation) =>
+    operation.type === 'group' ? flatten(operation.operations) : [operation],
+  );
+}
 
 /** Marks of PhReader have ids that begin like this; it can change how they look. */
 const OWN_ID = 'phr-';
@@ -41,20 +56,29 @@ export function isOwn({ id }) {
   return id.startsWith(OWN_ID);
 }
 
+/** @type {Stamps} */
+const NO_STAMPS = {};
+
 /**
  * Does all changes in order.
  *
  * @param {readonly Mark[]} fileMarks The marks of the file.
  * @param {readonly Operation[]} operations The changes.
+ * @param {Stamps} [fileStamps] The header, page numbers and watermark of the file.
  * @returns {Marks} The marks afterwards.
  */
-export function replay(fileMarks, operations) {
+export function replay(fileMarks, operations, fileStamps = NO_STAMPS) {
   const marks = new Map(fileMarks.map((mark) => [mark.id, mark]));
   /** @type {Set<string>} */
   const drawn = new Set();
   /** @type {Marks['order']} */
   let order = null;
-  for (const operation of operations) {
+  let stamps = fileStamps;
+  for (const operation of flatten(operations)) {
+    if (operation.type === 'stamp') {
+      stamps = { ...stamps, [operation.kind]: operation.stamp ?? undefined };
+      continue;
+    }
     if (operation.type === 'pages') {
       ({ order } = operation);
       continue;
@@ -79,6 +103,7 @@ export function replay(fileMarks, operations) {
       .filter((mark) => placeOf(mark) >= 0)
       .sort((a, b) => placeOf(a) - placeOf(b)),
     order,
+    stamps,
     drawn,
     replaced: fileMarks.filter(({ id }) => !marks.has(id) || drawn.has(id)),
     touched: fileMarks.filter((mark) => marks.get(mark.id) !== mark),
@@ -107,7 +132,7 @@ function arrange(marks, { id, step }) {
  * Does one change to one mark.
  *
  * @param {Mark | undefined} mark The mark before, or undefined when it is new.
- * @param {Exclude<Operation, { type: 'arrange' | 'pages' }>} operation The change.
+ * @param {Exclude<Operation, { type: 'arrange' | 'pages' | 'stamp' | 'group' }>} operation The change.
  * @returns {Mark | undefined} The mark afterwards, or undefined when it is gone.
  */
 function apply(mark, operation) {

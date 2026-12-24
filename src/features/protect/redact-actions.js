@@ -125,7 +125,7 @@ export async function redact(id, name, { flat, isReportWanted }) {
   const marks = marksInPlace(id);
   const pictures = flat.length > 0 ? await drawPages(id, flat) : [];
   const { opened, removed, needsPictures } = await redactDocument(
-    sourceOf(id),
+    await sourceOf(id),
     {
       places: marks.flatMap(({ position, rects }) =>
         rects.map((rect) => ({ page: position, rect })),

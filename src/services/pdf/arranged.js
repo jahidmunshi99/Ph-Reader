@@ -1,6 +1,6 @@
 /**
- * @file Shows a document with its pages in another order, turned, or with pages of other files, before
- * anything is saved. What this gives looks like a document of PDF.js, so the viewer, the search and
+ * @file Shows a document with its pages in another order, turned, cropped, or with pages of other files,
+ * before anything is saved. What this gives looks like a document of PDF.js, so the viewer, the search and
  * everything else use it like any other.
  *
  * Every page has a lasting number: its place in the file as it was opened, or a number after the last
@@ -12,6 +12,7 @@
  * @typedef {import('./engine.js').Pdf} Pdf
  * @typedef {import('pdfjs-dist').PDFPageProxy} Page
  * @typedef {import('../native/marks.js').Placed} Placed
+ * @typedef {import('../native/marks.js').Mark['rect']} Rect
  *
  * @typedef {object} Arrangement
  * @property {Pdf} base The document as it was opened.
@@ -48,18 +49,31 @@ function overlay(target, own) {
  * @param {Page} page The page as its file has it.
  * @param {number} position Where it is now.
  * @param {number} turns Quarter turns to the right besides its own.
+ * @param {Rect | undefined} crop The part that is shown, when it is another one than in its file.
  * @param {boolean} isForeign Whether it comes from another file.
  * @returns {Page} The page.
  */
-function placePage(page, position, turns, isForeign) {
+function placePage(page, position, turns, crop, isForeign) {
   const rotate = (page.rotate + turns * 90) % 360;
+  const getViewport = (/** @type {NonNullable<Parameters<Page['getViewport']>[0]>} */ options) =>
+    page.getViewport({ ...options, rotation: options.rotation ?? rotate });
   /** @type {Partial<Record<keyof Page, unknown>>} */
   const own = {
     pageNumber: position,
     rotate,
-    getViewport: (/** @type {NonNullable<Parameters<Page['getViewport']>[0]>} */ options) =>
-      page.getViewport({ ...options, rotation: options.rotation ?? rotate }),
+    getViewport,
   };
+  if (crop) {
+    own.view = crop;
+    own.getViewport = (/** @type {Parameters<typeof getViewport>[0]} */ options) => {
+      const { userUnit, scale, rotation, constructor } = getViewport(options);
+      // PDF.js does not export the maker of its viewports.
+      const Viewport = /** @type {new (options: object) => ReturnType<Page['getViewport']>} */ (
+        constructor
+      );
+      return new Viewport({ ...options, viewBox: crop, userUnit, scale, rotation });
+    };
+  }
   if (isForeign) {
     // The layers are those of its own file, and its links would lead into that.
     own.render = (/** @type {Parameters<Page['render']>[0]} */ options) =>
@@ -77,7 +91,8 @@ function placePage(page, position, turns, isForeign) {
  *
  * @param {Pdf} base The document as it was opened.
  * @param {readonly Placed[]} order The pages that it has now.
- * @param {(index: number) => Promise<Page>} openAdded Opens an added page, from 0 for the first one.
+ * @param {(index: number) => Promise<{ page: Page, isForeign: boolean }>} openAdded Opens an added
+ *   page, from 0 for the first one, and says if it comes from another file.
  * @returns {Pdf} The document with these pages.
  */
 export function arrange(base, order, openAdded) {
@@ -87,11 +102,11 @@ export function arrange(base, order, openAdded) {
     getPage: async (/** @type {number} */ position) => {
       const placed = order[position - 1];
       if (!placed) throw new Error('Invalid page request.');
-      const isForeign = placed.page > base.numPages;
-      const page = isForeign
-        ? await openAdded(placed.page - base.numPages - 1)
-        : await base.getPage(placed.page);
-      return placePage(page, position, placed.turns, isForeign);
+      const { page, isForeign } =
+        placed.page > base.numPages
+          ? await openAdded(placed.page - base.numPages - 1)
+          : { page: await base.getPage(placed.page), isForeign: false };
+      return placePage(page, position, placed.turns, placed.crop, isForeign);
     },
     getPageIndex: async (/** @type {any} */ reference) => {
       const position = positions.get((await base.getPageIndex(reference)) + 1);
@@ -120,7 +135,7 @@ export function baseOf(pdf) {
  *
  * @param {Pdf} pdf The document as it is shown.
  * @param {number} position From 1.
- * @returns {Placed} Its lasting number and its turns.
+ * @returns {Placed} Its lasting number, its turns and what is shown of it.
  */
 export function pageAt(pdf, position) {
   return arrangements.get(pdf)?.order[position - 1] ?? { page: position, turns: 0 };

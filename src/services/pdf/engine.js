@@ -194,27 +194,44 @@ async function openBlank(width, height) {
 }
 
 /**
- * Shows the pages of a document in another order. {@link getPdf} gives another document then.
+ * Gives a document with its pages in another order, without showing it.
  *
  * @param {number} id The document.
  * @param {Pick<import('../native/marks.js').Source['changes'], 'order' | 'added' | 'files'>} pages
  *   The order, or null for the pages as they were opened. The other files must be open.
+ * @returns {Pdf | null} The document, or null when it was closed.
+ */
+export function withPages(id, { order, added, files }) {
+  const base = openPdfs.get(id)?.base;
+  if (!base || !order) return base ?? null;
+  return arrange(base, order, async (index) => {
+    const about = added[index];
+    if (about?.type === 'copy') {
+      return { page: await base.getPage(about.page), isForeign: false };
+    }
+    if (about?.type === 'blank') {
+      return { page: await openBlank(about.width, about.height), isForeign: true };
+    }
+    const from = about && getPdf(files[about.file]?.document ?? 0);
+    if (!from) throw new Error('the file of the page is closed');
+    return { page: await from.getPage(about.page), isForeign: true };
+  });
+}
+
+/**
+ * Shows the pages of a document in another order. {@link getPdf} gives another document then.
+ *
+ * @param {number} id The document.
+ * @param {Parameters<typeof withPages>[1]} pages The order, as in {@link withPages}.
  * @returns {{ before: Pdf, after: Pdf } | null} How it was and is shown, or null when it was closed.
  */
-export function arrangePdf(id, { order, added, files }) {
+export function arrangePdf(id, pages) {
   const entry = openPdfs.get(id);
-  if (!entry?.base || !entry.pdf) return null;
+  const after = withPages(id, pages);
+  if (!entry?.pdf || !after) return null;
   const before = entry.pdf;
-  entry.pdf = !order
-    ? entry.base
-    : arrange(entry.base, order, async (index) => {
-        const page = added[index];
-        if (page?.type === 'blank') return openBlank(page.width, page.height);
-        const from = page && getPdf(files[page.file]?.document ?? 0);
-        if (!from) throw new Error('the file of the page is closed');
-        return from.getPage(page.page);
-      });
-  return { before, after: entry.pdf };
+  entry.pdf = after;
+  return { before, after };
 }
 
 /**

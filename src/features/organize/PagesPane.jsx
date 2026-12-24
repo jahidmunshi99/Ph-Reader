@@ -3,12 +3,13 @@
  * or the keyboard.
  */
 import { Ellipsis } from 'lucide-react';
-import { memo, useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { Button as AriaButton, Menu, MenuItem, MenuTrigger, Popover } from 'react-aria-components';
 import { useTranslation } from 'react-i18next';
 import { runCommand } from '../../app/commands/registry.js';
 import { Tooltip } from '../../components/common/Tooltip.jsx';
 import { writePageRanges } from '../../services/pdf/page-ranges.js';
+import { useEditsStore } from '../../stores/edits-store.js';
 import { choosePages, NOTHING_CHOSEN, useOrganizeStore } from '../../stores/organize-store.js';
 import { classNames } from '../../utils/class-names.js';
 import { withViewer } from '../reader/reader-actions.js';
@@ -147,6 +148,13 @@ export function PagesPane({ document }) {
     if (element instanceof HTMLElement) element.focus();
   }, [order]);
 
+  const added = useEditsStore((state) => state[id]?.added);
+  const places = useMemo(() => new Map(order.map(({ page }, index) => [page, index + 1])), [order]);
+  const sourceOf = (/** @type {number} */ page) => {
+    const made = added?.[page - document.filePages - 1];
+    return made?.type === 'copy' ? places.get(made.page) : undefined;
+  };
+
   return (
     <aside
       data-region
@@ -232,6 +240,7 @@ export function PagesPane({ document }) {
             isChosen={chosen.has(index + 1)}
             isTabStop={index + 1 === activeAt}
             isShown={index + 1 === shown}
+            source={sourceOf(page)}
             line={target === index ? 'above' : target === index + 1 ? 'below' : null}
           />
         ))}
@@ -256,19 +265,25 @@ export function PagesPane({ document }) {
  * @param {boolean} props.isChosen Whether it is chosen.
  * @param {boolean} props.isTabStop Whether Tab reaches it.
  * @param {boolean} props.isShown Whether it is the page on the screen.
+ * @param {number} [props.source] Where the page is that it is a copy of.
  * @param {'above' | 'below' | null} props.line Where pages that are dragged would come.
  * @returns {import('react').JSX.Element} The page.
  */
 const PageOption = memo(
   /** @type {(props: any) => import('react').JSX.Element} */
-  function PageOption({ id, position, count, isChosen, isTabStop, isShown, line }) {
+  function PageOption({ id, position, count, isChosen, isTabStop, isShown, source, line }) {
     const { t } = useTranslation();
     return (
       <div
         role="option"
         aria-selected={isChosen}
         aria-current={isShown ? 'page' : undefined}
-        aria-label={t('reader.pageNumber', { page: position })}
+        aria-label={[
+          t('reader.pageNumber', { page: position }),
+          source && t('organize.copyOf', { page: source }),
+        ]
+          .filter(Boolean)
+          .join(', ')}
         aria-posinset={position}
         aria-setsize={count}
         data-position={position}
@@ -295,14 +310,18 @@ const PageOption = memo(
           isSnug
           className="h-34 w-24"
         />
-        <span
-          className={classNames(
-            'text-small',
-            (isChosen || isShown) && 'font-semibold text-accent-base',
-            isShown && 'underline underline-offset-4',
+        <span className="flex items-baseline gap-1.5 text-small">
+          <span
+            className={classNames(
+              (isChosen || isShown) && 'font-semibold text-accent-base',
+              isShown && 'underline underline-offset-4',
+            )}
+          >
+            {position}
+          </span>
+          {source && (
+            <span className="text-secondary">{t('organize.copyOf', { page: source })}</span>
           )}
-        >
-          {position}
         </span>
       </div>
     );

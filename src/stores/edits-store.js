@@ -8,9 +8,11 @@ import { readMarks, saveDocument } from '../services/native/marks.js';
 import { addPicture } from '../services/native/pictures.js';
 import { complete, isObject } from '../services/marks/geometry.js';
 import { forgetPictures, readPicture, showPicture } from '../services/marks/pictures.js';
-import { isOwn, newId, replay } from '../services/marks/replay.js';
+import { flatten, isOwn, newId, replay } from '../services/marks/replay.js';
+import { partsOn } from '../services/stamps/layout.js';
+import { readStamp, STAMP_KINDS, writeStamp } from '../services/stamps/settings.js';
 import { arrangeDocument, renameDocument, useDocumentsStore } from './documents-store.js';
-import { passwordOf } from './loading.js';
+import { loadEngine, passwordOf } from './loading.js';
 import { rememberDocument } from './recent-store.js';
 import { closeSources } from './sources-store.js';
 
@@ -18,6 +20,8 @@ import { closeSources } from './sources-store.js';
  * @typedef {import('../services/native/marks.js').Mark} Mark
  * @typedef {import('../services/native/marks.js').Operation} Operation
  * @typedef {import('../services/native/marks.js').Added} Added
+ * @typedef {import('../services/native/marks.js').Source} Source
+ * @typedef {import('../services/stamps/settings.js').StampKind} StampKind
  * @typedef {import('../services/native/call.js').ErrorCode} ErrorCode
  *
  * @typedef {object} Edits
@@ -33,6 +37,11 @@ import { closeSources } from './sources-store.js';
  * @property {boolean} isSaving Whether it is being written now.
  * @property {string[]} pictures Names of the pictures that were added.
  * @property {number[]} files Other files that pages were taken from. They stay open with the document.
+ * @property {import('../services/stamps/settings.js').Stamps} fileStamps The header, page numbers and
+ *   watermark of the file as it was opened.
+ * @property {Partial<Record<StampKind, string>>} stampLayers The layers that hide them.
+ * @property {ReadonlyMap<number, Mark['rect']>} wider The whole space of pages of the file of which
+ *   only a part is shown.
  * @property {Added[]} added Every page that was ever added, also those that were removed again, because
  *   their numbers last.
  * @property {import('../services/marks/replay.js').Marks} now The marks as they are now.
@@ -51,6 +60,9 @@ const FIRST_EDITS = {
   isSaving: false,
   pictures: [],
   files: [],
+  fileStamps: {},
+  stampLayers: {},
+  wider: new Map(),
   added: [],
   now: replay([], []),
 };
@@ -110,10 +122,24 @@ export function startEdits(id) {
 async function read(id) {
   set({ [id]: FIRST_EDITS });
   try {
-    const { marks: found, isSigned } = await readMarks(id, passwordOf(id));
+    const { marks: found, isSigned, stamps, wider } = await readMarks(id, passwordOf(id));
     // The file does not say where the lines of a text box end.
     const marks = found.map((mark) => (isOwn(mark) ? complete(mark) : mark));
-    patch(id, { state: 'ready', fileMarks: marks, isSigned, now: replay(marks, []) });
+    // One that cannot be read stays in the file and is not offered for changing.
+    const known = stamps.flatMap(({ kind, settings, layer }) => {
+      const stamp = readStamp(kind, settings);
+      return stamp ? [{ kind, stamp, layer }] : [];
+    });
+    const fileStamps = Object.fromEntries(known.map(({ kind, stamp }) => [kind, stamp]));
+    patch(id, {
+      state: 'ready',
+      fileMarks: marks,
+      isSigned,
+      fileStamps,
+      stampLayers: Object.fromEntries(known.map(({ kind, layer }) => [kind, layer ?? undefined])),
+      wider: new Map(wider.map(({ page, rect }) => [page, rect])),
+      now: replay(marks, [], fileStamps),
+    });
   } catch (error) {
     patch(id, { state: 'failed', problem: codeOf(error) });
     await logProblem('marks', error);
@@ -141,7 +167,7 @@ function codeOf(error) {
 function apply(id, operations, cursor, show) {
   const edits = get()[id];
   if (!edits) return;
-  const now = replay(edits.fileMarks, operations.slice(0, cursor));
+  const now = replay(edits.fileMarks, operations.slice(0, cursor), edits.fileStamps);
   patch(id, { operations, cursor, now });
   if (now.order !== edits.now.order) void arrangeDocument(id, pagesOf(id), show);
 }
@@ -156,16 +182,16 @@ export function edit(id, ...changes) {
   const edits = get()[id];
   if (edits?.state !== 'ready') return;
   const operations = [...edits.operations.slice(0, edits.cursor), ...changes];
-  const last = changes.at(-1);
-  apply(id, operations, operations.length, last?.type === 'pages' ? last.show : undefined);
+  const pages = flatten(changes).findLast((change) => change.type === 'pages');
+  apply(id, operations, operations.length, pages?.show);
 }
 
 /**
  * Keeps pages with a document, so that its order can use them.
  *
  * @param {number} id The document.
- * @param {(Extract<Added, { type: 'blank' }> | { type: 'page', source: number, page: number })[]} pages
- *   Empty pages, or pages of files that are open as sources.
+ * @param {(Exclude<Added, { type: 'page' }> | { type: 'page', source: number, page: number })[]} pages
+ *   Empty pages, copies of pages, or pages of files that are open as sources.
  * @returns {number[]} Their lasting numbers.
  */
 export function keepPages(id, pages) {
@@ -174,7 +200,7 @@ export function keepPages(id, pages) {
   if (!edits || !document) return [];
   const files = [...edits.files];
   const added = pages.map((page) => {
-    if (page.type === 'blank') return page;
+    if (page.type !== 'page') return page;
     if (!files.includes(page.source)) files.push(page.source);
     return { type: page.type, file: files.indexOf(page.source), page: page.page };
   });
@@ -283,7 +309,7 @@ export function hasChanges(id) {
  * @returns {Pick<import('../services/native/marks.js').Source['changes'], 'order' | 'added' | 'files'>}
  *   Nothing when they are those of the file.
  */
-function pagesOf(id) {
+export function pagesOf(id) {
   const { now, added, files } = get()[id] ?? FIRST_EDITS;
   if (!now.order) return { order: null, added: [], files: [] };
   const inputs = files.map((file) => ({ document: file, password: passwordOf(file) }));
@@ -291,25 +317,58 @@ function pagesOf(id) {
 }
 
 /**
+ * Lists the headers, page numbers and watermarks that are not in the file like this, with everything
+ * that they draw.
+ *
+ * @param {number} id The document.
+ * @param {ReturnType<typeof pagesOf>} pages Its pages.
+ * @returns {Promise<Source['changes']['stamps']>} One for each kind that is different.
+ */
+async function stampsOf(id, pages) {
+  const { fileStamps, now } = get()[id] ?? FIRST_EDITS;
+  const kinds = STAMP_KINDS.filter((kind) => now.stamps[kind] !== fileStamps[kind]);
+  if (kinds.every((kind) => !now.stamps[kind])) {
+    return kinds.map((kind) => ({ kind, settings: null, parts: [] }));
+  }
+  const [{ withPages }, { readSpaces }] = await Promise.all([
+    loadEngine(),
+    import('../services/pdf/spaces.js'),
+  ]);
+  // Not as they are on the screen, where a tool can show them in another way for a moment.
+  const pdf = withPages(id, pages);
+  const spaces = pdf ? await readSpaces(pdf) : [];
+  const positions = new Map(spaces.map(({ page, position }) => [page, position]));
+  return kinds.map((kind) => {
+    const stamp = now.stamps[kind];
+    if (!stamp) return { kind, settings: null, parts: [] };
+    const parts = spaces.flatMap((space) => partsOn(stamp, space, spaces.length));
+    return { kind, settings: writeStamp(stamp, positions), parts };
+  });
+}
+
+/**
  * Gives what the native side needs to make a changed version.
  *
  * @param {number} id The document.
- * @returns {import('../services/native/marks.js').Source} The document and its changes.
+ * @returns {Promise<Source>} The document and its changes as they are at the time of the call.
  */
-export function sourceOf(id) {
+export async function sourceOf(id) {
   const { operations, cursor, now } = get()[id] ?? FIRST_EDITS;
   /** @type {Set<string>} */
   const objects = new Set();
-  const forMarks = operations.slice(0, cursor).filter((operation) => {
-    if (operation.type === 'pages') return false;
+  const forMarks = flatten(operations.slice(0, cursor)).filter((operation) => {
+    if (operation.type === 'pages' || operation.type === 'stamp') return false;
     if (operation.type === 'add' && isObject(operation.mark)) objects.add(operation.mark.id);
     return !objects.has('mark' in operation ? operation.mark.id : operation.id);
   });
+  const pages = pagesOf(id);
+  const stamps = await stampsOf(id, pages);
   // Objects are not in the file as it was opened, so only how they are at the end counts.
   const changes = {
     operations: forMarks,
     objects: now.marks.filter(isObject),
-    ...pagesOf(id),
+    ...pages,
+    stamps,
   };
   return { id, password: passwordOf(id), changes };
 }
@@ -325,10 +384,10 @@ export function sourceOf(id) {
 export async function writeDocument(id, isCopy) {
   const edits = get()[id];
   if (!edits || edits.isSaving) return false;
-  const source = sourceOf(id);
   const last = edits.operations[edits.cursor - 1] ?? null;
   patch(id, { isSaving: true, problem: null });
   try {
+    const source = await sourceOf(id);
     const document = await saveDocument(source, isCopy);
     if (document) {
       renameDocument(id, document.name);

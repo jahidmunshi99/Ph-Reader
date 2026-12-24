@@ -47,7 +47,10 @@ const order = [
   { page: 2, turns: 1 },
   { page: 1, turns: 2 },
 ];
-const pdf = arrange(base, order, async (index) => /** @type {any} */ (new Page(`added ${index}`)));
+const pdf = arrange(base, order, async (index) => ({
+  page: /** @type {any} */ (new Page(`added ${index}`)),
+  isForeign: true,
+}));
 
 it('gives the pages in their new order and turned', async () => {
   const pages = /** @type {any[]} */ (await Promise.all([1, 2, 3].map((at) => pdf.getPage(at))));

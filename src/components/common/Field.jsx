@@ -1,5 +1,5 @@
 /**
- * @file Fields: text, password, search and list. The label is above the field and always visible.
+ * @file Fields: text, password, search, number, list and slider. The label is above the field and always visible.
  */
 import {
   ChevronDown,
@@ -24,6 +24,10 @@ import {
   SearchField as AriaSearchField,
   Select as AriaSelect,
   SelectValue,
+  Slider as AriaSlider,
+  SliderOutput,
+  SliderThumb,
+  SliderTrack,
   Text,
   TextField as AriaTextField,
 } from 'react-aria-components';
@@ -58,6 +62,7 @@ export const EXACT_LETTERS = /** @type {const} */ ({
  * @param {() => void} [props.onLeave] Called when the person leaves the field; check it here.
  * @param {string} [props.help] Line below the field.
  * @param {string} [props.error] What is wrong and what fits. Replaces the help.
+ * @param {boolean} [props.hasFocus] Whether it takes the focus when it appears.
  * @returns {import('react').JSX.Element} The field.
  */
 export function TextField({
@@ -69,10 +74,12 @@ export function TextField({
   onLeave,
   help,
   error,
+  hasFocus,
 }) {
   return (
     <AriaTextField
       value={value}
+      autoFocus={hasFocus}
       onChange={onChange}
       onBlur={onLeave}
       isInvalid={Boolean(error)}
@@ -233,27 +240,33 @@ export function SearchField({ label, placeholder, value, onChange, inputRef, chi
  *
  * @param {object} props
  * @param {string} props.label Name above the field.
- * @param {string} props.unit What it is counted in.
+ * @param {string} [props.unit] What it is counted in.
  * @param {number} props.value The number.
  * @param {(value: number) => void} [props.onChange] Called with a new number; without it the field
  *   can only be read.
  * @param {number} [props.least] The smallest number.
+ * @param {number} [props.most] The largest number.
+ * @param {boolean} [props.isInline] Puts the name beside the field, for toolbars.
  * @returns {import('react').JSX.Element} The field.
  */
-export function NumberField({ label, unit, value, onChange, least }) {
+export function NumberField({ label, unit, value, onChange, least, most, isInline }) {
   return (
     <AriaNumberField
       value={Math.round(value * 10) / 10}
       minValue={least}
+      maxValue={most}
       isReadOnly={!onChange}
       formatOptions={{ maximumFractionDigits: 1 }}
       onChange={(next) => {
         if (!Number.isNaN(next)) onChange?.(next);
       }}
-      className="flex min-w-0 flex-1 flex-col gap-1"
+      className={classNames(
+        'flex',
+        isInline ? 'shrink-0 items-center gap-1.5' : 'min-w-0 flex-1 flex-col gap-1',
+      )}
     >
-      <Label className="text-small text-secondary">{label}</Label>
-      <span className="relative">
+      <Label className={classNames('text-secondary', !isInline && 'text-small')}>{label}</Label>
+      <span className={classNames('relative', isInline && 'w-17')}>
         <Input
           className={classNames(
             BOX,
@@ -324,5 +337,40 @@ export function Select({ name, descriptionId, options, value, onChange, classNam
         </ListBox>
       </Popover>
     </AriaSelect>
+  );
+}
+
+/**
+ * A part of the whole, chosen by moving a handle.
+ *
+ * @param {object} props
+ * @param {string} props.label Name beside it.
+ * @param {number} props.value From 0 to 1.
+ * @param {number} props.least The smallest value.
+ * @param {(value: number) => void} props.onChange Called with the new value.
+ * @returns {import('react').JSX.Element} The slider.
+ */
+export function Slider({ label, value, least, onChange }) {
+  return (
+    <AriaSlider
+      value={value}
+      minValue={least}
+      maxValue={1}
+      step={0.01}
+      formatOptions={{ style: 'percent' }}
+      onChange={(next) => onChange(Number(next))}
+      className="flex shrink-0 items-center gap-2"
+    >
+      <Label className="text-secondary">{label}</Label>
+      <SliderTrack className="relative h-6 w-26">
+        <span className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-line-control" />
+        <span
+          className="absolute left-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-accent-base"
+          style={{ width: `${((value - least) / (1 - least)) * 100}%` }}
+        />
+        <SliderThumb className="top-1/2 size-3.5 rounded-full bg-accent-base outline-2 outline-offset-2 outline-transparent data-focus-visible:outline-accent-base" />
+      </SliderTrack>
+      <SliderOutput className="w-10 tabular-nums" />
+    </AriaSlider>
   );
 }

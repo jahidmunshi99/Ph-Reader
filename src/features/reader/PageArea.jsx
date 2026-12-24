@@ -7,6 +7,8 @@ import { useTranslation } from 'react-i18next';
 import { getPdf } from '../../services/pdf/engine.js';
 import { createViewer } from '../../services/pdf/viewer.js';
 import { changeView, useDocumentsStore } from '../../stores/documents-store.js';
+import { useOrganizeStore } from '../../stores/organize-store.js';
+import { StampLayers } from '../organize/StampLayers.jsx';
 import { RedactLayers } from '../protect/RedactLayers.jsx';
 import { FloatingToolbar } from '../review/FloatingToolbar.jsx';
 import { MarkLayers } from '../review/MarkLayers.jsx';
@@ -30,9 +32,10 @@ export function PageArea({ document, isFocusColumn, onLink }) {
   const container = useRef(/** @type {HTMLDivElement | null} */ (null));
   const tool = useDocumentsStore((state) => state.tool);
   const { id, revision } = document;
-  const hasTools = useWindowStore(
+  const hasOwnTools = useWindowStore(
     ({ workspace }) => workspace === 'review' || workspace === 'edit',
   );
+  const hasTools = useOrganizeStore((state) => state.tool?.id === id) || hasOwnTools;
   const isFirst = useRef(true);
   const [layers, setLayers] = useState(
     /** @type {import('../../services/pdf/mark-layers.js').MarkLayer[]} */ ([]),
@@ -83,6 +86,7 @@ export function PageArea({ document, isFocusColumn, onLink }) {
       </div>
       <MarkLayers document={document} layers={layers} area={container} />
       <RedactLayers document={document} layers={layers} area={container} />
+      <StampLayers document={document} layers={layers} />
       <FloatingToolbar area={container} />
       {/* Above the pages, which would cover an outline of the area itself. */}
       <span className="pointer-events-none absolute inset-0 border-2 border-transparent peer-focus-visible:border-accent-base" />
