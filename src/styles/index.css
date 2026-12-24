@@ -45,6 +45,7 @@
 
   --breakpoint-*: initial;
   --breakpoint-compact: 70rem;
+  --breakpoint-wide: 80rem;
 
   --radius-key: 3px;
   --radius-control: 6px;
