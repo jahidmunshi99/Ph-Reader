@@ -20,6 +20,8 @@ fn main() {
         "divide_document",
         "parts_folder",
         "split_document",
+        "inspect_protection",
+        "protect_document",
         "pick_picture",
         "add_picture",
         "recent_documents",

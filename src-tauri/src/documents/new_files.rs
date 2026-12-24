@@ -10,6 +10,7 @@ use tempfile::TempPath;
 
 use super::{Documents, lasting, name_of, new_file};
 use crate::errors::AppError;
+use crate::helper::protection::{Protection, Wanted};
 use crate::helper::{Changes, Helper, Input, Output, Part, Take};
 
 /// The longest name of a new file, without its ending. File systems allow a little more.
@@ -63,10 +64,7 @@ impl Documents {
         keeps_bookmarks: bool,
         target: &Path,
     ) -> Result<(), AppError> {
-        if self.is_open(target) {
-            let detail = "a document is open there";
-            return Err(AppError::FileNotSaved(detail.into()));
-        }
+        self.check_closed(target)?;
         let mut parts = Vec::new();
         let mut takes = Vec::new();
         let mut files = Vec::new();
@@ -88,11 +86,49 @@ impl Documents {
             takes,
         };
         helper.collect(parts, vec![output], keeps_bookmarks)?;
-        store(&new)?;
-        let new = lasting(new).map_err(not_saved)?;
-        fs::rename(&new, target).map_err(not_saved)?;
-        // It has another name now, so there is nothing left to delete.
-        let _ = new.keep();
+        put(new, target)
+    }
+
+    /// Finds out how a document is protected. Gives nothing when the password does not fit.
+    ///
+    /// # Errors
+    ///
+    /// As [`Helper::read`].
+    pub fn inspect(
+        &self,
+        helper: &Helper,
+        id: u32,
+        password: Option<String>,
+    ) -> Result<Option<Protection>, AppError> {
+        helper.inspect(&self.original(id)?, password)
+    }
+
+    /// Writes a document with its changes as a new file that is protected in another way.
+    ///
+    /// # Errors
+    ///
+    /// As [`Helper::protect`], and `FILE_NOT_SAVED` when `target` is the file of an open document.
+    /// What was at `target` before is still there then.
+    pub fn protect(
+        &self,
+        helper: &Helper,
+        source: Source,
+        protection: Wanted,
+        target: &Path,
+    ) -> Result<(), AppError> {
+        self.check_closed(target)?;
+        let mut files = Vec::new();
+        let part = self.part(source, &mut files)?;
+        let new = beside(target.parent())?;
+        helper.protect(part, protection, &new)?;
+        put(new, target)
+    }
+
+    fn check_closed(&self, target: &Path) -> Result<(), AppError> {
+        if self.is_open(target) {
+            let detail = "a document is open there";
+            return Err(AppError::FileNotSaved(detail.into()));
+        }
         Ok(())
     }
 
@@ -201,6 +237,16 @@ fn not_saved(error: std::io::Error) -> AppError {
 fn beside(folder: Option<&Path>) -> Result<TempPath, AppError> {
     let folder = folder.unwrap_or(Path::new("."));
     Ok(new_file(folder).map_err(not_saved)?.into_temp_path())
+}
+
+/// Gives a new file its name. What was there before is replaced in one step.
+fn put(new: TempPath, target: &Path) -> Result<(), AppError> {
+    store(&new)?;
+    let new = lasting(new).map_err(not_saved)?;
+    fs::rename(&new, target).map_err(not_saved)?;
+    // It has another name now, so there is nothing left to delete.
+    let _ = new.keep();
+    Ok(())
 }
 
 /// Waits until a file is on the disk.

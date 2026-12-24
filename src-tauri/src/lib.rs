@@ -115,6 +115,8 @@ fn with_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Builde
             commands::new_files::divide_document,
             commands::new_files::parts_folder,
             commands::new_files::split_document,
+            commands::new_files::inspect_protection,
+            commands::new_files::protect_document,
             commands::pictures::pick_picture,
             commands::pictures::add_picture,
             commands::links::open_link,
@@ -194,6 +196,7 @@ mod tests {
             "preview_document",
             "save_document",
             "parts_folder",
+            "inspect_protection",
         ];
         for command in commands {
             let error = format!("{:?}", call(command));
@@ -203,6 +206,7 @@ mod tests {
             ("collect_pages", "sources"),
             ("divide_document", "source"),
             ("split_document", "source"),
+            ("protect_document", "source"),
         ] {
             let error = format!("{:?}", call(command));
             let expected = format!("missing required key {key}");

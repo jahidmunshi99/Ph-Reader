@@ -25,6 +25,8 @@
     "allow-divide-document",
     "allow-parts-folder",
     "allow-split-document",
+    "allow-inspect-protection",
+    "allow-protect-document",
     "allow-pick-picture",
     "allow-add-picture",
     "allow-save-settings",
