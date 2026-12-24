@@ -31,6 +31,16 @@ export async function pretendNative(page, system, start = {}, recent = []) {
     /** @type {{ documents: object[], failures: object[] }} */
     let chosen = { documents: [], failures: [] };
     let nextId = 1;
+    /** What `save_picture` got. @type {{ name: string, content: Uint8Array }[]} */
+    const pictures = [];
+    /** What `pick_material` gives. */
+    let material = { documents: /** @type {object[]} */ ([]), failures: [] };
+    /** The file that new documents show. */
+    let newFile = /** @type {Uint8Array} */ (new Uint8Array());
+    const openNew = (/** @type {string} */ name, bytes = newFile) => {
+      files.set(nextId, { name, bytes });
+      return { documents: [{ id: nextId++, name, size: bytes.length }], failures: [] };
+    };
     /** What `read_marks` finds in each file. */
     /** @type {Record<string, object>} */
     const readings = {};
@@ -173,6 +183,24 @@ export async function pretendNative(page, system, start = {}, recent = []) {
         return { documents: [{ id: nextId++, name, size: file.bytes.length }], failures: [] };
       },
       save_text: () => true,
+      save_picture: (content, { about }) => {
+        const { name } = JSON.parse(about);
+        pictures.push({ name, content });
+        const ending = content[0] === 0x89 ? 'png' : 'jpg';
+        return { name: `${name}.${ending}`, file: pictures.length };
+      },
+      show_file: () => null,
+      // A test adds what was chosen with `setMaterial`.
+      pick_material: () => material,
+      create_document: ({ name }) => openNew(name),
+      shrink_document: ({ source, name }) => ({
+        opened: openNew(name, files.get(source.id)?.bytes),
+        before: 4_200_000,
+        after: 2_100_000,
+      }),
+      find_office: () => true,
+      convert_office: ({ name }) => openNew(name),
+      stop_office: () => null,
       read_marks: ({ id }) => ({
         marks: [],
         isSigned: false,
@@ -243,6 +271,19 @@ export async function pretendNative(page, system, start = {}, recent = []) {
       },
       // Lets a test answer in another way.
       nativeCommands: commands,
+      nativePictures: pictures,
+      // Sets what the file dialog for a new document gives, and what that document shows.
+      setMaterial: (
+        /** @type {{ name: string, bytes: Uint8Array }[]} */ given,
+        /** @type {Uint8Array} */ made,
+      ) => {
+        newFile = made;
+        const documents = given.map(({ name, bytes }) => {
+          files.set(nextId, { name, bytes });
+          return { id: nextId++, name, size: bytes.length };
+        });
+        material = { documents, failures: [] };
+      },
       // Sets what the file dialog gives.
       setChosenFiles: (
         /** @type {{ name: string, base64: string }[]} */ given,
@@ -274,7 +315,7 @@ export async function pretendNative(page, system, start = {}, recent = []) {
           /** @type {{ headers?: Record<string, string> } | undefined} */ options,
         ) => {
           // A picture of a page is large, and nobody looks at it here.
-          const isPicture = command === 'recognize_page';
+          const isPicture = command === 'recognize_page' || command === 'save_picture';
           calls.push({ command, args: isPicture ? options?.headers : args });
           return commands[command]?.(args, options?.headers) ?? answers[command] ?? null;
         },

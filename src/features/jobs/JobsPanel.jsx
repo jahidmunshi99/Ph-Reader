@@ -1,13 +1,15 @@
 /**
  * @file The Jobs panel (S23): what is running now, what waits for the person, and what is finished.
- * Recognizing text is the only long task so far.
+ * Long tasks are recognizing text and exporting.
  */
-import { Ban, Check, CircleAlert, ScanText } from 'lucide-react';
+import { Ban, Check, CircleAlert, ScanText, Upload } from 'lucide-react';
+import { Fragment, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LinkButton } from '../../components/common/Button.jsx';
 import { Progress } from '../../components/common/Progress.jsx';
 import { SidePanel } from '../../components/layout/SidePanel.jsx';
 import { showDocument, useDocumentsStore } from '../../stores/documents-store.js';
+import { clearExports, isRunning, stopExport, useExportStore } from '../../stores/export-store.js';
 import {
   cancelJob,
   clearFinished,
@@ -17,9 +19,19 @@ import {
   useRecogniseStore,
 } from '../../stores/recognise-store.js';
 import { togglePanel } from '../../stores/window-store.js';
+import { showInFolder, writeResult, writeStep, writeTitle } from '../convert/export-words.js';
 import { writeAbout } from '../recognise/recognise-actions.js';
 
-/** @typedef {import('../../stores/recognise-store.js').Job} Job */
+/**
+ * @typedef {import('../../stores/recognise-store.js').Job} Job
+ * @typedef {import('../../stores/export-store.js').ExportJob} ExportJob
+ */
+
+/** Takes everything that is over from the list. */
+function clearAll() {
+  clearFinished();
+  clearExports();
+}
 
 /**
  * Draws the panel.
@@ -28,12 +40,27 @@ import { writeAbout } from '../recognise/recognise-actions.js';
  */
 export function JobsPanel() {
   const { t } = useTranslation();
-  const jobs = useRecogniseStore((state) => state.jobs);
-  const now = jobs.filter(isOpenJob);
-  const finished = jobs.filter((job) => !isOpenJob(job));
+  const readings = useRecogniseStore((state) => state.jobs);
+  const exports = useExportStore((state) => state.jobs);
+  const rows = [
+    ...readings.map((job) => ({
+      key: `text ${job.id}`,
+      startedAt: job.startedAt,
+      isNow: isOpenJob(job),
+      row: isOpenJob(job) ? <Current job={job} /> : <Finished job={job} />,
+    })),
+    ...exports.map((job) => ({
+      key: `export ${job.id}`,
+      startedAt: job.startedAt,
+      isNow: isRunning(job),
+      row: isRunning(job) ? <CurrentExport job={job} /> : <FinishedExport job={job} />,
+    })),
+  ].sort((a, b) => b.startedAt - a.startedAt);
+  const now = rows.filter(({ isNow }) => isNow);
+  const finished = rows.filter(({ isNow }) => !isNow);
   return (
     <SidePanel title={t('jobs.title')} onClose={() => togglePanel('jobs')}>
-      {jobs.length === 0 && (
+      {rows.length === 0 && (
         <>
           <p className="font-semibold">{t('jobs.empty')}</p>
           <p className="text-secondary">{t('jobs.emptyText')}</p>
@@ -43,8 +70,8 @@ export function JobsPanel() {
         <section aria-label={t('jobs.now')} className="mb-5">
           <h3 className="mb-2 text-small font-semibold text-secondary">{t('jobs.now')}</h3>
           <ul>
-            {now.map((job) => (
-              <Current key={job.id} job={job} />
+            {now.map(({ key, row }) => (
+              <Fragment key={key}>{row}</Fragment>
             ))}
           </ul>
         </section>
@@ -53,11 +80,11 @@ export function JobsPanel() {
         <section aria-label={t('jobs.finished')}>
           <div className="mb-2 flex items-center justify-between">
             <h3 className="text-small font-semibold text-secondary">{t('jobs.finished')}</h3>
-            <LinkButton onPress={clearFinished}>{t('jobs.clear')}</LinkButton>
+            <LinkButton onPress={clearAll}>{t('jobs.clear')}</LinkButton>
           </div>
           <ul>
-            {finished.map((job) => (
-              <Finished key={job.id} job={job} />
+            {finished.map(({ key, row }) => (
+              <Fragment key={key}>{row}</Fragment>
             ))}
           </ul>
         </section>
@@ -148,6 +175,80 @@ function Finished({ job: { name, state, made, finishedAt } }) {
         <p className="text-small text-secondary">{t(`jobs.${when}`, { time })}</p>
         {isOpen && made?.id && (
           <LinkButton onPress={() => made.id && showDocument(made.id)}>{t('jobs.open')}</LinkButton>
+        )}
+      </div>
+    </li>
+  );
+}
+
+/**
+ * An export that runs.
+ *
+ * @param {object} props
+ * @param {ExportJob} props.job The export.
+ * @returns {import('react').JSX.Element} The row.
+ */
+function CurrentExport({ job }) {
+  const { t } = useTranslation();
+  const { id, kind, name, read, pages, count, folder } = job;
+  return (
+    <li className={ROW}>
+      <Upload size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-accent-base" />
+      <div className="min-w-0 flex-1">
+        <p className="font-semibold">{writeTitle(t, job)}</p>
+        <p className="mb-1.5 break-words">{name}</p>
+        {kind !== 'office' && (
+          <>
+            <Progress label={writeStep(t, job)} percent={Math.round((read / pages.length) * 100)} />
+            <p className="mt-1.5 text-small break-words text-secondary">
+              {t('convert.running.saved', { count, folder })}
+            </p>
+          </>
+        )}
+        <LinkButton onPress={() => stopExport(id)}>{t('convert.running.stop')}</LinkButton>
+      </div>
+    </li>
+  );
+}
+
+/**
+ * An export that is over.
+ *
+ * @param {object} props
+ * @param {ExportJob} props.job The export.
+ * @returns {import('react').JSX.Element} The row.
+ */
+function FinishedExport({ job }) {
+  const { t, i18n } = useTranslation();
+  const [problem, setProblem] = useState(/** @type {string | null} */ (null));
+  const { state, opened, file, finishedAt, name } = job;
+  const isOpen = useDocumentsStore((store) => store.documents.some(({ id }) => id === opened?.id));
+  const format = new Intl.DateTimeFormat(i18n.language, { hour: '2-digit', minute: '2-digit' });
+  const time = format.format(finishedAt ?? 0);
+  const { title, text } = writeResult(t, job);
+  const [Icon, look, when] =
+    state === 'failed'
+      ? /** @type {const} */ ([CircleAlert, 'text-danger-base', 'failedAt'])
+      : state === 'cancelled'
+        ? /** @type {const} */ ([Ban, 'text-secondary', 'stoppedAt'])
+        : /** @type {const} */ ([Check, 'text-success-base', 'finishedAt']);
+  return (
+    <li className={ROW}>
+      <Icon size={18} aria-hidden="true" className={`mt-0.5 shrink-0 ${look}`} />
+      <div className="min-w-0 flex-1">
+        <p className="font-semibold">{title}</p>
+        <p className="break-words">{name}</p>
+        <p className="text-small break-words text-secondary">
+          {problem ? t(`error.${problem}`) : text}
+        </p>
+        <p className="text-small text-secondary">{t(`jobs.${when}`, { time })}</p>
+        {file !== null && (
+          <LinkButton onPress={() => void showInFolder(job).then(setProblem)}>
+            {t('convert.result.show')}
+          </LinkButton>
+        )}
+        {isOpen && opened && (
+          <LinkButton onPress={() => showDocument(opened.id)}>{t('jobs.open')}</LinkButton>
         )}
       </div>
     </li>

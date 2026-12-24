@@ -9,6 +9,9 @@ import { create } from 'zustand';
  *
  * @typedef {'navigator' | 'document' | null} LeftPanel
  *
+ * @typedef {'exportImages' | 'exportText' | 'exportPictures' | 'imagesToPdf' | 'textToPdf' | 'officeToPdf' | 'makeSmaller' | 'exportProgress'} ConvertDialog
+ *   A dialog of `features/convert`.
+ *
  * @typedef {object} WindowState
  * @property {'workspace' | 'tools' | 'settings'} tab The active tab. For documents see
  *   `documents-store.js`; they are shown in the workspaces.
@@ -22,7 +25,7 @@ import { create } from 'zustand';
  * @property {LeftPanel} leftPanel What is open there.
  * @property {LeftPanel} organizePanel The same for Organize, which begins with its pages.
  * @property {boolean} isRightSideOpen Whether the list of tools beside a document is shown.
- * @property {'palette' | 'about' | 'print' | 'licences' | 'sourceCode' | 'reportProblem' | 'question' | 'sourcePages' | 'combine' | 'split' | 'setPassword' | 'security' | 'redact' | 'redactReport' | 'clearForm' | 'visualSignature' | 'recognise' | null} dialog
+ * @property {'palette' | 'about' | 'print' | 'licences' | 'sourceCode' | 'reportProblem' | 'question' | 'sourcePages' | 'combine' | 'split' | 'setPassword' | 'security' | 'redact' | 'redactReport' | 'clearForm' | 'visualSignature' | 'recognise' | ConvertDialog | null} dialog
  *   The one open dialog. For the question see `saving.js`.
  */
 

@@ -108,10 +108,8 @@ test('the list has names while reading and only icons beside the panels of a too
   await expect(page.getByRole('toolbar', { name: 'Edit tools' })).toBeVisible();
   expect(await width(list(page))).toBeLessThan(60);
 
-  const convert = list(page).getByRole('button', { name: 'Convert' });
-  await expect(convert).toHaveAttribute('aria-disabled', 'true');
-  await convert.focus();
-  await expect(page.getByRole('tooltip')).toContainText('Not built yet');
+  await list(page).getByRole('button', { name: 'Export and convert' }).click();
+  await expect(page.getByRole('toolbar', { name: 'Process tools' })).toBeVisible();
 });
 
 test('the toolbar of every workspace fits in every window', async ({ page }) => {

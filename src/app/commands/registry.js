@@ -35,6 +35,7 @@ import {
   useDocumentsStore,
 } from '../../stores/documents-store.js';
 import { canStar, isStarred, toggleStar } from '../../stores/recent-store.js';
+import { isExporting } from '../../stores/export-store.js';
 import { isRecognising } from '../../stores/recognise-store.js';
 import { useRedactStore } from '../../stores/redact-store.js';
 import { askForSearch, moveToMatch } from '../../stores/search-store.js';
@@ -260,6 +261,28 @@ function newFilesCommand(id, run, check) {
 }
 
 /**
+ * Makes the command that writes parts of the document into other files, or a smaller copy.
+ *
+ * @param {'exportImages' | 'exportText' | 'exportPictures' | 'makeSmaller'} id Its id, which is also
+ *   that of its dialog.
+ * @returns {Command} The command.
+ */
+function exportCommand(id) {
+  const isLong = id === 'exportImages' || id === 'exportPictures';
+  return {
+    id,
+    workspace: 'process',
+    run: () => showDialog(id),
+    unavailable: () => {
+      const document = shownDocument();
+      if (!document) return 'noDocument';
+      if (id !== 'makeSmaller' && !document.mayExtract) return 'exportForbidden';
+      return isLong && isExporting() ? 'exporting' : null;
+    },
+  };
+}
+
+/**
  * Makes a command for redaction.
  *
  * @param {string} id Its id.
@@ -418,8 +441,8 @@ export const MENUS = [
           run: () => withDocument(saveCopy),
           unavailable: () => (shownDocument() ? null : 'noDocument'),
         },
-        { id: 'export', workspace: 'process' },
       ],
+      [exportCommand('exportImages'), exportCommand('exportText'), exportCommand('exportPictures')],
       [
         starCommand(),
         forDocument({ id: 'print', shortcut: 'Mod+P', run: () => showDialog('print') }),
@@ -702,7 +725,18 @@ export const MENUS = [
             return isRecognising() ? 'recognising' : null;
           },
         },
-        { id: 'convert', workspace: 'process' },
+        { id: 'convert', run: () => openWorkspace('process') },
+      ],
+      [
+        { id: 'imagesToPdf', workspace: 'process', run: () => showDialog('imagesToPdf') },
+        { id: 'textToPdf', workspace: 'process', run: () => showDialog('textToPdf') },
+        {
+          id: 'officeToPdf',
+          workspace: 'process',
+          run: () => showDialog('officeToPdf'),
+          unavailable: () => (isExporting() ? 'exporting' : null),
+        },
+        exportCommand('makeSmaller'),
       ],
       [
         {

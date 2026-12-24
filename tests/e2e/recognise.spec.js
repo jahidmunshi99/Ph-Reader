@@ -287,5 +287,4 @@ test('needs a language and a document', async ({ page }) => {
   await choose(page, 'English');
   await expect(start(page)).toBeDisabled();
   await dialog(page).getByRole('button', { name: 'Cancel' }).click();
-  await expect(page.getByRole('button', { name: 'Convert…' }).first()).toBeDisabled();
 });

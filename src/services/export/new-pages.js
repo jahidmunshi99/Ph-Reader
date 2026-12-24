@@ -78,7 +78,7 @@ export function readWords(bytes) {
   }
   return text
     .replaceAll(/\r\n?/g, '\n')
-    .replaceAll(/[\0-\b\v\u000e-\u001f\u007f\u200b\ufeff]/g, '')
+    .replaceAll(/(?![\n\t\f])\p{Cc}|[\u200b\ufeff]/gu, '')
     .replaceAll(/[^\n\t]*\t[^\n]*/g, (line) =>
       line
         .split('\t')
