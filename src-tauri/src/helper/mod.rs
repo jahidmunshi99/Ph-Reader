@@ -16,6 +16,7 @@ mod outline;
 pub mod pages;
 pub mod protection;
 mod reading;
+pub mod recognized;
 pub mod redaction;
 pub mod signatures;
 mod sizes;
@@ -33,13 +34,14 @@ use forms::Filled;
 use marks::{Mark, Operation, Rect};
 use pages::{Added, Placed};
 use protection::{Protection, Wanted};
+use recognized::PageText;
 use redaction::{Outcome, Redaction, Removed};
 use signatures::Signatures;
 use stamps::{Stamp, Stored};
 
 /// Version of the request and the answer. The app and the helper are always installed together, so
 /// another version means a broken installation.
-pub const VERSION: u32 = 7;
+pub const VERSION: u32 = 8;
 
 /// A task for the helper.
 #[derive(Debug, Serialize, Deserialize)]
@@ -179,6 +181,17 @@ pub enum Work {
         changes: Changes,
         /// What is taken out.
         redaction: Redaction,
+    },
+    /// Writes a changed version of a document with recognized text on its pages and checks it.
+    Recognize {
+        /// The document.
+        input: Input,
+        /// Where to write. What is there is replaced.
+        target: PathBuf,
+        /// What else is different.
+        changes: Changes,
+        /// The text.
+        texts: Vec<PageText>,
     },
     /// Finds out how a document is protected.
     Inspect {
@@ -381,6 +394,17 @@ fn work(request: &Request) -> Result<Answer, Failure> {
             changes,
             redaction,
         } => redact(input, target, changes, redaction),
+        Work::Recognize {
+            input,
+            target,
+            changes,
+            texts,
+        } => {
+            let (pdf, _) = prepare(input, changes)?;
+            recognized::add(&pdf, texts)?;
+            write_same(&pdf, target, input.password.clone())?;
+            Ok(Answer::Written)
+        }
         Work::Collect {
             parts,
             outputs,
@@ -416,18 +440,25 @@ fn redact(
         Outcome::Done(removed) => removed,
         Outcome::NeedsPictures(pages) => return Ok(Answer::NeedsPictures { pages }),
     };
-    let expected = content_of(&pdf, &[])?;
-    let looks = pages::looks(&pdf)?;
+    let written = write_same(&pdf, target, input.password.clone())?;
+    redaction::check(&written, redaction)?;
+    Ok(Answer::Redacted(removed))
+}
+
+/// Writes a file, protected as before, and fails when it differs from what was in memory. Gives it as
+/// it was read again.
+fn write_same(pdf: &QPdf, target: &Path, password: Option<String>) -> Result<QPdf, Failure> {
+    let expected = content_of(pdf, &[])?;
+    let looks = pages::looks(pdf)?;
     let mut writer = pdf.writer();
     writer.minimum_pdf_version("1.5");
     write(&writer, target)?;
-    let written = reopen(target, input.password.clone())?;
+    let written = reopen(target, password)?;
     if content_of(&written, &[])? != expected {
         return Err(Failure::new(Problem::NotValid, "the new file differs"));
     }
     pages::check(&written, &looks)?;
-    redaction::check(&written, redaction)?;
-    Ok(Answer::Redacted(removed))
+    Ok(written)
 }
 
 /// Opens a document and changes it in memory. When its pages have another order or something was put

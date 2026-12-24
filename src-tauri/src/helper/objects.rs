@@ -130,8 +130,14 @@ pub(super) fn read_picture(pdf: &QPdf, picture: &Picture) -> Result<QPdfStream, 
     Ok(image)
 }
 
-/// Gives a page its own list of drawings. Pages often share one, and the others must not change.
+/// Gives a page its own list of drawings.
 pub(super) fn own_resources(pdf: &QPdf, page: &QPdfDictionary) -> QPdfDictionary {
+    own_list(pdf, page, "/XObject")
+}
+
+/// Gives a page its own list of what it uses, such as `/Font`. Pages often share one, and the others
+/// must not change.
+pub(super) fn own_list(pdf: &QPdf, page: &QPdfDictionary, key: &str) -> QPdfDictionary {
     let copy = |from: Option<QPdfDictionary>| {
         let to = pdf.new_dictionary();
         for (key, from) in from
@@ -145,8 +151,8 @@ pub(super) fn own_resources(pdf: &QPdf, page: &QPdfDictionary) -> QPdfDictionary
         to
     };
     let resources = copy(inherited(page, "/Resources"));
-    let list = copy(dictionary(&resources, "/XObject"));
-    resources.set("/XObject", &list);
+    let list = copy(dictionary(&resources, key));
+    resources.set(key, &list);
     page.set("/Resources", &resources);
     list
 }

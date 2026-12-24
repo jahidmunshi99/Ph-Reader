@@ -48,7 +48,7 @@ pub fn save_attachment<R: Runtime>(
 }
 
 /// Writes next to the target first, so that a full disk cannot leave half a file.
-fn write(path: &Path, content: &[u8]) -> std::io::Result<()> {
+pub(super) fn write(path: &Path, content: &[u8]) -> std::io::Result<()> {
     let folder = path.parent().unwrap_or(Path::new("."));
     let mut file = tempfile::NamedTempFile::new_in(folder)?;
     file.write_all(content)?;

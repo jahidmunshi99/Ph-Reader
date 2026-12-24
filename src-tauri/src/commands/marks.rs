@@ -76,16 +76,26 @@ pub fn save_document<R: Runtime>(
         .inspect_err(|error| log::error!("A document was not saved: {error}"))
 }
 
-/// Asks where to save, beginning in a folder and with a name.
+/// Asks where to save a PDF, beginning in a folder and with a name.
 pub(super) fn choose_target<R: Runtime>(
     window: &Window<R>,
     folder: Option<&Path>,
     name: &str,
 ) -> Option<PathBuf> {
+    choose_file(window, folder, name, ("PDF", "pdf"))
+}
+
+/// Asks where to save a file of a kind, given by its name and ending.
+pub(super) fn choose_file<R: Runtime>(
+    window: &Window<R>,
+    folder: Option<&Path>,
+    name: &str,
+    (kind, ending): (&str, &str),
+) -> Option<PathBuf> {
     let dialog = window
         .dialog()
         .file()
-        .add_filter("PDF", &["pdf"])
+        .add_filter(kind, &[ending])
         .set_file_name(name);
     let dialog = match folder {
         Some(folder) => dialog.set_directory(folder),

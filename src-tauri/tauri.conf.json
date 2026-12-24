@@ -3,9 +3,9 @@
   "productName": "PhReader",
   "identifier": "io.github.jahidmunshi99.phreader",
   "build": {
-    "beforeDevCommand": "pnpm dev:helper && pnpm dev",
+    "beforeDevCommand": "pnpm get:tesseract && pnpm dev:helper && pnpm dev",
     "devUrl": "http://localhost:1420",
-    "beforeBuildCommand": "pnpm build",
+    "beforeBuildCommand": "pnpm get:tesseract && pnpm build",
     "frontendDist": "../dist"
   },
   "app": {
