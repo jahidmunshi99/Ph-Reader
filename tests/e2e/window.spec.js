@@ -3,6 +3,7 @@
  */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { fadedIn } from './fade.js';
 import { nativeCalls, openApp, pretendNative } from './native-mock.js';
 
 const windows = /** @type {const} */ ({ os: 'windows', arch: 'x86_64' });
@@ -327,7 +328,7 @@ test.describe('on Windows', () => {
       await check('region');
       await page.keyboard.press('Escape');
       await page.keyboard.press('Control+k');
-      await page.waitForTimeout(250);
+      await fadedIn(page.getByRole('dialog'));
       // The list scrolls with the arrow keys while the focus stays in the field above it.
       await check('scrollable-region-focusable');
     });
