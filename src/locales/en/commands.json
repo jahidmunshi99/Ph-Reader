@@ -138,7 +138,8 @@
     "notInForms": "Choose “Fill forms” first",
     "noFields": "This file has no fields to fill in",
     "fillingForbidden": "This file does not allow filling in its form",
-    "formEmpty": "Nothing to clear"
+    "formEmpty": "Nothing to clear",
+    "recognising": "Text is being recognised. Wait, or cancel it in Jobs"
   },
   "system": {
     "app": "PhReader",

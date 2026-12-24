@@ -288,6 +288,27 @@ function otherComponents() {
       texts: [qpdfText('qpdf/LICENSE.txt'), qpdfText('qpdf/NOTICE.md')],
     },
     {
+      name: 'Tesseract',
+      version: '',
+      licence: 'Apache-2.0',
+      source: 'https://github.com/tesseract-ocr/tesseract',
+      texts: [ownText('tesseract')],
+    },
+    {
+      name: 'Tesseract language data (English, Bengali)',
+      version: '',
+      licence: 'Apache-2.0',
+      source: 'https://github.com/tesseract-ocr/tessdata_best',
+      texts: [ownText('tesseract')],
+    },
+    {
+      name: 'Leptonica',
+      version: '',
+      licence: 'BSD-2-Clause',
+      source: 'https://github.com/DanBloomberg/leptonica',
+      texts: [ownText('leptonica')],
+    },
+    {
       name: 'zlib',
       version: '',
       licence: 'Zlib',

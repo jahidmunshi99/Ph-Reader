@@ -15,8 +15,12 @@
     ]
   },
   "bundle": {
+    "externalBin": ["binaries/tesseract"],
     "resources": {
-      "icons/pdf-file.ico": "pdf-file.ico"
+      "icons/pdf-file.ico": "pdf-file.ico",
+      "tessdata/fast/eng.traineddata": "tessdata/fast/eng.traineddata",
+      "tessdata/best/eng.traineddata": "tessdata/best/eng.traineddata",
+      "tessdata/best/ben.traineddata": "tessdata/best/ben.traineddata"
     },
     "windows": {
       "nsis": {

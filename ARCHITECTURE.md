@@ -2,8 +2,8 @@
 
 Status on 2026-12-23: the foundation exists (window, menus, commands,
 settings, database, log), reading PDF files with PDF.js, and marks and
-comments written by a helper program with qpdf. Other editing, PDFium and
-Tesseract are planned. Sections 6 and 7 list what exists. Binding decisions
+comments written by a helper program with qpdf. Tesseract recognizes text
+(ADR 0014). Editing of existing content with PDFium is planned. Sections 6 and 7 list what exists. Binding decisions
 are recorded in `docs/decisions/` (see `0000-phase-0-decision-record.md`);
 this document must stay consistent with them.
 
@@ -42,7 +42,7 @@ development, and testability.
                repair, structural validation
   HarfRust     Shaping inserted complex-script text,      Main Rust process (pure Rust)
                after 1.0
-  Tesseract    OCR                                        Separate helper process (CLI)
+  Tesseract    OCR (ADR 0014)                             Separate process for each page
   LibreOffice  Office conversion, only if user-installed  External process (never bundled)
   SQLite       Metadata, preferences, drafts, indexes     Main Rust process
 

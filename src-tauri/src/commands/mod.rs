@@ -10,5 +10,6 @@ pub mod marks;
 pub mod new_files;
 pub mod pictures;
 pub mod recent;
+pub mod recognition;
 pub mod settings;
 pub mod signatures;

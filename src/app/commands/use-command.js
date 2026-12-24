@@ -8,6 +8,7 @@ import { useEditsStore } from '../../stores/edits-store.js';
 import { useFormStore } from '../../stores/form-store.js';
 import { useOrganizeStore } from '../../stores/organize-store.js';
 import { useReviewStore } from '../../stores/review-store.js';
+import { useRecogniseStore } from '../../stores/recognise-store.js';
 import { useRedactStore } from '../../stores/redact-store.js';
 import { useRecentStore } from '../../stores/recent-store.js';
 import { useSignaturesStore } from '../../stores/signatures-store.js';
@@ -41,6 +42,7 @@ export function useCommandView() {
   const tool = useReviewStore((state) => state.tool);
   const organize = useOrganizeStore();
   const redact = useRedactStore();
+  const recognise = useRecogniseStore();
   const form = useFormStore();
   const signatures = useSignaturesStore((state) => state.isOpen);
   const recent = useRecentStore();
@@ -48,7 +50,7 @@ export function useCommandView() {
   return useMemo(() => {
     // Commands read the stores themselves; a new state means new answers.
     void state;
-    void [documents, edits, tool, organize, redact, form, signatures, recent, settings];
+    void [documents, edits, tool, organize, redact, recognise, form, signatures, recent, settings];
     return (id) => {
       const command = getCommand(id);
       const shortcut = shortcutOf(command, os);
@@ -62,5 +64,19 @@ export function useCommandView() {
         workspace: command.workspace,
       };
     };
-  }, [t, os, state, documents, edits, tool, organize, redact, form, signatures, recent, settings]);
+  }, [
+    t,
+    os,
+    state,
+    documents,
+    edits,
+    tool,
+    organize,
+    redact,
+    recognise,
+    form,
+    signatures,
+    recent,
+    settings,
+  ]);
 }

@@ -56,12 +56,10 @@ shapes Bengali text for insertion.
 
 ### Tesseract
 
-Role: offline OCR through the Tesseract command-line tool run as a
-helper process. - Language-specific text recognition (English and
-Bengali data included, English preselected). - Text extraction from rendered page images.
-
-Package language data with license notices and allow users to manage
-language packs.
+Role: offline OCR through the Tesseract command-line tool, started for each
+page with a picture that PDF.js has drawn (ADR 0014). It comes with English
+and Bengali data. qpdf writes the words over the scan as text that is not
+drawn. See `docs/modules/ocr/overview.md`.
 
 ### Office conversion (LibreOffice, external)
 
@@ -134,8 +132,10 @@ Maintain a tested matrix:
   permissions                     kinds are read algorithms    `tests/
                                                                protection.rs`
 
-  OCR            Tesseract        Image-based    Recognition    Planned
-                                  pages          errors         
+  OCR            Tesseract; qpdf  Upright pages, Recognition    Tested, see
+                 writes the text  English and    errors, more   `tests/
+                                  Bengali        with small     recognition.rs`,
+                                                 print          ADR 0014
 
   Redaction      qpdf; PDF.js     Unknown        Attached files Tested, see
                  for pages that   content makes  not looked     `tests/

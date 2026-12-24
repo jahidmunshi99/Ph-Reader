@@ -76,6 +76,13 @@ jobs:
       - name: See that the licence texts belong to the packages
         run: node scripts/make-licences.js --check
       - run: pnpm build
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            src-tauri/binaries
+            src-tauri/tessdata
+          key: tesseract-${{ matrix.os }}-${{ hashFiles('scripts/get-tesseract.js') }}
+      - run: pnpm get:tesseract
       - run: cargo clippy --locked --all-targets -- -D warnings
         working-directory: src-tauri
       - run: cargo test --locked
@@ -94,10 +101,22 @@ jobs:
           else
             helper="src-tauri/target/release/bundle/macos/PhReader.app/Contents/MacOS/ph-reader-helper"
           fi
-          ask() { echo "{\"version\":7,\"work\":$1}" | "$helper"; }
+          ask() { echo "{\"version\":8,\"work\":$1}" | "$helper"; }
           ask '{"type":"write","input":{"path":"tests/fixtures/form.pdf"},"target":"written.pdf","changes":{"operations":[]}}' | grep '"type":"written"'
           ask '{"type":"read","input":{"path":"written.pdf"}}' | grep '"type":"read"'
           rm written.pdf
+      - name: See that the build can recognize text
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then
+            program="src-tauri/target/release/tesseract.exe"
+            data="src-tauri/target/release/tessdata"
+          else
+            program="src-tauri/target/release/bundle/macos/PhReader.app/Contents/MacOS/tesseract"
+            data="src-tauri/target/release/bundle/macos/PhReader.app/Contents/Resources/tessdata"
+          fi
+          "$program" --version
+          "$program" --tessdata-dir "$data/fast" --list-langs | tr -d '\r' | grep -x eng
+          "$program" --tessdata-dir "$data/best" --list-langs | tr -d '\r' | grep -xc -e eng -e ben | grep -x 2
       - name: Start the app with documents and see that it draws them
         run: |
           if [ "$RUNNER_OS" = Windows ]; then

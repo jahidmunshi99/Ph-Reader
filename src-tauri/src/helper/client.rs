@@ -8,6 +8,7 @@ use std::thread;
 use std::time::Duration;
 
 use super::protection::{Protection, Wanted};
+use super::recognized::PageText;
 use super::redaction::{Redaction, Removed};
 use super::signatures::Signatures;
 use super::{Answer, Changes, Input, Output, Part, Problem, Reading, Request, VERSION, Work};
@@ -193,6 +194,25 @@ impl Helper {
             Answer::NeedsPictures { pages } => Ok(Err(pages)),
             answer => Err(unexpected(answer)),
         }
+    }
+
+    /// Writes a file with recognized text on its pages to `target`. The source is only read.
+    ///
+    /// # Errors
+    ///
+    /// As [`Helper::write`].
+    pub fn recognize(
+        &self,
+        Part { input, changes }: Part,
+        texts: Vec<PageText>,
+        target: &Path,
+    ) -> Result<(), AppError> {
+        self.write_files(Work::Recognize {
+            input,
+            target: target.to_owned(),
+            changes,
+            texts,
+        })
     }
 
     fn write_files(&self, work: Work) -> Result<(), AppError> {

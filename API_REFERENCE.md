@@ -142,13 +142,31 @@ Tests: `src-tauri/tests/protection.rs`, `src-tauri/tests/redaction.rs`,
 `tests/e2e/protect.spec.js`, `tests/e2e/redact.spec.js`,
 `tests/e2e/signatures.spec.js`.
 
+### Text recognition
+
+JavaScript: `src/services/native/recognition.js`. Rust:
+`src-tauri/src/commands/recognition.rs`; the types are in
+`src-tauri/src/recognition/` and `src-tauri/src/helper/recognized.rs`.
+The interface calls `recognize_page` for each page and saves at the end.
+Cancelling happens in the interface: it asks for no more pages and throws
+away the answer for those that are being read.
+
+| Command | Input | Output | Notes |
+|---|---|---|---|
+| `recognize_page` | Raw bytes: one for each pixel; the header `page` holds `{ width, height, dpi, languages, data }` as JSON | `[{ start, end, height, isFirst, words: [{ text, from, to, confidence }] }]` | `languages` has `english` and `bengali`; `data` is `fast` or `best`. Places are pixels from the upper left corner; `from` and `to` are parts of the line. Fails with `ENGINE_FAILED` after three minutes |
+| `save_recognized` | `{ source, texts: [{ page, lines }], name }` | `Opened`, empty when cancelled | Lines in the units of the page, without `isFirst` and `confidence`. Shows the save dialog, writes a new file and opens it |
+| `save_text` | `{ id, name, text }` | `false` when cancelled | Shows the save dialog in the folder of the document; refuses an open document |
+
+Tests: `src-tauri/tests/recognition.rs`, `tests/e2e/recognise.spec.js`.
+
 ### Helper program
 
 `ph-reader-helper` is started for one task. It gets one JSON request on
-its standard input, `{ version: 7, work }`. `work.type` is `read` (marks of
+its standard input, `{ version: 8, work }`. `work.type` is `read` (marks of
 a file), `write` (a changed version of a file), `collect` (new files from
 pages), `divide` (where to split by size), `inspect` (how a file is
-protected), `signatures` (checks them) or `redact` (a new file without some content). It answers with one JSON object: `read` with the marks,
+protected), `signatures` (checks them), `redact` (a new file without some content) or `recognize` (a
+new file with unseen text on its pages). It answers with one JSON object: `read` with the marks,
 `written`, `divided` with the lengths, `protection`, `signatures`, `redacted` with what
 was removed, `needsPictures` with pages, or `failed` with `problem` and `detail`. See `src-tauri/src/helper/mod.rs`.
 
@@ -251,13 +269,6 @@ not contain document text or personal paths.
 -   Delete pages
 -   Export page images
 
-### OCR
-
--   Start OCR job
--   Read OCR progress
--   Cancel OCR job
--   Retrieve OCR result
-
 ### Database
 
 -   Save reading progress
@@ -267,8 +278,7 @@ not contain document text or personal paths.
 
 ### Helper processes
 
--   PDFium and Tesseract helpers will use the same kind of protocol as
-    the one above.
+-   A PDFium helper will use the same kind of protocol as the one above.
 
 ### Updates
 

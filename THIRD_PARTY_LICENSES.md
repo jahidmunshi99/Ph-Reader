@@ -80,6 +80,9 @@ a licence is not on the approved list.
 | pdfjs-dist | Apache-2.0 | Reading and drawing PDF files; see below |
 | tauri-plugin-dialog, tauri-plugin-opener, tempfile, percent-encoding | MIT or Apache-2.0 | File dialog, links, saving attachments |
 | qpdf, qpdf-sys | MIT or Apache-2.0 | Marks and comments; build in qpdf (Apache-2.0), zlib (Zlib) and the JPEG library of the Independent JPEG Group (IJG) |
+| Tesseract 5.5.6 | Apache-2.0 | Text recognition, a program of its own; its font without shapes is in `src-tauri/assets` |
+| Leptonica 1.87.0 | BSD-2-Clause | Pictures, built into Tesseract |
+| Language data `eng` (fast and best), `ben` (best) | Apache-2.0 | From `tessdata_fast` and `tessdata_best`; exact versions in `scripts/get-tesseract.js` |
 | jpeg-encoder | (MIT or Apache-2.0) and IJG | Writing photos again after redaction |
 | ring, untrusted | Apache-2.0 and ISC; ISC | Hashes and signatures |
 | rustls-webpki | ISC | Certificates |
@@ -94,7 +97,7 @@ must say where their source is.
 
 This software is based in part on the work of the Independent JPEG Group.
 
-The full list with all texts, 286 parts on 2026-12-24, is in
+The full list with all texts, 300 parts on 2026-12-24, is in
 `src/assets/licences.json`, made by `scripts/make-licences.js` from the
 lock files. The app shows it under Help > Open-source licences. Texts
 that a package leaves out are in `scripts/licences/`.

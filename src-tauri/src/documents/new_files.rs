@@ -11,6 +11,7 @@ use tempfile::{NamedTempFile, TempPath};
 use super::{Documents, lasting, name_of, new_file};
 use crate::errors::AppError;
 use crate::helper::protection::{Protection, Wanted};
+use crate::helper::recognized::PageText;
 use crate::helper::redaction::{Redaction, Removed};
 use crate::helper::{Changes, Helper, Input, Output, Part, Take};
 
@@ -152,6 +153,28 @@ impl Documents {
         let new = NamedTempFile::new()?.into_temp_path();
         let done = helper.redact(part, redaction, &new)?;
         Ok(done.map(|removed| (new, removed)))
+    }
+
+    /// Writes a document with its changes and with recognized text as a new file. A protected document
+    /// stays protected.
+    ///
+    /// # Errors
+    ///
+    /// As [`Helper::recognize`], and `FILE_NOT_SAVED` when `target` is the file of an open document.
+    /// What was at `target` before is still there then.
+    pub fn recognize(
+        &self,
+        helper: &Helper,
+        source: Source,
+        texts: Vec<PageText>,
+        target: &Path,
+    ) -> Result<(), AppError> {
+        self.check_closed(target)?;
+        let mut files = Vec::new();
+        let part = self.part(source, &mut files)?;
+        let new = beside(target.parent())?;
+        helper.recognize(part, texts, &new)?;
+        put(new, target)
     }
 
     /// Puts a copy of a temporary file at `target`.

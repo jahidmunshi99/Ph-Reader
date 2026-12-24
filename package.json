@@ -12,6 +12,7 @@
   "scripts": {
     "dev": "vite",
     "dev:helper": "cargo build --manifest-path src-tauri/Cargo.toml --bin ph-reader-helper",
+    "get:tesseract": "node scripts/get-tesseract.js",
     "build": "vite build",
     "preview": "vite preview",
     "tauri": "tauri",

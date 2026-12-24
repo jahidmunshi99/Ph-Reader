@@ -18,10 +18,9 @@ performance, accessibility, and security.
 | Passwords | `src-tauri/tests/protection.rs`, with the real helper program | Setting, changing and removing; permissions and who may change them; old encryption; wishes that would not protect |
 | Redaction | `src-tauri/tests/redaction.rs`, with the real helper program | Looks through the whole uncompressed new file for removed letters and pixels: all ways to write text, pictures with masks, shapes, form fields, texts for screen readers, hidden layers; pages that must become pictures; protected and rearranged files |
 | Signatures | `src-tauri/src/helper/signatures/tests.rs` and `src-tauri/tests/signatures.rs` | Files signed by another program: RSA, PSS, ECDSA, time stamps, several signatures, certification, a password; changed bytes, left out bytes, other purposes, expired certificates, later comments and content |
+| Text recognition | `src-tauri/tests/recognition.rs`, with the real programs | Shaded, skew and grainy scans in English and Bengali with at most 10 and 20 wrong signs; an empty page; a page that takes too long; unseen text on a page, also in a protected file; wrong wishes |
 | Real app | `.github/workflows/ci.yml` | Starts on Windows and macOS and draws three documents; also with a damaged database; menu keys and the print window on Windows |
 | Compatibility | `tests/e2e/corpus.spec.js` | The kinds of PDF in `docs/modules/reader/overview.md` |
-
-OCR is still a plan.
 
 ## 2. Test Layers
 
@@ -317,6 +316,19 @@ Signed files to try are in `tests/fixtures/signatures`. Their root is not truste
 | 4 | Add a comment to `signed.pdf` and save | It is only saved as a copy, after a warning |
 | 5 | Press Visual signature, type a name, place it, move it, save a copy | The name is on the page in every other program too |
 | 6 | The same with Draw and with an image; tick Save for next time and restart | The last signature is there again |
+
+Not done yet.
+
+### Hand test of text recognition (Phase 6)
+
+| No. | Do | Expected |
+|---|---|---|
+| 1 | Open a scan, choose Recognise text in the list of tools, press Start | The pages are listed with their progress; at the end it asks where to save |
+| 2 | Save, press Ctrl+F (Cmd+F) in the new tab, search a word that can be seen | It is found and marked at the right place; the scan looks as before |
+| 3 | Open the new file in Acrobat Reader, Edge or Preview, choose a line and copy it | The words are right, apart from a few letters |
+| 4 | A photo of a page with Bengali: tick Bengali, choose Plain text and Best | A text file that opens in a text editor, with Bengali letters |
+| 5 | Start with many pages, go on reading, then press Cancel | The window can be used all the time; no file is made |
+| 6 | Switch the internet off and repeat test 1 | It works |
 
 Not done yet.
 

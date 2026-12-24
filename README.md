@@ -103,8 +103,9 @@ All 24 screens are described in [docs/design](docs/design/README.md).
 | Organizing, combining and splitting | ✅ Done, in the next version |
 | Passwords, permissions and redaction | ✅ Done, in the next version |
 | Filling in forms | ✅ Done, in the next version |
-| Checking signatures, visual signatures | 🚧 Being tested |
-| OCR, export | Planned |
+| Checking signatures, visual signatures | ✅ Done, in the next version |
+| Text recognition (OCR) | 🚧 Being tested |
+| Export | Planned |
 | First public release (Preview 0.1.0) | ✅ Done |
 
 The full plan is in the [roadmap](ROADMAP.md), and finished work is in the [changelog](CHANGELOG.md).
@@ -116,7 +117,7 @@ Found a problem or have an idea? [Open an issue](https://github.com/jahidmunshi9
 ## For developers
 
 PhReader is built with Tauri 2, Rust, React (JavaScript only) and Tailwind CSS.
-You need Node.js 24, pnpm, Rust, and Microsoft C++ Build Tools on Windows or Xcode Command Line Tools on macOS.
+You need Node.js 24, pnpm, Rust, and Microsoft C++ Build Tools on Windows or Xcode Command Line Tools on macOS, with CMake.
 
 ```bash
 git clone https://github.com/jahidmunshi99/Ph-Reader.git

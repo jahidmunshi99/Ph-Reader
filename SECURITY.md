@@ -89,6 +89,12 @@ today:
     kept in the storage of the app's window on this computer, and is
     forgotten when a signature is placed without that check mark.
 
+-   Text recognition runs on this computer. Tesseract is built without
+    network code and without readers for picture files; it gets only a plain
+    picture that the app has drawn, writes nothing to the disk and is
+    stopped after three minutes. Its source code and language data are
+    compared with checksums when the app is built (ADR 0014).
+
 Updates are not built yet.
 
 ## 3. Required Controls

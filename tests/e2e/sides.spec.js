@@ -108,9 +108,9 @@ test('the list has names while reading and only icons beside the panels of a too
   await expect(page.getByRole('toolbar', { name: 'Edit tools' })).toBeVisible();
   expect(await width(list(page))).toBeLessThan(60);
 
-  const recognise = list(page).getByRole('button', { name: 'Recognise text' });
-  await expect(recognise).toHaveAttribute('aria-disabled', 'true');
-  await recognise.focus();
+  const convert = list(page).getByRole('button', { name: 'Convert' });
+  await expect(convert).toHaveAttribute('aria-disabled', 'true');
+  await convert.focus();
   await expect(page.getByRole('tooltip')).toContainText('Not built yet');
 });
 
@@ -123,6 +123,7 @@ test('the toolbar of every workspace fits in every window', async ({ page }) => 
       ['4', 'Edit'],
       ['5', 'Organize'],
       ['6', 'Protect'],
+      ['7', 'Process'],
     ])) {
       await page.keyboard.press(`Control+${key}`);
       const close = page.getByRole('button', { name: `Close ${name}` });

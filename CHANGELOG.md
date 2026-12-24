@@ -64,6 +64,11 @@ The project follows Semantic Versioning.
 -   Tools page with every tool, beside Home in the tab row.
 -   Stars: a file with a star comes first on Home and stays on the list.
 -   Previous and next page in the toolbar.
+-   Text recognition (OCR) in the new Process workspace: scanned pages
+    become searchable in a new PDF, or their text is saved as a text file.
+    English and Bengali, three qualities, all on this computer. The search
+    offers it for pages without text.
+-   The Jobs panel lists text recognition, with its progress and Cancel.
 
 ### Changed
 

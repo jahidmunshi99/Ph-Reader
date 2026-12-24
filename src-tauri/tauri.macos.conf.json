@@ -18,5 +18,13 @@
         }
       }
     ]
+  },
+  "bundle": {
+    "externalBin": ["binaries/tesseract"],
+    "resources": {
+      "tessdata/fast/eng.traineddata": "tessdata/fast/eng.traineddata",
+      "tessdata/best/eng.traineddata": "tessdata/best/eng.traineddata",
+      "tessdata/best/ben.traineddata": "tessdata/best/ben.traineddata"
+    }
   }
 }

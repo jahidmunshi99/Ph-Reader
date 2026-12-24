@@ -21,12 +21,10 @@ import { OrganizeNotices } from '../organize/OrganizeNotices.jsx';
 import { OrganizeToolbar } from '../organize/OrganizeToolbar.jsx';
 import { ToolBar } from '../organize/ToolBar.jsx';
 import { ProtectToolbar } from '../protect/ProtectToolbar.jsx';
+import { ProcessToolbar } from '../recognise/ProcessToolbar.jsx';
 import { ReviewToolbar } from '../review/ReviewToolbar.jsx';
 import { PasswordDialog } from './PasswordDialog.jsx';
 import { Line, ReadToolbar } from './ReadToolbar.jsx';
-
-/** Workspaces that have their tools. @type {string[]} */
-const BUILT = ['read', 'review', 'edit', 'organize', 'protect'];
 
 const DocumentArea = lazy(() => import('./DocumentArea.jsx'));
 
@@ -120,14 +118,12 @@ function WorkspaceBar({ document, workspace }) {
       </Toolbar>
       <Line />
       <div className="flex min-w-0 flex-1 items-center">
-        {!BUILT.includes(workspace) && (
-          <p className="text-secondary">{t('workspace.toolsNotBuilt')}</p>
-        )}
         {isForms && isReady && <FormToolbar />}
         {workspace === 'review' && isReady && <ReviewToolbar />}
         {workspace === 'edit' && isReady && <EditToolbar document={document} />}
         {workspace === 'organize' && isReady && <OrganizeToolbar document={document} />}
         {workspace === 'protect' && isReady && <ProtectToolbar />}
+        {workspace === 'process' && isReady && <ProcessToolbar />}
       </div>
       <Button look="quiet" icon={X} onPress={() => runCommand('workspace.read')} className="ml-1">
         {t('workspace.close')}

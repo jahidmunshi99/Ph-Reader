@@ -18,6 +18,11 @@ Right panel opened from Jobs in the tab row: needs attention, now, finished.
 
 - The banner for failed jobs is new.
 
+## Built differently
+
+- Only text recognition is a job so far, one at a time. Results that are not saved wait under Now.
+- Show in folder is not built yet. A failure is shown in the message over the pages of its document.
+
 ## Components
 
 Right panel, job row, progress, rail count, banner. Rules: [COMPONENTS.md](../COMPONENTS.md).
