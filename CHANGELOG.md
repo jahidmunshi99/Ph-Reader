@@ -47,6 +47,14 @@ The project follows Semantic Versioning.
     or printed, and can be cleared. Only Western letters can be written.
     Scripts of a form never run, so sums are not worked out; XFA forms are
     not supported.
+-   Checking digital signatures in the Protect workspace: whether the
+    signed content is the same, who signed, whether the certificate was
+    valid, whether a time service confirmed the time, and what was changed
+    afterwards, each on its own. Earlier versions of the file can be looked
+    at and compared with the last one. Everything happens on the computer;
+    whether a certificate was revoked is not checked.
+-   Visual signatures: type, draw or choose a picture and place it on a
+    page. The app says that this is not a digital signature.
 -   Undo and redo, Save and Save a copy. PhReader asks before it replaces
     an original, and before changes are lost when a tab or the window is
     closed. A signed file is only saved as a copy.

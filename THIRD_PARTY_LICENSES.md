@@ -81,6 +81,10 @@ a licence is not on the approved list.
 | tauri-plugin-dialog, tauri-plugin-opener, tempfile, percent-encoding | MIT or Apache-2.0 | File dialog, links, saving attachments |
 | qpdf, qpdf-sys | MIT or Apache-2.0 | Marks and comments; build in qpdf (Apache-2.0), zlib (Zlib) and the JPEG library of the Independent JPEG Group (IJG) |
 | jpeg-encoder | (MIT or Apache-2.0) and IJG | Writing photos again after redaction |
+| ring, untrusted | Apache-2.0 and ISC; ISC | Hashes and signatures |
+| rustls-webpki | ISC | Certificates |
+| rustls-native-certs, rustls-pki-types | MIT or Apache-2.0 | The roots that the computer trusts |
+| @fontsource/dancing-script | OFL-1.1 | Letters of typed visual signatures |
 | tailwindcss | MIT | Styles, build time only |
 
 Tauri brings five small MPL-2.0 packages: `cssparser`,

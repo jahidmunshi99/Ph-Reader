@@ -12,6 +12,7 @@ import { FormLayers } from '../forms/FormLayers.jsx';
 import { hintOf, PageNote } from '../organize/PageNote.jsx';
 import { StampLayers } from '../organize/StampLayers.jsx';
 import { RedactLayers } from '../protect/RedactLayers.jsx';
+import { SignatureLayers } from '../protect/SignatureLayers.jsx';
 import { FloatingToolbar } from '../review/FloatingToolbar.jsx';
 import { MarkLayers } from '../review/MarkLayers.jsx';
 import { useWindowStore } from '../../stores/window-store.js';
@@ -92,6 +93,7 @@ export function PageArea({ document, isFocusColumn, onLink }) {
       </div>
       <MarkLayers document={document} layers={layers} area={container} />
       <RedactLayers document={document} layers={layers} area={container} />
+      <SignatureLayers document={document} layers={layers} />
       <StampLayers document={document} layers={layers} />
       <FormLayers document={document} layers={layers} />
       <FloatingToolbar area={container} />

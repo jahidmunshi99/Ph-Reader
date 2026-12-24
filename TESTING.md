@@ -17,10 +17,11 @@ performance, accessibility, and security.
 | Forms | `src-tauri/tests/forms.rs`, with the real helper program | Every kind of field, what it holds and how it looks; turned fields, several places of one field, protected files, pages that were moved, copied or taken into new files; a field that is not there |
 | Passwords | `src-tauri/tests/protection.rs`, with the real helper program | Setting, changing and removing; permissions and who may change them; old encryption; wishes that would not protect |
 | Redaction | `src-tauri/tests/redaction.rs`, with the real helper program | Looks through the whole uncompressed new file for removed letters and pixels: all ways to write text, pictures with masks, shapes, form fields, texts for screen readers, hidden layers; pages that must become pictures; protected and rearranged files |
+| Signatures | `src-tauri/src/helper/signatures/tests.rs` and `src-tauri/tests/signatures.rs` | Files signed by another program: RSA, PSS, ECDSA, time stamps, several signatures, certification, a password; changed bytes, left out bytes, other purposes, expired certificates, later comments and content |
 | Real app | `.github/workflows/ci.yml` | Starts on Windows and macOS and draws three documents; also with a damaged database; menu keys and the print window on Windows |
 | Compatibility | `tests/e2e/corpus.spec.js` | The kinds of PDF in `docs/modules/reader/overview.md` |
 
-OCR and signatures are still a plan.
+OCR is still a plan.
 
 ## 2. Test Layers
 
@@ -301,6 +302,21 @@ Not done yet.
 | 6 | Fill in a field, do not save, press Print | The paper has the value |
 | 7 | Press Clear, then Undo | All fields go back, then the values return |
 | 8 | Type Bengali letters into a field | They are not taken, and a message says why |
+
+Not done yet.
+
+### Hand test of signatures (Phase 7)
+
+Signed files to try are in `tests/fixtures/signatures`. Their root is not trusted by any computer.
+
+| No. | Do | Expected |
+|---|---|---|
+| 1 | Open `signed.pdf`, go to Protect, press Signatures | Five answers; the content has not changed; the identity cannot be established on this computer |
+| 2 | Open `signed-commented.pdf`, press Signatures, then Compare | One comment was added; both versions are side by side, and the comment is outlined |
+| 3 | Open a contract that somebody really signed, and compare with Acrobat Reader | The same signer, time and later changes; the trust can differ, because Acrobat has its own list |
+| 4 | Add a comment to `signed.pdf` and save | It is only saved as a copy, after a warning |
+| 5 | Press Visual signature, type a name, place it, move it, save a copy | The name is on the page in every other program too |
+| 6 | The same with Draw and with an image; tick Save for next time and restart | The last signature is there again |
 
 Not done yet.
 

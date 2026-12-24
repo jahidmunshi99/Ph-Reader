@@ -9,6 +9,7 @@ import { Checkbox } from '../../components/common/Choice.jsx';
 import { Notice } from '../../components/common/Message.jsx';
 import { useEditsStore } from '../../stores/edits-store.js';
 import { marksOf, removeMarks, useRedactStore } from '../../stores/redact-store.js';
+import { useSignaturesStore } from '../../stores/signatures-store.js';
 import { useWindowStore } from '../../stores/window-store.js';
 import { classNames } from '../../utils/class-names.js';
 import { withViewer } from '../reader/reader-actions.js';
@@ -25,7 +26,8 @@ export function useIsRedactListShown() {
   const isProtect = useWindowStore((state) => state.workspace === 'protect');
   const panel = useWindowStore((state) => state.panel);
   const isListOpen = useRedactStore((state) => state.isListOpen);
-  return isProtect && isListOpen && panel === null;
+  const isSignatures = useSignaturesStore((state) => state.isOpen);
+  return isProtect && isListOpen && !isSignatures && panel === null;
 }
 
 /**

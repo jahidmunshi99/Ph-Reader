@@ -16,6 +16,8 @@ use crate::helper::reading::{
 };
 use crate::helper::{Failure, Problem, describe};
 
+/// What every program that saves a document writes anew. A new version says as much.
+const PROGRAMS: &[&str] = &["/ModDate", "/Producer"];
 /// The most changes whose places are listed.
 const MOST_PLACES: usize = 200;
 
@@ -306,7 +308,7 @@ impl Comparison<'_> {
             }
             self.annotations(was, is, number, &fields, &mut changed);
         }
-        changed.properties = !self.is_same_without(old.info.as_ref(), new.info.as_ref(), &[])
+        changed.properties = !self.is_same_without(old.info.as_ref(), new.info.as_ref(), PROGRAMS)
             || !self.is_same(old.root.get("/Metadata"), new.root.get("/Metadata"));
         changed.proofs = !self.is_same(old.root.get("/DSS"), new.root.get("/DSS"));
         changed.other |= !self.is_same_without(

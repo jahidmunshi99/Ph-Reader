@@ -4,6 +4,7 @@
 // A failed step is a failed test.
 #![allow(clippy::unwrap_used, clippy::panic)]
 
+use std::collections::BTreeMap;
 use std::path::PathBuf;
 
 use tempfile::TempDir;
@@ -22,12 +23,16 @@ fn file(name: &str) -> Vec<u8> {
 }
 
 fn check_with(bytes: &[u8], roots: &[CertificateDer<'_>]) -> Signatures {
+    check_locked(bytes, roots, None)
+}
+
+fn check_locked(bytes: &[u8], roots: &[CertificateDer<'_>], password: Option<&str>) -> Signatures {
     let folder = TempDir::new().unwrap();
     let path = folder.path().join("a.pdf");
     fs::write(&path, bytes).unwrap();
     let input = Input {
         path,
-        password: None,
+        password: password.map(str::to_owned),
         document: 0,
     };
     check(&input, roots, NOW).unwrap()
@@ -229,6 +234,21 @@ fn every_cut_of_a_file_is_read_without_a_crash() {
 }
 
 #[test]
+fn a_file_with_a_password_is_checked_too() {
+    let found = check_locked(&file("signed-protected"), &[], Some("open sesame"));
+    let one = &found.signatures[0];
+    assert_eq!(one.integrity, Integrity::Intact);
+    assert_eq!(
+        (one.reason.as_str(), one.signer.as_str()),
+        ("I agree", "Abdul Karim")
+    );
+    assert_eq!(found.revisions[0].pages, Some(2));
+    let changed = one.changed.as_ref().unwrap();
+    assert_eq!((changed.added, changed.other), (1, false), "{changed:?}");
+    assert_eq!(changed.places[0].author, "F. Akter");
+}
+
+#[test]
 fn a_file_without_signatures_has_none() {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../tests/fixtures");
     let mut files = fs::read_dir(path).unwrap().flatten();
@@ -237,4 +257,27 @@ fn a_file_without_signatures_has_none() {
         .unwrap();
     let found = check_bytes(&fs::read(plain.path()).unwrap());
     assert!(found.signatures.is_empty() && found.revisions.is_empty());
+}
+
+/// The tests of the interface use these answers. After a wanted change write them again with
+/// `PH_WRITE_ANSWERS=1 cargo test --lib signatures`.
+#[test]
+fn the_interface_is_tested_with_real_answers() {
+    let names = [
+        "signed",
+        "signed-commented",
+        "signed-twice",
+        "signed-changed",
+        "signed-stamped",
+        "certified-commented",
+    ];
+    let answers: BTreeMap<_, _> = names.map(|name| (name, check_file(name))).into();
+    let answers = serde_json::to_value(answers).unwrap();
+    let path = folder().join("answers.json");
+    if std::env::var_os("PH_WRITE_ANSWERS").is_some() {
+        let text = serde_json::to_string_pretty(&answers).unwrap();
+        fs::write(&path, text + "\n").unwrap();
+    }
+    let known: serde_json::Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+    assert_eq!(answers, known);
 }

@@ -41,16 +41,13 @@ const codeOf = (/** @type {unknown} */ error) =>
   /** @type {{ code?: string }} */ (error).code ?? 'INTERNAL';
 
 /**
- * Reads the protection and draws the dialog.
+ * Reads how a document is protected.
  *
- * @param {object} props
- * @param {import('../../stores/documents-store.js').OpenDocument} props.document A ready document.
- * @param {Part} props.first The part to begin with.
- * @returns {import('react').JSX.Element} The dialog.
+ * @param {number} id The document.
+ * @returns {{ found: Protection | null, problem: string | null }} The protection, or the code of the
+ *   error; neither while it is read.
  */
-export function SecurityDialog({ document, first }) {
-  const { t } = useTranslation();
-  const { id } = document;
+function useProtection(id) {
   const [found, setFound] = useState(/** @type {Protection | null} */ (null));
   const [problem, setProblem] = useState(/** @type {string | null} */ (null));
   useEffect(() => {
@@ -71,6 +68,21 @@ export function SecurityDialog({ document, first }) {
       isWanted = false;
     };
   }, [id]);
+  return { found, problem };
+}
+
+/**
+ * Reads the protection and draws the dialog.
+ *
+ * @param {object} props
+ * @param {import('../../stores/documents-store.js').OpenDocument} props.document A ready document.
+ * @param {Part} props.first The part to begin with.
+ * @returns {import('react').JSX.Element} The dialog.
+ */
+export function SecurityDialog({ document, first }) {
+  const { t } = useTranslation();
+  const { id } = document;
+  const { found, problem } = useProtection(id);
   if (found) return <Properties document={document} first={first} found={found} />;
   return (
     <Dialog
@@ -326,6 +338,28 @@ function Properties({ document, first, found }) {
         )}
       </div>
     </Dialog>
+  );
+}
+
+/**
+ * Reads how a document is protected and lists it, without a dialog.
+ *
+ * @param {object} props
+ * @param {number} props.id The document. Use it as the key.
+ * @returns {import('react').JSX.Element} The list.
+ */
+export function SecuritySummary({ id }) {
+  const { t } = useTranslation();
+  const isSigned = useEditsStore((state) => state[id]?.isSigned);
+  const { found, problem } = useProtection(id);
+  if (found) return <Summary found={found} isSigned={isSigned} />;
+  if (problem) {
+    return <Notice tone="danger" title={t('protect.notRead')} text={t(`error.${problem}`)} />;
+  }
+  return (
+    <p role="status" className="appear-late text-secondary">
+      {t('protect.reading')}
+    </p>
   );
 }
 

@@ -6,6 +6,7 @@ import { useWindowStore } from '../../stores/window-store.js';
 import { shownDocument } from '../reader/reader-actions.js';
 import { RedactDialog, RedactReport } from './RedactDialog.jsx';
 import { SecurityDialog } from './SecurityDialog.jsx';
+import { VisualSignatureDialog } from './VisualSignatureDialog.jsx';
 
 /**
  * Draws the open one.
@@ -21,6 +22,7 @@ export function ProtectDialogs() {
     const document = shownDocument();
     return document && <RedactDialog key={document.id} document={document} />;
   }
+  if (dialog === 'visualSignature') return <VisualSignatureDialog />;
   if (dialog !== 'setPassword' && dialog !== 'security') return null;
   const document = shownDocument();
   if (!document) return null;

@@ -123,6 +123,37 @@
       0 0 0 5px var(--accent-on-page);
   }
 
+  .mark-layer .signature-place {
+    position: absolute;
+    outline: 1.5px dashed var(--accent-on-page);
+    outline-offset: 2px;
+    pointer-events: auto;
+    cursor: pointer;
+  }
+
+  .mark-layer .signature-place:is([aria-current], :focus-visible) {
+    outline: 3px solid var(--accent-on-page);
+  }
+
+  .added-place {
+    position: absolute;
+    outline: 2px dashed #7a5600;
+    outline-offset: 3px;
+    background-color: rgb(255 200 60 / 25%);
+    pointer-events: auto;
+  }
+
+  .added-place:focus-visible {
+    outline: 3px solid var(--accent-on-page);
+  }
+
+  /* A signature is seen on paper, also in the dark theme. */
+  .signature-paper {
+    border: 1px solid var(--color-line-control);
+    border-radius: 6px;
+    background-color: #fff;
+  }
+
   .redact-sign {
     border: 1.5px solid #c0143f;
     background-color: rgb(192 20 63 / 18%);

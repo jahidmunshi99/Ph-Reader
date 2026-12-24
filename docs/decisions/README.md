@@ -17,3 +17,4 @@ Each major decision is recorded as `NNNN-title.md` with context, decision, alter
 | [0010](0010-redaction-with-qpdf.md) | Redaction rewrites pages with qpdf, or makes them pictures | Accepted |
 | [0011](0011-page-additions-with-qpdf.md) | Headers, page numbers and watermarks are marked content that PhReader can change | Proposed |
 | [0012](0012-forms-with-qpdf.md) | Forms are filled in with qpdf, and their scripts never run | Proposed |
+| [0013](0013-signatures.md) | Signatures are checked on this computer, with five separate answers | Proposed |

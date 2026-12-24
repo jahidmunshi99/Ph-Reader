@@ -672,7 +672,7 @@
   "protect": {
     "toolbar": "Protection tools",
     "setPassword": "Password…",
-    "securityProperties": "Security properties",
+    "securityProperties": "Security",
     "title": "Security properties",
     "part": {
       "summary": "Summary",
@@ -837,6 +837,192 @@
     "notChecked": "The search for the marked words in other places failed. Look through the new file yourself.",
     "markMore": "If these must go too, mark them in the original and apply again. Mark search results finds all of them on the pages.",
     "note": "Attention:"
+  },
+  "signatures": {
+    "panel": "Signatures and protection",
+    "tool": "Signatures",
+    "part": {
+      "signatures": "Signatures",
+      "security": "Security",
+      "document": "Document"
+    },
+    "reading": "Checking the signatures…",
+    "failed": "The signatures cannot be checked",
+    "again": "Try again",
+    "count_one": "{{count}} signature was checked",
+    "count_other": "{{count}} signatures were checked",
+    "empty": "No digital signatures",
+    "emptyText": "Nobody has signed this file digitally. A picture of a signature on a page is not a digital signature.",
+    "more": "There are more signatures. Only the first 100 are checked.",
+    "asOpened": "Checked as it was opened",
+    "asOpenedText": "Your changes are not part of these answers. Save them as a copy to keep the signed file.",
+    "signed": {
+      "approval": "Signed Rev. {{number}}",
+      "certification": "Certified Rev. {{number}} as its author",
+      "time": "Time of Rev. {{number}} confirmed"
+    },
+    "noRevision": "No complete revision",
+    "noName": "Name not known",
+    "look": {
+      "bad": "Something is wrong. Open to see what.",
+      "warning": "Something needs a look. Open to see what."
+    },
+    "check": {
+      "integrity": "Integrity",
+      "identity": "Signer identity (trust)",
+      "validity": "Certificate validity",
+      "stamping": "Timestamp",
+      "changes": "Changes after signing"
+    },
+    "integrity": {
+      "intact": "Signed content has not changed",
+      "intactRevision": "Signed revision (Rev. {{number}}) is intact",
+      "weak": "It looks unchanged, but it is signed in an old way that can be forged",
+      "broken": "The signed content was changed, or the signature is damaged",
+      "partial": "Some parts of the signed file are not covered by the signature",
+      "unsupported": "It is signed in a way that PhReader cannot check"
+    },
+    "identity": {
+      "trusted": "This computer trusts the certificate, through {{root}}",
+      "trustedBefore": "The certificate has expired. It was trusted at the time that the signer’s clock says, through {{root}}",
+      "otherPurpose": "The certificate is not made for signing documents",
+      "unknown": "Cannot be established on this computer"
+    },
+    "validity": {
+      "valid": "Valid at the signing time",
+      "validOver": "Valid at the signing time, expired since then",
+      "validNow": "Valid now. The signing time is not known",
+      "notValid": "Not valid at the signing time",
+      "unknown": "Expired. The signing time is not known"
+    },
+    "notChecked": "Says nothing, because the signature does not fit the content",
+    "stamping": {
+      "none": "None · time comes from signer’s clock",
+      "trusted": "Trusted timestamp · {{time}}",
+      "unknown": "From a service that this computer does not know · {{time}}",
+      "broken": "The timestamp does not belong to this signature"
+    },
+    "change": {
+      "none": "None",
+      "proofs": "None. Only proof for checking the signatures later was added",
+      "unknown": "Cannot be compared",
+      "added_one": "{{count}} comment added",
+      "added_other": "{{count}} comments added",
+      "edited_one": "{{count}} comment changed",
+      "edited_other": "{{count}} comments changed",
+      "removed_one": "{{count}} comment removed",
+      "removed_other": "{{count}} comments removed",
+      "fields_one": "{{count}} form field changed",
+      "fields_other": "{{count}} form fields changed",
+      "signatures_one": "{{count}} signature added",
+      "signatures_other": "{{count}} signatures added",
+      "pages_one": "content of {{count}} page changed",
+      "pages_other": "content of {{count}} pages changed",
+      "pageCount_one": "now {{count}} page",
+      "pageCount_other": "now {{count}} pages",
+      "properties": "title or other properties changed",
+      "other": "other parts of the file changed",
+      "against": "The author does not allow this: {{list}}"
+    },
+    "reason": "Reason",
+    "location": "Place",
+    "allows": "The author allows afterwards",
+    "allowed": {
+      "nothing": "No changes",
+      "forms": "Filling in forms and signing",
+      "comments": "Filling in forms, signing and comments"
+    },
+    "showCertificate": "Certificate details…",
+    "certificate": {
+      "title": "Certificate",
+      "subject": "Name",
+      "organization": "Organisation",
+      "issuer": "Given by",
+      "root": "Trusted through",
+      "from": "Valid from",
+      "until": "Valid until",
+      "serial": "Serial number",
+      "fingerprint": "SHA-256 fingerprint",
+      "notRevoked": "Not checked: whether it was revoked",
+      "notRevokedText": "That needs the internet, and PhReader does not send anything about your files."
+    },
+    "revisions": "Revisions",
+    "revisionBy": "Rev. {{number}} · signed by {{names}}",
+    "revisionOpen": "Rev. {{number}} · not signed",
+    "pages_one": "{{count}} page",
+    "pages_other": "{{count}} pages",
+    "view": "View signed version (Rev. {{number}})",
+    "version": "Rev. {{number}}",
+    "lastVersion": "Rev. {{number}} · as it is now",
+    "nothingAfter": "No changes after the last signature.",
+    "compare": "Compare Rev. {{from}} and Rev. {{to}}",
+    "offline": "Checked on this computer, without the internet. Whether a certificate was revoked is not known.",
+    "changeSecurity": "Security properties…",
+    "addedIn": "Added after signing (Rev. {{number}})",
+    "addedLater": "Added after signing",
+    "comment": "Comment",
+    "commentBy": "Comment by {{author}}",
+    "fieldChanged": "Form field",
+    "onPage": "Signature of {{name}}",
+    "previousPage": "Previous page",
+    "nextPage": "Next page",
+    "firstPage": "This is the first page",
+    "lastPage": "This is the last page",
+    "pageOf": "Page {{page}} of {{count}}",
+    "nextChange": "Next changed page",
+    "pageChanged": "content changed",
+    "pageOfVersion": "Page {{page}} of {{title}}",
+    "noVersion": "This revision cannot be shown",
+    "noPage": "This revision does not have this page.",
+    "facts": {
+      "name": "File",
+      "title": "Title",
+      "author": "Author",
+      "pages": "Pages",
+      "created": "Created",
+      "changed": "Changed",
+      "creator": "Written with",
+      "producer": "PDF made by",
+      "version": "PDF version"
+    },
+    "factsText": "The file says this about itself. Any program can write it, so it proves nothing."
+  },
+  "visualSignature": {
+    "tool": "Visual signature…",
+    "title": "Add visual signature",
+    "notDigital": "Visual signature — not a digital signature",
+    "notDigitalText": "It is a picture on the page. It does not prove who signed or lock the file.",
+    "part": {
+      "typed": "Type",
+      "drawn": "Draw",
+      "image": "Image"
+    },
+    "name": "Your name",
+    "style": "Style",
+    "styles": {
+      "script": "Script",
+      "plain": "Plain"
+    },
+    "color": "Colour",
+    "colors": {
+      "black": "Black",
+      "blue": "Blue"
+    },
+    "drawHere": "Draw with the mouse, a pen or a finger.",
+    "paper": "Field for drawing, empty",
+    "drawn": "Your drawn signature",
+    "clear": "Clear",
+    "noImage": "No image yet",
+    "choose": "Choose image…",
+    "chosen": "The chosen image",
+    "keep": "Save for next time (on this computer only)",
+    "place": "Place on page",
+    "first": {
+      "typed": "Type your name first",
+      "drawn": "Draw something first",
+      "image": "Choose an image first"
+    },
+    "failed": "The signature cannot be added"
   },
   "forms": {
     "title": "Forms",

@@ -10,6 +10,7 @@ import { useOrganizeStore } from '../../stores/organize-store.js';
 import { useReviewStore } from '../../stores/review-store.js';
 import { useRedactStore } from '../../stores/redact-store.js';
 import { useRecentStore } from '../../stores/recent-store.js';
+import { useSignaturesStore } from '../../stores/signatures-store.js';
 import { useSettingsStore } from '../../stores/settings-store.js';
 import { useWindowStore } from '../../stores/window-store.js';
 import { usePlatform } from '../platform.js';
@@ -41,12 +42,13 @@ export function useCommandView() {
   const organize = useOrganizeStore();
   const redact = useRedactStore();
   const form = useFormStore();
+  const signatures = useSignaturesStore((state) => state.isOpen);
   const recent = useRecentStore();
   const settings = useSettingsStore();
   return useMemo(() => {
     // Commands read the stores themselves; a new state means new answers.
     void state;
-    void [documents, edits, tool, organize, redact, form, recent, settings];
+    void [documents, edits, tool, organize, redact, form, signatures, recent, settings];
     return (id) => {
       const command = getCommand(id);
       const shortcut = shortcutOf(command, os);
@@ -60,5 +62,5 @@ export function useCommandView() {
         workspace: command.workspace,
       };
     };
-  }, [t, os, state, documents, edits, tool, organize, redact, form, recent, settings]);
+  }, [t, os, state, documents, edits, tool, organize, redact, form, signatures, recent, settings]);
 }

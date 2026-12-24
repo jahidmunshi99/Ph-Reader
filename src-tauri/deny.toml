@@ -31,6 +31,10 @@ exceptions = [
   { crate = "jpeg-encoder", allow = ["IJG"] },
   # Only used while building qpdf, not in the app.
   { crate = "libloading", allow = ["ISC"] },
+  # Check digital signatures. ISC asks for the same as MIT.
+  { crate = "ring", allow = ["ISC"] },
+  { crate = "rustls-webpki", allow = ["ISC"] },
+  { crate = "untrusted", allow = ["ISC"] },
 ]
 
 [bans]
