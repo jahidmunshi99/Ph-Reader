@@ -284,7 +284,9 @@ fn code_of(item: &Item) -> Option<(usize, u32)> {
     let code = bytes
         .iter()
         .fold(0, |code: u32, byte| code << 8 | u32::from(*byte));
-    (1..=4).contains(&bytes.len()).then_some((bytes.len(), code))
+    (1..=4)
+        .contains(&bytes.len())
+        .then_some((bytes.len(), code))
 }
 
 fn listed(font: &QPdfDictionary, widths: &QPdfArray, missing: f64, unit: f64) -> [f64; 256] {
@@ -344,6 +346,9 @@ mod tests {
         assert_eq!(codes.letter(2, 0x8145), 700);
         // Not a code, so it is skipped.
         assert_eq!(codes.next(b"\xff"), (1, 0));
-        assert!(Codes::read(b"/WMode 1 def 1 begincodespacerange <00> <ff> endcodespacerange").is_none());
+        assert!(
+            Codes::read(b"/WMode 1 def 1 begincodespacerange <00> <ff> endcodespacerange")
+                .is_none()
+        );
     }
 }

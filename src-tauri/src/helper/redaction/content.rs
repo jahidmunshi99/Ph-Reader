@@ -443,7 +443,8 @@ mod tests {
 
     #[test]
     fn it_reads_every_kind_of_item() {
-        let found = steps(b"% a note\n[(a\\(\\051(b)\\n) -12.5<4 1 5>]TJ/F#311 --3 Tf\n/P<</A true>>BDC");
+        let found =
+            steps(b"% a note\n[(a\\(\\051(b)\\n) -12.5<4 1 5>]TJ/F#311 --3 Tf\n/P<</A true>>BDC");
         assert_eq!(found.len(), 3);
         let words = Item::List(vec![
             Item::Text(b"a()(b)\n".to_vec()),
@@ -468,7 +469,13 @@ mod tests {
 
     #[test]
     fn it_does_not_guess_what_damaged_content_means() {
-        for content in [&b"(never ends"[..], b"[1 2 Tj", b"<41 zz> Tj", b") Tj", b"BI /W 1 ID abc"] {
+        for content in [
+            &b"(never ends"[..],
+            b"[1 2 Tj",
+            b"<41 zz> Tj",
+            b") Tj",
+            b"BI /W 1 ID abc",
+        ] {
             let mut reader = Reader::new(content);
             assert!(reader.next().is_err(), "{content:?}");
         }

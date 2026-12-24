@@ -80,6 +80,7 @@ a licence is not on the approved list.
 | pdfjs-dist | Apache-2.0 | Reading and drawing PDF files; see below |
 | tauri-plugin-dialog, tauri-plugin-opener, tempfile, percent-encoding | MIT or Apache-2.0 | File dialog, links, saving attachments |
 | qpdf, qpdf-sys | MIT or Apache-2.0 | Marks and comments; build in qpdf (Apache-2.0), zlib (Zlib) and the JPEG library of the Independent JPEG Group (IJG) |
+| jpeg-encoder | (MIT or Apache-2.0) and IJG | Writing photos again after redaction |
 | tailwindcss | MIT | Styles, build time only |
 
 Tauri brings five small MPL-2.0 packages: `cssparser`,
@@ -89,7 +90,7 @@ must say where their source is.
 
 This software is based in part on the work of the Independent JPEG Group.
 
-The full list with all texts, 285 parts on 2026-12-23, is in
+The full list with all texts, 286 parts on 2026-12-24, is in
 `src/assets/licences.json`, made by `scripts/make-licences.js` from the
 lock files. The app shows it under Help > Open-source licences. Texts
 that a package leaves out are in `scripts/licences/`.

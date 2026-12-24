@@ -44,7 +44,10 @@ export function ProtectToolbar() {
   const apply = view('redactApply');
   return (
     <>
-      <Toolbar aria-label={t('protect.toolbar')} className="flex items-center gap-1 compact:gap-2">
+      <Toolbar
+        aria-label={t('protect.toolbar')}
+        className="flex items-center gap-1 max-wide:[&_[data-words]]:hidden wide:gap-1.5"
+      >
         {ACTIONS.map(({ id, icon }) => (
           <ToolAction
             key={id}

@@ -289,9 +289,13 @@ fn flatten(
 ) -> Result<(), Failure> {
     let picture = pictures.iter().find(|picture| picture.id == image);
     let picture = picture.ok_or_else(|| wrong("the picture is missing"))?;
-    let [left, bottom, right, top] = shown_part(page).ok_or_else(|| wrong("the page has no size"))?;
+    let [left, bottom, right, top] =
+        shown_part(page).ok_or_else(|| wrong("the page has no size"))?;
     let images = pdf.new_dictionary();
-    images.set("/Page", objects::read_picture(pdf, picture)?.into_indirect());
+    images.set(
+        "/Page",
+        objects::read_picture(pdf, picture)?.into_indirect(),
+    );
     let resources = pdf.new_dictionary();
     resources.set("/XObject", &images);
     page.set("/Resources", &resources);

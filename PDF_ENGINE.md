@@ -126,9 +126,10 @@ Maintain a tested matrix:
   OCR            Tesseract        Image-based    Recognition    Planned
                                   pages          errors         
 
-  Redaction      Verified native  Must remove    Must be        Planned
-                 workflow         content        security       
-                                                 tested         
+  Redaction      qpdf; PDF.js     Unknown        Attached files Tested, see
+                 for pages that   content makes  not looked     `tests/
+                 become pictures  a page a       into           redaction.rs`,
+                                  picture                       ADR 0010
   ----------------------------------------------------------------------------
 
 ## 5. Editing Model

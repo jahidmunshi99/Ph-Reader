@@ -60,15 +60,15 @@ trade-offs and wait for approval before major changes.
     and tested by hand on Windows 11 and an M2 Mac; what was not tried is
     in `TESTING.md`, section 7. Application
     code is allowed for the scope of Phases 1B to 4 in `ROADMAP.md`,
-    and for passwords and permissions of Phase 7.
+    and for passwords, permissions and redaction of Phase 7.
 -   Phase 3 (safe editing) was started by the owner on 2026-12-23. The
     Review and Edit workspaces are built and merged.
 -   Phase 4 (page operations) was started by the owner on 2026-12-24. The
     Organize workspace, Combine and Split are built and merged.
--   Phase 7: the owner started only passwords and permissions (S14) on
-    2026-12-24. They are built and in testing. Redaction, signatures and
-    forms have not been started, and neither have Phases 5, 6 and 8,
-    except printing, which was built early in Phase 2.
+-   Phase 7: the owner started passwords and permissions (S14) and then
+    redaction (S15) on 2026-12-24. They are built and in testing.
+    Signatures and forms have not been started, and neither have Phases 5,
+    6 and 8, except printing, which was built early in Phase 2.
 -   Documentation, desk research, architecture analysis, and
     non-functional visual mockups are allowed before that.
 -   Never proceed to the next phase without the owner's explicit

@@ -107,8 +107,8 @@ Items marked **(post-1.0)** are outside the proposed 1.0 scope (see
 -   [ ] Visual signature annotation, labelled as not a digital signature
 -   [ ] Signature verification and trust reporting
 -   [ ] Signature invalidation warnings (Testing; when saving)
--   [ ] True content redaction
--   [ ] Metadata sanitization
+-   [ ] True content redaction (Testing)
+-   [ ] Metadata sanitization (Testing; as a part of redaction)
 -   [ ] Suspicious action/link warnings
 -   [ ] Attachment inspection
 

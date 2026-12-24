@@ -18,13 +18,22 @@ Mark tools in the toolbar, marked areas on the page, list of marks and what else
 
 - Apply and save new file is the crimson danger button.
 
+## As built (2026-12-24)
+
+- The list replaces another right panel and can be hidden with its button in the toolbar.
+- Mark search results opens the search. In Protect it has a button that marks everything it found in this document.
+- With the keyboard: Enter on the page area places an area, the arrow keys move it, with Ctrl they change its size, Delete removes the mark.
+- The dialog has a second check mark, for turning marked pages into pictures. When a page can only be cleaned that way, the dialog says so and asks before it goes on.
+- The report opens when it was asked for, and always when marked words are still elsewhere, a page still shows the same image, files are attached or the check failed.
+- Undo does not cover marks. Marks are lost when the document is closed.
+
 ## Components
 
 Toolbar, redaction mark, right panel, checkbox, dialog, danger button. Rules: [COMPONENTS.md](../COMPONENTS.md).
 
 ## Smallest window (960 × 600)
 
-The list folds to an icon strip. Not drawn.
+The button beside Apply redactions shows and hides the list.
 
 ## States and pictures
 

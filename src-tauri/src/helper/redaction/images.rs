@@ -131,10 +131,9 @@ impl Pixels {
                 return Err(Trouble);
             }
             values * 8
-        } else if about
-            .get("/ImageMask")
-            .is_some_and(|is_mask| is_mask.get_type() == QPdfObjectType::Boolean && is_mask.as_bool())
-        {
+        } else if about.get("/ImageMask").is_some_and(|is_mask| {
+            is_mask.get_type() == QPdfObjectType::Boolean && is_mask.as_bool()
+        }) {
             1
         } else {
             let bits = number(&about, "/BitsPerComponent").ok_or(Trouble)?;
@@ -180,12 +179,7 @@ impl Pixels {
 
     fn empty(&mut self, [left, top, right, bottom]: Part) {
         let (from, to) = (left * self.depth, right * self.depth);
-        for row in self
-            .data
-            .chunks_exact_mut(self.row)
-            .take(bottom)
-            .skip(top)
-        {
+        for row in self.data.chunks_exact_mut(self.row).take(bottom).skip(top) {
             let mut bit = from;
             while bit < to {
                 if bit % 8 == 0 && to - bit >= 8 {
@@ -206,8 +200,16 @@ impl Pixels {
             darkest = JPEG_BLACK;
             left += if left > 0 { JPEG_EDGE } else { 0 };
             top += if top > 0 { JPEG_EDGE } else { 0 };
-            right -= if right < self.width { JPEG_EDGE.min(right) } else { 0 };
-            bottom -= if bottom < self.height { JPEG_EDGE.min(bottom) } else { 0 };
+            right -= if right < self.width {
+                JPEG_EDGE.min(right)
+            } else {
+                0
+            };
+            bottom -= if bottom < self.height {
+                JPEG_EDGE.min(bottom)
+            } else {
+                0
+            };
         }
         // Whole bytes are enough to find out.
         let (from, to) = ((left * self.depth).div_ceil(8), right * self.depth / 8);

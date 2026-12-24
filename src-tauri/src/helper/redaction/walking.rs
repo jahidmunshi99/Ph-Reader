@@ -458,7 +458,12 @@ impl<'a> Walk<'a> {
                     .then(part.matrix)
                     .then(matrix);
                 let is_narrow = width.abs() < NARROW;
-                let sides = [EDGE * width, bottom + edge, (1.0 - EDGE) * width, top - edge];
+                let sides = [
+                    EDGE * width,
+                    bottom + edge,
+                    (1.0 - EDGE) * width,
+                    top - edge,
+                ];
                 let is_out = hides
                     || match part.before {
                         Some((is_out, end)) if is_narrow && near(end, to_page.at([0.0, 0.0])) => {
@@ -556,7 +561,10 @@ impl<'a> Walk<'a> {
                 Some(true)
             }
         };
-        is_right.filter(|is_right| *is_right).map(|_| ()).ok_or(Trouble)
+        is_right
+            .filter(|is_right| *is_right)
+            .map(|_| ())
+            .ok_or(Trouble)
     }
 
     /// Draws the line or shape without the areas.
@@ -642,7 +650,9 @@ impl<'a> Walk<'a> {
             return Ok(());
         };
         if let Some(font) = super::super::reading::array(&state, "/Font") {
-            let about = font.get(0).filter(|font| font.get_type() == QPdfObjectType::Dictionary);
+            let about = font
+                .get(0)
+                .filter(|font| font.get_type() == QPdfObjectType::Dictionary);
             part.state.font = about.and_then(|font| self.font(&font.into()));
             part.state.size = font
                 .get(1)
@@ -786,7 +796,9 @@ impl<'a> Walk<'a> {
             } else {
                 // It uses what the page has.
                 for (at, key) in LISTS.iter().enumerate() {
-                    for name in dictionary(&new.resources, key).iter().flat_map(|list| list.keys())
+                    for name in dictionary(&new.resources, key)
+                        .iter()
+                        .flat_map(|list| list.keys())
                     {
                         part.used.names.insert((at, name));
                     }
@@ -797,8 +809,15 @@ impl<'a> Walk<'a> {
         let copy = self.pdf.new_stream(&new.content);
         let to = copy.get_dictionary();
         for key in [
-            "/Type", "/Subtype", "/FormType", "/BBox", "/Matrix", "/Group", "/OC",
-            "/StructParent", "/StructParents",
+            "/Type",
+            "/Subtype",
+            "/FormType",
+            "/BBox",
+            "/Matrix",
+            "/Group",
+            "/OC",
+            "/StructParent",
+            "/StructParents",
         ] {
             if let Some(value) = about.get(key) {
                 to.set(key, value);
@@ -912,7 +931,8 @@ impl<'a> Walk<'a> {
                 return Ok(());
             }
         } else if let Some(name) = about.name()
-            && let Some(named) = named.filter(|named| named.get_type() == QPdfObjectType::Dictionary)
+            && let Some(named) =
+                named.filter(|named| named.get_type() == QPdfObjectType::Dictionary)
         {
             let named = QPdfDictionary::from(named);
             if tag != "/OC" && SAID.iter().any(|key| named.has(key)) {

@@ -6,14 +6,18 @@
 
 use std::fmt::Write as _;
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use ph_reader_lib::documents::{Documents, Source};
 use ph_reader_lib::errors::AppError;
-use ph_reader_lib::helper::redaction::{Place, Redaction, Removed};
-use ph_reader_lib::helper::{Changes, Helper};
-use qpdf::{ObjectStreamMode, QPdf, StreamDecodeLevel};
+use ph_reader_lib::helper::pages::Placed;
+use ph_reader_lib::helper::redaction::{Flat, Place, Redaction, Removed};
+use ph_reader_lib::helper::{Changes, Helper, Picture};
+use qpdf::{
+    EncryptionParams, EncryptionParamsR6, ObjectStreamMode, PrintPermission, QPdf,
+    StreamDecodeLevel,
+};
 use tempfile::TempDir;
 
 /// Writes a small PDF. The objects are numbered from 1, and the first one is the catalogue.
@@ -121,7 +125,11 @@ fn all_of(places: &[(u32, [f64; 4])]) -> Redaction {
     }
 }
 
-fn redact_in(folder: &Path, file: &[u8], wanted: Redaction) -> Result<Result<Made, Vec<u32>>, AppError> {
+fn redact_in(
+    folder: &Path,
+    file: &[u8],
+    wanted: Redaction,
+) -> Result<Result<Made, Vec<u32>>, AppError> {
     let path = folder.join("a.pdf");
     fs::write(&path, file).unwrap();
     let documents = Documents::default();
@@ -187,7 +195,10 @@ fn all_ways_to_write_and_place_letters_are_followed() {
         "Q Q BT /F1 10 Tf 20 100 Td (SECRET) Tj ET q q",
     ];
     for way in ways {
-        let made = redact(&page(way, FONT, &[]), all_of(&[(1, [15.0, 92.0, 120.0, 140.0])]));
+        let made = redact(
+            &page(way, FONT, &[]),
+            all_of(&[(1, [15.0, 92.0, 120.0, 140.0])]),
+        );
         assert_eq!(made.removed.letters % 3, 0, "{way}");
         for part in ["SECRET", "SEC", "RET", "CRE"] {
             assert!(!made.has(part), "{part} in {way}");
@@ -219,13 +230,20 @@ fn letters_in_parts_of_pages_go_only_where_they_are_marked() {
 
 #[test]
 fn lines_and_shapes_are_cut() {
-    let content = "0 0 200 200 re f 1 w 10 50 m 190 50 l S 90 100 20 60 re f 10 10 m 20 40 60 90 100 20 c b*";
-    let made = redact(&page(content, "", &[]), all_of(&[(1, [50.0, 40.0, 150.0, 120.0])]));
+    let content =
+        "0 0 200 200 re f 1 w 10 50 m 190 50 l S 90 100 20 60 re f 10 10 m 20 40 60 90 100 20 c b*";
+    let made = redact(
+        &page(content, "", &[]),
+        all_of(&[(1, [50.0, 40.0, 150.0, 120.0])]),
+    );
     assert_eq!(made.removed.drawings, 3);
     let content = made.content(0);
     // The page behind it all shows nothing about the area.
     assert!(content.contains("0 0 200 200 re\nf"));
-    assert!(content.contains("10 50 m\n50 50 l\n150 50 m\n190 50 l\nS"), "{content}");
+    assert!(
+        content.contains("10 50 m\n50 50 l\n150 50 m\n190 50 l\nS"),
+        "{content}"
+    );
     assert!(!content.contains("90 100 20 60 re"));
     assert!(content.contains("90 120"));
 }
@@ -237,15 +255,23 @@ fn pixels_go_and_the_rest_of_the_picture_stays() {
         "/Type /XObject /Subtype /Image /Width 4 /Height 2 /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /ASCIIHexDecode",
         "4142434445464748>",
     );
-    let file = page("q 40 0 0 20 10 10 cm /P Do Q", "/XObject <</P 5 0 R>>", &[&picture]);
+    let file = page(
+        "q 40 0 0 20 10 10 cm /P Do Q",
+        "/XObject <</P 5 0 R>>",
+        &[&picture],
+    );
     // The two pixels in the middle of the upper row.
     let made = redact(&file, all_of(&[(1, [20.5, 21.0, 39.5, 29.0])]));
     assert_eq!(made.removed.pictures, 1);
     assert!(made.everything.windows(8).any(|part| part == b"A\0\0DEFGH"));
     assert!(!made.has("ABCD"));
 
-    let inline = "q 40 0 0 20 10 10 cm BI /W 4 /H 2 /CS /G /BPC 8 /F /AHx ID 4142434445464748> EI Q";
-    let made = redact(&page(inline, "", &[]), all_of(&[(1, [20.5, 21.0, 39.5, 29.0])]));
+    let inline =
+        "q 40 0 0 20 10 10 cm BI /W 4 /H 2 /CS /G /BPC 8 /F /AHx ID 4142434445464748> EI Q";
+    let made = redact(
+        &page(inline, "", &[]),
+        all_of(&[(1, [20.5, 21.0, 39.5, 29.0])]),
+    );
     assert!(made.everything.windows(8).any(|part| part == b"A\0\0DEFGH"));
     assert!(!made.has("41424344"));
 }
@@ -266,11 +292,21 @@ fn a_photo_and_its_mask_are_cleaned() {
         "/Type /XObject /Subtype /Image /Width 2 /Height 1 /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /ASCIIHexDecode",
         "5152>",
     );
-    let file = page("q 64 0 0 64 0 0 cm /P Do Q", "/XObject <</P 5 0 R>>", &[&picture, &mask]);
+    let file = page(
+        "q 64 0 0 64 0 0 cm /P Do Q",
+        "/XObject <</P 5 0 R>>",
+        &[&picture, &mask],
+    );
     let made = redact(&file, all_of(&[(1, [0.0, 0.0, 31.0, 64.0])]));
     assert_eq!(made.removed.pictures, 1);
-    let light = made.everything.windows(64).filter(|part| part.iter().all(|value| *value > 200));
-    let dark = made.everything.windows(64).filter(|part| part.iter().all(|value| *value < 30));
+    let light = made
+        .everything
+        .windows(64)
+        .filter(|part| part.iter().all(|value| *value > 200));
+    let dark = made
+        .everything
+        .windows(64)
+        .filter(|part| part.iter().all(|value| *value < 30));
     assert!(light.count() > 0 && dark.count() > 0);
     assert!(made.everything.windows(2).any(|part| part == [0, 0x52]));
 }
@@ -285,7 +321,11 @@ fn a_page_that_cannot_be_taken_apart_has_to_be_a_picture() {
     let place = || all_of(&[(1, [0.0, 0.0, 50.0, 50.0])]);
     let folder = TempDir::new().unwrap();
     for file in [
-        page("q 40 0 0 40 0 0 cm /P Do Q", "/XObject <</P 5 0 R>>", &[&fax]),
+        page(
+            "q 40 0 0 40 0 0 cm /P Do Q",
+            "/XObject <</P 5 0 R>>",
+            &[&fax],
+        ),
         page("BT /F1 10 Tf 10 10 Td <00410042> Tj ET", vertical, &[]),
         page("BT /Gone 10 Tf 10 10 Td (a) Tj ET", FONT, &[]),
         page("(never ends", FONT, &[]),
@@ -294,7 +334,11 @@ fn a_page_that_cannot_be_taken_apart_has_to_be_a_picture() {
         assert_eq!(done.err(), Some(vec![1]));
     }
     // Outside the area it can stay as it is.
-    let far = page("q 40 0 0 40 90 90 cm /P Do Q", "/XObject <</P 5 0 R>>", &[&fax]);
+    let far = page(
+        "q 40 0 0 40 90 90 cm /P Do Q",
+        "/XObject <</P 5 0 R>>",
+        &[&fax],
+    );
     assert!(redact_in(folder.path(), &far, place()).unwrap().is_ok());
 }
 
@@ -437,4 +481,149 @@ fn areas_must_be_on_a_page() {
         let done = redact_in(folder.path(), &page("", "", &[]), all_of(&[place]));
         assert!(matches!(done, Err(AppError::Internal(_))), "{place:?}");
     }
+}
+
+/// Two pages with the same words.
+fn two_pages() -> Vec<u8> {
+    let content = stream("", "BT /F1 10 Tf 20 100 Td (SECRET 77) Tj ET");
+    let page = format!(
+        "<</Type /Page /Parent 2 0 R /MediaBox [0 0 200 200] /Contents 5 0 R /Resources <<{FONT}>> >>"
+    );
+    let objects = [
+        "<</Type /Catalog /Pages 2 0 R>>",
+        "<</Type /Pages /Kids [3 0 R 4 0 R] /Count 2>>",
+        &page,
+        &page,
+        &content,
+    ];
+    pdf(&objects, "")
+}
+
+#[test]
+fn a_page_becomes_a_picture_that_is_cleaned_too() {
+    let folder = TempDir::new().unwrap();
+    let path = folder.path().join("a.pdf");
+    fs::write(&path, two_pages()).unwrap();
+    let documents = Documents::default();
+    let id = documents.open(std::slice::from_ref(&path)).documents[0].id;
+    // A white picture with a grey left half, which stands for what the page shows.
+    let pixels: Vec<u8> = (0..200 * 200)
+        .flat_map(|pixel| [if pixel % 200 < 100 { 100 } else { 255 }; 3])
+        .collect();
+    let mut drawn = Vec::new();
+    jpeg_encoder::Encoder::new(&mut drawn, 95)
+        .encode(&pixels, 200, 200, jpeg_encoder::ColorType::Rgb)
+        .unwrap();
+    let picture = Picture {
+        id: "drawn".into(),
+        width: 200,
+        height: 200,
+        is_jpeg: true,
+        is_gray: false,
+        data: PathBuf::new(),
+        alpha: None,
+    };
+    documents.add_picture(id, picture, &drawn, None).unwrap();
+    let mut wanted = all_of(&[(2, [0.0, 0.0, 100.0, 100.0])]);
+    wanted.flat = vec![Flat {
+        page: 2,
+        image: "drawn".into(),
+    }];
+    let source = Source {
+        id,
+        password: None,
+        changes: Changes::default(),
+    };
+    let (new, _) = documents
+        .redact(&helper(), source, wanted)
+        .unwrap()
+        .unwrap();
+    let pdf = QPdf::read(&new).unwrap();
+    let words = |page| {
+        let data = pdf.get_page(page).unwrap().get_page_content_data().unwrap();
+        String::from_utf8_lossy(data.as_ref()).contains("SECRET")
+    };
+    assert!(words(0), "the other page stays");
+    assert!(!words(1));
+    // The words are in the file once, for the page that was not marked.
+    let everything = everything_in(&pdf);
+    let times = everything
+        .windows(6)
+        .filter(|part| *part == b"SECRET")
+        .count();
+    assert_eq!(times, 1);
+    // Half of the grey part was marked.
+    let grey = everything
+        .chunks(3)
+        .filter(|part| part.iter().all(|value| (95..=105).contains(value)))
+        .count();
+    assert!((9_000..=11_000).contains(&grey), "{grey} grey pixels");
+}
+
+#[test]
+fn a_protected_file_stays_protected() {
+    let folder = TempDir::new().unwrap();
+    let path = folder.path().join("a.pdf");
+    let plain = QPdf::read_from_memory(two_pages()).unwrap();
+    plain
+        .writer()
+        .encryption_params(EncryptionParams::R6(EncryptionParamsR6 {
+            user_password: "open".into(),
+            owner_password: "owner".into(),
+            allow_accessibility: true,
+            allow_extract: true,
+            allow_assemble: true,
+            allow_annotate_and_form: true,
+            allow_form_filling: true,
+            allow_modify_other: true,
+            allow_print: PrintPermission::Full,
+            encrypt_metadata: true,
+        }))
+        .write(&path)
+        .unwrap();
+    let documents = Documents::default();
+    let id = documents.open(std::slice::from_ref(&path)).documents[0].id;
+    let source = Source {
+        id,
+        password: Some("open".into()),
+        changes: Changes::default(),
+    };
+    let wanted = all_of(&[
+        (1, [0.0, 90.0, 200.0, 120.0]),
+        (2, [0.0, 90.0, 200.0, 120.0]),
+    ]);
+    let (new, removed) = documents
+        .redact(&helper(), source, wanted)
+        .unwrap()
+        .unwrap();
+    assert_eq!(removed.letters, 18);
+    assert!(QPdf::read(&new).is_err(), "it opens without the password");
+    let pdf = QPdf::read_encrypted(&new, "open").unwrap();
+    assert!(!everything_in(&pdf).windows(6).any(|part| part == b"SECRET"));
+}
+
+#[test]
+fn areas_are_on_the_pages_as_they_were_arranged() {
+    let folder = TempDir::new().unwrap();
+    let path = folder.path().join("a.pdf");
+    fs::write(&path, two_pages()).unwrap();
+    let documents = Documents::default();
+    let id = documents.open(std::slice::from_ref(&path)).documents[0].id;
+    let source = Source {
+        id,
+        password: None,
+        changes: Changes {
+            order: Some(vec![Placed { page: 2, turns: 1 }]),
+            ..Changes::default()
+        },
+    };
+    // The page that was taken out must not leave its words behind.
+    let (new, removed) = documents
+        .redact(&helper(), source, all_of(&[(1, [0.0, 90.0, 200.0, 120.0])]))
+        .unwrap()
+        .unwrap();
+    assert_eq!(removed.letters, 9);
+    let pdf = QPdf::read(&new).unwrap();
+    assert_eq!(pdf.get_num_pages().unwrap(), 1);
+    assert!(!everything_in(&pdf).windows(6).any(|part| part == b"SECRET"));
 }

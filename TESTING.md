@@ -15,10 +15,11 @@ performance, accessibility, and security.
 | Marks and saving | `src-tauri/tests/marks.rs`, with the real helper program | Every kind of mark, new objects and pictures on shared and turned pages, marks of other programs, protected, signed, changed and read-only files; a failure leaves the file as it was |
 | Pages and new files | `src-tauri/tests/pages.rs`, with the real helper program | Moving, turning, removing and adding pages, with marks and bookmarks; combining, splitting by parts and by size; protected files; nothing is replaced |
 | Passwords | `src-tauri/tests/protection.rs`, with the real helper program | Setting, changing and removing; permissions and who may change them; old encryption; wishes that would not protect |
+| Redaction | `src-tauri/tests/redaction.rs`, with the real helper program | Looks through the whole uncompressed new file for removed letters and pixels: all ways to write text, pictures with masks, shapes, form fields, texts for screen readers, hidden layers; pages that must become pictures; protected and rearranged files |
 | Real app | `.github/workflows/ci.yml` | Starts on Windows and macOS and draws three documents; also with a damaged database; menu keys and the print window on Windows |
 | Compatibility | `tests/e2e/corpus.spec.js` | The kinds of PDF in `docs/modules/reader/overview.md` |
 
-OCR, redaction and signatures are still a plan.
+OCR and signatures are still a plan.
 
 ## 2. Test Layers
 
@@ -256,6 +257,19 @@ Not done yet.
 | 4 | Press Password, take the first check mark away, save | The new copy opens everywhere without a password |
 | 5 | On the tab Permissions switch printing off, type a password for the permissions, save, open the copy in Acrobat Reader | Printing is not offered there |
 | 6 | Open that copy in PhReader and try to change its protection | It asks for the password for the permissions |
+
+Not done yet.
+
+### Hand test of redaction (Phase 7)
+
+| No. | Do | Expected |
+|---|---|---|
+| 1 | Protect, Mark text, drag over a name; Mark area, drag over a part of a picture | Red outlines; the content can still be read; both are in the list |
+| 2 | Mark search results, type a word, press Mark all | Every place on all pages is in the list |
+| 3 | Apply redactions, Apply and save new file | A new tab with black boxes and a report; the original is unchanged |
+| 4 | Open the new file in Acrobat Reader, choose all, copy, paste into a text editor; search the word | The removed words are not there; the rest looks as before |
+| 5 | The same with a scan and with a Bengali document | Only the marked part is black |
+| 6 | Apply again with Turn marked pages into pictures | The marked pages look the same, but no text can be chosen there |
 
 Not done yet.
 

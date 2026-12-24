@@ -82,7 +82,7 @@ today:
     whenever an overlay is chosen.
 -   The user can switch off recent files and previews, and clear them.
 
-Redaction, signatures and updates are not built yet.
+Signatures and updates are not built yet.
 
 ## 3. Required Controls
 
@@ -176,6 +176,22 @@ A redaction workflow must remove selected underlying text, images,
 vector content, and relevant metadata as appropriate. It must then save
 a new output and run tests that attempt to extract the supposedly
 removed content. Warn users that digital signatures may be invalidated.
+
+How it is built ([ADR 0010](docs/decisions/0010-redaction-with-qpdf.md)):
+
+-   Letters, pixels, lines and shapes under a mark are taken out of the
+    page, also in its form fields, links and stamps. The whole file is
+    written again, without earlier versions.
+-   What cannot be measured or decoded is never guessed. The page becomes a
+    picture if the user agrees; otherwise nothing is written.
+-   The new file is read again before it is saved. If anything is left under
+    a mark, there is no new file.
+-   The report says where marked words still are outside the marks.
+
+Limits: the width of a black box stays; a font in the file can tell which
+letters the document used; attached files are not looked into; a picture
+that other pages show too stays there, and the report names them; marks
+that were not applied are lost when the document is closed.
 
 ## 6. Digital Signatures
 

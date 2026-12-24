@@ -180,8 +180,8 @@ both platforms.
 
 ## Phase 7 --- Advanced Features (security review gate)
 
-The owner started its first part, passwords and permissions, on 2026-12-24.
-The other parts have not been started.
+The owner started passwords and permissions, and then redaction, on
+2026-12-24. The other parts have not been started.
 
 -   Form filling.
 -   Encryption and permissions (qpdf).

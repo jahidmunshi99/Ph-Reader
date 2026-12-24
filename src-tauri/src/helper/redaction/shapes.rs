@@ -266,10 +266,7 @@ impl Path {
 /// Which part of a line, from 0 to 1, is inside an area. Nothing when it only touches its edge.
 fn inside(from: Point, to: Point, [left, bottom, right, top]: Area) -> Option<(f64, f64)> {
     let (mut enters, mut leaves) = (0.0_f64, 1.0_f64);
-    for (start, end, low, high) in [
-        (from[0], to[0], left, right),
-        (from[1], to[1], bottom, top),
-    ] {
+    for (start, end, low, high) in [(from[0], to[0], left, right), (from[1], to[1], bottom, top)] {
         let way = end - start;
         if way == 0.0 {
             if start <= low || start >= high {
@@ -349,7 +346,11 @@ mod tests {
     #[test]
     fn a_line_loses_what_is_in_the_area() {
         let cut = path(&[[0.0, 5.0], [10.0, 5.0], [10.0, 9.0]], false).lines_without(HOLE);
-        let points: Vec<_> = cut.outlines.iter().map(|line| line.points.clone()).collect();
+        let points: Vec<_> = cut
+            .outlines
+            .iter()
+            .map(|line| line.points.clone())
+            .collect();
         assert_eq!(points[0], [[0.0, 5.0], [4.0, 5.0]]);
         assert_eq!(points[1], [[6.0, 5.0], [10.0, 5.0], [10.0, 9.0]]);
         assert_eq!(points.len(), 2);
@@ -381,7 +382,10 @@ mod tests {
         assert!(!meet(&near, HOLE));
         assert!(meet(&near.map(|[x, y]| [x - 1.5, y - 1.5]), HOLE));
         // A flat one, such as a letter without a width.
-        assert!(meet(&[[5.0, 0.0], [5.0, 0.0], [5.0, 9.0], [5.0, 9.0]], HOLE));
+        assert!(meet(
+            &[[5.0, 0.0], [5.0, 0.0], [5.0, 9.0], [5.0, 9.0]],
+            HOLE
+        ));
     }
 
     #[test]

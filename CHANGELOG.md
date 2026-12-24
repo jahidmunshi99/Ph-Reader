@@ -30,6 +30,11 @@ The project follows Semantic Versioning.
     one or without one, and limit printing, copying, comments, forms and
     changes. The security properties show how a file is protected. A file
     with limits asks for the password of its author first.
+-   Redaction in the Protect workspace: mark words, areas or everything
+    that a search found, then make a new file in which the text, images and
+    drawings under the marks are gone, and on request also comments,
+    properties and hidden content. The new file is checked, and a report
+    says where marked words still are.
 -   Undo and redo, Save and Save a copy. PhReader asks before it replaces
     an original, and before changes are lost when a tab or the window is
     closed. A signed file is only saved as a copy.
