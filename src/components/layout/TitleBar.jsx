@@ -1,8 +1,8 @@
 /**
- * @file The title bar: save, undo, redo and the name of what is open. On Windows it also draws the
- * logo and the window buttons; on macOS the buttons of the system are in the place of the logo.
+ * @file The title bar: the logo, the name of what is open and the name of the app. On Windows it
+ * also draws the window buttons; on macOS those of the system stand before the logo.
  */
-import { Command, Minus, Redo2, Save, Square, Undo2, X } from 'lucide-react';
+import { Command, Minus, Square, X } from 'lucide-react';
 import { Button } from 'react-aria-components';
 import { useTranslation } from 'react-i18next';
 import logo from '../../assets/logo.svg';
@@ -11,54 +11,41 @@ import { runCommand } from '../../app/commands/registry.js';
 import { useCommandView } from '../../app/commands/use-command.js';
 import { controlWindow } from '../../services/native/window.js';
 import { classNames } from '../../utils/class-names.js';
-import { IconButton } from '../common/Button.jsx';
 import { Tooltip } from '../common/Tooltip.jsx';
 import { Shortcut } from '../common/Shortcut.jsx';
 
 /**
- * Draws the title bar. Empty space in it moves the window.
+ * Draws the title bar. Empty space and the names in it move the window.
  *
  * @param {object} props
- * @param {string} props.title Name of what is open, with the app name.
+ * @param {string} props.name What is open: a file or a place in the app.
  * @returns {import('react').JSX.Element} The title bar.
  */
-export function TitleBar({ title }) {
+export function TitleBar({ name }) {
   const { t } = useTranslation();
   const isMac = usePlatform().os === 'macos';
-  const view = useCommandView();
-  const quick = [
-    { id: 'save', icon: Save, reason: t('window.unsavedNone') },
-    { id: 'undo', icon: Undo2, reason: t('window.undoNone') },
-    { id: 'redo', icon: Redo2, reason: t('window.redoNone') },
-  ];
   return (
     <div
       data-tauri-drag-region
-      className={classNames(
-        'relative flex shrink-0 items-center',
-        isMac ? 'h-9.5 pl-22' : 'h-8 pl-2',
-      )}
+      className={classNames('flex shrink-0 items-center', isMac ? 'h-9.5 pl-20' : 'h-8 pl-2')}
     >
-      {!isMac && (
-        <Tooltip text={t('window.goHome')}>
-          <Button
-            aria-label={t('window.goHome')}
-            onPress={() => runCommand('workspace.home')}
-            className="focus-ring mr-2 grid size-8 place-content-center rounded-control -outline-offset-2 state-overlay"
-          >
-            <img src={logo} alt="" className="size-6.5" />
-          </Button>
-        </Tooltip>
-      )}
-      <div className="flex gap-1">
-        {quick.map(({ id, icon, reason }) => (
-          <IconButton key={id} name={view(id).name} icon={icon} unavailableReason={reason} />
-        ))}
-      </div>
-      <p className="pointer-events-none absolute inset-x-0 truncate px-72 text-center">{title}</p>
-      <div className="ml-auto flex h-full items-center">
-        {isMac ? <CommandSearch /> : <WindowButtons />}
-      </div>
+      <Tooltip text={t('window.goHome')}>
+        <Button
+          aria-label={t('window.goHome')}
+          onPress={() => runCommand('workspace.home')}
+          className="focus-ring mr-2 grid size-8 shrink-0 place-content-center rounded-control -outline-offset-2 state-overlay"
+        >
+          <img src={logo} alt="" className="size-6.5" />
+        </Button>
+      </Tooltip>
+      <p className="pointer-events-none flex min-w-0 flex-1 gap-2 pr-4">
+        <span className="truncate font-semibold text-rail-active-sign">
+          <bdi>{name}</bdi>
+        </span>
+        <span aria-hidden="true">•</span>
+        <span className="shrink-0">{t('app.name')}</span>
+      </p>
+      {isMac ? <CommandSearch /> : <WindowButtons />}
     </div>
   );
 }

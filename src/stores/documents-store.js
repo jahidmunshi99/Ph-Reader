@@ -21,6 +21,7 @@ import { INITIAL_WINDOW, openWorkspace, useWindowStore } from './window-store.js
  * @property {'opening' | 'locked' | 'ready' | 'failed'} state How far it is. `locked` waits for a
  *   password.
  * @property {boolean} isPasswordWrong Whether the last password did not fit.
+ * @property {boolean} isProtected Whether it needed a password.
  * @property {OpenErrorCode | null} problem Why it failed.
  * @property {number} pageCount Pages; 0 until it is ready.
  * @property {View} view How it is shown.
@@ -132,6 +133,7 @@ export function addDocuments({ documents, failures }) {
         ...file,
         state: /** @type {const} */ ('opening'),
         isPasswordWrong: false,
+        isProtected: false,
         problem: null,
         pageCount: 0,
         view: FIRST_VIEW,
@@ -155,20 +157,19 @@ async function load(file) {
     const cause = error instanceof Error ? (error.cause ?? error) : error;
     void logProblem(`document (${code})`, cause);
   };
-  let isProtected = false;
   try {
     const { openPdf } = await loadEngine();
     if (!get().documents.some((item) => item.id === id)) return;
     const pdf = await openPdf(file, {
       password: (give, isWrong) => {
-        isProtected = true;
         passwordTakers.set(id, give);
-        patch(id, { state: 'locked', isPasswordWrong: isWrong });
+        patch(id, { state: 'locked', isPasswordWrong: isWrong, isProtected: true });
       },
       lost: fail,
     });
     patch(id, { state: 'ready', pageCount: pdf.numPages });
-    void rememberDocument(id, { pageCount: pdf.numPages, isProtected });
+    const document = get().documents.find((item) => item.id === id);
+    if (document) void rememberDocument(document);
   } catch (error) {
     fail(error);
   }

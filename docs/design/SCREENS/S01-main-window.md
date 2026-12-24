@@ -6,12 +6,12 @@ Chosen by the owner: **A, in the hybrid shell** ([alternatives](../../phase-0.5/
 
 ## Layout
 
-Title bar (logo, save, undo, redo, file name) · menu bar with command search · workspace rail on the left · tabs of the open documents next to it · toolbar of the active workspace · page area · one context panel on the right.
+Title bar (logo, file name, app name) · menu bar with command search · workspace rail on the left · Home, Tools and the open documents next to it · toolbar of the document · a second row with the tools of the active workspace · page area · one context panel on the right.
 
 ## Behaviour
 
-- Rail: Home, Read, Review, Edit, Organize, Protect, Process; Ctrl+1 to Ctrl+7. Jobs and Settings sit at the bottom.
-- Every command is in the menus and in the command palette. The toolbar only holds the tools of the current workspace.
+- Rail: Read, Review, Edit, Organize, Protect, Process; Ctrl+2 to Ctrl+7. Ctrl+1 is Home, in the tab row. Jobs and Settings sit at the bottom.
+- Every command is in the menus and in the command palette. The toolbar of the document is the same in every workspace; the row below it holds the tools of the current one.
 - The right side shows one panel at a time. Opening another replaces it.
 - An unsaved document has a dot on its tab and a spoken "unsaved".
 
@@ -22,6 +22,7 @@ Title bar (logo, save, undo, redo, file name) · menu bar with command search ·
 
 ## Changed after approval
 
+- 2026-12-23, by the owner: the top bar has four rows. The title bar shows the logo, the file name, a dot and Ph Reader; save, undo and redo went to the toolbar. Home left the rail and stands beside the new Tools page before the tabs. On macOS the logo comes after the system's buttons. Chosen from [three pictures](../changes/2026-12-23-top-bar/README.md). This replaces what the two notes below say about Home and the logo on macOS.
 - 2026-12-23, by the owner: the logo is in the left corner of the title bar, 26 px, and goes to Home. On macOS the close, minimize and zoom buttons of the system are in that corner, so it is not shown there.
 - 2026-12-22, by the owner: the title bar and the menu bar have the dark colour of the rail in both themes, with 10 px free below the menus. Home is only on the rail, without a second icon in the tab row; the tabs begin next to the rail and the row is hidden while nothing is open. Chosen from [four pictures](../changes/2026-12-22-home/README.md). The pictures still show the earlier version.
 

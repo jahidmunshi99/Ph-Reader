@@ -16,8 +16,9 @@ search-index data, never the authoritative copy.
 the plan. `recent_files` (migration 0002) has other columns than the plan:
 `id`, `file_path`, `file_name`, `page_count`, `is_protected`,
 `previews_json` (small pictures of the first pages; none for a file with
-a password, or when previews are off) and `opened_at`. It keeps the last 24
-files. Clearing the history also removes the old data from the file. The
+a password, or when previews are off), `opened_at` and
+`is_starred` (migration 0003). It keeps the last 24 files and every file
+with a star. Clearing the history also removes the old data from the file. The
 file is `ph-reader.db` in the app's data folder. The version of the tables
 is `PRAGMA user_version`, and the changes are in `src-tauri/migrations/`.
 

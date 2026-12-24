@@ -130,7 +130,7 @@ export function IconButton({
           className,
         )}
       >
-        <Icon size={16} aria-hidden="true" />
+        <Icon size={size === 'large' ? 18 : 16} aria-hidden="true" />
       </AriaButton>
     </Tooltip>
   );

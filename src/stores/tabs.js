@@ -1,5 +1,6 @@
 /**
- * @file The row of tabs: the documents in the order they were opened, then Settings. Home has no tab.
+ * @file The row of tabs: the documents in the order they were opened, then Settings. Home and
+ * Tools stand before them and are no tabs that can be closed.
  */
 import {
   activeDocument,
@@ -24,11 +25,12 @@ function listTabs() {
 /**
  * Tells which tab is shown.
  *
- * @returns {TabId | null} The tab, or null on Home and in a workspace without a document.
+ * @returns {TabId | null} The tab, or null on Home, on Tools and in a workspace without a document.
  */
 export function currentTab() {
   const { tab, workspace } = useWindowStore.getState();
   if (tab === 'settings') return 'settings';
+  if (tab === 'tools') return null;
   return workspace === 'home' ? null : (activeDocument(useDocumentsStore.getState())?.id ?? null);
 }
 

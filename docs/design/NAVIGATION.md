@@ -6,11 +6,11 @@
 
 | Part | Holds |
 |---|---|
-| Title bar | Logo (not on macOS, where the system's buttons are there), save, undo, redo, file name |
+| Title bar | Logo, which goes to Home; file name; Ph Reader |
 | Menu bar | File, Edit, View, Comment, Pages, Forms, Protect, Tools, Window, Help, and command search at the end. On macOS the menus are in the system menu bar |
-| Tabs | One tab for each document; Settings opens as a tab. Next to the rail, above the content; not there while no tab is open. Home is only on the rail |
-| Rail (left) | Seven workspaces, then Jobs and Settings |
-| Toolbar | Tools of the active workspace |
+| Tabs | Home and Tools, always there; then one tab for each document; Settings opens as a tab. Next to the rail, above the content |
+| Rail (left) | The six workspaces for a document, then Jobs and Settings |
+| Toolbar | First row: the tools of the document, in every workspace. Second row: the tools of the active workspace |
 | Left panel | Getting around only: the navigator (S05) and page thumbnails (S09) |
 | Right panel | One panel about the document |
 
@@ -35,5 +35,5 @@ Print (S19), updates (S21) and help (S22) are reached from the menus. Settings (
 3. Opening a right panel replaces the one that was there. Closing it gives the space back to the page.
 4. A dialog is for one task with a start and an end. A long job leaves the dialog and continues in Jobs.
 5. Without a document, workspaces that need one say so and offer Open file.
-6. Combine files is reached from Organize pages, All tools on Home and the Pages menu.
+6. Combine files is reached from Organize pages, the Tools page, All tools on Home and the Pages menu.
 7. Keyboard: see [ACCESSIBILITY.md](ACCESSIBILITY.md).

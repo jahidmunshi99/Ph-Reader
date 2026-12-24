@@ -104,6 +104,7 @@ fn with_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Builde
             commands::recent::recent_documents,
             commands::recent::remember_document,
             commands::recent::open_recent,
+            commands::recent::star_recent,
             commands::recent::locate_recent,
             commands::recent::clear_recent,
             commands::settings::load_settings,

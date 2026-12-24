@@ -22,6 +22,7 @@ Welcome line and Open file, popular tools, recent files as cards or a list.
 ## Notes from building (2026-12-23)
 
 - Scanned files have no badge yet.
+- 2026-12-23, by the owner: a file can get a star, here or in the toolbar. Files with a star come first, under Starred, and are never pushed off the list. Clearing the history removes the stars too.
 
 ## Components
 

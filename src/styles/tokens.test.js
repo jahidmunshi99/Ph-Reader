@@ -59,7 +59,7 @@ describe.each(THEMES)('%s theme', (theme) => {
     const approved = [
       ...design.matchAll(/^\| `([a-z]+\/[a-z-]+)` \| `(#\w{6})` \| `(#\w{6})` \| `(#\w{6})` \|/gm),
     ].map((row) => [row[1], row[column]?.toLowerCase()]);
-    expect(approved).toHaveLength(30);
+    expect(approved).toHaveLength(31);
     expect(colors).toMatchObject(Object.fromEntries(approved));
   });
 
@@ -67,7 +67,7 @@ describe.each(THEMES)('%s theme', (theme) => {
     const pairs = [
       ...design.matchAll(/^\| `([a-z]+\/[a-z-]+)` \| `([a-z]+\/[a-z-]+)` \| ([\d.]+):1 \|/gm),
     ];
-    expect(pairs).toHaveLength(50);
+    expect(pairs).toHaveLength(53);
     for (const [, front = '', back = '', needed] of pairs) {
       const value = contrast(colors[front] ?? '', colors[back] ?? '');
       expect(value, `${front} on ${back}`).toBeGreaterThanOrEqual(Number(needed));

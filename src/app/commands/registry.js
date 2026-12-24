@@ -14,11 +14,13 @@ import {
   toggleNavigator,
   useDocumentsStore,
 } from '../../stores/documents-store.js';
+import { canStar, isStarred, toggleStar } from '../../stores/recent-store.js';
 import { askForSearch, moveToMatch } from '../../stores/search-store.js';
 import { closeCurrentTab, currentTab, hasTabs, moveToTab } from '../../stores/tabs.js';
 import {
   openPanel,
   openSettings,
+  openTools,
   openWorkspace,
   showDialog,
   togglePanel,
@@ -107,6 +109,32 @@ function toolCommand(id, tool) {
   );
 }
 
+/**
+ * Makes the command that marks the document with a star.
+ *
+ * @returns {Command} The command, which needs a document that is on the list of recent files.
+ */
+function starCommand() {
+  const command = forDocument(
+    {
+      id: 'star',
+      run: () => {
+        const document = shownDocument();
+        if (document) void toggleStar(document);
+      },
+    },
+    ({ id }) => isStarred(id),
+  );
+  const { unavailable } = command;
+  return {
+    ...command,
+    unavailable: () => {
+      const document = shownDocument();
+      return document && !canStar(document.id) ? 'notRemembered' : (unavailable?.() ?? null);
+    },
+  };
+}
+
 /** Shows the search panel and goes to its field. */
 function openSearch() {
   openPanel('search');
@@ -135,6 +163,7 @@ export const MENUS = [
         { id: 'export', workspace: 'process' },
       ],
       [
+        starCommand(),
         forDocument({ id: 'print', shortcut: 'Mod+P', run: () => showDialog('print') }),
         { id: 'properties', shortcut: 'Mod+D', workspace: 'read' },
       ],
@@ -294,7 +323,14 @@ export const MENUS = [
   {
     id: 'tools',
     groups: [
-      [{ id: 'commandPalette', shortcut: 'Mod+K', run: () => showDialog('palette') }],
+      [
+        {
+          id: 'allTools',
+          run: openTools,
+          isCurrent: () => useWindowStore.getState().tab === 'tools',
+        },
+        { id: 'commandPalette', shortcut: 'Mod+K', run: () => showDialog('palette') },
+      ],
       [
         { id: 'recogniseText', workspace: 'process' },
         { id: 'convert', workspace: 'process' },
