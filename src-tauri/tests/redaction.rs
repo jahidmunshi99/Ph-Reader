@@ -92,14 +92,22 @@ impl Made {
     }
 }
 
-/// The whole file without compression.
+/// The whole file without compression, and without its number. That is random and could have the
+/// same digits as something that must be gone.
 fn everything_in(pdf: &QPdf) -> Vec<u8> {
     let mut writer = pdf.writer();
     writer
         .compress_streams(false)
         .object_stream_mode(ObjectStreamMode::Disable)
         .stream_decode_level(StreamDecodeLevel::All);
-    writer.write_to_memory().unwrap()
+    let mut file = writer.write_to_memory().unwrap();
+    let number = file.windows(6).rposition(|part| part == b"/ID [<").unwrap();
+    let end = file[number..]
+        .iter()
+        .position(|byte| *byte == b']')
+        .unwrap();
+    file.drain(number..=number + end);
+    file
 }
 
 fn helper() -> Helper {
