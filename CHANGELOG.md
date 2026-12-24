@@ -58,6 +58,12 @@ The project follows Semantic Versioning.
     and attachments on the left. Both sides can be hidden, with the strip at
     their edge or with F4 and Shift+F4. Jobs and Settings are in the tab row.
 
+### Fixed
+
+-   Windows: PDF files get their red icon also when the app was made the
+    default by picking `ph-reader.exe` by hand. A double-click on a PDF
+    still works then after the app was renamed.
+
 ## \[0.1.0\] --- 2026-12-23 (Preview)
 
 Notes for users: `docs/releases/0.1.0.md`.
