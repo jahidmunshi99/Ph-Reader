@@ -14,6 +14,7 @@ performance, accessibility, and security.
 | Rust | in `src-tauri/src/` | Settings, damaged and newer databases, two copies at once, log, permissions |
 | Marks and saving | `src-tauri/tests/marks.rs`, with the real helper program | Every kind of mark, new objects and pictures on shared and turned pages, marks of other programs, protected, signed, changed and read-only files; a failure leaves the file as it was |
 | Pages and new files | `src-tauri/tests/pages.rs`, with the real helper program | Moving, turning, removing and adding pages, with marks and bookmarks; combining, splitting by parts and by size; protected files; nothing is replaced |
+| Passwords | `src-tauri/tests/protection.rs`, with the real helper program | Setting, changing and removing; permissions and who may change them; old encryption; wishes that would not protect |
 | Real app | `.github/workflows/ci.yml` | Starts on Windows and macOS and draws three documents; also with a damaged database; menu keys and the print window on Windows |
 | Compatibility | `tests/e2e/corpus.spec.js` | The kinds of PDF in `docs/modules/reader/overview.md` |
 
@@ -242,6 +243,19 @@ Not done yet.
 | 4 | Press Ctrl+S (Cmd+S), choose Save a copy, open it in Acrobat Reader, Edge or Preview | Same order, nothing is missing; the original is as before |
 | 5 | Press Combine, add three files, change their order, press the main button | The new file opens with all pages in this order |
 | 6 | Press Split, choose Every 2 pages, press the main button | The files are in the folder that is named, and no other file was replaced |
+
+Not done yet.
+
+### Hand test of the Protect workspace (Phase 7, passwords)
+
+| No. | Do | Expected |
+|---|---|---|
+| 1 | Open a PDF, go to Protect, press Password, type the same password twice, save | A new tab with the copy opens without asking; the original has no password |
+| 2 | Open the copy in Acrobat Reader, Edge or Preview | It asks for the password, and opens with it |
+| 3 | Close the copy, open it again with a wrong password, then the right one | The first is refused in words, the second opens |
+| 4 | Press Password, take the first check mark away, save | The new copy opens everywhere without a password |
+| 5 | On the tab Permissions switch printing off, type a password for the permissions, save, open the copy in Acrobat Reader | Printing is not offered there |
+| 6 | Open that copy in PhReader and try to change its protection | It asks for the password for the permissions |
 
 Not done yet.
 

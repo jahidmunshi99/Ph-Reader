@@ -15,6 +15,15 @@ Security properties dialog with Summary, Password and Permissions. A small dialo
 - A forgotten password cannot be recovered, and passwords are never stored.
 - Caps Lock and a wrong password are reported in words.
 
+## As built (2026-12-24)
+
+- The toolbar has Password and Security properties. Redact, Signatures and Remove hidden info are added when they work; the Protect menu lists the ones that are planned as not built.
+- Encryption is a line and not a list, because there is only AES-256.
+- Every change is saved as a new file, with the changes that are not saved yet, and opens in a tab of its own. That includes taking the password away.
+- The tab Permissions, which was not drawn, has five check marks and a password for the permissions. That one is needed when something is not allowed and must differ from the password to open.
+- A file that its author has limited asks for that password before its protection can be changed.
+- The strength of a password is shown in words and bars.
+
 ## Components
 
 Dialog, tabs, password field, checkbox, notice. Rules: [COMPONENTS.md](../COMPONENTS.md).

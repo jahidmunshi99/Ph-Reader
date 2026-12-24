@@ -26,6 +26,10 @@ The project follows Semantic Versioning.
 -   Combine files into a new one, with a page range for each file, and split
     a file by ranges, number of pages, bookmarks or size. The files that the
     pages come from are never changed.
+-   Protect workspace: save a copy with a password (AES-256), with another
+    one or without one, and limit printing, copying, comments, forms and
+    changes. The security properties show how a file is protected. A file
+    with limits asks for the password of its author first.
 -   Undo and redo, Save and Save a copy. PhReader asks before it replaces
     an original, and before changes are lost when a tab or the window is
     closed. A signed file is only saved as a copy.

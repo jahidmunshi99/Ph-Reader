@@ -58,6 +58,16 @@ today:
 -   A picture for a page is known by its first bytes, not by its name, and
     decoded only by the web view. Its copy is a temporary file that is
     removed when the document is closed.
+-   A new password always means AES-256 (revision 6) in a new file; weaker
+    encryption is only read. The new file is opened again and checked for
+    its password and permissions before it gets its name.
+-   Permissions are requests to other programs, and the app says so. They
+    need a password of their own, because who has it may change them. In a
+    file with limits PhReader changes the protection only with that
+    password. For encryption before AES-256 it cannot always tell the two
+    passwords apart; then it refuses.
+-   The strength of a password is a rough hint that is worked out on the
+    computer.
 -   Extracting, combining and splitting write new files only. The parts of
     a split get another name when one is taken, so no file is replaced. The
     names come from the interface and are cleaned in Rust: they cannot name

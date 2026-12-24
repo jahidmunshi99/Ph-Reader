@@ -100,8 +100,9 @@ Items marked **(post-1.0)** are outside the proposed 1.0 scope (see
 
 ## Security and Signatures
 
--   [ ] Password-protected PDF handling (Testing; opening only)
--   [ ] Encryption and permission inspection
+-   [ ] Password-protected PDF handling (Testing; opening, setting,
+    changing and removing)
+-   [ ] Encryption and permission inspection (Testing)
 -   [ ] Digital signature creation **(post-1.0)**
 -   [ ] Visual signature annotation, labelled as not a digital signature
 -   [ ] Signature verification and trust reporting

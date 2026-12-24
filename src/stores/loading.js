@@ -76,6 +76,15 @@ export async function loadFile(file, onChange, isWanted) {
     if (!isWanted()) return;
     const pdf = await openPdf(file, {
       password: (give, isWrong) => {
+        const known = passwords.get(id);
+        // Programs may write one letter in another way than the keyboard does.
+        const next = isWrong ? known?.normalize('NFKC') : known;
+        if (next !== undefined && (!isWrong || next !== known)) {
+          passwords.set(id, next);
+          onChange({ isProtected: true });
+          give(next);
+          return;
+        }
         passwordTakers.set(id, give);
         onChange({ state: 'locked', isPasswordWrong: isWrong, isProtected: true });
       },
@@ -102,6 +111,16 @@ export function answerPassword(id, password) {
   passwords.set(id, password);
   give(password);
   return true;
+}
+
+/**
+ * Remembers the password of a file that was just made here, so that opening it does not ask.
+ *
+ * @param {number} id The file, before it is loaded.
+ * @param {string} password Its password.
+ */
+export function expectPassword(id, password) {
+  passwords.set(id, password);
 }
 
 /**

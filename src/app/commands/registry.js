@@ -222,6 +222,22 @@ function newFilesCommand(id, run, check) {
 }
 
 /**
+ * Makes a command that opens a part of the security properties.
+ *
+ * @param {string} id Its id.
+ * @param {'setPassword' | 'security'} dialog Which part.
+ * @returns {Command} The command.
+ */
+function protectCommand(id, dialog) {
+  return {
+    id,
+    workspace: 'protect',
+    run: () => showDialog(dialog),
+    unavailable: () => (shownDocument() ? null : 'noDocument'),
+  };
+}
+
+/**
  * Makes the command for undo or redo.
  *
  * @param {Pick<Command, 'id' | 'shortcut' | 'macShortcut'>} command The command.
@@ -515,7 +531,8 @@ export const MENUS = [
     id: 'protect',
     groups: [
       [
-        { id: 'setPassword', workspace: 'protect' },
+        protectCommand('setPassword', 'setPassword'),
+        protectCommand('securityProperties', 'security'),
         { id: 'redact', workspace: 'protect' },
         { id: 'visualSignature', workspace: 'protect' },
         { id: 'verifySignatures', workspace: 'protect' },
