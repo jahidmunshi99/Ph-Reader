@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { makePdf } from '../pdf-builder.js';
+import { fadedIn } from './fade.js';
 import { chooseFiles, nativeCalls, openApp, openFiles, pretendNative } from './native-mock.js';
 import { drag, settledBox } from './pointer.js';
 
@@ -297,6 +298,7 @@ test('combines files', async ({ page }) => {
   await expect(
     dialog.getByRole('checkbox', { name: 'Keep bookmarks from each file' }),
   ).not.toBeChecked();
+  await fadedIn(dialog);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await dialog.getByRole('button', { name: 'Combine (7 pages)' }).click();
   await expect(dialog).toHaveCount(0);
@@ -331,6 +333,7 @@ test('splits a file in every way', async ({ page }) => {
   await dialog.getByRole('textbox', { name: 'Ranges (one file per range)' }).fill('1–2, 4-end');
   await expect(dialog).toContainText('Result: 2 files');
   await expect(dialog).toContainText('Report part 2.pdf');
+  await fadedIn(dialog);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
   await dialog.getByRole('tab', { name: 'Every N pages' }).click();
@@ -378,6 +381,7 @@ test('warns when pages lose the password of their file', async ({ page }) => {
   await expect(page.getByText('New files from these pages have no password')).toBeVisible();
   await tool(page, 'Split file…').click();
   await expect(dialog).toContainText('The new files will not be protected');
+  await fadedIn(dialog);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
