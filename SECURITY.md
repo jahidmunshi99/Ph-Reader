@@ -58,6 +58,16 @@ today:
 -   A picture for a page is known by its first bytes, not by its name, and
     decoded only by the web view. Its copy is a temporary file that is
     removed when the document is closed.
+-   Extracting, combining and splitting write new files only. The parts of
+    a split get another name when one is taken, so no file is replaced. The
+    names come from the interface and are cleaned in Rust: they cannot name
+    another folder. At most 1,000 parts are written at once.
+-   Pages are taken from another file only after its password was given and
+    when its author allows it. A new file with pages of a protected file
+    has no password. The app says so before pages are extracted, split,
+    combined or put into a document without a password.
+-   Deleting a page removes it from the saved file. It is not redaction:
+    the same content can be on other pages or in earlier copies.
 -   An overlay only covers. The app says so when the tool is taken and
     whenever an overlay is chosen.
 -   The user can switch off recent files and previews, and clear them.

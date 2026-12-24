@@ -11,12 +11,14 @@ import { Button } from '../../components/common/Button.jsx';
 import { Banner } from '../../components/common/Message.jsx';
 import { closeSaveProblem, useEditsStore, writeDocument } from '../../stores/edits-store.js';
 import { EditToolbar } from '../edit/EditToolbar.jsx';
+import { OrganizeNotices } from '../organize/OrganizeNotices.jsx';
+import { OrganizeToolbar } from '../organize/OrganizeToolbar.jsx';
 import { ReviewToolbar } from '../review/ReviewToolbar.jsx';
 import { PasswordDialog } from './PasswordDialog.jsx';
 import { ReadToolbar } from './ReadToolbar.jsx';
 
 /** Workspaces that have their tools. @type {string[]} */
-const BUILT = ['read', 'review', 'edit'];
+const BUILT = ['read', 'review', 'edit', 'organize'];
 
 const DocumentArea = lazy(() => import('./DocumentArea.jsx'));
 
@@ -50,10 +52,12 @@ export function Reader({ document, workspace }) {
             )}
             {workspace === 'review' && state === 'ready' && <ReviewToolbar />}
             {workspace === 'edit' && state === 'ready' && <EditToolbar document={document} />}
+            {workspace === 'organize' && state === 'ready' && <OrganizeToolbar />}
           </div>
         )}
       </div>
       <NotSaved id={id} name={name} />
+      {workspace === 'organize' && state === 'ready' && <OrganizeNotices document={document} />}
       {state === 'failed' && (
         <Banner
           tone="danger"

@@ -1,6 +1,8 @@
 //! The documents that are open. The interface never names a file: it gets a number for each document
 //! the person chose and can read only those.
 
+mod new_files;
+
 use std::collections::HashMap;
 use std::fs::{self, File};
 use std::io::{Read, Seek, SeekFrom, Write};
@@ -13,6 +15,8 @@ use tempfile::{NamedTempFile, TempPath};
 
 use crate::errors::AppError;
 use crate::helper::{Changes, Helper, Picture, Reading};
+
+pub use new_files::{NewFile, Source, SourcePages};
 
 /// The most bytes that one call of [`Documents::read`] returns.
 pub const LONGEST_READ: u64 = 32 * 1024 * 1024;
@@ -61,6 +65,10 @@ struct Entry {
     pictures: Vec<StoredPicture>,
     /// Keeps the file of a preview until it is closed.
     _preview: Option<TempPath>,
+    /// Whether it only gives pages to others. The same file can be open as a document too.
+    is_source: bool,
+    /// Where the person wants the parts of the document when it is split.
+    parts_folder: Option<PathBuf>,
 }
 
 /// A picture in files for temporary data, which are deleted with it.
@@ -110,6 +118,8 @@ impl List {
             original: None,
             pictures: Vec::new(),
             _preview: preview,
+            is_source: false,
+            parts_folder: None,
         };
         self.entries.insert(document.id, entry);
         document
@@ -123,9 +133,19 @@ pub struct Documents(Mutex<List>);
 impl Documents {
     /// Opens files for reading. A file that is already open keeps its number.
     pub fn open(&self, paths: &[PathBuf]) -> Opened {
+        self.open_all(paths, false)
+    }
+
+    /// Opens files that only give pages to others. Each gets a number of its own, also when it is
+    /// open already, so that closing one does not take it away from the other.
+    pub fn open_sources(&self, paths: &[PathBuf]) -> Opened {
+        self.open_all(paths, true)
+    }
+
+    fn open_all(&self, paths: &[PathBuf], is_source: bool) -> Opened {
         let mut opened = Opened::default();
         for path in paths {
-            match self.open_one(path) {
+            match self.open_one(path, is_source) {
                 Ok(document) => opened.documents.push(document),
                 Err(error) => {
                     log::warn!("A document was not opened: {error}");
@@ -139,24 +159,27 @@ impl Documents {
         opened
     }
 
-    fn open_one(&self, path: &Path) -> Result<Document, AppError> {
+    fn open_one(&self, path: &Path, is_source: bool) -> Result<Document, AppError> {
         let path = fs::canonicalize(path)?;
         // Before opening: Windows refuses to open a folder with a misleading reason.
         if !fs::metadata(&path)?.is_file() {
             return Err(AppError::FileUnreadable("not a file".into()));
         }
         let known = |list: &List| {
-            let entry = list.entries.values().find(|entry| entry.path == path);
+            let mut entries = list.entries.values();
+            let entry = entries.find(|entry| entry.path == path && !entry.is_source);
             entry.map(|entry| entry.document.clone())
         };
         let file = File::open(&path)?;
         let about = file.metadata()?;
         let mut list = self.list();
-        if let Some(document) = known(&list) {
+        if let Some(document) = known(&list).filter(|_| !is_source) {
             return Ok(document);
         }
         let name = name_of(&path);
-        Ok(list.add(name, path, file, &about, None))
+        let document = list.add(name, path, file, &about, None);
+        list.entry_mut(document.id)?.is_source = is_source;
+        Ok(document)
     }
 
     /// Reads the bytes from `begin` up to `end`, without `end`.
@@ -222,7 +245,7 @@ impl Documents {
         changes: Changes,
     ) -> Result<Document, AppError> {
         let original = self.original(id)?;
-        let changes = self.with_pictures(id, changes)?;
+        let (changes, _files) = self.complete(id, changes)?;
         let (_, name) = self.file_of(id)?;
         let preview = NamedTempFile::new()?.into_temp_path();
         helper.write(&original, password, changes, &preview)?;
@@ -253,7 +276,7 @@ impl Documents {
     ) -> Result<Document, AppError> {
         let not_saved = |error: std::io::Error| AppError::FileNotSaved(error.kind().to_string());
         let original = self.original(id)?;
-        let changes = self.with_pictures(id, changes)?;
+        let (changes, _files) = self.complete(id, changes)?;
         let (path, _) = self.file_of(id)?;
         let is_same = fs::canonicalize(target).is_ok_and(|target| target == path);
         // Through a link the file behind it is replaced, not the link.
@@ -269,6 +292,7 @@ impl Documents {
         let folder = target.parent().unwrap_or(Path::new("."));
         let new = new_file(folder).map_err(not_saved)?.into_temp_path();
         helper.write(&original, password, changes, &new)?;
+        let new = lasting(new).map_err(not_saved)?;
         if let Some(before) = before {
             fs::set_permissions(&new, before).map_err(not_saved)?;
         }
@@ -336,8 +360,19 @@ impl Documents {
         Ok(())
     }
 
-    /// Adds where the pictures of the objects are, which the interface does not know.
-    fn with_pictures(&self, id: u32, mut changes: Changes) -> Result<Changes, AppError> {
+    /// Adds where the pictures of the objects and the files of other pages are, which the interface
+    /// does not know. The files are there as long as the second part of the answer.
+    fn complete(
+        &self,
+        id: u32,
+        mut changes: Changes,
+    ) -> Result<(Changes, Vec<Arc<TempPath>>), AppError> {
+        let mut files = Vec::new();
+        for input in &mut changes.files {
+            let file = self.original(input.document)?;
+            input.path = file.to_path_buf();
+            files.push(file);
+        }
         let list = self.list();
         let pictures = list.entry(id)?.pictures.iter();
         changes.pictures = pictures
@@ -347,7 +382,7 @@ impl Documents {
                 objects.any(|object| object.image.as_ref() == Some(&picture.id))
             })
             .collect();
-        Ok(changes)
+        Ok((changes, files))
     }
 
     /// Fails when another program changed the file after this one read or wrote it.
@@ -395,7 +430,8 @@ impl Documents {
     /// Finds the number of an open document by the path that [`Self::file_of`] gave.
     pub fn id_of(&self, path: &Path) -> Option<u32> {
         let list = self.list();
-        let entry = list.entries.values().find(|entry| entry.path == path);
+        let mut entries = list.entries.values();
+        let entry = entries.find(|entry| entry.path == path && !entry.is_source);
         entry.map(|entry| entry.document.id)
     }
 
@@ -434,6 +470,13 @@ fn new_file(folder: &Path) -> std::io::Result<NamedTempFile> {
     #[cfg(unix)]
     builder.permissions(rights);
     builder.tempfile_in(folder)
+}
+
+/// Takes the mark of a temporary file away, which Windows would keep under the new name. Programs for
+/// backups leave such files out. The file is still deleted when it does not get its name.
+fn lasting(file: TempPath) -> std::io::Result<TempPath> {
+    let path = file.keep().map_err(|error| error.error)?;
+    TempPath::try_from_path(path)
 }
 
 fn name_of(path: &Path) -> String {

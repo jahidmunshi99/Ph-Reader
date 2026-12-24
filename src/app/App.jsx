@@ -18,6 +18,7 @@ import { LinkDialog } from '../features/reader/LinkDialog.jsx';
 import { Home } from '../features/home/Home.jsx';
 import { JobsPanel } from '../features/jobs/JobsPanel.jsx';
 import { SettingsProblem } from '../features/problems/SettingsProblem.jsx';
+import { OrganizeDialogs } from '../features/organize/OrganizeDialogs.jsx';
 import { FailedFiles } from '../features/reader/FailedFiles.jsx';
 import { Reader } from '../features/reader/Reader.jsx';
 import { SettingsScreen } from '../features/settings/SettingsScreen.jsx';
@@ -125,6 +126,7 @@ export function App() {
       <CommandPalette />
       <QuestionDialog />
       <AboutDialog />
+      <OrganizeDialogs />
       {dialog === 'licences' && <LicencesDialog />}
       {(dialog === 'sourceCode' || dialog === 'reportProblem') && (
         <LinkDialog

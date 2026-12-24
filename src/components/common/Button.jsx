@@ -42,7 +42,7 @@ const SIZES = {
  * @param {(() => void) | undefined} onPress What the button does.
  * @returns {Partial<import('react-aria-components').ButtonProps>} Properties for the button.
  */
-function availability(reason, onPress) {
+export function availability(reason, onPress) {
   if (!reason) return { onPress };
   return {
     render: (props) => <button {...props} aria-disabled="true" />,

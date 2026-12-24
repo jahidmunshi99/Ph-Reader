@@ -3,13 +3,15 @@
  * changed or removed since it was opened.
  */
 import { logProblem } from '../native/log.js';
+import { baseOf, pageAt, positionOf } from './arranged.js';
 
 /**
  * @typedef {import('./engine.js').Pdf} Pdf
  * @typedef {import('../native/marks.js').Mark} Mark
  *
  * @typedef {object} MarkLayer
- * @property {number} page The page.
+ * @property {number} page The lasting number of the page, which its marks have too.
+ * @property {number} position Where the page is now, from 1.
  * @property {HTMLElement} element Lies over the whole page.
  * @property {HTMLElement} objects The same, for new objects, which are below all marks.
  * @property {HTMLElement} markers The same, for markers: it is mixed with the colours below, which
@@ -23,7 +25,8 @@ import { logProblem } from '../native/log.js';
  */
 
 /**
- * Names and pages of the marks that are hidden in each document. It lasts longer than a viewer.
+ * Names and pages of the marks that are hidden in each document, as it was opened. It lasts longer
+ * than a viewer.
  *
  * @type {WeakMap<Pdf, Map<string, number>>}
  */
@@ -42,7 +45,7 @@ const hiddenMarks = new WeakMap();
  * @returns Actions of the layers.
  */
 export function createMarkLayers({ container, eventBus, viewer, pdf, onLayers }) {
-  /** @type {Map<number, MarkLayer>} */
+  /** By position. @type {Map<number, MarkLayer>} */
   const layers = new Map();
   const report = () => onLayers([...layers.values()]);
 
@@ -62,9 +65,9 @@ export function createMarkLayers({ container, eventBus, viewer, pdf, onLayers })
     if (isDifferent) report();
   });
 
-  eventBus.on('pagerendered', (/** @type {{ pageNumber: number }} */ { pageNumber: page }) => {
-    const { div, viewport, pdfPage } = viewer.getPageView(page - 1);
-    const known = layers.get(page);
+  eventBus.on('pagerendered', (/** @type {{ pageNumber: number }} */ { pageNumber: position }) => {
+    const { div, viewport, pdfPage } = viewer.getPageView(position - 1);
+    const known = layers.get(position);
     const element = known?.element ?? makeLayer('mark-layer');
     const objects = known?.objects ?? makeLayer('mark-layer objects');
     const markers = known?.markers ?? makeLayer('mark-layer markers');
@@ -76,7 +79,9 @@ export function createMarkLayers({ container, eventBus, viewer, pdf, onLayers })
     if (known?.viewTurns === viewTurns) return;
     const box = pdfPage.view;
     const size = { width, height, matrix: transform };
-    layers.set(page, { page, element, objects, markers, ...size, turns, viewTurns, box });
+    const { page } = pageAt(pdf, position);
+    const elements = { element, objects, markers };
+    layers.set(position, { page, position, ...elements, ...size, turns, viewTurns, box });
     report();
   });
 
@@ -115,7 +120,7 @@ export function createMarkLayers({ container, eventBus, viewer, pdf, onLayers })
       ]);
     styles.replaceSync(selectors.length > 0 ? `${selectors.join()} { display: none; }` : '');
 
-    const before = hiddenMarks.get(pdf) ?? new Map();
+    const before = hiddenMarks.get(baseOf(pdf)) ?? new Map();
     /** @type {Map<string, number>} */
     const after = new Map();
     for (const mark of replaced) {
@@ -123,7 +128,7 @@ export function createMarkLayers({ container, eventBus, viewer, pdf, onLayers })
       const name = names[touched.indexOf(mark)];
       if (name) after.set(name, mark.page);
     }
-    hiddenMarks.set(pdf, after);
+    hiddenMarks.set(baseOf(pdf), after);
     /** @type {Set<number>} */
     const pages = new Set();
     for (const [name, page] of after) {
@@ -137,19 +142,22 @@ export function createMarkLayers({ container, eventBus, viewer, pdf, onLayers })
       pages.add(page);
     }
     // Only pages that were drawn; the others learn it when their time comes.
-    for (const page of pages) if (layers.has(page)) viewer.getPageView(page - 1).update({});
+    for (const page of pages) {
+      const position = positionOf(pdf, page);
+      if (position && layers.has(position)) viewer.getPageView(position - 1).update({});
+    }
     if (pages.size > 0) viewer.update();
   }
 
   /**
    * Tells if a part of a page is in the visible area.
    *
-   * @param {number} page The page.
+   * @param {number} page The lasting number of the page.
    * @param {Mark['rect']} rect The part.
    * @returns {boolean} True when all of its height can be seen.
    */
   function isVisible(page, rect) {
-    const layer = layers.get(page);
+    const layer = layers.get(positionOf(pdf, page) ?? 0);
     if (!layer?.element.isConnected) return false;
     const area = container.getBoundingClientRect();
     const place = toScreen(layer, rect);
@@ -159,12 +167,14 @@ export function createMarkLayers({ container, eventBus, viewer, pdf, onLayers })
   /**
    * Goes to a part of a page and leaves some space above it.
    *
-   * @param {number} page The page.
+   * @param {number} page The lasting number of the page.
    * @param {Mark['rect']} rect The part.
    */
   function scrollTo(page, rect) {
+    const position = positionOf(pdf, page);
+    if (!position) return;
     viewer.scrollPageIntoView({
-      pageNumber: page,
+      pageNumber: position,
       destArray: [null, { name: 'XYZ' }, rect[0], rect[3], null],
       allowNegativeOffset: true,
     });
@@ -206,7 +216,7 @@ function makeLayer(className) {
  */
 async function nameOf(pdf, { object, page, rect }) {
   if (object) return object;
-  const annotations = await (await pdf.getPage(page)).getAnnotations();
+  const annotations = await (await baseOf(pdf).getPage(page)).getAnnotations();
   const found = annotations.find((/** @type {{ rect: number[] }} */ annotation) =>
     annotation.rect.every((value, index) => Math.abs(value - (rect[index] ?? 0)) < 0.01),
   );

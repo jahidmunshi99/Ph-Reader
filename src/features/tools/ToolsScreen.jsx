@@ -5,7 +5,7 @@ import { Button } from 'react-aria-components';
 import { useTranslation } from 'react-i18next';
 import { TOOLS } from '../../app/tools.js';
 import { activeDocument, useDocumentsStore } from '../../stores/documents-store.js';
-import { openWorkspace } from '../../stores/window-store.js';
+import { openWorkspace, showDialog } from '../../stores/window-store.js';
 
 /**
  * Draws the page.
@@ -25,7 +25,10 @@ export function ToolsScreen() {
         {TOOLS.map(({ id, icon: Icon, workspace }) => (
           <li key={id} className="flex">
             <Button
-              onPress={() => openWorkspace(workspace)}
+              onPress={() => {
+                openWorkspace(workspace);
+                if (id === 'combine') showDialog('combine');
+              }}
               className="focus-ring state-surface-raised flex flex-1 flex-col items-start rounded-card border border-line-divider p-4.5 text-left"
             >
               <span className="mb-3 grid size-10 place-content-center rounded-control bg-accent-soft text-accent-base">

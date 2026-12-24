@@ -38,7 +38,7 @@ development, and testability.
   PDFium       Authoritative content edits; rendering     Separate helper process
                for native tasks; forms
   qpdf         Marks and comments (ADR 0008);             Separate helper process
-               merge/split structure, encryption,
+               pages, merge/split (ADR 0009); encryption,
                repair, structural validation
   HarfRust     Shaping inserted complex-script text,      Main Rust process (pure Rust)
                after 1.0
@@ -79,6 +79,16 @@ only how they are at the end and in which order. It puts each one into the
 page as a drawing of its own (`src-tauri/src/helper/objects.rs`), after the
 old content, which it does not change.
 
+The order of the pages (Organize) is one operation of the same list. Pages
+have lasting numbers: those of the opened file, then the added ones, and
+marks keep the number of their page. `src/services/pdf/arranged.js` shows
+the opened files as one document in the new order, so the reader, search
+and headings need not know about it. The helper first adds the pages, then
+writes marks and objects, and arranges the pages last
+(`src-tauri/src/helper/pages.rs`). Extracting, combining and splitting
+collect pages of documents, with their changes, into new files
+(`src-tauri/src/helper/collecting.rs`).
+
 ## 5. Architecture Rules
 
 -   React components must not directly manipulate arbitrary local files.
@@ -102,7 +112,7 @@ src/
   components/
     common/           buttons, choices, fields, dialog, messages, progress
     layout/           title bar, menu bar, rail, tab bar, palette, panel
-  features/           home, reader, workspaces, settings, help, jobs, problems
+  features/           home, reader, review, edit, organize, settings, help, jobs, problems
   services/native/    the only place that calls Rust; checks every answer
   services/pdf/       the only place that knows PDF.js
   stores/             window, settings, documents, search and recent files
@@ -164,9 +174,9 @@ src-tauri/
     lib.rs            start, window, list of commands
     bin/              the helper program
     commands/         app_info, settings, log_problem, documents, marks,
-                      recent, links, attachments
+                      new files, recent, links, attachments
     documents.rs      open files, known to the interface by a number;
-                      saving
+                      saving and new files
     helper/           what the helper does, and how the app starts it
     database/         opening, repair, settings, recent files
     errors/           stable error codes

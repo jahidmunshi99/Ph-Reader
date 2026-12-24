@@ -11,6 +11,7 @@ import { useDocumentsStore } from '../../stores/documents-store.js';
 import { useSearchStore } from '../../stores/search-store.js';
 import { showDialog, useWindowStore } from '../../stores/window-store.js';
 import { EditPanel, PictureProblem } from '../edit/EditPanel.jsx';
+import { PagesPane } from '../organize/PagesPane.jsx';
 import { Connector } from '../review/Connector.jsx';
 import { ReviewPanel } from '../review/ReviewPanel.jsx';
 import { useIsStreamShown } from '../review/ReviewToolbar.jsx';
@@ -40,6 +41,7 @@ export default function DocumentArea({ document }) {
   const isFocusColumn = useDocumentsStore((state) => state.isFocusColumn);
   const isQuickJumpOpen = useDocumentsStore((state) => state.isQuickJumpOpen);
   const panel = useWindowStore((state) => state.panel);
+  const isOrganize = useWindowStore((state) => state.workspace === 'organize');
   const [link, setLink] = useState(/** @type {string | null} */ (null));
 
   const headings = useLoaded(id, readHeadings, []);
@@ -69,7 +71,10 @@ export default function DocumentArea({ document }) {
       )}
       <PictureProblem />
       <div className="relative flex min-h-0 flex-1">
-        {isNavigatorOpen && <Navigator document={document} sections={sections} all={all} />}
+        {isOrganize && <PagesPane document={document} />}
+        {isNavigatorOpen && !isOrganize && (
+          <Navigator document={document} sections={sections} all={all} />
+        )}
         <div className="relative min-w-0 flex-1">
           <PageArea document={document} isFocusColumn={isFocusColumn} onLink={setLink} />
           {isFocusColumn && (

@@ -26,7 +26,7 @@ export function TextBoxEditor({ id, mark, layer, isNew }) {
   const [text, setText] = useState(mark.text);
   const isDone = useRef(false);
   const sign = foreignSign(text);
-  const { turns } = layer;
+  const { turns } = mark;
 
   const close = (/** @type {boolean} */ isKept) => {
     isDone.current = true;

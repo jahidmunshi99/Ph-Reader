@@ -9,12 +9,15 @@ import { addPicture } from '../services/native/pictures.js';
 import { complete, isObject } from '../services/marks/geometry.js';
 import { forgetPictures, readPicture, showPicture } from '../services/marks/pictures.js';
 import { isOwn, newId, replay } from '../services/marks/replay.js';
-import { passwordOf, renameDocument, useDocumentsStore } from './documents-store.js';
+import { arrangeDocument, renameDocument, useDocumentsStore } from './documents-store.js';
+import { passwordOf } from './loading.js';
 import { rememberDocument } from './recent-store.js';
+import { closeSources } from './sources-store.js';
 
 /**
  * @typedef {import('../services/native/marks.js').Mark} Mark
  * @typedef {import('../services/native/marks.js').Operation} Operation
+ * @typedef {import('../services/native/marks.js').Added} Added
  * @typedef {import('../services/native/call.js').ErrorCode} ErrorCode
  *
  * @typedef {object} Edits
@@ -29,6 +32,9 @@ import { rememberDocument } from './recent-store.js';
  *   copy that they made here.
  * @property {boolean} isSaving Whether it is being written now.
  * @property {string[]} pictures Names of the pictures that were added.
+ * @property {number[]} files Other files that pages were taken from. They stay open with the document.
+ * @property {Added[]} added Every page that was ever added, also those that were removed again, because
+ *   their numbers last.
  * @property {import('../services/marks/replay.js').Marks} now The marks as they are now.
  */
 
@@ -44,6 +50,8 @@ const FIRST_EDITS = {
   mayReplace: false,
   isSaving: false,
   pictures: [],
+  files: [],
+  added: [],
   now: replay([], []),
 };
 
@@ -57,7 +65,11 @@ useDocumentsStore.subscribe(({ documents }) => {
   const entries = Object.entries(get());
   const left = entries.filter(([id]) => open.has(Number(id)));
   if (left.length === entries.length) return;
-  for (const [id, { pictures }] of entries) if (!open.has(Number(id))) forgetPictures(pictures);
+  for (const [id, { pictures, files }] of entries) {
+    if (open.has(Number(id))) continue;
+    forgetPictures(pictures);
+    closeSources(files);
+  }
   set(Object.fromEntries(left), true);
 });
 
@@ -124,12 +136,14 @@ function codeOf(error) {
  * @param {number} id The document.
  * @param {Operation[]} operations The list.
  * @param {number} cursor How many.
+ * @param {number} [show] Lasting number of a page to go to, when the pages change.
  */
-function apply(id, operations, cursor) {
+function apply(id, operations, cursor, show) {
   const edits = get()[id];
   if (!edits) return;
   const now = replay(edits.fileMarks, operations.slice(0, cursor));
   patch(id, { operations, cursor, now });
+  if (now.order !== edits.now.order) void arrangeDocument(id, pagesOf(id), show);
 }
 
 /**
@@ -142,7 +156,30 @@ export function edit(id, ...changes) {
   const edits = get()[id];
   if (edits?.state !== 'ready') return;
   const operations = [...edits.operations.slice(0, edits.cursor), ...changes];
-  apply(id, operations, operations.length);
+  const last = changes.at(-1);
+  apply(id, operations, operations.length, last?.type === 'pages' ? last.show : undefined);
+}
+
+/**
+ * Keeps pages with a document, so that its order can use them.
+ *
+ * @param {number} id The document.
+ * @param {(Extract<Added, { type: 'blank' }> | { type: 'page', source: number, page: number })[]} pages
+ *   Empty pages, or pages of files that are open as sources.
+ * @returns {number[]} Their lasting numbers.
+ */
+export function keepPages(id, pages) {
+  const edits = get()[id];
+  const document = useDocumentsStore.getState().documents.find((item) => item.id === id);
+  if (!edits || !document) return [];
+  const files = [...edits.files];
+  const added = pages.map((page) => {
+    if (page.type === 'blank') return page;
+    if (!files.includes(page.source)) files.push(page.source);
+    return { type: page.type, file: files.indexOf(page.source), page: page.page };
+  });
+  patch(id, { files, added: [...edits.added, ...added] });
+  return added.map((_, index) => document.filePages + edits.added.length + index + 1);
 }
 
 /**
@@ -215,6 +252,20 @@ export function step(id, step) {
 }
 
 /**
+ * Finds where a page is now.
+ *
+ * @param {number} id The document.
+ * @param {number} page Its lasting number.
+ * @returns {number} The position, from 1.
+ */
+export function usePosition(id, page) {
+  return useEditsStore((state) => {
+    const order = state[id]?.now.order;
+    return order ? order.findIndex((placed) => placed.page === page) + 1 : page;
+  });
+}
+
+/**
  * Tells if a document has changes that are not in its file.
  *
  * @param {number} id The document.
@@ -223,6 +274,20 @@ export function step(id, step) {
 export function hasChanges(id) {
   const edits = get()[id];
   return edits !== undefined && (edits.operations[edits.cursor - 1] ?? null) !== edits.saved;
+}
+
+/**
+ * Gives the pages of a document for the native side and for showing them.
+ *
+ * @param {number} id The document.
+ * @returns {Pick<import('../services/native/marks.js').Source['changes'], 'order' | 'added' | 'files'>}
+ *   Nothing when they are those of the file.
+ */
+function pagesOf(id) {
+  const { now, added, files } = get()[id] ?? FIRST_EDITS;
+  if (!now.order) return { order: null, added: [], files: [] };
+  const inputs = files.map((file) => ({ document: file, password: passwordOf(file) }));
+  return { order: now.order, added, files: inputs };
 }
 
 /**
@@ -236,11 +301,16 @@ export function sourceOf(id) {
   /** @type {Set<string>} */
   const objects = new Set();
   const forMarks = operations.slice(0, cursor).filter((operation) => {
+    if (operation.type === 'pages') return false;
     if (operation.type === 'add' && isObject(operation.mark)) objects.add(operation.mark.id);
     return !objects.has('mark' in operation ? operation.mark.id : operation.id);
   });
   // Objects are not in the file as it was opened, so only how they are at the end counts.
-  const changes = { operations: forMarks, objects: now.marks.filter(isObject) };
+  const changes = {
+    operations: forMarks,
+    objects: now.marks.filter(isObject),
+    ...pagesOf(id),
+  };
   return { id, password: passwordOf(id), changes };
 }
 

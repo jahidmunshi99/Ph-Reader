@@ -14,6 +14,17 @@ Thumbnail pane on the left, page actions in the toolbar, large page in the middl
 - Alt+Up and Alt+Down move the selected pages; dragging is optional.
 - A signed file shows a warning and continues in a copy.
 
+## As built (2026-12-24)
+
+- The page tools are the second row, under the toolbar of the document, as in Review and Edit.
+- With no page chosen, the tools use the page that is shown. A menu chooses all, odd or even pages.
+- Insert and Replace open a dialog that shows the pages of the other file and takes a page range.
+- Extract saves the chosen pages as a new file and opens it. The document stays as it is.
+- The last page cannot be deleted.
+- A message says when pages would lose the password of their file.
+- Not built yet: crop, header and footer, page numbers and watermark, which the Pages menu lists as not built, and duplicate. The toolbar does not have them.
+- Comments on inserted pages are in the comment list after the file is saved and opened again.
+
 ## Components
 
 Thumbnail, toolbar, quiet button, banner. Rules: [COMPONENTS.md](../COMPONENTS.md).

@@ -63,7 +63,7 @@ pub fn save_document<R: Runtime>(
 ) -> Result<Option<Document>, AppError> {
     let (path, name) = documents.file_of(id)?;
     let target = if is_copy {
-        choose_target(&window, &path, &name)
+        choose_target(&window, path.parent(), &copy_name(&name))
     } else {
         Some(path)
     };
@@ -76,14 +76,18 @@ pub fn save_document<R: Runtime>(
         .inspect_err(|error| log::error!("A document was not saved: {error}"))
 }
 
-/// Asks where to save, beginning in the folder of the document.
-fn choose_target<R: Runtime>(window: &Window<R>, path: &Path, name: &str) -> Option<PathBuf> {
+/// Asks where to save, beginning in a folder and with a name.
+pub(super) fn choose_target<R: Runtime>(
+    window: &Window<R>,
+    folder: Option<&Path>,
+    name: &str,
+) -> Option<PathBuf> {
     let dialog = window
         .dialog()
         .file()
         .add_filter("PDF", &["pdf"])
-        .set_file_name(copy_name(name));
-    let dialog = match path.parent() {
+        .set_file_name(name);
+    let dialog = match folder {
         Some(folder) => dialog.set_directory(folder),
         None => dialog,
     };

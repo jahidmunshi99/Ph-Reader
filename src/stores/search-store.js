@@ -41,6 +41,19 @@ let running = new AbortController();
 /** Enter that was pressed before anything was found. @type {1 | -1 | null} */
 let waitingStep = null;
 
+// Matches are on pages by their position, so they are wrong when the pages change.
+useDocumentsStore.subscribe(({ documents }, before) => {
+  if (documents === before.documents) return;
+  for (const { id, revision } of documents) {
+    const known = before.documents.find((document) => document.id === id);
+    if (!known || known.revision === revision || !get().found[id]) continue;
+    set(({ found, current }) => ({
+      found: Object.fromEntries(Object.entries(found).filter(([key]) => Number(key) !== id)),
+      current: current?.id === id ? null : current,
+    }));
+  }
+});
+
 /** Counts a wish for the search field, which then takes the focus. */
 export function askForSearch() {
   set((state) => ({ asked: state.asked + 1 }));

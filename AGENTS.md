@@ -59,11 +59,14 @@ trade-offs and wait for approval before major changes.
 -   Phase 2 (reader) was started by the owner on 2026-12-23. It is built
     and tested by hand on Windows 11 and an M2 Mac; what was not tried is
     in `TESTING.md`, section 7. Application
-    code is allowed for the scope of Phases 1B, 2 and 3 in `ROADMAP.md`
+    code is allowed for the scope of Phases 1B to 4 in `ROADMAP.md`
     only.
 -   Phase 3 (safe editing) was started by the owner on 2026-12-23. The
-    Review and Edit workspaces are built and in testing. Phase 4 has not
-    been started.
+    Review and Edit workspaces are built and merged.
+-   Phase 4 (page operations) was started by the owner on 2026-12-24. The
+    Organize workspace, Combine and Split are built and in testing. Phase
+    5 and later phases have not been started, except printing, which was
+    built early in Phase 2.
 -   Documentation, desk research, architecture analysis, and
     non-functional visual mockups are allowed before that.
 -   Never proceed to the next phase without the owner's explicit

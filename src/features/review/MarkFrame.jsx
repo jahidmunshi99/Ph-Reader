@@ -78,7 +78,7 @@ export function MarkFrame({ id, mark, layer, mayEdit, onDraft }) {
       tabIndex={0}
       aria-label={t(canMove ? 'review.frameMovable' : 'review.frame', {
         kind: t(`review.kind.${mark.kind}`),
-        page: mark.page,
+        page: layer.position,
       })}
       style={placeStyle(layer, mark.rect)}
       className="frame"

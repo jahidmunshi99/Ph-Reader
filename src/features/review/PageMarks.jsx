@@ -71,7 +71,7 @@ export function PageMarks({ id, layer, marks, drawn, workspace, tool, mayChange,
   const shapes = (/** @type {Mark[]} */ list) => (
     <g transform={transform}>
       {list.map((mark) => (
-        <MarkShape key={mark.id} mark={mark} turns={layer.turns} />
+        <MarkShape key={mark.id} mark={mark} />
       ))}
     </g>
   );
@@ -258,7 +258,7 @@ function Paper({ id, layer, tool, isEdit }) {
                 className="outline-only"
               />
             ) : (
-              <MarkShape mark={draft} turns={layer.turns} />
+              <MarkShape mark={draft} />
             )}
           </g>
         </svg>

@@ -94,9 +94,9 @@ jobs:
           else
             helper="src-tauri/target/release/bundle/macos/Ph Reader.app/Contents/MacOS/ph-reader-helper"
           fi
-          ask() { echo "{\"version\":1,\"source\":\"$1\",\"password\":null,\"work\":$2}" | "$helper"; }
-          ask tests/fixtures/form.pdf '{"type":"write","target":"written.pdf","operations":[]}' | grep '"type":"written"'
-          ask written.pdf '{"type":"read"}' | grep '"type":"read"'
+          ask() { echo "{\"version\":2,\"work\":$1}" | "$helper"; }
+          ask '{"type":"write","input":{"path":"tests/fixtures/form.pdf"},"target":"written.pdf","changes":{"operations":[]}}' | grep '"type":"written"'
+          ask '{"type":"read","input":{"path":"written.pdf"}}' | grep '"type":"read"'
           rm written.pdf
       - name: Start the app with documents and see that it draws them
         run: |

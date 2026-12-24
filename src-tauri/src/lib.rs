@@ -110,6 +110,11 @@ fn with_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Builde
             commands::marks::read_marks,
             commands::marks::preview_document,
             commands::marks::save_document,
+            commands::new_files::pick_sources,
+            commands::new_files::collect_pages,
+            commands::new_files::divide_document,
+            commands::new_files::parts_folder,
+            commands::new_files::split_document,
             commands::pictures::pick_picture,
             commands::pictures::add_picture,
             commands::links::open_link,
@@ -188,10 +193,20 @@ mod tests {
             "read_marks",
             "preview_document",
             "save_document",
+            "parts_folder",
         ];
         for command in commands {
             let error = format!("{:?}", call(command));
             assert!(error.contains("missing required key id"), "{error}");
+        }
+        for (command, key) in [
+            ("collect_pages", "sources"),
+            ("divide_document", "source"),
+            ("split_document", "source"),
+        ] {
+            let error = format!("{:?}", call(command));
+            let expected = format!("missing required key {key}");
+            assert!(error.contains(&expected), "{error}");
         }
         // It takes bytes, and there are none.
         let error = format!("{:?}", call("add_picture"));

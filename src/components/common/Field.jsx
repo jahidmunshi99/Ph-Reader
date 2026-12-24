@@ -51,14 +51,25 @@ export const EXACT_LETTERS = /** @type {const} */ ({
  *
  * @param {object} props
  * @param {string} props.label Name above the field.
+ * @param {boolean} [props.isLabelHidden] Only speak the name, when a heading already shows it.
  * @param {string} props.value What is typed.
+ * @param {string} [props.placeholder] What counts while nothing is typed.
  * @param {(value: string) => void} props.onChange Called on every change.
  * @param {() => void} [props.onLeave] Called when the person leaves the field; check it here.
  * @param {string} [props.help] Line below the field.
  * @param {string} [props.error] What is wrong and what fits. Replaces the help.
  * @returns {import('react').JSX.Element} The field.
  */
-export function TextField({ label, value, onChange, onLeave, help, error }) {
+export function TextField({
+  label,
+  isLabelHidden,
+  value,
+  placeholder,
+  onChange,
+  onLeave,
+  help,
+  error,
+}) {
   return (
     <AriaTextField
       value={value}
@@ -67,12 +78,13 @@ export function TextField({ label, value, onChange, onLeave, help, error }) {
       isInvalid={Boolean(error)}
       className="flex flex-col gap-1"
     >
-      <Label className="text-small text-secondary">{label}</Label>
+      <Label className={isLabelHidden ? 'sr-only' : 'text-small text-secondary'}>{label}</Label>
       <Input
         {...EXACT_LETTERS}
+        placeholder={placeholder}
         className={classNames(
           BOX,
-          'px-2.5 data-focused:border-accent-base data-focused:outline-accent-base data-invalid:border-danger-base',
+          'px-2.5 placeholder:text-secondary data-focused:border-accent-base data-focused:outline-accent-base data-invalid:border-danger-base',
         )}
       />
       {help && !error && (

@@ -31,7 +31,7 @@
 
 What each screen must cover, the 18 workflows and what is left for after 1.0 are in the [Phase 0.5 inventory](../phase-0.5/SCREEN_INVENTORY.md). All alternatives that were shown stay in [`docs/phase-0.5/mockups/`](../phase-0.5/mockups/).
 
-## Built so far (2026-12-23)
+## Built so far (2026-12-24)
 
 | ID | Built | Not yet |
 |---|---|---|
@@ -41,6 +41,8 @@ What each screen must cover, the 18 workflows and what is left for after 1.0 are
 | S05 | Navigator, attachments, layers | Sizes of attachments, own bookmarks |
 | S07 | Tools, marks, floating toolbar, comments with answers, filters and order, read-only annotations | Exporting comments |
 | S08 | New text, images, shapes and overlays, inspector, order | Images that a file already has |
+| S09 | Thumbnail pane, moving, turning, deleting, inserting, replacing, extracting | Crop, duplicate, header and footer, page numbers, watermark |
+| S10 | Combine and split dialogs | |
 | S11 | Search in one or all open documents | Search in comments |
 | S14 | Asking for the password of a file | Protecting a file |
 | S19 | Choice of pages, then the system's print window | The rest of the dialog |

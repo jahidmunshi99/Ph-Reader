@@ -3,6 +3,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { getThumbnail } from '../../services/pdf/thumbnails.js';
+import { useRevision } from '../../stores/documents-store.js';
 import { classNames } from '../../utils/class-names.js';
 
 /**
@@ -12,10 +13,13 @@ import { classNames } from '../../utils/class-names.js';
  * @param {number} props.id The document.
  * @param {number} props.page The page, from 1.
  * @param {boolean} props.isCurrent Whether it is the page on the screen.
+ * @param {number} [props.width] Width of the picture in pixels.
+ * @param {boolean} [props.isSnug] Puts the edge around the page itself, so that wide pages look wide.
  * @param {string} props.className Its width and height while it is empty.
  * @returns {import('react').JSX.Element} The picture.
  */
-export function Thumbnail({ id, page, isCurrent, className }) {
+export function Thumbnail({ id, page, isCurrent, width, isSnug, className }) {
+  const revision = useRevision(id);
   const box = useRef(/** @type {HTMLSpanElement | null} */ (null));
   const [picture, setPicture] = useState(/** @type {string | null} */ (null));
 
@@ -32,7 +36,7 @@ export function Thumbnail({ id, page, isCurrent, className }) {
         } else if (!wait) {
           const now = new AbortController();
           wait = now;
-          void getThumbnail(id, page, now.signal).then((drawn) => {
+          void getThumbnail(id, page, now.signal, width).then((drawn) => {
             if (now.signal.aborted || !drawn) return;
             setPicture(drawn);
             watch.disconnect();
@@ -46,18 +50,27 @@ export function Thumbnail({ id, page, isCurrent, className }) {
       wait?.abort();
       watch.disconnect();
     };
-  }, [id, page]);
+  }, [id, page, width, revision]);
 
+  const edge = isCurrent ? 'border-accent-base outline outline-accent-base' : 'border-line-divider';
+  const hasOwnEdge = isSnug && picture;
   return (
     <span
       ref={box}
       className={classNames(
-        'grid place-content-center overflow-hidden border bg-page-paper',
-        isCurrent ? 'border-accent-base outline outline-accent-base' : 'border-line-divider',
+        'grid place-content-center overflow-hidden',
+        hasOwnEdge ? 'p-px' : classNames('border bg-page-paper', edge),
         className,
       )}
     >
-      {picture && <img src={picture} alt="" draggable={false} className="max-h-full max-w-full" />}
+      {picture && (
+        <img
+          src={picture}
+          alt=""
+          draggable={false}
+          className={classNames('max-h-full max-w-full', isSnug && classNames('border', edge))}
+        />
+      )}
     </span>
   );
 }

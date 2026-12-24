@@ -4,6 +4,7 @@
 import { ChevronDown } from 'lucide-react';
 import { Button, Menu, MenuItem, MenuTrigger, Popover, ToggleButton } from 'react-aria-components';
 import { classNames } from '../../utils/class-names.js';
+import { availability } from './Button.jsx';
 import { Tooltip } from './Tooltip.jsx';
 
 /** @typedef {import('lucide-react').LucideIcon} LucideIcon */
@@ -60,6 +61,33 @@ export function ToolButton({
           </span>
         )}
       </ToggleButton>
+    </Tooltip>
+  );
+}
+
+/**
+ * A button that does something at once, or asks first.
+ *
+ * @param {object} props
+ * @param {string} props.name What it does.
+ * @param {LucideIcon} props.icon Its icon.
+ * @param {string} [props.words] Words beside the icon, when the window is wide enough.
+ * @param {string} [props.detail] A second line in the tooltip.
+ * @param {string} [props.reason] Why it cannot be used.
+ * @param {() => void} props.onPress Does it. Not called while it cannot be used.
+ * @returns {import('react').JSX.Element} The button.
+ */
+export function ToolAction({ name, icon: Icon, words, detail, reason, onPress }) {
+  return (
+    <Tooltip text={name} detail={reason ?? detail}>
+      <Button
+        {...availability(reason, onPress)}
+        aria-label={name}
+        className={classNames(TOOL, reason ? 'text-tertiary' : 'data-hovered:bg-surface-hover')}
+      >
+        <Icon size={16} aria-hidden="true" />
+        {words && <span className="font-medium max-compact:hidden">{words}</span>}
+      </Button>
     </Tooltip>
   );
 }

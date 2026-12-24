@@ -511,6 +511,7 @@ fn new_objects_are_part_of_their_page_only() {
             fill: (kind == Kind::Rectangle).then(|| "#ff0000".into()),
             font: Font::Serif,
             is_bold: true,
+            turns: 1,
             ..mark("1", kind)
         })
         .collect();

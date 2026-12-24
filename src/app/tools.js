@@ -1,6 +1,6 @@
 /**
  * @file The tools as people look for them, on Home and on the Tools page. Each one opens the
- * workspace it is in. The names are in `locales/en/common.json` under `tool`.
+ * workspace it is in, and Combine also its dialog. The names are in `locales/en/common.json` under `tool`.
  */
 import {
   Combine,

@@ -7,7 +7,7 @@ use std::sync::mpsc;
 use std::thread;
 use std::time::Duration;
 
-use super::{Answer, Changes, Problem, Reading, Request, VERSION, Work};
+use super::{Answer, Changes, Input, Output, Part, Problem, Reading, Request, VERSION, Work};
 use crate::errors::AppError;
 
 /// Name of the program, which is in the folder of the app.
@@ -49,7 +49,8 @@ impl Helper {
     /// `PDF_NOT_EDITABLE` when the engine cannot read the file, `ENGINE_FAILED` when the helper is
     /// missing, crashed or took too long.
     pub fn read(&self, source: &Path, password: Option<String>) -> Result<Reading, AppError> {
-        match self.ask(source, password, Work::Read)? {
+        let input = input_at(source, password);
+        match self.ask(Work::Read { input })? {
             Answer::Read(reading) => Ok(reading),
             answer => Err(unexpected(answer)),
         }
@@ -68,18 +69,56 @@ impl Helper {
         changes: Changes,
         target: &Path,
     ) -> Result<(), AppError> {
-        let target = target.to_owned();
-        match self.ask(source, password, Work::Write { target, changes })? {
+        let work = Work::Write {
+            input: input_at(source, password),
+            target: target.to_owned(),
+            changes,
+        };
+        self.write_files(work)
+    }
+
+    /// Writes new files with pages of documents, which are only read. When it fails, nothing of
+    /// what is at the targets can be used.
+    ///
+    /// # Errors
+    ///
+    /// As [`Helper::write`].
+    pub fn collect(
+        &self,
+        parts: Vec<Part>,
+        outputs: Vec<Output>,
+        keeps_bookmarks: bool,
+    ) -> Result<(), AppError> {
+        self.write_files(Work::Collect {
+            parts,
+            outputs,
+            keeps_bookmarks,
+        })
+    }
+
+    /// Finds how many pages each part can have when no part shall be larger than `limit` bytes. A
+    /// page that is larger alone gets a part of its own.
+    ///
+    /// # Errors
+    ///
+    /// As [`Helper::read`].
+    pub fn divide(&self, part: Part, limit: u64) -> Result<Vec<u32>, AppError> {
+        match self.ask(Work::Divide { part, limit })? {
+            Answer::Divided { lengths } => Ok(lengths),
+            answer => Err(unexpected(answer)),
+        }
+    }
+
+    fn write_files(&self, work: Work) -> Result<(), AppError> {
+        match self.ask(work)? {
             Answer::Written => Ok(()),
             answer => Err(unexpected(answer)),
         }
     }
 
-    fn ask(&self, source: &Path, password: Option<String>, work: Work) -> Result<Answer, AppError> {
+    fn ask(&self, work: Work) -> Result<Answer, AppError> {
         let request = Request {
             version: VERSION,
-            source: source.to_owned(),
-            password,
             work,
         };
         let request = serde_json::to_vec(&request).map_err(|error| failed(&error))?;
@@ -122,6 +161,14 @@ impl Helper {
             .recv_timeout(self.longest)
             .map_err(|_| failed(&"it took too long"))?
             .map_err(|error| failed(&error.kind()))
+    }
+}
+
+fn input_at(source: &Path, password: Option<String>) -> Input {
+    Input {
+        path: source.to_owned(),
+        password,
+        ..Input::default()
     }
 }
 

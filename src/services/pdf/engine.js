@@ -5,6 +5,7 @@
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
 import { readDocument } from '../native/documents.js';
+import { arrange } from './arranged.js';
 
 pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
 
@@ -36,7 +37,12 @@ export class PdfError extends Error {
   }
 }
 
-/** @type {Map<number, { task: import('pdfjs-dist').PDFDocumentLoadingTask, pdf: Pdf | null }>} */
+/**
+ * The open documents. `base` is the document as it was opened, and `pdf` how it is shown.
+ *
+ * @type {Map<number, { task: import('pdfjs-dist').PDFDocumentLoadingTask, base: Pdf | null,
+ *   pdf: Pdf | null }>}
+ */
 const openPdfs = new Map();
 
 /** Gives PDF.js the parts of a file that it asks for. */
@@ -112,13 +118,14 @@ export function openPdf({ id, size }, on) {
       enableXfa: false,
       verbosity: pdfjs.VerbosityLevel.ERRORS,
     });
-    openPdfs.set(id, { task, pdf: null });
+    openPdfs.set(id, { task, base: null, pdf: null });
     task.onPassword = (/** @type {GivePassword} */ give, /** @type {number} */ reason) =>
       on.password(give, reason === pdfjs.PasswordResponses.INCORRECT_PASSWORD);
     task.promise.then(
       (pdf) => {
         const entry = openPdfs.get(id);
         if (!entry) return;
+        entry.base = pdf;
         entry.pdf = pdf;
         resolve(pdf);
       },
@@ -130,25 +137,23 @@ export function openPdf({ id, size }, on) {
 }
 
 /**
- * Tells if the author of a document allows comments.
+ * Finds what the author of a document allows.
  *
  * @param {Pdf} pdf The document.
- * @returns {Promise<boolean>} False only when it is forbidden.
+ * @returns {Promise<{ mayComment: boolean, mayEdit: boolean, mayOrganize: boolean,
+ *   mayExtract: boolean }>} Comments, changes of what is on the pages, changes of their order, and
+ *   taking pages out. Everything is allowed unless it is forbidden.
  */
-export async function mayComment(pdf) {
+export async function permissionsOf(pdf) {
   const allowed = await pdf.getPermissions();
-  return !allowed || allowed.has(pdfjs.PermissionFlag.MODIFY_ANNOTATIONS);
-}
-
-/**
- * Tells if the author of a document allows changes of its pages.
- *
- * @param {Pdf} pdf The document.
- * @returns {Promise<boolean>} False only when it is forbidden.
- */
-export async function mayEdit(pdf) {
-  const allowed = await pdf.getPermissions();
-  return !allowed || allowed.has(pdfjs.PermissionFlag.MODIFY_CONTENTS);
+  const may = (/** @type {number} */ flag) => !allowed || allowed.has(flag);
+  const { MODIFY_ANNOTATIONS, MODIFY_CONTENTS, ASSEMBLE, COPY } = pdfjs.PermissionFlag;
+  return {
+    mayComment: may(MODIFY_ANNOTATIONS),
+    mayEdit: may(MODIFY_CONTENTS),
+    mayOrganize: may(MODIFY_CONTENTS) || may(ASSEMBLE),
+    mayExtract: may(COPY),
+  };
 }
 
 /**
@@ -159,6 +164,57 @@ export async function mayEdit(pdf) {
  */
 export function getPdf(id) {
   return openPdfs.get(id)?.pdf ?? null;
+}
+
+/** Empty pages by their size. They are used by every document. @type {Map<string, Promise<Pdf>>} */
+const blanks = new Map();
+
+/**
+ * Opens an empty page.
+ *
+ * @param {number} width In points.
+ * @param {number} height In points.
+ * @returns {Promise<import('pdfjs-dist').PDFPageProxy>} The page.
+ */
+async function openBlank(width, height) {
+  const size = `${width} ${height}`;
+  let pdf = blanks.get(size);
+  if (!pdf) {
+    // PDF.js finds the objects of a file without a table by itself.
+    const file =
+      '%PDF-1.7\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n' +
+      '2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n' +
+      `3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${size}] >>\nendobj\n` +
+      'trailer\n<< /Root 1 0 R >>\n';
+    const data = new TextEncoder().encode(file);
+    pdf = pdfjs.getDocument({ data, verbosity: pdfjs.VerbosityLevel.ERRORS }).promise;
+    blanks.set(size, pdf);
+  }
+  return (await pdf).getPage(1);
+}
+
+/**
+ * Shows the pages of a document in another order. {@link getPdf} gives another document then.
+ *
+ * @param {number} id The document.
+ * @param {Pick<import('../native/marks.js').Source['changes'], 'order' | 'added' | 'files'>} pages
+ *   The order, or null for the pages as they were opened. The other files must be open.
+ * @returns {{ before: Pdf, after: Pdf } | null} How it was and is shown, or null when it was closed.
+ */
+export function arrangePdf(id, { order, added, files }) {
+  const entry = openPdfs.get(id);
+  if (!entry?.base || !entry.pdf) return null;
+  const before = entry.pdf;
+  entry.pdf = !order
+    ? entry.base
+    : arrange(entry.base, order, async (index) => {
+        const page = added[index];
+        if (page?.type === 'blank') return openBlank(page.width, page.height);
+        const from = page && getPdf(files[page.file]?.document ?? 0);
+        if (!from) throw new Error('the file of the page is closed');
+        return from.getPage(page.page);
+      });
+  return { before, after: entry.pdf };
 }
 
 /**

@@ -15,7 +15,7 @@ import { registerViewer } from './reader-actions.js';
 import './reader.css';
 
 /**
- * Draws the pages. A document with another number gets a new viewer.
+ * Draws the pages. A document with another number, or with other pages, gets a new viewer.
  *
  * @param {object} props
  * @param {import('../../stores/documents-store.js').OpenDocument} props.document A ready document.
@@ -28,36 +28,38 @@ export function PageArea({ document, isFocusColumn, onLink }) {
   const { t } = useTranslation();
   const container = useRef(/** @type {HTMLDivElement | null} */ (null));
   const tool = useDocumentsStore((state) => state.tool);
-  const { id, view } = document;
+  const { id, revision } = document;
   const hasTools = useWindowStore(
     ({ workspace }) => workspace === 'review' || workspace === 'edit',
   );
-  const firstView = useRef(view);
+  const isFirst = useRef(true);
   const [layers, setLayers] = useState(
     /** @type {import('../../services/pdf/mark-layers.js').MarkLayer[]} */ ([]),
   );
 
   useEffect(() => {
     const pdf = getPdf(id);
-    if (!container.current || !pdf) return undefined;
+    const { documents } = useDocumentsStore.getState();
+    // How it was left, or the place that follows from a change of the pages.
+    const view = documents.find((item) => item.id === id)?.view;
+    if (!container.current || !pdf || !view) return undefined;
     const viewer = createViewer({
       container: container.current,
       pdf,
-      view: firstView.current,
-      onChange: (change) => {
-        firstView.current = { ...firstView.current, ...change };
-        changeView(id, change);
-      },
+      view,
+      onChange: (change) => changeView(id, change),
       onLink,
       onLayers: setLayers,
     });
     const unregister = registerViewer(viewer);
-    viewer.focus();
+    // After a change of the pages the focus stays where the person is working.
+    if (isFirst.current) viewer.focus();
+    isFirst.current = false;
     return () => {
       unregister();
       viewer.destroy();
     };
-  }, [id, onLink]);
+  }, [id, onLink, revision]);
 
   const drag = useHandTool(tool === 'hand');
   return (

@@ -7,7 +7,6 @@ use qpdf::{QPdf, QPdfArray, QPdfDictionary, QPdfObjectLike, QPdfObjectType, QPdf
 
 use super::appearance::draw;
 use super::marks::{Kind, Mark};
-use super::reading::turns_of;
 use super::writing::{form_of, wrong};
 use super::{Failure, Picture, Problem};
 
@@ -22,14 +21,13 @@ pub(super) fn add(pdf: &QPdf, objects: &[Mark], pictures: &[Picture]) -> Result<
     for number in pages {
         let page = number.checked_sub(1).and_then(|index| pdf.get_page(index));
         let page = page.ok_or_else(|| wrong("the page is not in the file"))?;
-        let turns = turns_of(&page);
         let list = own_resources(pdf, &page);
         let mut content = String::from("\n");
         for object in objects.iter().filter(|object| object.page == number) {
-            let form = make(pdf, object, turns, pictures)?;
+            let form = make(pdf, object, pictures)?;
             let name = free_name(&list);
             list.set(&name, &form);
-            let [x, y] = place(object, turns);
+            let [x, y] = place(object);
             content += &format!(
                 "q 1 0 0 1 {x:.3} {y:.3} cm {name} Do Q
 "
@@ -41,19 +39,14 @@ pub(super) fn add(pdf: &QPdf, objects: &[Mark], pictures: &[Picture]) -> Result<
 }
 
 /// Draws one object.
-fn make(
-    pdf: &QPdf,
-    object: &Mark,
-    turns: u32,
-    pictures: &[Picture],
-) -> Result<QPdfStream, Failure> {
+fn make(pdf: &QPdf, object: &Mark, pictures: &[Picture]) -> Result<QPdfStream, Failure> {
     if let Some(fault) = object.fault() {
         return Err(wrong(fault));
     }
     if !is_content(object.kind) {
         return Err(wrong("this kind is not part of a page"));
     }
-    let drawing = draw(object, turns).map_err(|_| wrong("a sign is not in the fonts"))?;
+    let drawing = draw(object, object.turns).map_err(|_| wrong("a sign is not in the fonts"))?;
     let form = form_of(pdf, &drawing);
     if object.kind == Kind::Image {
         let picture = pictures
@@ -84,9 +77,9 @@ fn is_content(kind: Kind) -> bool {
 
 /// Where the drawing of an object begins on the page. What stands upright is drawn from its lower
 /// left corner on, as the person sees it, and turned around that; the rest is where it belongs.
-fn place(object: &Mark, turns: u32) -> [f64; 2] {
+fn place(object: &Mark) -> [f64; 2] {
     let [left, bottom, right, top] = object.rect;
-    match (object.kind, turns % 4) {
+    match (object.kind, object.turns % 4) {
         (Kind::TextBox | Kind::Image, 0) => [left, bottom],
         (Kind::TextBox | Kind::Image, 1) => [right, bottom],
         (Kind::TextBox | Kind::Image, 2) => [right, top],

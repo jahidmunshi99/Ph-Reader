@@ -10,7 +10,9 @@ import { isObject } from './geometry.js';
  * @typedef {import('../native/marks.js').Operation} Operation
  *
  * @typedef {object} Marks
- * @property {Mark[]} marks All marks, by page.
+ * @property {Mark[]} marks All marks on pages that are there, from the first page.
+ * @property {readonly import('../native/marks.js').Placed[] | null} order The pages, or null when they
+ *   are those of the file.
  * @property {ReadonlySet<string>} drawn Ids of the marks that the file does not have like this. The
  *   interface draws them until they are saved and opened again.
  * @property {Mark[]} replaced Marks of the file that must not be shown any more.
@@ -50,7 +52,13 @@ export function replay(fileMarks, operations) {
   const marks = new Map(fileMarks.map((mark) => [mark.id, mark]));
   /** @type {Set<string>} */
   const drawn = new Set();
+  /** @type {Marks['order']} */
+  let order = null;
   for (const operation of operations) {
+    if (operation.type === 'pages') {
+      ({ order } = operation);
+      continue;
+    }
     if (operation.type === 'arrange') {
       arrange(marks, operation);
       continue;
@@ -62,9 +70,15 @@ export function replay(fileMarks, operations) {
     else marks.delete(id);
     if (operation.type === 'add' || operation.type === 'change') drawn.add(id);
   }
+  const positions = order && new Map(order.map(({ page }, index) => [page, index]));
+  const placeOf = (/** @type {Mark} */ { page }) =>
+    positions ? (positions.get(page) ?? -1) : page;
   return {
-    // Sorting keeps the order within a page.
-    marks: [...marks.values()].sort((a, b) => a.page - b.page),
+    // Those on removed pages come back with their page. Sorting keeps the order within a page.
+    marks: [...marks.values()]
+      .filter((mark) => placeOf(mark) >= 0)
+      .sort((a, b) => placeOf(a) - placeOf(b)),
+    order,
     drawn,
     replaced: fileMarks.filter(({ id }) => !marks.has(id) || drawn.has(id)),
     touched: fileMarks.filter((mark) => marks.get(mark.id) !== mark),
@@ -93,7 +107,7 @@ function arrange(marks, { id, step }) {
  * Does one change to one mark.
  *
  * @param {Mark | undefined} mark The mark before, or undefined when it is new.
- * @param {Exclude<Operation, { type: 'arrange' }>} operation The change.
+ * @param {Exclude<Operation, { type: 'arrange' | 'pages' }>} operation The change.
  * @returns {Mark | undefined} The mark afterwards, or undefined when it is gone.
  */
 function apply(mark, operation) {

@@ -12,7 +12,7 @@ use super::{Failure, Problem, Reading, describe};
 /// Colour of marks that name none.
 const NO_COLOR: &str = "#000000";
 /// How deep answers to answers are followed; a damaged file can go in a circle.
-const DEEPEST: usize = 100;
+pub(super) const DEEPEST: usize = 100;
 
 /// Number and generation of an object.
 pub(super) type ObjectId = (u32, u32);
@@ -94,21 +94,30 @@ pub(super) fn entries(pdf: &QPdf) -> Result<Vec<Entry>, Failure> {
     Ok(entries)
 }
 
-/// How often a page is turned to the right by a quarter. A page can leave that to its parents.
+/// How often a page is turned to the right by a quarter.
 pub(super) fn turns_of(page: &QPdfDictionary) -> u32 {
+    inherited(page, "/Rotate").map_or(0, |angle| {
+        let angle = QPdfScalar::from(angle).as_i64();
+        u32::try_from((angle / 90).rem_euclid(4)).unwrap_or_default()
+    })
+}
+
+/// Finds something of a page that it can leave to the groups of pages around it.
+pub(super) fn inherited(page: &QPdfDictionary, key: &str) -> Option<QPdfObject> {
     let mut above: Option<QPdfDictionary> = None;
     for _ in 0..DEEPEST {
         let at = above.as_ref().unwrap_or(page);
-        if let Some(angle) = at.get("/Rotate") {
-            let angle = QPdfScalar::from(angle).as_i64();
-            return u32::try_from((angle / 90).rem_euclid(4)).unwrap_or_default();
+        if let Some(value) = at.get(key) {
+            return Some(value);
         }
-        above = dictionary(at, "/Parent");
-        if above.is_none() {
-            break;
-        }
+        above = Some(dictionary(at, "/Parent")?);
     }
-    0
+    None
+}
+
+/// Number and generation of an object in its file; zeros when it has none.
+pub(super) fn id_of(object: &impl QPdfObjectLike) -> ObjectId {
+    (object.get_id(), object.get_generation())
 }
 
 /// Lists the marks with their comments.
@@ -292,7 +301,7 @@ pub(super) fn dictionary(from: &QPdfDictionary, key: &str) -> Option<QPdfDiction
         .map(Into::into)
 }
 
-fn name(from: &QPdfDictionary, key: &str) -> String {
+pub(super) fn name(from: &QPdfDictionary, key: &str) -> String {
     from.get(key)
         .filter(|value| value.get_type() == QPdfObjectType::Name)
         .map_or_else(String::new, |value| value.as_name())
@@ -314,14 +323,14 @@ fn is_number(value: &QPdfObject) -> bool {
     )
 }
 
-fn list(values: &QPdfArray) -> Vec<f64> {
+pub(super) fn list(values: &QPdfArray) -> Vec<f64> {
     let values = values.iter().filter(is_number);
     values
         .map(|value| QPdfScalar::from(value).as_f64())
         .collect()
 }
 
-fn numbers(from: &QPdfDictionary, key: &str) -> Vec<f64> {
+pub(super) fn numbers(from: &QPdfDictionary, key: &str) -> Vec<f64> {
     array(from, key).map_or_else(Vec::new, |values| list(&values))
 }
 

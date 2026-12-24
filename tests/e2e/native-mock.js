@@ -79,6 +79,26 @@ export async function pretendNative(page, system, start = {}, recent = []) {
         return null;
       },
       save_attachment: () => true,
+      // A file that only gives pages is another one, even when it is open as a document.
+      pick_sources: () => ({
+        ...chosen,
+        documents: chosen.documents.map((/** @type {any} */ document) => {
+          const file = files.get(document.id);
+          if (!file) return document;
+          files.set(nextId, { ...file });
+          return { ...document, id: nextId++ };
+        }),
+      }),
+      // The new file shows the same as the first source.
+      collect_pages: ({ sources, name }) => {
+        const file = files.get(sources[0].source.id);
+        if (!file) throw { code: 'INTERNAL', message: 'not open' };
+        files.set(nextId, { ...file, name });
+        return { documents: [{ id: nextId++, name, size: file.bytes.length }], failures: [] };
+      },
+      divide_document: () => [2, 1],
+      parts_folder: ({ isChoosing }) => (isChoosing ? 'Reports' : 'Documents'),
+      split_document: ({ parts }) => parts.map((/** @type {any} */ part) => part.name),
       read_marks: ({ id }) => readings[files.get(id)?.name ?? ''] ?? { marks: [], isSigned: false },
       preview_document: ({ id }) => {
         const file = files.get(id);

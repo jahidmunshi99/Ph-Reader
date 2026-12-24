@@ -49,12 +49,12 @@ export function registerLayers(layers) {
 /**
  * Finds the middle of the part of a page that can be seen.
  *
- * @param {number} page The page.
+ * @param {number} position Where the page is, from 1.
  * @returns {{ layer: MarkLayer, point: [number, number] } | null} The page and the point in its
  *   units, or null when it is not drawn yet.
  */
-export function middleOf(page) {
-  const layer = shownLayers.find((item) => item.page === page);
+export function middleOf(position) {
+  const layer = shownLayers.find((item) => item.position === position);
   const area = layer?.element.closest('[data-region]')?.getBoundingClientRect();
   if (!layer || !area) return null;
   const place = toScreen(layer, layer.box);

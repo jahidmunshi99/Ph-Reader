@@ -4,7 +4,7 @@ use qpdf::{QPdf, QPdfArray, QPdfDictionary, QPdfObject, QPdfObjectLike, QPdfStre
 
 use super::appearance::{Drawing, FONTS, draw};
 use super::marks::{Kind, Mark, OWN_ID, Operation, Reply, color_parts};
-use super::reading::{Entry, ObjectId, array, entries, turns_of};
+use super::reading::{Entry, ObjectId, array, entries};
 use super::{Failure, Problem};
 
 /// Marks are printed with the page.
@@ -276,8 +276,7 @@ impl Document<'_> {
         if mark.kind == Kind::Note {
             to.set("/Name", pdf.new_name("/Note"));
         }
-        let turns = turns_of(&self.page(mark.page)?);
-        let drawing = draw(mark, turns).map_err(|_| wrong("a sign is not in the fonts"))?;
+        let drawing = draw(mark, mark.turns).map_err(|_| wrong("a sign is not in the fonts"))?;
         self.set_drawing(to, &drawing);
         Ok(())
     }

@@ -15,7 +15,7 @@ import { create } from 'zustand';
  *   Where Settings should go next; the page sets it back to null.
  * @property {WorkspaceId} workspace The workspace, also while Tools or Settings is shown.
  * @property {'jobs' | 'document' | 'search' | null} panel The one right panel.
- * @property {'palette' | 'about' | 'print' | 'licences' | 'sourceCode' | 'reportProblem' | 'question' | null} dialog
+ * @property {'palette' | 'about' | 'print' | 'licences' | 'sourceCode' | 'reportProblem' | 'question' | 'sourcePages' | 'combine' | 'split' | null} dialog
  *   The one open dialog. For the question see `saving.js`.
  */
 

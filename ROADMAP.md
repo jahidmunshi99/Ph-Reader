@@ -128,9 +128,9 @@ in `TESTING.md`, section 7.
 **Exit criteria:** reader compatibility suite passes for the defined MVP
 corpus.
 
-## Phase 3 --- Safe Editing Foundation (in progress)
+## Phase 3 --- Safe Editing Foundation (built)
 
-Started by the owner on 2026-12-23. Built: the operation log with undo,
+Started by the owner on 2026-12-23, merged on 2026-12-24. Built: the operation log with undo,
 safe saving, the Review workspace with marks and comments, and the Edit
 workspace with new text, images, shapes and overlays.
 
@@ -143,7 +143,12 @@ workspace with new text, images, shapes and overlays.
 
 **Exit criteria:** no source-file loss in failure-injection tests.
 
-## Phase 4 --- Page Operations
+## Phase 4 --- Page Operations (in progress)
+
+Started by the owner on 2026-12-24. Built: moving, turning, deleting,
+inserting, replacing and extracting pages, combining and splitting files.
+Not built: crop, duplicate, page numbers, headers and footers, watermarks,
+batch operations.
 
 -   Merge, split, extract, insert, reorder.
 -   Rotate, crop, delete, duplicate.
