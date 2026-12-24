@@ -625,12 +625,45 @@ fn hex(words: &str) -> String {
     words.bytes().map(|byte| format!("{byte:02x}")).collect()
 }
 
+fn copy(page: u32, without: &[&str]) -> Added {
+    let without = without.iter().map(|&id| id.into()).collect();
+    Added::Copy { page, without }
+}
+
+#[test]
+fn a_copy_does_not_get_marks_that_were_removed() {
+    let desk = Desk::new();
+    let mark = |id: &str| {
+        format!("<< /Type /Annot /Subtype /Text /NM ({id}) /Contents ({id}) /Rect [0 0 9 9] >>")
+    };
+    let answer =
+        "<< /Type /Annot /Subtype /Text /IRT 100 0 R /Contents (secret) /Rect [0 0 9 9] >>";
+    let marks = [mark("gone"), mark("kept"), answer.to_owned()];
+    let marks: Vec<_> = marks.iter().map(String::as_str).collect();
+    let file = pdf("a", &["/Annots [100 0 R 101 0 R 102 0 R]"], &marks, "");
+    let id = desk.open("a.pdf", &file);
+    let changes = Changes {
+        operations: vec![Operation::Remove { id: "gone".into() }],
+        added: vec![copy(1, &["gone"]), copy(1, &[])],
+        order: order(&[(1, 0), (2, 0), (3, 0)]),
+        ..Changes::default()
+    };
+    let after = desk.saved(id, changes);
+    let counts: Vec<_> = after
+        .get_pages()
+        .unwrap()
+        .iter()
+        .map(|page| QPdfArray::from(page.get("/Annots").unwrap()).len())
+        .collect();
+    assert_eq!(counts, [1, 1, 3]);
+}
+
 #[test]
 fn a_copy_of_a_page_is_a_page_of_its_own() {
     let desk = Desk::new();
     let id = desk.open("a.pdf", &report());
     let changes = Changes {
-        added: vec![Added::Copy { page: 1 }, Added::Copy { page: 2 }],
+        added: vec![copy(1, &[]), copy(2, &[])],
         order: order(&[(1, 0), (5, 1), (2, 0), (6, 0), (3, 0), (4, 0)]),
         ..Changes::default()
     };
@@ -651,7 +684,7 @@ fn a_copy_of_a_page_is_a_page_of_its_own() {
     assert_ne!(field(2).unwrap().get_id(), field(3).unwrap().get_id());
 
     let wrong = Changes {
-        added: vec![Added::Copy { page: 9 }],
+        added: vec![copy(9, &[])],
         order: order(&[(1, 0), (5, 0)]),
         ..Changes::default()
     };

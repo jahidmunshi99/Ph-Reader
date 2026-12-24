@@ -11,9 +11,11 @@ use serde::{Deserialize, Serialize};
 
 use super::copying::Copying;
 use super::marks::Rect;
-use super::reading::{DEEPEST, ObjectId, array, dictionary, id_of, inherited, list, turns_of};
+use super::reading::{
+    DEEPEST, Entry, ObjectId, array, dictionary, entries, id_of, inherited, list, turns_of,
+};
 use super::writing::{numbers as new_numbers, wrong};
-use super::{Changes, Failure, Input, Problem, describe, fields, open, outline, stamps};
+use super::{Changes, Failure, Input, Problem, describe, fields, open, outline, stamps, writing};
 
 /// The longest side of a page in points that all programs can show.
 const LONGEST_SIDE: f64 = 14_400.0;
@@ -40,6 +42,9 @@ pub enum Added {
     Copy {
         /// Its number, from 1.
         page: u32,
+        /// The marks of the file that the copy does not get, by [`super::marks::Mark::id`].
+        #[serde(default)]
+        without: Vec<String>,
     },
 }
 
@@ -167,7 +172,8 @@ pub(super) fn add(pdf: &QPdf, input: &Input, changes: &Changes) -> Result<(), Fa
     let used: HashSet<u32> = order.map(|placed| placed.page).collect();
     let own = all(pdf)?;
     let first = pdf.get_num_pages().map_err(|error| damaged(&error))? + 1;
-    let mut copies: Option<(Copying, Vec<QPdfDictionary>)> = None;
+    let mut copies: Vec<Original> = Vec::new();
+    let mut unwanted = Vec::new();
     let mut files: HashMap<usize, (Copying, Vec<QPdfDictionary>)> = HashMap::new();
     for (number, added) in (first..).zip(&changes.added) {
         match added {
@@ -196,34 +202,82 @@ pub(super) fn add(pdf: &QPdf, input: &Input, changes: &Changes) -> Result<(), Fa
                 let page = page.ok_or_else(|| wrong("the page is not in the other file"))?;
                 copying.add(pdf, page)?;
             }
-            Added::Copy { page } => {
+            Added::Copy { page, without } => {
                 let at = page.checked_sub(1).map(|at| at as usize);
-                if copies.is_none() {
-                    let from = open(input)?;
-                    let pages = all(&from)?;
-                    copies = Some((Copying::new(from), pages));
+                let old = at.and_then(|at| Some((at, own.get(at)?)));
+                let (at, old) = old.ok_or_else(|| wrong("the page is not in the file"))?;
+                // Copies of one page must not share its marks and fields, so each comes from another
+                // reading of the file.
+                let place = copies.iter().position(|from| !from.used.contains(&at));
+                let place = place.unwrap_or(copies.len());
+                if place == copies.len() {
+                    copies.push(Original::read(input)?);
                 }
-                if let Some((copying, pages)) = &mut copies
-                    && let Some(at) = at
-                    && let (Some(page), Some(old)) = (pages.get(at), own.get(at))
-                {
-                    let new = copying.add(pdf, page)?;
+                if let Some(from) = copies.get_mut(place) {
+                    let (new, gone) = from.copy(pdf, at, without)?;
                     share_content(&new, old);
-                } else {
-                    return Err(wrong("the page is not in the file"));
+                    unwanted.extend(gone);
                 }
             }
         }
     }
-    if let Some((copying, _)) = copies {
-        copying.finish_copies(pdf)?;
+    for from in copies {
+        from.copying.finish_copies(pdf)?;
     }
+    writing::remove(pdf, &unwanted)?;
     let mut files: Vec<_> = files.into_iter().collect();
     files.sort_by_key(|(file, _)| *file);
     for (_, (copying, _)) in files {
         copying.finish(pdf)?;
     }
     Ok(())
+}
+
+/// The document as it was opened, for copies of its pages.
+struct Original {
+    copying: Copying,
+    pages: Vec<QPdfDictionary>,
+    marks: Vec<Entry>,
+    /// The pages that were copied, from 0.
+    used: HashSet<usize>,
+}
+
+impl Original {
+    fn read(input: &Input) -> Result<Self, Failure> {
+        let from = open(input)?;
+        Ok(Self {
+            pages: all(&from)?,
+            marks: entries(&from)?,
+            copying: Copying::new(from),
+            used: HashSet::new(),
+        })
+    }
+
+    /// Adds a page to the end of `to`. Gives it with those of its marks that it should not have.
+    fn copy(
+        &mut self,
+        to: &QPdf,
+        at: usize,
+        without: &[String],
+    ) -> Result<(QPdfDictionary, Vec<ObjectId>), Failure> {
+        let page = self.pages.get(at);
+        let page = page.ok_or_else(|| wrong("the page is not in the file"))?;
+        self.used.insert(at);
+        let is_unwanted = |item: QPdfObject| {
+            let id = id_of(&item);
+            let mark = self.marks.iter().find(|mark| mark.object == id);
+            mark.is_some_and(|mark| without.contains(&mark.id))
+        };
+        let list = array(page, "/Annots");
+        let places = list.iter().flat_map(|list| list.iter());
+        let places: Vec<_> = places.map(is_unwanted).collect();
+        let new = self.copying.add(to, page)?;
+        let list = array(&new, "/Annots");
+        let copies = list.iter().flat_map(|list| list.iter());
+        let gone = copies.zip(places).filter(|(_, is_gone)| *is_gone);
+        let gone = gone.map(|(item, _)| id_of(&item)).collect();
+        Ok((new, gone))
+    }
 }
 
 /// Lets a copy use the content of the page that it is like, so that the file does not get larger.
