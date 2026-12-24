@@ -295,6 +295,15 @@ export default function SplitDialog({ document }) {
           help={t('split.namesHelp')}
         />
       </div>
+      {document.isProtected && (
+        <div className="mt-3">
+          <Notice
+            tone="warning"
+            title={t('split.notProtected', { name })}
+            text={t('split.notProtectedText')}
+          />
+        </div>
+      )}
       <div role="alert" className="mt-3">
         {(problem ?? notMeasured) && (
           <Notice

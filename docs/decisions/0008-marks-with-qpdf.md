@@ -1,7 +1,7 @@
 # 0008 — Comments, marks and new objects are written with qpdf in a helper program
 
 - **Date:** 2026-12-23
-- **Status:** Proposed; accepted when the owner merges the Review workspace
+- **Status:** Accepted on 2026-12-24, when the owner had the Review and Edit workspaces merged
 - **Changes:** the row "PDFium: annotations" of [0006](0006-phase-1a-results-and-platforms.md) and of `PDF_ENGINE.md`
 
 ## Context

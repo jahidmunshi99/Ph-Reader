@@ -14,6 +14,13 @@ Combine: a list of files with page ranges. Split: by ranges, every N pages, book
 - The main button states the result, such as Combine (84 pages).
 - Protected input files produce an unprotected result, and the dialog says so. Originals never change.
 
+## As built (2026-12-24)
+
+- Combine also takes documents that are open, with their changes that are not saved yet.
+- Combine saves one new file, which opens in a tab. Bookmarks can come along, and each file can get a bookmark with its name.
+- Split writes the parts into the folder of the document or another one. A name that is taken gets a number; no file is replaced.
+- Combined and split files have no password and no digital signatures. Attachments and the tags for screen readers of the files do not come along.
+
 ## Components
 
 Dialog, list row, text field, segmented tabs, notice. Rules: [COMPONENTS.md](../COMPONENTS.md).

@@ -77,7 +77,9 @@ Dropped files arrive as an event with an `Opened`.
 JavaScript: `src/services/native/marks.js`. Rust:
 `src-tauri/src/commands/marks.rs`. `changes` is `{ operations, objects }`:
 all changes of marks since the document was opened, and the new objects on
-its pages, the lowest first. The types `Mark` (also used for objects) and
+its pages, the lowest first. When pages changed, it also has `files` (open
+documents that pages come from), `added` (the added pages) and `order` (the
+pages with their turns). The types `Mark` (also used for objects) and
 `Operation` are in `src-tauri/src/helper/marks.rs`, `Changes` is in
 `src-tauri/src/helper/mod.rs`. The password is passed on and not kept.
 
@@ -96,13 +98,31 @@ compressed with Deflate, made in `src/services/marks/pictures.js`.
 Tests: `src-tauri/tests/marks.rs`, `tests/e2e/review.spec.js`,
 `tests/e2e/edit.spec.js`.
 
+### New files from pages
+
+JavaScript: `src/services/native/new-files.js`. Rust:
+`src-tauri/src/commands/new_files.rs`. `Source` is
+`{ id, password, changes }`: an open document with its changes. `pages` are
+the numbers after these changes, from 1. A document is never changed here.
+
+| Command | Input | Output | Notes |
+|---|---|---|---|
+| `pick_sources` | `{ isSeveral }` | `Opened` | Files that only give pages; closed like documents |
+| `collect_pages` | `{ sources: [{ source, pages, title }], keepsBookmarks, name }` | `Opened`, empty when cancelled | Shows the save dialog, writes one new file and opens it |
+| `divide_document` | `{ source, limit }` | Pages of each part | No part is larger than `limit` bytes, unless one page alone is |
+| `parts_folder` | `{ id, isChoosing }` | Name of the folder | Can show the dialog for folders |
+| `split_document` | `{ source, parts: [{ name, pages }] }` | Names of the files | Never replaces a file |
+
+Tests: `src-tauri/tests/pages.rs`, `tests/e2e/organize.spec.js`.
+
 ### Helper program
 
 `ph-reader-helper` is started for one task. It gets one JSON request on
-its standard input, `{ version: 1, source, password, work }`, where `work`
-is `{ type: "read" }` or `{ type: "write", target, operations, objects, pictures }`. It answers
-with one JSON object: `read` with the marks, `written`, or `failed` with
-`problem` and `detail`. See `src-tauri/src/helper/mod.rs`.
+its standard input, `{ version: 2, work }`. `work.type` is `read` (marks of
+a file), `write` (a changed version of a file), `collect` (new files from
+pages) or `divide` (where to split by size). It answers with one JSON
+object: `read` with the marks, `written`, `divided` with the lengths, or
+`failed` with `problem` and `detail`. See `src-tauri/src/helper/mod.rs`.
 
 ### Recent files
 

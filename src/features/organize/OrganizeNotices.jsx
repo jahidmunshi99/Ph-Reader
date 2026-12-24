@@ -16,7 +16,7 @@ import { useOrganizeStore } from '../../stores/organize-store.js';
  * @param {import('../../stores/documents-store.js').OpenDocument} props.document A ready document.
  * @returns {import('react').JSX.Element} The messages.
  */
-export function OrganizeNotices({ document: { id, mayOrganize } }) {
+export function OrganizeNotices({ document: { id, mayOrganize, mayExtract, isProtected } }) {
   const { t } = useTranslation();
   const isSigned = useEditsStore((state) => state[id]?.isSigned);
   const isFailed = useEditsStore((state) => state[id]?.state === 'failed');
@@ -27,6 +27,9 @@ export function OrganizeNotices({ document: { id, mayOrganize } }) {
     <>
       {!mayOrganize && (
         <Banner tone="warning" title={t('organize.forbidden')} text={t('organize.forbiddenText')} />
+      )}
+      {isProtected && mayExtract && (
+        <Banner tone="info" title={t('organize.protected')} text={t('organize.protectedText')} />
       )}
       {isSigned && (
         <Banner tone="warning" title={t('saving.signedTitle')} text={t('saving.signedText')} />

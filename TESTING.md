@@ -13,10 +13,11 @@ performance, accessibility, and security.
 | Browser, with axe | `tests/e2e/` | Main window, Settings and design parts, in Chromium and WebKit |
 | Rust | in `src-tauri/src/` | Settings, damaged and newer databases, two copies at once, log, permissions |
 | Marks and saving | `src-tauri/tests/marks.rs`, with the real helper program | Every kind of mark, new objects and pictures on shared and turned pages, marks of other programs, protected, signed, changed and read-only files; a failure leaves the file as it was |
+| Pages and new files | `src-tauri/tests/pages.rs`, with the real helper program | Moving, turning, removing and adding pages, with marks and bookmarks; combining, splitting by parts and by size; protected files; nothing is replaced |
 | Real app | `.github/workflows/ci.yml` | Starts on Windows and macOS and draws three documents; also with a damaged database; menu keys and the print window on Windows |
 | Compatibility | `tests/e2e/corpus.spec.js` | The kinds of PDF in `docs/modules/reader/overview.md` |
 
-Page operations, OCR, redaction and signatures are still a plan.
+OCR, redaction and signatures are still a plan.
 
 ## 2. Test Layers
 
@@ -227,6 +228,19 @@ Not done yet.
 | 4 | Type numbers for X, Y and Width | The object is there and has that size |
 | 5 | Press Overlay and drag over a line | A warning says that it is not secure |
 | 6 | Save a copy and open it in Acrobat Reader, Edge or Preview | Everything is in the same place and looks the same |
+
+Not done yet.
+
+### Hand test of the Organize workspace (Phase 4)
+
+| No. | Do | Expected |
+|---|---|---|
+| 1 | Open a PDF with several pages, go to Organize, drag a page to another place; move it back with Alt+Up | The large pages follow at once |
+| 2 | Choose two pages with Ctrl (Cmd) and a click, press Rotate, then Delete, then Ctrl+Z (Cmd+Z) twice | Each step is taken back |
+| 3 | Press Insert, From a file, choose another PDF and type a page range | These pages come after the chosen page |
+| 4 | Press Ctrl+S (Cmd+S), choose Save a copy, open it in Acrobat Reader, Edge or Preview | Same order, nothing is missing; the original is as before |
+| 5 | Press Combine, add three files, change their order, press the main button | The new file opens with all pages in this order |
+| 6 | Press Split, choose Every 2 pages, press the main button | The files are in the folder that is named, and no other file was replaced |
 
 Not done yet.
 

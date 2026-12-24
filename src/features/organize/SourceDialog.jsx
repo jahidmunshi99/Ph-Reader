@@ -98,6 +98,15 @@ export default function SourceDialog({ document }) {
           text={t('organize.source.forbiddenText')}
         />
       )}
+      {isReady && file.isProtected && !document.isProtected && (
+        <div className="mb-4">
+          <Notice
+            tone="warning"
+            title={t('organize.source.protected', { name })}
+            text={t('organize.source.protectedText')}
+          />
+        </div>
+      )}
       {isReady && (
         <div className="flex gap-5">
           <Thumbnail

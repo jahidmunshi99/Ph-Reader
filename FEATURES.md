@@ -47,7 +47,7 @@ Items marked **(post-1.0)** are outside the proposed 1.0 scope (see
 -   [ ] Select and manipulate supported objects
 -   [ ] Shapes (Testing) and freehand drawing (in Review only)
 -   [ ] Overlays that only cover, with a warning (Testing)
--   [ ] Undo and redo (Testing; for marks, comments and new objects)
+-   [ ] Undo and redo (Testing; for marks, comments, new objects and pages)
 -   [ ] Save and Save As (Testing; for marks, comments and new objects)
 -   [ ] Autosave and recovery
 -   [ ] Explicit warnings for unsupported edits
@@ -66,12 +66,14 @@ Items marked **(post-1.0)** are outside the proposed 1.0 scope (see
 
 ## Page Management
 
--   [ ] Insert blank pages
--   [ ] Insert pages from another PDF
--   [ ] Delete, duplicate, extract, replace
--   [ ] Reorder pages
--   [ ] Rotate and crop pages
--   [ ] Merge and split PDFs
+-   [ ] Insert blank pages (Testing)
+-   [ ] Insert pages from another PDF (Testing)
+-   [ ] Delete, extract, replace (Testing)
+-   [ ] Duplicate pages
+-   [ ] Reorder pages (Testing)
+-   [ ] Rotate pages (Testing)
+-   [ ] Crop pages
+-   [ ] Merge and split PDFs (Testing)
 -   [ ] Page numbers, headers, footers, watermarks
 -   [ ] Detect blank pages **(post-1.0)**
 

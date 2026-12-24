@@ -3,6 +3,7 @@
  * and splitting files. The native side is a stand-in here; what it writes into files is tested in
  * `src-tauri/tests/pages.rs`.
  */
+import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { makePdf } from '../pdf-builder.js';
@@ -353,6 +354,29 @@ test('splits a file in every way', async ({ page }) => {
     { name: '1 of Report.pdf', pages: [1, 2] },
     { name: '2 of Report.pdf', pages: [3, 4, 5] },
   ]);
+});
+
+test('warns when pages lose the password of their file', async ({ page }) => {
+  const secret = {
+    name: 'Secret.pdf',
+    bytes: readFileSync('tests/fixtures/password-is-open-sesame.pdf'),
+  };
+  const dialog = page.getByRole('dialog');
+  await chooseFiles(page, [secret]);
+  await tool(page, 'Insert').click();
+  await page.getByRole('menuitem', { name: 'From a file…' }).click();
+  await dialog.getByLabel('Password', { exact: true }).fill('open sesame');
+  await dialog.getByRole('button', { name: 'Unlock' }).click();
+  await expect(dialog).toContainText('Secret.pdf is password-protected, your document is not');
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+
+  await openFiles(page, secret);
+  await dialog.getByLabel('Password', { exact: true }).fill('open sesame');
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('New files from these pages have no password')).toBeVisible();
+  await tool(page, 'Split file…').click();
+  await expect(dialog).toContainText('The new files will not be protected');
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
 test('warns about a signed file, and passes the accessibility check', async ({ page }) => {

@@ -421,6 +421,8 @@
     "split": "Split…",
     "forbidden": "This file does not allow changes of its pages",
     "forbiddenText": "Its author has switched them off.",
+    "protected": "New files from these pages have no password",
+    "protectedText": "This file keeps its own. Everyone who gets a file that you extract or split can open it.",
     "notEditable": "The pages of this file cannot be changed",
     "failed": "That did not work",
     "making": "Writing the new file…",
@@ -443,6 +445,8 @@
       "replaceText_other": "They take the place of pages {{pages}}.",
       "opening": "Opening the file…",
       "failed": "The file cannot be used",
+      "protected": "{{name}} is password-protected, your document is not",
+      "protectedText": "Everyone who gets your document can see these pages.",
       "forbidden": "This file does not allow taking pages out",
       "forbiddenText": "Its author has switched that off. Choose another file.",
       "unlock": "Unlock",
@@ -544,6 +548,8 @@
     "done_one": "1 file is in the folder {{folder}}",
     "done_other": "{{count}} files are in the folder {{folder}}",
     "doneText": "{{name}} itself did not change.",
+    "notProtected": "{{name}} is password-protected. The new files will not be protected",
+    "notProtectedText": "Everyone who gets them can open them.",
     "noReplace": "Existing files are never replaced."
   },
   "saving": {

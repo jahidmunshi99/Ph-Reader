@@ -19,6 +19,13 @@ The project follows Semantic Versioning.
     cover. Place and size can be typed, and objects can be brought forward
     or sent back. They become a part of the page when the file is saved.
     Text that a file already has cannot be changed.
+-   Organize workspace: move, turn, delete, insert, replace and extract
+    pages, with the mouse and the keyboard. Pages can be empty or come from
+    another file. The document shows its new order at once; the file changes
+    when it is saved. Comments, headings and search go with their pages.
+-   Combine files into a new one, with a page range for each file, and split
+    a file by ranges, number of pages, bookmarks or size. The files that the
+    pages come from are never changed.
 -   Undo and redo, Save and Save a copy. Ph Reader asks before it replaces
     an original, and before changes are lost when a tab or the window is
     closed. A signed file is only saved as a copy.
@@ -31,7 +38,7 @@ The project follows Semantic Versioning.
 
 ### Changed
 
--   Printing includes marks that are not saved yet.
+-   Printing includes marks and the order of pages that are not saved yet.
 -   New top bar: logo, file name and app name in the title bar; Home, Tools
     and the open files in one row; one toolbar for the document in every
     workspace.
