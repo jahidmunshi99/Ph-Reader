@@ -1,4 +1,4 @@
-//! The native side of Ph Reader: owns the window, the files and the settings. The interface reaches
+//! The native side of PhReader: owns the window, the files and the settings. The interface reaches
 //! it only through the commands in [`commands`].
 
 pub mod commands;

@@ -2,7 +2,7 @@
 //! one [`Request`] as JSON and gets one [`Answer`]. A crash or an endless loop in the PDF engine then
 //! costs only that task.
 //!
-//! The engine here is qpdf. It keeps everything in a file that Ph Reader does not know.
+//! The engine here is qpdf. It keeps everything in a file that PhReader does not know.
 
 mod appearance;
 mod client;

@@ -6,7 +6,7 @@
 
 use serde::{Deserialize, Serialize};
 
-/// The beginning of the ids of marks that Ph Reader made. It draws them itself, so it can change
+/// The beginning of the ids of marks that PhReader made. It draws them itself, so it can change
 /// how they look.
 pub const OWN_ID: &str = "phr-";
 
@@ -169,7 +169,7 @@ pub enum Operation {
         /// The mark. Its replies are ignored.
         mark: Mark,
     },
-    /// Changes how a mark of Ph Reader looks and what it says.
+    /// Changes how a mark of PhReader looks and what it says.
     Change {
         /// The mark as it is afterwards.
         mark: Mark,
@@ -220,7 +220,7 @@ pub enum Operation {
 }
 
 impl Mark {
-    /// Tells if Ph Reader made it.
+    /// Tells if PhReader made it.
     pub fn is_own(&self) -> bool {
         self.id.starts_with(OWN_ID)
     }
@@ -250,7 +250,7 @@ impl Mark {
         };
         let [left, bottom, right, top] = self.rect;
         if !self.is_own() {
-            Some("its id is not one of Ph Reader")
+            Some("its id is not one of PhReader")
         } else if !numbers.into_iter().all(|n| n.abs() <= FARTHEST) {
             Some("a number is too large")
         } else if points > MOST || sizes.into_iter().any(|size| size > MOST) {

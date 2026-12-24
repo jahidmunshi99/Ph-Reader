@@ -142,7 +142,7 @@ describe('words', () => {
     expect(lines('')).toEqual(['']);
   });
 
-  it('finds signs that Ph Reader cannot write on a page', () => {
+  it('finds signs that PhReader cannot write on a page', () => {
     expect(foreignSign('Café – 5 € “ok”\n')).toBeNull();
     expect(foreignSign('ঠিক আছে')).toBe('ঠ');
     expect(foreignSign('ok 👍')).toBe('👍');

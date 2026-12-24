@@ -19,7 +19,7 @@ import { isObject } from './geometry.js';
  * @property {Mark[]} touched Marks of the file of which anything is different.
  */
 
-/** Marks of Ph Reader have ids that begin like this; it can change how they look. */
+/** Marks of PhReader have ids that begin like this; it can change how they look. */
 const OWN_ID = 'phr-';
 
 /**
@@ -32,7 +32,7 @@ export function newId() {
 }
 
 /**
- * Tells if Ph Reader made a mark or an answer.
+ * Tells if PhReader made a mark or an answer.
  *
  * @param {{ id: string }} item The mark or answer.
  * @returns {boolean} True for its own.

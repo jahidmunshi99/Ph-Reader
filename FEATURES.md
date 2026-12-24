@@ -1,4 +1,4 @@
-# Ph Reader --- Feature Inventory
+# PhReader --- Feature Inventory
 
 ## Status Definitions
 

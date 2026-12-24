@@ -1,18 +1,21 @@
 <#
 .SYNOPSIS
-  Installs Ph Reader, checks the icon that Windows shows on PDF files, and uninstalls it again.
+  Installs PhReader, checks the icon that Windows shows on PDF files, and uninstalls it again.
 .DESCRIPTION
   Windows protects the user's choice of the app for .pdf from scripts. So a file ending of our own
-  is given to Ph Reader, in both ways Windows knows, and a copy of the document gets that ending.
+  is given to PhReader, in both ways Windows knows, and a copy of the document gets that ending.
   Used in CI.
 .PARAMETER Installer
   Path of the setup program.
+.PARAMETER OldInstaller
+  The setup program of version 0.1.0, which was called "Ph Reader". It is installed first, to see
+  that the new one takes its place and keeps the data.
 .PARAMETER Document
   A PDF file.
 .PARAMETER Picture
   Where to save a picture of the icon as Windows draws it.
 #>
-param([Parameter(Mandatory)][string]$Installer, [Parameter(Mandatory)][string]$Document, [Parameter(Mandatory)][string]$Picture)
+param([Parameter(Mandatory)][string]$Installer, [Parameter(Mandatory)][string]$OldInstaller, [Parameter(Mandatory)][string]$Document, [Parameter(Mandatory)][string]$Picture)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
 Add-Type -Namespace Native -Name Shell -MemberDefinition @'
@@ -43,8 +46,24 @@ function Get-IconPath {
   $text.ToString()
 }
 
+$apps = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall'
+$oldFolder = "$env:LOCALAPPDATA\Ph Reader"
+$data = "$env:APPDATA\io.github.jahidmunshi99.phreader\ph-reader.db"
+Start-Process $OldInstaller -ArgumentList '/S' -Wait
+if (-not (Test-Path "$oldFolder\ph-reader.exe")) { throw 'The old version was not installed' }
+if (-not (Test-Path "$apps\Ph Reader")) { throw 'Windows does not list the old version' }
+if (-not (Test-Path $data)) { throw 'There is no data to keep' }
+$before = (Get-FileHash $data).Hash
+
 Start-Process $Installer -ArgumentList '/S' -Wait
-$folder = "$env:LOCALAPPDATA\Ph Reader"
+if (Test-Path $oldFolder) { throw 'The folder of the old version is still there' }
+if (Test-Path "$apps\Ph Reader") { throw 'Windows still lists the old version' }
+if (-not (Test-Path "$apps\PhReader")) { throw 'Windows does not list the new version' }
+$menu = [Environment]::GetFolderPath('Programs')
+if (Get-ChildItem $menu, ([Environment]::GetFolderPath('Desktop')) -Recurse -Filter 'Ph Reader.lnk') { throw 'A shortcut of the old version is still there' }
+if (-not (Get-ChildItem $menu -Recurse -Filter 'PhReader.lnk')) { throw 'Not in the Start menu' }
+if ((Get-FileHash $data).Hash -ne $before) { throw 'The data was changed' }
+$folder = "$env:LOCALAPPDATA\PhReader"
 $icon = "$folder\pdf-file.ico"
 if (-not (Test-Path $icon)) { throw "'$icon' was not installed" }
 $helper = "$folder\ph-reader-helper.exe"

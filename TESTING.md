@@ -1,4 +1,4 @@
-# Ph Reader --- Testing Strategy
+# PhReader --- Testing Strategy
 
 ## 1. Goals
 
@@ -176,7 +176,8 @@ with Open Anyway in the system settings.
 | 7 | Close the app and open it again | The files are on Home and open with a click |
 | 8 | Press the print button, print two pages, once to paper or to a PDF file | The pages look like on the screen |
 | 9 | Settings: switch off previews, then clear the history | Home shows no pictures, then no files |
-| 10 | Windows: install, make Ph Reader the default app for PDF files, look at a folder with PDFs in large icons and in a list | Each file has the white page with the red book, not the logo |
+| 10 | Windows: install, make PhReader the default app for PDF files, look at a folder with PDFs in large icons and in a list | Each file has the white page with the red book, not the logo |
+| 11 | Windows, with version 0.1.0 ("Ph Reader") installed and the default app for PDF files: install the new version, then double-click a PDF | Only PhReader is in the Start menu, it opens the PDF, the icon is still the red book, Home still has the recent files |
 
 The owner tested the build of CI run 51265547842 on Windows 11 on
 2026-12-23: all well, with three wishes (print button, more room between
@@ -213,8 +214,8 @@ separately.
 | 2 | Add an arrow, a stamp, a text box and a note; move and resize them; press Ctrl+Z (Cmd+Z) a few times | Each step is taken back, one by one |
 | 3 | Press Ctrl+S (Cmd+S), choose Save a copy | The tab has the name of the copy; the original is as before |
 | 4 | Open the copy in another program (Acrobat Reader, Edge, Preview) | All marks and comments are there and look the same |
-| 5 | Comment in that program, save, open the file in Ph Reader | The comment is shown and can be answered |
-| 6 | Change something and close the tab, then the window | Ph Reader asks each time |
+| 5 | Comment in that program, save, open the file in PhReader | The comment is shown and can be answered |
+| 6 | Change something and close the tab, then the window | PhReader asks each time |
 
 Not done yet.
 

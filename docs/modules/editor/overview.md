@@ -31,8 +31,8 @@ result.
 
 ## Marks and comments
 
--   Marks made by Ph Reader can be changed completely. Those of other
-    programs can be answered, resolved and removed; what Ph Reader cannot
+-   Marks made by PhReader can be changed completely. Those of other
+    programs can be answered, resolved and removed; what PhReader cannot
     show is kept in the file and listed as read-only.
 -   Undo works until the document is closed, also past a save.
 -   Quick changes of one mark, as with the arrow keys, are one step.

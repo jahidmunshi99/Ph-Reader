@@ -234,7 +234,7 @@ fn to_mark(entry: &Entry, answers: &[&Entry]) -> Mark {
 }
 
 impl Mark {
-    /// Reads the word of a stamp that Ph Reader made.
+    /// Reads the word of a stamp that PhReader made.
     fn with_stamp(mut self, from: &QPdfDictionary) -> Self {
         if self.kind == Kind::Stamp && self.id.starts_with(OWN_ID) {
             self.lines = vec![text(from, "/PhReaderStamp")];

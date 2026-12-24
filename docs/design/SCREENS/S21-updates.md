@@ -11,7 +11,7 @@ Dialogs from Help: update found, downloading, up to date, not installed.
 ## Behaviour
 
 - An automatic check only adds a mark on Settings and a row in the Help menu. It never opens a dialog.
-- The download is checked against Ph Reader's signature before installing. If the check fails the file is deleted and the old version keeps working.
+- The download is checked against PhReader's signature before installing. If the check fails the file is deleted and the old version keeps working.
 - The app asks before it restarts.
 
 ## Changed since the batch review

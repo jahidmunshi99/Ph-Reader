@@ -3,6 +3,7 @@
  */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { fadedIn } from './fade.js';
 import { nativeCalls, openApp, pretendNative } from './native-mock.js';
 
 const windows = /** @type {const} */ ({ os: 'windows', arch: 'x86_64' });
@@ -15,7 +16,7 @@ test.describe('on Windows', () => {
   test.beforeEach(async ({ page }) => {
     await pretendNative(page, windows);
     await openApp(page);
-    await expect(page.getByRole('heading', { name: 'Welcome to Ph Reader' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Welcome to PhReader' })).toBeVisible();
   });
 
   test('every workspace opens, says it needs a file and is spoken', async ({ page }) => {
@@ -31,7 +32,7 @@ test.describe('on Windows', () => {
           'page',
         );
       }
-      await expect(page).toHaveTitle(`${name} • Ph Reader`);
+      await expect(page).toHaveTitle(`${name} • PhReader`);
     }
   });
 
@@ -39,7 +40,7 @@ test.describe('on Windows', () => {
     await page.keyboard.press('Control+2');
     await expect(page.getByText('Open a file to use Read')).toBeVisible();
     await page.getByRole('button', { name: 'Go to Home' }).click();
-    await expect(page.getByRole('heading', { name: 'Welcome to Ph Reader' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Welcome to PhReader' })).toBeVisible();
   });
 
   test('Home and Tools are always in the tab row', async ({ page }) => {
@@ -51,12 +52,12 @@ test.describe('on Windows', () => {
     await expect(page.getByRole('heading', { name: 'Tools' })).toBeVisible();
     await expect(tools).toHaveAttribute('aria-current', 'page');
     await expect(home).not.toHaveAttribute('aria-current');
-    await expect(page).toHaveTitle('Tools • Ph Reader');
+    await expect(page).toHaveTitle('Tools • PhReader');
     await page.getByRole('button', { name: 'Combine files' }).click();
     await expect(page.getByText('Open a file to use Organize')).toBeVisible();
     await expect(tools).not.toHaveAttribute('aria-current');
     await home.click();
-    await expect(page.getByRole('heading', { name: 'Welcome to Ph Reader' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Welcome to PhReader' })).toBeVisible();
   });
 
   test('the menu bar works with the keyboard alone', async ({ page }) => {
@@ -119,8 +120,8 @@ test.describe('on Windows', () => {
     await page.getByRole('menuitem', { name: 'Help' }).hover();
     await expect(page.getByRole('menu', { name: 'Help' })).toBeVisible();
     await expect(page.getByRole('menu')).toHaveCount(1);
-    await page.getByRole('menuitem', { name: 'About Ph Reader' }).click();
-    const about = page.getByRole('dialog', { name: 'About Ph Reader' });
+    await page.getByRole('menuitem', { name: 'About PhReader' }).click();
+    const about = page.getByRole('dialog', { name: 'About PhReader' });
     await expect(about).toContainText('0.1.0');
     await expect(about.locator('img')).not.toHaveJSProperty('naturalWidth', 0);
     await expect(about).toContainText('Windows (x86_64)');
@@ -180,8 +181,8 @@ test.describe('on Windows', () => {
   test('Settings opens in its own tab, which can be closed', async ({ page }) => {
     await page.keyboard.press('Control+,');
     await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Welcome to Ph Reader' })).toBeHidden();
-    await expect(page).toHaveTitle('Settings • Ph Reader');
+    await expect(page.getByRole('heading', { name: 'Welcome to PhReader' })).toBeHidden();
+    await expect(page).toHaveTitle('Settings • PhReader');
     const tabs = page.getByRole('toolbar', { name: 'Open tabs' });
     const settings = tabs
       .getByRole('button', { name: 'Settings', exact: true })
@@ -189,13 +190,13 @@ test.describe('on Windows', () => {
     await expect(settings).toHaveAttribute('aria-current', 'page');
 
     await page.keyboard.press('Control+1');
-    await expect(page.getByRole('heading', { name: 'Welcome to Ph Reader' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Welcome to PhReader' })).toBeVisible();
     await expect(settings).not.toHaveAttribute('aria-current');
     await page.keyboard.press('Control+Tab');
     await expect(settings).toHaveAttribute('aria-current', 'page');
 
     await page.keyboard.press('Control+w');
-    await expect(page.getByRole('heading', { name: 'Welcome to Ph Reader' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Welcome to PhReader' })).toBeVisible();
     await expect(settings).toHaveCount(0);
     await page.keyboard.press('Control+,');
     await tabs.getByRole('button', { name: 'Close Settings' }).click();
@@ -327,7 +328,7 @@ test.describe('on Windows', () => {
       await check('region');
       await page.keyboard.press('Escape');
       await page.keyboard.press('Control+k');
-      await page.waitForTimeout(250);
+      await fadedIn(page.getByRole('dialog'));
       // The list scrolls with the arrow keys while the focus stays in the field above it.
       await check('scrollable-region-focusable');
     });
@@ -338,7 +339,7 @@ test.describe('on macOS', () => {
   test('uses the system menu bar and has no menu bar of its own', async ({ page }) => {
     await pretendNative(page, mac);
     await openApp(page);
-    await expect(page.getByRole('heading', { name: 'Welcome to Ph Reader' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Welcome to PhReader' })).toBeVisible();
     await expect(page.getByRole('menubar')).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Minimize' })).toHaveCount(0);
     await expect
@@ -346,7 +347,7 @@ test.describe('on macOS', () => {
       .toContain('plugin:menu|set_as_app_menu');
     const menu = (await nativeCalls(page)).find((call) => call.command === 'plugin:menu|new');
     expect(menu?.args.options.items.map((/** @type {any} */ item) => item.text)).toEqual([
-      'Ph Reader',
+      'PhReader',
       ...['File', 'Edit', 'View', 'Comment', 'Pages', 'Forms', 'Protect', 'Tools'],
       ...['Window', 'Help'],
     ]);
@@ -383,7 +384,7 @@ test('starts with the saved settings and says that the old ones were damaged', a
 test('a problem in the interface goes to the log', async ({ page }) => {
   await pretendNative(page, windows);
   await openApp(page);
-  await expect(page.getByRole('heading', { name: 'Welcome to Ph Reader' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Welcome to PhReader' })).toBeVisible();
   await page.evaluate(() => void setTimeout(() => Promise.reject(new Error('boom'))));
   await expect
     .poll(
@@ -395,5 +396,5 @@ test('a problem in the interface goes to the log', async ({ page }) => {
 
 test('says so when the native side is missing', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('alert')).toContainText('Ph Reader is not working correctly');
+  await expect(page.getByRole('alert')).toContainText('PhReader is not working correctly');
 });

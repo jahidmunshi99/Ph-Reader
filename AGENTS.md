@@ -1,4 +1,4 @@
-# AGENTS.md --- Ph Reader AI Development Rules
+# AGENTS.md --- PhReader AI Development Rules
 
 ## Role
 
@@ -8,7 +8,7 @@ writer.
 
 ## Product
 
--   Name: Ph Reader
+-   Name: PhReader
 -   Type: desktop PDF reader and editor
 -   Platforms: Windows 11 25H2 or later, x64 (Windows 10 not promised;
     ARM64 to be evaluated separately) and macOS 15 or later (ad-hoc
@@ -179,7 +179,7 @@ unresolved critical failures.
 
 ## Licensing Rules
 
--   Ph Reader-authored code is intended for MIT.
+-   PhReader-authored code is intended for MIT.
 -   Every dependency retains its own license.
 -   Review transitive dependencies, bundled binaries, OCR language data,
     fonts, and conversion tools.

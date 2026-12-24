@@ -1,4 +1,4 @@
-# Ph Reader --- API and Native Command Reference
+# PhReader --- API and Native Command Reference
 
 ## 1. Purpose
 

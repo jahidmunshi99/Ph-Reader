@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "Ph Reader",
+    "name": "PhReader",
     "dateLocale": "en-GB",
     "title": "{{view}} • {{app}}"
   },
@@ -20,21 +20,21 @@
     "linux": "Linux"
   },
   "error": {
-    "NATIVE_UNAVAILABLE": "The app window could not reach the rest of Ph Reader. Close the app and open it again.",
-    "INVALID_RESPONSE": "Ph Reader got an answer it does not understand. Install the app again if this keeps happening.",
-    "INTERNAL": "Something went wrong inside Ph Reader. Your files were not changed.",
+    "NATIVE_UNAVAILABLE": "The app window could not reach the rest of PhReader. Close the app and open it again.",
+    "INVALID_RESPONSE": "PhReader got an answer it does not understand. Install the app again if this keeps happening.",
+    "INTERNAL": "Something went wrong inside PhReader. Your files were not changed.",
     "STORAGE": "The settings could not be read or written.",
     "FILE_NOT_FOUND": "The file is not there any more. It may have been moved, renamed or deleted.",
-    "PERMISSION_DENIED": "This computer does not let Ph Reader read the file. Check its permissions.",
+    "PERMISSION_DENIED": "This computer does not let PhReader read the file. Check its permissions.",
     "FILE_UNREADABLE": "The file could not be read. Check that its disk is connected and that it was not changed, then open it again.",
     "FILE_NOT_SAVED": "The file was not saved. Check that the disk is not full and that you may write to the folder, then try again.",
-    "LINK_NOT_ALLOWED": "Ph Reader opens only web and mail addresses.",
+    "LINK_NOT_ALLOWED": "PhReader opens only web and mail addresses.",
     "NOT_A_PDF": "It is not a PDF, or it is too damaged to be read. The file was not changed.",
-    "PDF_UNREADABLE": "It uses something that Ph Reader cannot read, or it is damaged. The file was not changed.",
+    "PDF_UNREADABLE": "It uses something that PhReader cannot read, or it is damaged. The file was not changed.",
     "FILE_CHANGED": "Another program changed this file after you opened it. Save a copy, so that nothing is lost.",
-    "PDF_NOT_EDITABLE": "Ph Reader can show this file but cannot change it, because a part of it is damaged or unusual. The file was not changed.",
-    "ENGINE_FAILED": "The part of Ph Reader that changes PDFs did not answer. The file was not changed. Try again.",
-    "OUTPUT_NOT_VALID": "The new file was not as it should be, so Ph Reader threw it away. Your file was not changed."
+    "PDF_NOT_EDITABLE": "PhReader can show this file but cannot change it, because a part of it is damaged or unusual. The file was not changed.",
+    "ENGINE_FAILED": "The part of PhReader that changes PDFs did not answer. The file was not changed. Try again.",
+    "OUTPUT_NOT_VALID": "The new file was not as it should be, so PhReader threw it away. Your file was not changed."
   },
   "window": {
     "goHome": "Go to Home",
@@ -60,11 +60,11 @@
     "page": "Content",
     "shown": "{{name}} is open",
     "current": "current",
-    "nativeProblem": "Ph Reader is not working correctly",
+    "nativeProblem": "PhReader is not working correctly",
     "unsaved": "not saved"
   },
   "home": {
-    "welcome": "Welcome to Ph Reader",
+    "welcome": "Welcome to PhReader",
     "intro": "Open a PDF, or drop one anywhere in this window.",
     "tools": "Popular tools",
     "allTools": "All tools",
@@ -227,15 +227,15 @@
       "forbidden": "This file does not allow printing",
       "forbiddenText": "Its author has switched printing off.",
       "failed": "The pages were not printed",
-      "failedText": "Try fewer pages, or start Ph Reader again."
+      "failedText": "Try fewer pages, or start PhReader again."
     },
     "xfa": {
-      "title": "This form was made with XFA, which Ph Reader cannot show",
+      "title": "This form was made with XFA, which PhReader cannot show",
       "text": "Only the plain pages in the file are shown. Ask for a version of the form without XFA."
     },
     "link": {
       "title": "Open this link?",
-      "text": "The document wants to open an address outside Ph Reader. Open it only if you trust it.",
+      "text": "The document wants to open an address outside PhReader. Open it only if you trust it.",
       "open": "Open link",
       "failed": "The link was not opened"
     },
@@ -244,7 +244,7 @@
       "text": "Enter the password to open {{name}}.",
       "label": "Password",
       "wrong": "That password didn’t open the file. Try again.",
-      "notKept": "Ph Reader forgets this password when you close the file.",
+      "notKept": "PhReader forgets this password when you close the file.",
       "open": "Open"
     }
   },
@@ -359,7 +359,7 @@
       "4": "Thick"
     },
     "readOnly": "Read-only annotation · page {{page}}",
-    "readOnlyText": "An annotation made in another app, such as a 3D model or a video. Ph Reader keeps it in the file unchanged but cannot show or edit it.",
+    "readOnlyText": "An annotation made in another app, such as a 3D model or a video. PhReader keeps it in the file unchanged but cannot show or edit it.",
     "you": "You comment as {{name}}",
     "youNobody": "You comment without a name",
     "change": "Change"
@@ -402,7 +402,7 @@
     "isBottom": "It is at the bottom already",
     "remove": "Delete",
     "pictureFailed": "The image was not added",
-    "notAPicture": "The file is not an image that Ph Reader can read. PNG, JPEG, WebP, GIF and BMP work."
+    "notAPicture": "The file is not an image that PhReader can read. PNG, JPEG, WebP, GIF and BMP work."
   },
   "organize": {
     "toolbar": "Page tools",
@@ -565,7 +565,7 @@
     "askTitle": "How do you want to save?",
     "askText": "{{name}} is still as it was when you opened it. A copy keeps it that way.",
     "signedTitle": "This file is signed",
-    "signedText": "Changes make its digital signature invalid, so Ph Reader saves them only as a copy. The signed file stays as it is.",
+    "signedText": "Changes make its digital signature invalid, so PhReader saves them only as a copy. The signed file stays as it is.",
     "replace": "Replace the original",
     "closeTitle": "Save the changes to {{name}}?",
     "closeText": "They are lost if you do not save them.",
@@ -628,7 +628,7 @@
     },
     "links": {
       "name": "Web links in documents",
-      "text": "Ph Reader shows the address and asks before your browser opens it",
+      "text": "PhReader shows the address and asks before your browser opens it",
       "value": "Always asks"
     },
     "rememberFiles": {
@@ -663,7 +663,7 @@
     "nothing": "No command matches “{{query}}”"
   },
   "about": {
-    "title": "About Ph Reader",
+    "title": "About PhReader",
     "tagline": "Read and edit PDFs on your own computer",
     "version": "Version",
     "system": "System",
@@ -679,14 +679,14 @@
     "copyrightValue": "© 2026 Jahid Munshi",
     "sourceCode": "Source code",
     "privacy": "Privacy",
-    "sourceCodeText": "The source code of Ph Reader is on GitHub. Your browser opens this page.",
-    "reportProblemText": "Your browser opens this page, where you can describe the problem. Everyone can read it, so do not attach private documents. Ph Reader itself sends nothing."
+    "sourceCodeText": "The source code of PhReader is on GitHub. Your browser opens this page.",
+    "reportProblemText": "Your browser opens this page, where you can describe the problem. Everyone can read it, so do not attach private documents. PhReader itself sends nothing."
   },
   "licences": {
     "title": "Open-source licences",
     "search": "Search components",
     "nothing": "Nothing found",
-    "own": "Ph Reader itself uses the MIT licence.",
+    "own": "PhReader itself uses the MIT licence.",
     "copy": "Copy text",
     "copied": "Copied",
     "copyFailed": "The text was not copied",
@@ -694,7 +694,7 @@
     "save": "Save all as text…",
     "saved": "Saved",
     "saveFailed": "The file was not saved",
-    "fileName": "Ph Reader licences.txt",
+    "fileName": "PhReader licences.txt",
     "text": "Licence text of {{name}}",
     "use": {
       "pdfjs-dist": "Shows pages",
@@ -720,7 +720,7 @@
       "text": "Your PDF files are not affected. The damaged file was kept next to the new one."
     },
     "DATABASE_NEWER": {
-      "title": "Your settings were made by a newer version of Ph Reader",
+      "title": "Your settings were made by a newer version of PhReader",
       "text": "They were not changed. This version uses the defaults, and what you change now lasts until you close the app."
     },
     "DATABASE_UNAVAILABLE": {
@@ -737,7 +737,7 @@
     }
   },
   "crash": {
-    "title": "Ph Reader stopped working",
+    "title": "PhReader stopped working",
     "text": "The problem was written to the error log on this computer.",
     "reload": "Start again"
   }

@@ -1,4 +1,4 @@
-//! The helper program that reads and writes PDF files for Ph Reader. It runs beside the app, so that
+//! The helper program that reads and writes PDF files for PhReader. It runs beside the app, so that
 //! a damaged document can stop only this program. See `ph_reader_lib::helper`.
 
 // Without this, Windows opens a console window next to the app.

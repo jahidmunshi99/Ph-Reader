@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to Ph Reader should be documented here.
+All notable changes to PhReader should be documented here.
 
 The project follows Semantic Versioning.
 
@@ -26,7 +26,7 @@ The project follows Semantic Versioning.
 -   Combine files into a new one, with a page range for each file, and split
     a file by ranges, number of pages, bookmarks or size. The files that the
     pages come from are never changed.
--   Undo and redo, Save and Save a copy. Ph Reader asks before it replaces
+-   Undo and redo, Save and Save a copy. PhReader asks before it replaces
     an original, and before changes are lost when a tab or the window is
     closed. A signed file is only saved as a copy.
 -   The name on comments can be set in Settings.
@@ -38,6 +38,10 @@ The project follows Semantic Versioning.
 
 ### Changed
 
+-   The app is now called PhReader, in one word. Version 0.1.0 was
+    published as "Ph Reader". On Windows the installer removes that version
+    first; settings, recent files and the choice as the default app for PDF
+    files belong to both. On a Mac the old app can be put in the Trash.
 -   Printing includes marks and the order of pages that are not saved yet.
 -   New top bar: logo, file name and app name in the title bar; Home, Tools
     and the open files in one row; one toolbar for each workspace.

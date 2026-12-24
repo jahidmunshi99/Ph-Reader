@@ -1,8 +1,8 @@
-# Ph Reader --- Troubleshooting
+# PhReader --- Troubleshooting
 
 ## General
 
-Before reporting an issue: 1. Record the Ph Reader version. 2. Record
+Before reporting an issue: 1. Record the PhReader version. 2. Record
 operating system and architecture. 3. Reproduce with a non-sensitive
 sample PDF if possible. 4. Record steps and exact error text. 5. Check
 whether the issue is specific to one PDF.
@@ -28,7 +28,7 @@ confidential content.
 
 ## This Form Was Made with XFA
 
-Ph Reader shows only the plain pages of such a file. Ask for a version of
+PhReader shows only the plain pages of such a file. Ask for a version of
 the form without XFA.
 
 ## A Bengali Word Is Not Found
@@ -69,14 +69,14 @@ Preserve the original and report the operation and output comparison.
 
 ## macOS Installation Warning
 
-Ph Reader's macOS builds are ad-hoc signed and **not notarized or
+PhReader's macOS builds are ad-hoc signed and **not notarized or
 verified by Apple** (see `docs/decisions/0001-macos-signing-and-distribution.md`).
 macOS will therefore warn on first launch.
 
 1.  Verify the download's SHA-256 checksum against the release page.
 2.  Open the app once; macOS shows a warning and blocks it.
 3.  Open **System Settings → Privacy & Security**, find the message
-    about Ph Reader, and choose **Open Anyway**, then confirm.
+    about PhReader, and choose **Open Anyway**, then confirm.
     (On macOS 15 and later, Control-click → Open no longer bypasses
     this.)
 
@@ -87,13 +87,19 @@ installation.
 ## macOS Update Fails with "Read-only file system"
 
 macOS can run a newly downloaded app from a temporary read-only copy.
-Quit Ph Reader, move it to the Applications folder with Finder, open it
+Quit PhReader, move it to the Applications folder with Finder, open it
 again, and repeat the update.
+
+## "Ph Reader" and "PhReader" Are Both on the Mac
+
+Version 0.1.0 was called "Ph Reader", so a Mac keeps it as another app.
+Move "Ph Reader" to the Trash. Settings and recent files belong to both and
+stay. On Windows the installer removes the old version.
 
 ## Windows SmartScreen Warning
 
 Until Windows code signing is in place, Windows may show a SmartScreen
-warning. Verify the checksum first. Ph Reader supports Windows 11;
+warning. Verify the checksum first. PhReader supports Windows 11;
 Windows 10 is not supported.
 
 ## Settings Went Back to the Defaults

@@ -100,12 +100,12 @@
     "maximize": "Maximize or restore",
     "nextTab": "Next tab",
     "previousTab": "Previous tab",
-    "help": "Ph Reader help",
+    "help": "PhReader help",
     "shortcuts": "Keyboard shortcuts",
     "checkUpdates": "Check for updates…",
     "reportProblem": "Report a problem…",
     "licences": "Open-source licences",
-    "about": "About Ph Reader"
+    "about": "About PhReader"
   },
   "reason": {
     "notBuilt": "Not built yet",
@@ -124,13 +124,13 @@
     "busy": "Wait until the new file is written"
   },
   "system": {
-    "app": "Ph Reader",
+    "app": "PhReader",
     "Settings": "Settings…",
     "Services": "Services",
-    "Hide": "Hide Ph Reader",
+    "Hide": "Hide PhReader",
     "HideOthers": "Hide Others",
     "ShowAll": "Show All",
-    "Quit": "Quit Ph Reader",
+    "Quit": "Quit PhReader",
     "Cut": "Cut",
     "Copy": "Copy",
     "Paste": "Paste",
