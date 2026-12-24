@@ -62,7 +62,11 @@ export function OrganizeToolbar({ document: { id: documentId } }) {
     );
   };
   return (
-    <Toolbar aria-label={t('organize.toolbar')} className="flex items-center gap-1 compact:gap-2">
+    // With this many tools the words need more room than elsewhere.
+    <Toolbar
+      aria-label={t('organize.toolbar')}
+      className="flex items-center gap-1 max-[84rem]:[&_[data-words]]:hidden compact:gap-2"
+    >
       <ToolMenu
         name={t('organize.insert')}
         words={t('organize.insert')}

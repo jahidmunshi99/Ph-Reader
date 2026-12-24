@@ -7,6 +7,7 @@ import { expect, test } from '@playwright/test';
 import { makePdf } from '../pdf-builder.js';
 import { fadedIn } from './fade.js';
 import { nativeCalls, openApp, openFiles, pretendNative } from './native-mock.js';
+import { inkOn } from './page-ink.js';
 import { drag, settledBox } from './pointer.js';
 
 /** @typedef {import('@playwright/test').Page} Page */
@@ -66,6 +67,20 @@ async function add(page, name) {
  */
 async function expectAccessible(page, part = 'body') {
   expect((await new AxeBuilder({ page }).include(part).analyze()).violations).toEqual([]);
+}
+
+/**
+ * Waits until something is in the picture of a page, or nothing. The picture is made again when the
+ * pages change.
+ *
+ * @param {Page} page The page.
+ * @param {number} position The page of the document.
+ * @param {boolean} isThere Whether something should be there.
+ */
+async function expectInk(page, position, isThere) {
+  await expect(async () => {
+    expect((await inkOn(page, position)) > 0).toBe(isThere);
+  }).toPass();
 }
 
 test.beforeEach(async ({ page }) => {
@@ -320,4 +335,54 @@ test('keeps every control in reach in a small window', async ({ page }) => {
     await page.keyboard.press('Escape');
     await own.getByRole('button', { name: 'Cancel' }).click();
   }
+});
+
+test('changes what an earlier session added, also when pages move then', async ({ page }) => {
+  const bytes = makePdf({
+    pages: [{ layer: 'Page numbers', lines: ['1'] }, { lines: ['Second page'] }],
+  });
+  const layer = `${/(\d+) 0 obj\s*<< \/Type \/OCG/.exec(bytes.toString('latin1'))?.[1]}R`;
+  await page.evaluate((/** @type {string} */ name) => {
+    const settings = {
+      kind: 'numbers',
+      pages: null,
+      skipsFirst: false,
+      font: 'sans',
+      size: 9,
+      color: '#111418',
+      marginX: 40,
+      marginY: 30,
+      format: 'word',
+      start: 1,
+      place: 4,
+    };
+    /** @type {any} */ (window).nativeReadings['Old.pdf'] = {
+      stamps: [{ kind: 'numbers', settings: JSON.stringify(settings), layer: name }],
+    };
+  }, layer);
+  await openFiles(page, { name: 'Old.pdf', bytes });
+  await expect(page.getByRole('option')).toHaveCount(2);
+  await expectInk(page, 1, true);
+  await expect(page.locator('[data-stamps]')).toHaveCount(0);
+
+  // The old number is hidden, and a new one is written.
+  await option(page, 1).click();
+  await page.keyboard.press('Alt+ArrowDown');
+  await expect(sheet(page, 2).locator('[data-stamps] text')).toHaveText('Page 2');
+  await expectInk(page, 2, false);
+  const { stamps } = await savedChanges(page);
+  expect(stamps[0].parts.map((/** @type {any} */ { page, text }) => [page, text])).toEqual([
+    [2, 'Page 1'],
+    [1, 'Page 2'],
+  ]);
+
+  await add(page, 'Remove page numbers');
+  await expect(page.locator('[data-stamps]')).toHaveCount(0);
+  await expectInk(page, 2, false);
+  expect((await savedChanges(page)).stamps).toEqual([
+    { kind: 'numbers', settings: null, parts: [] },
+  ]);
+  await page.keyboard.press('Control+z');
+  await page.keyboard.press('Control+z');
+  await expectInk(page, 1, true);
 });
