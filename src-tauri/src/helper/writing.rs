@@ -24,6 +24,15 @@ pub(super) fn apply(pdf: &QPdf, operations: &[Operation]) -> Result<(), Failure>
     Ok(())
 }
 
+/// Takes away annotations with their answers and popups.
+pub(super) fn remove(pdf: &QPdf, gone: &[ObjectId]) -> Result<(), Failure> {
+    let mut document = Document {
+        pdf,
+        entries: entries(pdf)?,
+    };
+    gone.iter().try_for_each(|object| document.remove(*object))
+}
+
 pub(super) fn wrong(detail: impl Into<String>) -> Failure {
     Failure::new(Problem::Request, detail)
 }

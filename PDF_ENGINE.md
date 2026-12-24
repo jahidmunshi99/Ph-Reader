@@ -37,8 +37,8 @@ still be reviewed when it is added to the app.
 
 ### qpdf
 
-Role: - Marks and comments (ADR 0008) and page operations, combining and
-splitting (ADR 0009), in the app today. - Linearization. - Encryption and
+Role: - Marks and comments (ADR 0008), page operations, combining and
+splitting (ADR 0009), passwords and permissions, in the app today. - Linearization. - Encryption and
 decryption (AES-256), permissions. - Repair of damaged files. -
 Structural validation of saved output.
 
@@ -119,12 +119,17 @@ Maintain a tested matrix:
   Existing text  PDFium           Post-1.0       Fonts/layout   Not planned
   edit                                           are difficult  for 1.0
 
+  Password and   qpdf             AES-256; older No other      Tested, see
+  permissions                     kinds are read algorithms    `tests/
+                                                               protection.rs`
+
   OCR            Tesseract        Image-based    Recognition    Planned
                                   pages          errors         
 
-  Redaction      Verified native  Must remove    Must be        Planned
-                 workflow         content        security       
-                                                 tested         
+  Redaction      qpdf; PDF.js     Unknown        Attached files Tested, see
+                 for pages that   content makes  not looked     `tests/
+                 become pictures  a page a       into           redaction.rs`,
+                                  picture                       ADR 0010
   ----------------------------------------------------------------------------
 
 ## 5. Editing Model

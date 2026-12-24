@@ -6,10 +6,12 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use serde::Deserialize;
-use tempfile::TempPath;
+use tempfile::{NamedTempFile, TempPath};
 
 use super::{Documents, lasting, name_of, new_file};
 use crate::errors::AppError;
+use crate::helper::protection::{Protection, Wanted};
+use crate::helper::redaction::{Redaction, Removed};
 use crate::helper::{Changes, Helper, Input, Output, Part, Take};
 
 /// The longest name of a new file, without its ending. File systems allow a little more.
@@ -63,10 +65,7 @@ impl Documents {
         keeps_bookmarks: bool,
         target: &Path,
     ) -> Result<(), AppError> {
-        if self.is_open(target) {
-            let detail = "a document is open there";
-            return Err(AppError::FileNotSaved(detail.into()));
-        }
+        self.check_closed(target)?;
         let mut parts = Vec::new();
         let mut takes = Vec::new();
         let mut files = Vec::new();
@@ -88,11 +87,91 @@ impl Documents {
             takes,
         };
         helper.collect(parts, vec![output], keeps_bookmarks)?;
-        store(&new)?;
-        let new = lasting(new).map_err(not_saved)?;
-        fs::rename(&new, target).map_err(not_saved)?;
-        // It has another name now, so there is nothing left to delete.
-        let _ = new.keep();
+        put(new, target)
+    }
+
+    /// Finds out how a document is protected. Gives nothing when the password does not fit.
+    ///
+    /// # Errors
+    ///
+    /// As [`Helper::read`].
+    pub fn inspect(
+        &self,
+        helper: &Helper,
+        id: u32,
+        password: Option<String>,
+    ) -> Result<Option<Protection>, AppError> {
+        helper.inspect(&self.original(id)?, password)
+    }
+
+    /// Writes a document with its changes as a new file that is protected in another way.
+    ///
+    /// # Errors
+    ///
+    /// As [`Helper::protect`], and `FILE_NOT_SAVED` when `target` is the file of an open document.
+    /// What was at `target` before is still there then.
+    pub fn protect(
+        &self,
+        helper: &Helper,
+        source: Source,
+        protection: Wanted,
+        target: &Path,
+    ) -> Result<(), AppError> {
+        self.check_closed(target)?;
+        let mut files = Vec::new();
+        let part = self.part(source, &mut files)?;
+        let new = beside(target.parent())?;
+        helper.protect(part, protection, &new)?;
+        put(new, target)
+    }
+
+    /// Makes a document with its changes but without some parts of its pages, as a temporary file.
+    /// When it gives pages instead, these have to be given as pictures first.
+    ///
+    /// # Errors
+    ///
+    /// As [`Helper::redact`].
+    pub fn redact(
+        &self,
+        helper: &Helper,
+        source: Source,
+        redaction: Redaction,
+    ) -> Result<Result<(TempPath, Removed), Vec<u32>>, AppError> {
+        let id = source.id;
+        let mut files = Vec::new();
+        let mut part = self.part(source, &mut files)?;
+        let pictures: Vec<_> = {
+            let list = self.list();
+            let pictures = list.entry(id)?.pictures.iter();
+            pictures
+                .map(|stored| stored.picture.clone())
+                .filter(|picture| redaction.flat.iter().any(|flat| flat.image == picture.id))
+                .collect()
+        };
+        part.changes.pictures.extend(pictures);
+        let new = NamedTempFile::new()?.into_temp_path();
+        let done = helper.redact(part, redaction, &new)?;
+        Ok(done.map(|removed| (new, removed)))
+    }
+
+    /// Puts a copy of a temporary file at `target`.
+    ///
+    /// # Errors
+    ///
+    /// `FILE_NOT_SAVED` when that is not possible or a document is open there. What was there before
+    /// is still there then.
+    pub fn keep(&self, file: &Path, target: &Path) -> Result<(), AppError> {
+        self.check_closed(target)?;
+        let new = beside(target.parent())?;
+        fs::copy(file, &new).map_err(not_saved)?;
+        put(new, target)
+    }
+
+    fn check_closed(&self, target: &Path) -> Result<(), AppError> {
+        if self.is_open(target) {
+            let detail = "a document is open there";
+            return Err(AppError::FileNotSaved(detail.into()));
+        }
         Ok(())
     }
 
@@ -201,6 +280,16 @@ fn not_saved(error: std::io::Error) -> AppError {
 fn beside(folder: Option<&Path>) -> Result<TempPath, AppError> {
     let folder = folder.unwrap_or(Path::new("."));
     Ok(new_file(folder).map_err(not_saved)?.into_temp_path())
+}
+
+/// Gives a new file its name. What was there before is replaced in one step.
+fn put(new: TempPath, target: &Path) -> Result<(), AppError> {
+    store(&new)?;
+    let new = lasting(new).map_err(not_saved)?;
+    fs::rename(&new, target).map_err(not_saved)?;
+    // It has another name now, so there is nothing left to delete.
+    let _ = new.keep();
+    Ok(())
 }
 
 /// Waits until a file is on the disk.

@@ -16,6 +16,11 @@ import {
   pagesInUse,
   rotatePages,
 } from '../../features/organize/organize-actions.js';
+import {
+  marksInPlace,
+  searchToMark,
+  startRedactTool,
+} from '../../features/protect/redact-actions.js';
 import { startTool } from '../../features/review/review-actions.js';
 import { shownDocument, withViewer } from '../../features/reader/reader-actions.js';
 import {
@@ -26,6 +31,7 @@ import {
   useDocumentsStore,
 } from '../../stores/documents-store.js';
 import { canStar, isStarred, toggleStar } from '../../stores/recent-store.js';
+import { useRedactStore } from '../../stores/redact-store.js';
 import { askForSearch, moveToMatch } from '../../stores/search-store.js';
 import { canStep, hasChanges, step } from '../../stores/edits-store.js';
 import { useOrganizeStore } from '../../stores/organize-store.js';
@@ -218,6 +224,45 @@ function newFilesCommand(id, run, check) {
       if (useOrganizeStore.getState().isMaking) return 'busy';
       return check?.(document.pageCount) ?? null;
     },
+  };
+}
+
+/**
+ * Makes a command for redaction.
+ *
+ * @param {string} id Its id.
+ * @param {() => unknown} run What it does.
+ * @param {'text' | 'area'} [tool] The tool that it takes.
+ * @returns {Command} The command.
+ */
+function redactCommand(id, run, tool) {
+  return {
+    id,
+    workspace: 'protect',
+    run,
+    unavailable: () => {
+      const document = shownDocument();
+      if (!document) return 'noDocument';
+      if (!document.mayEdit) return 'changesForbidden';
+      return id === 'redactApply' && marksInPlace(document.id).length === 0 ? 'noMarks' : null;
+    },
+    isCurrent: tool && (() => useRedactStore.getState().tool === tool),
+  };
+}
+
+/**
+ * Makes a command that opens a part of the security properties.
+ *
+ * @param {string} id Its id.
+ * @param {'setPassword' | 'security'} dialog Which part.
+ * @returns {Command} The command.
+ */
+function protectCommand(id, dialog) {
+  return {
+    id,
+    workspace: 'protect',
+    run: () => showDialog(dialog),
+    unavailable: () => (shownDocument() ? null : 'noDocument'),
   };
 }
 
@@ -515,8 +560,16 @@ export const MENUS = [
     id: 'protect',
     groups: [
       [
-        { id: 'setPassword', workspace: 'protect' },
-        { id: 'redact', workspace: 'protect' },
+        protectCommand('setPassword', 'setPassword'),
+        protectCommand('securityProperties', 'security'),
+      ],
+      [
+        redactCommand('redact', () => startRedactTool('text'), 'text'),
+        redactCommand('redactArea', () => startRedactTool('area'), 'area'),
+        redactCommand('redactSearch', searchToMark),
+        redactCommand('redactApply', () => showDialog('redact')),
+      ],
+      [
         { id: 'visualSignature', workspace: 'protect' },
         { id: 'verifySignatures', workspace: 'protect' },
       ],

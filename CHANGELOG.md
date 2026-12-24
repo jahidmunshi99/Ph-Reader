@@ -26,6 +26,15 @@ The project follows Semantic Versioning.
 -   Combine files into a new one, with a page range for each file, and split
     a file by ranges, number of pages, bookmarks or size. The files that the
     pages come from are never changed.
+-   Protect workspace: save a copy with a password (AES-256), with another
+    one or without one, and limit printing, copying, comments, forms and
+    changes. The security properties show how a file is protected. A file
+    with limits asks for the password of its author first.
+-   Redaction in the Protect workspace: mark words, areas or everything
+    that a search found, then make a new file in which the text, images and
+    drawings under the marks are gone, and on request also comments,
+    properties and hidden content. The new file is checked, and a report
+    says where marked words still are.
 -   Undo and redo, Save and Save a copy. PhReader asks before it replaces
     an original, and before changes are lost when a tab or the window is
     closed. A signed file is only saved as a copy.
@@ -48,6 +57,12 @@ The project follows Semantic Versioning.
 -   The tools are in a list on the right of the document and the navigator
     and attachments on the left. Both sides can be hidden, with the strip at
     their edge or with F4 and Shift+F4. Jobs and Settings are in the tab row.
+
+### Fixed
+
+-   Windows: PDF files get their red icon also when the app was made the
+    default by picking `ph-reader.exe` by hand. A double-click on a PDF
+    still works then after the app was renamed.
 
 ## \[0.1.0\] --- 2026-12-23 (Preview)
 

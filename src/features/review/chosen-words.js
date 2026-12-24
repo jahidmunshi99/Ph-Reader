@@ -12,6 +12,7 @@ import { toPage } from '../../services/pdf/mark-layers.js';
  * @property {number} turns Its turns.
  * @property {number[][]} quads Corners of each line: top left, top right, bottom left, bottom right.
  * @property {import('../../services/native/marks.js').Mark['rect']} rect The space around them.
+ * @property {string} text The words, with one space between them.
  */
 
 /**
@@ -21,13 +22,29 @@ import { toPage } from '../../services/pdf/mark-layers.js';
  * @returns {DOMRect[]} One place for each line, from the first to the last.
  */
 function placesOn(page) {
+  /** @type {DOMRect[]} */
+  const places = [];
+  for (const part of partsOn(page)) {
+    const place = part.getBoundingClientRect();
+    if (place.width > 0 && place.height > 0) join(places, place);
+  }
+  return places;
+}
+
+/**
+ * Finds the chosen parts of the text of a page.
+ *
+ * @param {Element} page The page.
+ * @returns {Range[]} One for each piece of text.
+ */
+function partsOn(page) {
   const selection = window.getSelection();
   if (!selection || selection.isCollapsed || selection.rangeCount === 0) return [];
   const range = selection.getRangeAt(0);
   const text = page.querySelector('.textLayer');
   if (!text || !range.intersectsNode(text)) return [];
-  /** @type {DOMRect[]} */
-  const places = [];
+  /** @type {Range[]} */
+  const parts = [];
   const walker = document.createTreeWalker(text, NodeFilter.SHOW_TEXT);
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
     if (!range.intersectsNode(node)) continue;
@@ -35,10 +52,9 @@ function placesOn(page) {
     part.selectNodeContents(node);
     if (node === range.startContainer) part.setStart(node, range.startOffset);
     if (node === range.endContainer) part.setEnd(node, range.endOffset);
-    const place = part.getBoundingClientRect();
-    if (place.width > 0 && place.height > 0) join(places, place);
+    parts.push(part);
   }
-  return places;
+  return parts;
 }
 
 /**
@@ -91,7 +107,9 @@ export function chosenWords(layers) {
         };
         return [corner(0), corner(1), corner(3), corner(2)].flat();
       });
-      return [{ page: layer.page, turns: layer.turns, quads, rect: rectAround(quads.flat()) }];
+      const text = page ? partsOn(page).map(String).join(' ').replace(/\s+/g, ' ').trim() : '';
+      const rect = rectAround(quads.flat());
+      return [{ page: layer.page, turns: layer.turns, quads, rect, text }];
     });
 }
 

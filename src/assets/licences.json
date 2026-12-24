@@ -1063,12 +1063,24 @@
    "id": "JPEG library of the Independent JPEG Group"
   },
   {
+   "name": "jpeg-encoder",
+   "version": "0.7.1",
+   "licence": "(MIT OR Apache-2.0) AND IJG",
+   "source": "https://crates.io/crates/jpeg-encoder/0.7.1",
+   "texts": [
+    68,
+    69,
+    70
+   ],
+   "id": "jpeg-encoder"
+  },
+  {
    "name": "json-patch",
    "version": "5.0.0",
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/json-patch/5.0.0",
    "texts": [
-    68
+    71
    ],
    "id": "json-patch"
   },
@@ -1078,7 +1090,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/jsonptr/0.8.2",
    "texts": [
-    69
+    72
    ],
    "id": "jsonptr"
   },
@@ -1088,7 +1100,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/keyboard-types/0.8.3",
    "texts": [
-    70
+    73
    ],
    "id": "keyboard-types"
   },
@@ -1098,7 +1110,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/libc/0.2.192",
    "texts": [
-    71
+    74
    ],
    "id": "libc"
   },
@@ -1108,7 +1120,7 @@
    "licence": "OFL-1.1",
    "source": "https://github.com/mozilla/pdf.js",
    "texts": [
-    72
+    75
    ],
    "id": "Liberation Sans"
   },
@@ -1118,7 +1130,7 @@
    "licence": "MIT",
    "source": "https://crates.io/crates/libsqlite3-sys/0.40.0",
    "texts": [
-    73
+    76
    ],
    "id": "libsqlite3-sys"
   },
@@ -1138,7 +1150,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/lock_api/0.4.14",
    "texts": [
-    74
+    77
    ],
    "id": "lock_api"
   },
@@ -1158,7 +1170,7 @@
    "licence": "ISC",
    "source": "https://www.npmjs.com/package/lucide-react",
    "texts": [
-    75
+    78
    ],
    "id": "lucide-react"
   },
@@ -1188,7 +1200,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/mime/0.3.18",
    "texts": [
-    76
+    79
    ],
    "id": "mime"
   },
@@ -1198,7 +1210,7 @@
    "licence": "MIT OR Zlib OR Apache-2.0",
    "source": "https://crates.io/crates/miniz_oxide/0.8.9",
    "texts": [
-    77
+    80
    ],
    "id": "miniz_oxide"
   },
@@ -1208,7 +1220,7 @@
    "licence": "MIT OR Zlib OR Apache-2.0",
    "source": "https://crates.io/crates/miniz_oxide/0.9.1",
    "texts": [
-    77
+    80
    ],
    "id": "miniz_oxide"
   },
@@ -1218,7 +1230,7 @@
    "licence": "MIT",
    "source": "https://crates.io/crates/mio/1.2.6",
    "texts": [
-    78
+    81
    ],
    "id": "mio"
   },
@@ -1228,7 +1240,7 @@
    "licence": "Apache-2.0 OR MIT",
    "source": "https://crates.io/crates/muda/0.22.3",
    "texts": [
-    79
+    82
    ],
    "id": "muda"
   },
@@ -1238,7 +1250,7 @@
    "licence": "MIT",
    "source": "https://crates.io/crates/new_debug_unreachable/1.0.6",
    "texts": [
-    80
+    83
    ],
    "id": "new_debug_unreachable"
   },
@@ -1248,7 +1260,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/num-conv/0.2.2",
    "texts": [
-    81
+    84
    ],
    "id": "num-conv"
   },
@@ -1378,7 +1390,7 @@
    "licence": "MIT",
    "source": "https://crates.io/crates/open/5.4.5",
    "texts": [
-    82
+    85
    ],
    "id": "open"
   },
@@ -1388,8 +1400,8 @@
    "licence": "BSD-2-Clause",
    "source": "https://github.com/mozilla/pdf.js",
    "texts": [
-    83,
-    84
+    86,
+    87
    ],
    "id": "OpenJPEG"
   },
@@ -1399,7 +1411,7 @@
    "licence": "MPL-2.0",
    "source": "https://crates.io/crates/option-ext/0.2.0",
    "texts": [
-    85
+    88
    ],
    "id": "option-ext"
   },
@@ -1409,7 +1421,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/parking_lot/0.12.5",
    "texts": [
-    74
+    77
    ],
    "id": "parking_lot"
   },
@@ -1419,7 +1431,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/parking_lot_core/0.9.12",
    "texts": [
-    74
+    77
    ],
    "id": "parking_lot_core"
   },
@@ -1429,7 +1441,7 @@
    "licence": "Apache-2.0",
    "source": "https://www.npmjs.com/package/pdfjs-dist",
    "texts": [
-    86
+    89
    ],
    "id": "pdfjs-dist"
   },
@@ -1439,8 +1451,8 @@
    "licence": "BSD-3-Clause",
    "source": "https://github.com/mozilla/pdf.js",
    "texts": [
-    87,
-    88
+    90,
+    91
    ],
    "id": "PDFium JBIG2 decoder"
   },
@@ -1460,7 +1472,7 @@
    "licence": "MIT",
    "source": "https://crates.io/crates/phf/0.14.0",
    "texts": [
-    89
+    92
    ],
    "id": "phf"
   },
@@ -1470,7 +1482,7 @@
    "licence": "MIT",
    "source": "https://crates.io/crates/phf_generator/0.14.0",
    "texts": [
-    89
+    92
    ],
    "id": "phf_generator"
   },
@@ -1480,7 +1492,7 @@
    "licence": "MIT",
    "source": "https://crates.io/crates/phf_macros/0.14.0",
    "texts": [
-    89
+    92
    ],
    "id": "phf_macros"
   },
@@ -1490,7 +1502,7 @@
    "licence": "MIT",
    "source": "https://crates.io/crates/phf_shared/0.14.0",
    "texts": [
-    89
+    92
    ],
    "id": "phf_shared"
   },
@@ -1510,7 +1522,7 @@
    "licence": "MIT",
    "source": "https://crates.io/crates/plist/1.11.0",
    "texts": [
-    90
+    93
    ],
    "id": "plist"
   },
@@ -1520,7 +1532,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/png/0.18.1",
    "texts": [
-    91
+    94
    ],
    "id": "png"
   },
@@ -1540,7 +1552,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/powerfmt/0.2.1",
    "texts": [
-    92
+    95
    ],
    "id": "powerfmt"
   },
@@ -1550,7 +1562,7 @@
    "licence": "MIT",
    "source": "https://crates.io/crates/precomputed-hash/0.1.1",
    "texts": [
-    93
+    96
    ],
    "id": "precomputed-hash"
   },
@@ -1570,7 +1582,7 @@
    "licence": "MIT",
    "source": "https://github.com/mozilla/pdf.js",
    "texts": [
-    94,
+    97,
     62
    ],
    "id": "qcms"
@@ -1581,7 +1593,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/qpdf/0.3.9",
    "texts": [
-    95
+    98
    ],
    "id": "qpdf"
   },
@@ -1591,8 +1603,8 @@
    "licence": "Apache-2.0",
    "source": "https://github.com/qpdf/qpdf",
    "texts": [
-    95,
-    96
+    98,
+    99
    ],
    "id": "qpdf (C++)"
   },
@@ -1602,7 +1614,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/qpdf-sys/0.3.9",
    "texts": [
-    95
+    98
    ],
    "id": "qpdf-sys"
   },
@@ -1612,7 +1624,7 @@
    "licence": "MIT",
    "source": "https://crates.io/crates/quick-xml/0.42.0",
    "texts": [
-    97
+    100
    ],
    "id": "quick-xml"
   },
@@ -1632,7 +1644,7 @@
    "licence": "MIT OR Apache-2.0 OR Zlib",
    "source": "https://crates.io/crates/raw-window-handle/0.6.2",
    "texts": [
-    98
+    101
    ],
    "id": "raw-window-handle"
   },
@@ -1682,7 +1694,7 @@
    "licence": "MIT",
    "source": "https://www.npmjs.com/package/react-i18next",
    "texts": [
-    99
+    102
    ],
    "id": "react-i18next"
   },
@@ -1732,7 +1744,7 @@
    "licence": "MIT",
    "source": "https://crates.io/crates/rfd/0.18.0",
    "texts": [
-    100
+    103
    ],
    "id": "rfd"
   },
@@ -1742,7 +1754,7 @@
    "licence": "MIT",
    "source": "https://crates.io/crates/rusqlite/0.43.0",
    "texts": [
-    73
+    76
    ],
    "id": "rusqlite"
   },
@@ -1762,7 +1774,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://github.com/rust-lang/rust",
    "texts": [
-    101
+    104
    ],
    "id": "Rust standard library"
   },
@@ -1792,7 +1804,7 @@
    "licence": "Unlicense OR MIT",
    "source": "https://crates.io/crates/same-file/1.0.6",
    "texts": [
-    102
+    105
    ],
    "id": "same-file"
   },
@@ -1812,7 +1824,7 @@
    "licence": "MIT",
    "source": "https://crates.io/crates/schemars/0.8.22",
    "texts": [
-    103
+    106
    ],
    "id": "schemars"
   },
@@ -1822,7 +1834,7 @@
    "licence": "MIT",
    "source": "https://crates.io/crates/schemars_derive/0.8.22",
    "texts": [
-    103
+    106
    ],
    "id": "schemars_derive"
   },
@@ -1832,7 +1844,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/scopeguard/1.2.0",
    "texts": [
-    104
+    107
    ],
    "id": "scopeguard"
   },
@@ -1922,7 +1934,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/serde_spanned/1.1.3",
    "texts": [
-    105
+    108
    ],
    "id": "serde_spanned"
   },
@@ -1932,7 +1944,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/serde_with/3.25.0",
    "texts": [
-    106
+    109
    ],
    "id": "serde_with"
   },
@@ -1942,7 +1954,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/serde_with_macros/3.25.0",
    "texts": [
-    106
+    109
    ],
    "id": "serde_with_macros"
   },
@@ -1962,7 +1974,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/serialize-to-javascript/0.1.2",
    "texts": [
-    107
+    110
    ],
    "id": "serialize-to-javascript"
   },
@@ -1972,7 +1984,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/serialize-to-javascript-impl/0.1.2",
    "texts": [
-    107
+    110
    ],
    "id": "serialize-to-javascript-impl"
   },
@@ -1992,7 +2004,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/sha2/0.11.3",
    "texts": [
-    108
+    111
    ],
    "id": "sha2"
   },
@@ -2002,7 +2014,7 @@
    "licence": "MIT",
    "source": "https://crates.io/crates/simd-adler32/0.3.10",
    "texts": [
-    109
+    112
    ],
    "id": "simd-adler32"
   },
@@ -2012,7 +2024,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/siphasher/1.0.5",
    "texts": [
-    110
+    113
    ],
    "id": "siphasher"
   },
@@ -2022,7 +2034,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/smallvec/1.16.7",
    "texts": [
-    111
+    114
    ],
    "id": "smallvec"
   },
@@ -2042,7 +2054,7 @@
    "licence": "Public domain",
    "source": "https://sqlite.org",
    "texts": [
-    112
+    115
    ],
    "id": "SQLite"
   },
@@ -2052,7 +2064,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/stable_deref_trait/1.2.1",
    "texts": [
-    113
+    116
    ],
    "id": "stable_deref_trait"
   },
@@ -2072,7 +2084,7 @@
    "licence": "MIT",
    "source": "https://crates.io/crates/strsim/0.11.1",
    "texts": [
-    114
+    117
    ],
    "id": "strsim"
   },
@@ -2082,7 +2094,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/swift-rs/1.0.9",
    "texts": [
-    115
+    118
    ],
    "id": "swift-rs"
   },
@@ -2112,7 +2124,7 @@
    "licence": "MIT",
    "source": "https://crates.io/crates/synstructure/0.14.0",
    "texts": [
-    116
+    119
    ],
    "id": "synstructure"
   },
@@ -2122,7 +2134,7 @@
    "licence": "MIT",
    "source": "https://www.npmjs.com/package/tailwindcss",
    "texts": [
-    117
+    120
    ],
    "id": "tailwindcss"
   },
@@ -2232,7 +2244,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/tempfile/3.27.0",
    "texts": [
-    118
+    121
    ],
    "id": "tempfile"
   },
@@ -2242,7 +2254,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/tendril/0.5.1",
    "texts": [
-    119
+    122
    ],
    "id": "tendril"
   },
@@ -2272,7 +2284,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/time/0.3.55",
    "texts": [
-    120
+    123
    ],
    "id": "time"
   },
@@ -2282,7 +2294,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/time-core/0.1.9",
    "texts": [
-    120
+    123
    ],
    "id": "time-core"
   },
@@ -2292,7 +2304,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/time-macros/0.2.32",
    "texts": [
-    120
+    123
    ],
    "id": "time-macros"
   },
@@ -2312,7 +2324,7 @@
    "licence": "MIT",
    "source": "https://crates.io/crates/tokio/1.55.0",
    "texts": [
-    121
+    124
    ],
    "id": "tokio"
   },
@@ -2322,7 +2334,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/toml/1.2.3+spec-1.1.0",
    "texts": [
-    105
+    108
    ],
    "id": "toml"
   },
@@ -2332,7 +2344,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/toml_datetime/1.1.3+spec-1.1.0",
    "texts": [
-    105
+    108
    ],
    "id": "toml_datetime"
   },
@@ -2342,7 +2354,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/toml_parser/1.1.7+spec-1.1.0",
    "texts": [
-    105
+    108
    ],
    "id": "toml_parser"
   },
@@ -2352,7 +2364,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/toml_writer/1.2.0+spec-1.1.0",
    "texts": [
-    105
+    108
    ],
    "id": "toml_writer"
   },
@@ -2362,7 +2374,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/tray-icon/0.27.0",
    "texts": [
-    79
+    82
    ],
    "id": "tray-icon"
   },
@@ -2372,8 +2384,8 @@
    "licence": "0BSD",
    "source": "https://www.npmjs.com/package/tslib",
    "texts": [
-    122,
-    123
+    125,
+    126
    ],
    "id": "tslib"
   },
@@ -2393,7 +2405,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/typenum/1.20.1",
    "texts": [
-    124
+    127
    ],
    "id": "typenum"
   },
@@ -2403,9 +2415,9 @@
    "licence": "(MIT OR Apache-2.0) AND Unicode-3.0",
    "source": "https://crates.io/crates/unicode-ident/1.0.27",
    "texts": [
-    125,
+    128,
     3,
-    126
+    129
    ],
    "id": "unicode-ident"
   },
@@ -2435,7 +2447,7 @@
    "licence": "MIT",
    "source": "https://crates.io/crates/urlpattern/0.6.0",
    "texts": [
-    127
+    130
    ],
    "id": "urlpattern"
   },
@@ -2455,7 +2467,7 @@
    "licence": "Apache-2.0 OR MIT",
    "source": "https://crates.io/crates/utf_types/1.0.0",
    "texts": [
-    128
+    131
    ],
    "id": "utf_types"
   },
@@ -2465,7 +2477,7 @@
    "licence": "Apache-2.0 OR MIT",
    "source": "https://crates.io/crates/utf8_iter/1.1.0",
    "texts": [
-    128
+    131
    ],
    "id": "utf8_iter"
   },
@@ -2475,7 +2487,7 @@
    "licence": "Apache-2.0 OR MIT",
    "source": "https://crates.io/crates/uuid/1.29.3",
    "texts": [
-    129
+    132
    ],
    "id": "uuid"
   },
@@ -2485,7 +2497,7 @@
    "licence": "MIT",
    "source": "https://www.npmjs.com/package/valibot",
    "texts": [
-    130
+    133
    ],
    "id": "valibot"
   },
@@ -2515,7 +2527,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/web-time/1.1.0",
    "texts": [
-    131
+    134
    ],
    "id": "web-time"
   },
@@ -2525,7 +2537,7 @@
    "licence": "MIT",
    "source": "https://crates.io/crates/webview2-com/0.39.1",
    "texts": [
-    132
+    135
    ],
    "id": "webview2-com"
   },
@@ -2535,7 +2547,7 @@
    "licence": "MIT",
    "source": "https://crates.io/crates/webview2-com-macros/0.8.1",
    "texts": [
-    132
+    135
    ],
    "id": "webview2-com-macros"
   },
@@ -2545,9 +2557,9 @@
    "licence": "MIT",
    "source": "https://crates.io/crates/webview2-com-sys/0.39.1",
    "texts": [
-    132,
-    133,
-    134
+    135,
+    136,
+    137
    ],
    "id": "webview2-com-sys"
   },
@@ -2557,7 +2569,7 @@
    "licence": "Unlicense OR MIT",
    "source": "https://crates.io/crates/winapi-util/0.1.11",
    "texts": [
-    102
+    105
    ],
    "id": "winapi-util"
   },
@@ -2567,7 +2579,7 @@
    "licence": "Apache-2.0 OR MIT",
    "source": "https://crates.io/crates/window-vibrancy/0.8.1",
    "texts": [
-    135
+    138
    ],
    "id": "window-vibrancy"
   },
@@ -2577,7 +2589,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/windows/0.62.2",
    "texts": [
-    136
+    139
    ],
    "id": "windows"
   },
@@ -2587,7 +2599,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/windows-collections/0.3.2",
    "texts": [
-    136
+    139
    ],
    "id": "windows-collections"
   },
@@ -2597,7 +2609,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/windows-core/0.62.2",
    "texts": [
-    136
+    139
    ],
    "id": "windows-core"
   },
@@ -2607,7 +2619,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/windows-future/0.3.2",
    "texts": [
-    136
+    139
    ],
    "id": "windows-future"
   },
@@ -2617,7 +2629,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/windows-implement/0.60.2",
    "texts": [
-    136
+    139
    ],
    "id": "windows-implement"
   },
@@ -2627,7 +2639,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/windows-interface/0.59.3",
    "texts": [
-    136
+    139
    ],
    "id": "windows-interface"
   },
@@ -2637,7 +2649,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/windows-link/0.101.0",
    "texts": [
-    136
+    139
    ],
    "id": "windows-link"
   },
@@ -2647,7 +2659,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/windows-link/0.2.1",
    "texts": [
-    136
+    139
    ],
    "id": "windows-link"
   },
@@ -2657,7 +2669,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/windows-numerics/0.3.1",
    "texts": [
-    136
+    139
    ],
    "id": "windows-numerics"
   },
@@ -2667,7 +2679,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/windows-result/0.4.1",
    "texts": [
-    136
+    139
    ],
    "id": "windows-result"
   },
@@ -2677,7 +2689,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/windows-strings/0.5.1",
    "texts": [
-    136
+    139
    ],
    "id": "windows-strings"
   },
@@ -2687,7 +2699,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/windows-sys/0.101.0",
    "texts": [
-    136
+    139
    ],
    "id": "windows-sys"
   },
@@ -2697,7 +2709,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/windows-sys/0.61.2",
    "texts": [
-    136
+    139
    ],
    "id": "windows-sys"
   },
@@ -2707,7 +2719,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/windows-threading/0.2.1",
    "texts": [
-    136
+    139
    ],
    "id": "windows-threading"
   },
@@ -2717,7 +2729,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/windows-version/0.1.7",
    "texts": [
-    136
+    139
    ],
    "id": "windows-version"
   },
@@ -2727,7 +2739,7 @@
    "licence": "MIT",
    "source": "https://crates.io/crates/winnow/1.0.5",
    "texts": [
-    137
+    140
    ],
    "id": "winnow"
   },
@@ -2747,7 +2759,7 @@
    "licence": "Apache-2.0 OR MIT",
    "source": "https://crates.io/crates/wry/0.58.2",
    "texts": [
-    138
+    141
    ],
    "id": "wry"
   },
@@ -2827,7 +2839,7 @@
    "licence": "Zlib",
    "source": "https://zlib.net",
    "texts": [
-    139
+    142
    ],
    "id": "zlib"
   },
@@ -2837,7 +2849,7 @@
    "licence": "Zlib",
    "source": "https://crates.io/crates/zlib-rs/0.6.10",
    "texts": [
-    140
+    143
    ],
    "id": "zlib-rs"
   },
@@ -2857,7 +2869,7 @@
    "licence": "MIT",
    "source": "https://www.npmjs.com/package/zustand",
    "texts": [
-    141
+    144
    ],
    "id": "zustand"
   }
@@ -2931,6 +2943,9 @@
   "Copyright (c) 2016--2017\n\nPermission is hereby granted, free of charge, to any\nperson obtaining a copy of this software and associated\ndocumentation files (the \"Software\"), to deal in the\nSoftware without restriction, including without\nlimitation the rights to use, copy, modify, merge,\npublish, distribute, sublicense, and/or sell copies of\nthe Software, and to permit persons to whom the Software\nis furnished to do so, subject to the following\nconditions:\n\nThe above copyright notice and this permission notice\nshall be included in all copies or substantial portions\nof the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF\nANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED\nTO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A\nPARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT\nSHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY\nCLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\nOF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR\nIN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER\nDEALINGS IN THE SOFTWARE.",
   "MIT License\n\nCopyright (c) 2019 Bojan\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.",
   "LEGAL ISSUES\n============\n\nIn plain English:\n\n1. We don't promise that this software works.  (But if you find any bugs,\n   please let us know!)\n2. You can use this software for whatever you want.  You don't have to pay us.\n3. You may not pretend that you wrote this software.  If you use it in a\n   program, you must acknowledge somewhere in your documentation that\n   you've used the IJG code.\n\nIn legalese:\n\nThe authors make NO WARRANTY or representation, either express or implied,\nwith respect to this software, its quality, accuracy, merchantability, or\nfitness for a particular purpose.  This software is provided \"AS IS\", and you,\nits user, assume the entire risk as to its quality and accuracy.\n\nThis software is copyright (C) 1991-2024, Thomas G. Lane, Guido Vollbeding.\nAll Rights Reserved except as specified below.\n\nPermission is hereby granted to use, copy, modify, and distribute this\nsoftware (or portions thereof) for any purpose, without fee, subject to these\nconditions:\n(1) If any part of the source code for this software is distributed, then this\nREADME file must be included, with this copyright and no-warranty notice\nunaltered; and any additions, deletions, or changes to the original files\nmust be clearly indicated in accompanying documentation.\n(2) If only executable code is distributed, then the accompanying\ndocumentation must state that \"this software is based in part on the work of\nthe Independent JPEG Group\".\n(3) Permission for use of this software is granted only if the user accepts\nfull responsibility for any undesirable consequences; the authors accept\nNO LIABILITY for damages of any kind.\n\nThese conditions apply to any software derived from or based on the IJG code,\nnot just to the unmodified library.  If you use our work, you ought to\nacknowledge us.\n\nPermission is NOT granted for the use of any IJG author's name or company name\nin advertising or publicity relating to this software or products derived from\nit.  This software may be referred to only as \"the Independent JPEG Group's\nsoftware\".\n\nWe specifically permit and encourage the use of this software as the basis of\ncommercial products, provided that all warranty or liability claims are\nassumed by the product vendor.\n\n\nThe Unix configuration script \"configure\" was produced with GNU Autoconf.\nIt is copyright by the Free Software Foundation but is freely distributable.\nThe same holds for its supporting scripts (config.guess, config.sub,\nltmain.sh).  Another support script, install-sh, is copyright by X Consortium\nbut is also freely distributable.",
+  "                             Apache License\n                       Version 2.0, January 2004\n                    http://www.apache.org/licenses/\n\nTERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION\n\n1. Definitions.\n\n  \"License\" shall mean the terms and conditions for use, reproduction,\n  and distribution as defined by Sections 1 through 9 of this document.\n\n  \"Licensor\" shall mean the copyright owner or entity authorized by\n  the copyright owner that is granting the License.\n\n  \"Legal Entity\" shall mean the union of the acting entity and all\n  other entities that control, are controlled by, or are under common\n  control with that entity. For the purposes of this definition,\n  \"control\" means (i) the power, direct or indirect, to cause the\n  direction or management of such entity, whether by contract or\n  otherwise, or (ii) ownership of fifty percent (50%) or more of the\n  outstanding shares, or (iii) beneficial ownership of such entity.\n\n  \"You\" (or \"Your\") shall mean an individual or Legal Entity\n  exercising permissions granted by this License.\n\n  \"Source\" form shall mean the preferred form for making modifications,\n  including but not limited to software source code, documentation\n  source, and configuration files.\n\n  \"Object\" form shall mean any form resulting from mechanical\n  transformation or translation of a Source form, including but\n  not limited to compiled object code, generated documentation,\n  and conversions to other media types.\n\n  \"Work\" shall mean the work of authorship, whether in Source or\n  Object form, made available under the License, as indicated by a\n  copyright notice that is included in or attached to the work\n  (an example is provided in the Appendix below).\n\n  \"Derivative Works\" shall mean any work, whether in Source or Object\n  form, that is based on (or derived from) the Work and for which the\n  editorial revisions, annotations, elaborations, or other modifications\n  represent, as a whole, an original work of authorship. For the purposes\n  of this License, Derivative Works shall not include works that remain\n  separable from, or merely link (or bind by name) to the interfaces of,\n  the Work and Derivative Works thereof.\n\n  \"Contribution\" shall mean any work of authorship, including\n  the original version of the Work and any modifications or additions\n  to that Work or Derivative Works thereof, that is intentionally\n  submitted to Licensor for inclusion in the Work by the copyright owner\n  or by an individual or Legal Entity authorized to submit on behalf of\n  the copyright owner. For the purposes of this definition, \"submitted\"\n  means any form of electronic, verbal, or written communication sent\n  to the Licensor or its representatives, including but not limited to\n  communication on electronic mailing lists, source code control systems,\n  and issue tracking systems that are managed by, or on behalf of, the\n  Licensor for the purpose of discussing and improving the Work, but\n  excluding communication that is conspicuously marked or otherwise\n  designated in writing by the copyright owner as \"Not a Contribution.\"\n\n  \"Contributor\" shall mean Licensor and any individual or Legal Entity\n  on behalf of whom a Contribution has been received by Licensor and\n  subsequently incorporated within the Work.\n\n2. Grant of Copyright License. Subject to the terms and conditions of\n  this License, each Contributor hereby grants to You a perpetual,\n  worldwide, non-exclusive, no-charge, royalty-free, irrevocable\n  copyright license to reproduce, prepare Derivative Works of,\n  publicly display, publicly perform, sublicense, and distribute the\n  Work and such Derivative Works in Source or Object form.\n\n3. Grant of Patent License. Subject to the terms and conditions of\n  this License, each Contributor hereby grants to You a perpetual,\n  worldwide, non-exclusive, no-charge, royalty-free, irrevocable\n  (except as stated in this section) patent license to make, have made,\n  use, offer to sell, sell, import, and otherwise transfer the Work,\n  where such license applies only to those patent claims licensable\n  by such Contributor that are necessarily infringed by their\n  Contribution(s) alone or by combination of their Contribution(s)\n  with the Work to which such Contribution(s) was submitted. If You\n  institute patent litigation against any entity (including a\n  cross-claim or counterclaim in a lawsuit) alleging that the Work\n  or a Contribution incorporated within the Work constitutes direct\n  or contributory patent infringement, then any patent licenses\n  granted to You under this License for that Work shall terminate\n  as of the date such litigation is filed.\n\n4. Redistribution. You may reproduce and distribute copies of the\n  Work or Derivative Works thereof in any medium, with or without\n  modifications, and in Source or Object form, provided that You\n  meet the following conditions:\n\n  (a) You must give any other recipients of the Work or\n      Derivative Works a copy of this License; and\n\n  (b) You must cause any modified files to carry prominent notices\n      stating that You changed the files; and\n\n  (c) You must retain, in the Source form of any Derivative Works\n      that You distribute, all copyright, patent, trademark, and\n      attribution notices from the Source form of the Work,\n      excluding those notices that do not pertain to any part of\n      the Derivative Works; and\n\n  (d) If the Work includes a \"NOTICE\" text file as part of its\n      distribution, then any Derivative Works that You distribute must\n      include a readable copy of the attribution notices contained\n      within such NOTICE file, excluding those notices that do not\n      pertain to any part of the Derivative Works, in at least one\n      of the following places: within a NOTICE text file distributed\n      as part of the Derivative Works; within the Source form or\n      documentation, if provided along with the Derivative Works; or,\n      within a display generated by the Derivative Works, if and\n      wherever such third-party notices normally appear. The contents\n      of the NOTICE file are for informational purposes only and\n      do not modify the License. You may add Your own attribution\n      notices within Derivative Works that You distribute, alongside\n      or as an addendum to the NOTICE text from the Work, provided\n      that such additional attribution notices cannot be construed\n      as modifying the License.\n\n  You may add Your own copyright statement to Your modifications and\n  may provide additional or different license terms and conditions\n  for use, reproduction, or distribution of Your modifications, or\n  for any such Derivative Works as a whole, provided Your use,\n  reproduction, and distribution of the Work otherwise complies with\n  the conditions stated in this License.\n\n5. Submission of Contributions. Unless You explicitly state otherwise,\n  any Contribution intentionally submitted for inclusion in the Work\n  by You to the Licensor shall be under the terms and conditions of\n  this License, without any additional terms or conditions.\n  Notwithstanding the above, nothing herein shall supersede or modify\n  the terms of any separate license agreement you may have executed\n  with Licensor regarding such Contributions.\n\n6. Trademarks. This License does not grant permission to use the trade\n  names, trademarks, service marks, or product names of the Licensor,\n  except as required for reasonable and customary use in describing the\n  origin of the Work and reproducing the content of the NOTICE file.\n\n7. Disclaimer of Warranty. Unless required by applicable law or\n  agreed to in writing, Licensor provides the Work (and each\n  Contributor provides its Contributions) on an \"AS IS\" BASIS,\n  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or\n  implied, including, without limitation, any warranties or conditions\n  of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A\n  PARTICULAR PURPOSE. You are solely responsible for determining the\n  appropriateness of using or redistributing the Work and assume any\n  risks associated with Your exercise of permissions under this License.\n\n8. Limitation of Liability. In no event and under no legal theory,\n  whether in tort (including negligence), contract, or otherwise,\n  unless required by applicable law (such as deliberate and grossly\n  negligent acts) or agreed to in writing, shall any Contributor be\n  liable to You for damages, including any direct, indirect, special,\n  incidental, or consequential damages of any character arising as a\n  result of this License or out of the use or inability to use the\n  Work (including but not limited to damages for loss of goodwill,\n  work stoppage, computer failure or malfunction, or any and all\n  other commercial damages or losses), even if such Contributor\n  has been advised of the possibility of such damages.\n\n9. Accepting Warranty or Additional Liability. While redistributing\n  the Work or Derivative Works thereof, You may choose to offer,\n  and charge a fee for, acceptance of support, warranty, indemnity,\n  or other liability obligations and/or rights consistent with this\n  License. However, in accepting such obligations, You may act only\n  on Your own behalf and on Your sole responsibility, not on behalf\n  of any other Contributor, and only if You agree to indemnify,\n  defend, and hold each Contributor harmless for any liability\n  incurred by, or claims asserted against, such Contributor by reason\n  of your accepting any such warranty or additional liability.\n\nEND OF TERMS AND CONDITIONS\n\nAPPENDIX: How to apply the Apache License to your work.\n\n  To apply the Apache License to your work, attach the following\n  boilerplate notice, with the fields enclosed by brackets \"[]\"\n  replaced with your own identifying information. (Don't include\n  the brackets!)  The text should be enclosed in the appropriate\n  comment syntax for the file format. We also recommend that a\n  file or class name and description of purpose be included on the\n  same \"printed page\" as the copyright notice for easier\n  identification within third-party archives.\n\nCopyright [yyyy] [name of copyright owner]\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n   http://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.",
+  "jpeg-encoder IJG License\n========================\n\nThe jpeg-encoder crate declares license \"(MIT OR Apache-2.0) AND IJG\".\nThe published crate includes MIT and Apache license files, but it does not\ncurrently include a top-level IJG license file. This Chromium-local file\ndocuments the IJG terms for the IJG-derived portions of jpeg-encoder until the\ncrate publishes the missing license file upstream.\n\nThe IJG-derived portions include, at least:\n\n- src/fdct.rs, which is ported from mozjpeg to Rust and states that it was part\n  of the Independent JPEG Group's software.\n- src/avx2/fdct.rs, which is ported from mozjpeg / jfdctint-avx2.asm to Rust\n  and states that it is based on the x86 SIMD extension for the IJG JPEG\n  library.\n\nIn the IJG terms below, \"this software\" refers to the IJG-derived portions of\njpeg-encoder listed above, not to the jpeg-encoder crate as a whole. The rest\nof jpeg-encoder remains covered by the crate's MIT OR Apache-2.0 terms.\n\nConditions of distribution and use\n==================================\n\nIn plain English:\n\n1. We don't promise that this software works.  (But if you find any bugs,\n   please let us know!)\n2. You can use this software for whatever you want.  You don't have to pay us.\n3. You may not pretend that you wrote this software. If you use it in a\n   program, you must acknowledge somewhere in your documentation that\n   you've used the IJG code.\n\nIn legalese:\n\nThe authors make NO WARRANTY or representation, either express or implied,\nwith respect to this software, its quality, accuracy, merchantability, or\nfitness for a particular purpose.  This software is provided \"AS IS\", and you,\nits user, assume the entire risk as to its quality and accuracy.\n\nThis software is copyright (C) 1991-2020, Thomas G. Lane, Guido Vollbeding.\nAll Rights Reserved except as specified below.\n\nPermission is hereby granted to use, copy, modify, and distribute this\nsoftware (or portions thereof) for any purpose, without fee, subject to these\nconditions:\n(1) If any part of the source code for this software is distributed, then this\nREADME file must be included, with this copyright and no-warranty notice\nunaltered; and any additions, deletions, or changes to the original files\nmust be clearly indicated in accompanying documentation.\n(2) If only executable code is distributed, then the accompanying\ndocumentation must state that \"this software is based in part on the work of\nthe Independent JPEG Group\".\n(3) Permission for use of this software is granted only if the user accepts\nfull responsibility for any undesirable consequences; the authors accept\nNO LIABILITY for damages of any kind.\n\nThese conditions apply to any software derived from or based on the IJG code,\nnot just to the unmodified library.  If you use our work, you ought to\nacknowledge us.\n\nPermission is NOT granted for the use of any IJG author's name or company name\nin advertising or publicity relating to this software or products derived from\nit. This software may be referred to only as \"the Independent JPEG Group's\nsoftware\".\n\nWe specifically permit and encourage the use of this software as the basis of\ncommercial products, provided that all warranty or liability claims are\nassumed by the product vendor.",
+  "Copyright (c) 2021 Volker Ströbel <volkerstroebel@mysurdity.de>\n\nPermission is hereby granted, free of charge, to any\nperson obtaining a copy of this software and associated\ndocumentation files (the \"Software\"), to deal in the\nSoftware without restriction, including without\nlimitation the rights to use, copy, modify, merge,\npublish, distribute, sublicense, and/or sell copies of\nthe Software, and to permit persons to whom the Software\nis furnished to do so, subject to the following\nconditions:\n\nThe above copyright notice and this permission notice\nshall be included in all copies or substantial portions\nof the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF\nANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED\nTO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A\nPARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT\nSHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY\nCLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\nOF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR\nIN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER\nDEALINGS IN THE SOFTWARE.",
   "MIT License\n\nCopyright (c) 2017 Ivan Dubrov\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.",
   "MIT License\n\nCopyright (c) 2022 Chance Dinkins\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.",
   "Copyright (c) 2017 Pyfisch\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in\nall copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\nTHE SOFTWARE.",

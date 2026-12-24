@@ -16,12 +16,13 @@ import { closeSaveProblem, useEditsStore, writeDocument } from '../../stores/edi
 import { EditToolbar } from '../edit/EditToolbar.jsx';
 import { OrganizeNotices } from '../organize/OrganizeNotices.jsx';
 import { OrganizeToolbar } from '../organize/OrganizeToolbar.jsx';
+import { ProtectToolbar } from '../protect/ProtectToolbar.jsx';
 import { ReviewToolbar } from '../review/ReviewToolbar.jsx';
 import { PasswordDialog } from './PasswordDialog.jsx';
 import { Line, ReadToolbar } from './ReadToolbar.jsx';
 
 /** Workspaces that have their tools. @type {string[]} */
-const BUILT = ['read', 'review', 'edit', 'organize'];
+const BUILT = ['read', 'review', 'edit', 'organize', 'protect'];
 
 const DocumentArea = lazy(() => import('./DocumentArea.jsx'));
 
@@ -114,6 +115,7 @@ function WorkspaceBar({ document, workspace }) {
         {workspace === 'review' && isReady && <ReviewToolbar />}
         {workspace === 'edit' && isReady && <EditToolbar document={document} />}
         {workspace === 'organize' && isReady && <OrganizeToolbar />}
+        {workspace === 'protect' && isReady && <ProtectToolbar />}
       </div>
       <Button look="quiet" icon={X} onPress={() => runCommand('workspace.read')} className="ml-1">
         {t('workspace.close')}

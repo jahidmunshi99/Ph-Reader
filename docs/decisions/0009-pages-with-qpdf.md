@@ -1,7 +1,7 @@
 # 0009 — Pages are organized, combined and split with qpdf
 
 - **Date:** 2026-12-24
-- **Status:** Proposed; accepted when the owner merges the Organize workspace
+- **Status:** Accepted on 2026-12-24, when the owner had the Organize workspace merged
 - **Changes:** the row "Add page" of `PDF_ENGINE.md`, which named PDFium and qpdf
 
 ## Context

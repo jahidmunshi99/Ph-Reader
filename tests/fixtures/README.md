@@ -11,3 +11,4 @@ All of it was made for this project; nothing comes from someone else's document.
 | `scan.pdf` | 3 pages without text: grey JPEG, CMYK JPEG, JPEG 2000 | Pillow and pikepdf |
 | `xfa.pdf` | A form that only says "Please wait" without XFA | pikepdf |
 | `password-is-open-sesame.pdf` | 2 pages, AES-256, password `open sesame` | `numberedPdf(2, 'secret')`, then pikepdf (qpdf) with `Encryption(user='open sesame', owner='the owner', R=6)` |
+| `owner-password-is-owner.pdf` | 2 empty pages, RC4 with 128 bits, opens without a password, printing and changes are not allowed, password for the permissions `owner` | pikepdf with `Encryption(user='', owner='owner', R=3, aes=False, metadata=False)` |

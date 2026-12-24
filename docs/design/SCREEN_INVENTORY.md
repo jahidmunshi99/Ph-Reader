@@ -44,7 +44,7 @@ What each screen must cover, the 18 workflows and what is left for after 1.0 are
 | S09 | Thumbnail pane, moving, turning, deleting, inserting, replacing, extracting | Crop, duplicate, header and footer, page numbers, watermark |
 | S10 | Combine and split dialogs | |
 | S11 | Search in one or all open documents | Search in comments |
-| S14 | Asking for the password of a file | Protecting a file |
+| S14 | Asking for the password of a file, security properties, setting, changing and removing a password, permissions | Remove hidden info |
 | S19 | Choice of pages, then the system's print window | The rest of the dialog |
 | S20 | Search, Appearance, name on comments, Privacy with recent files, Keyboard shortcuts, Advanced | The other sections |
 | S22 | About, shortcut list (in Settings) | Licences, help |

@@ -13,4 +13,5 @@ Each major decision is recorded as `NNNN-title.md` with context, decision, alter
 | [0006](0006-phase-1a-results-and-platforms.md) | Phase 1A results, platform requirements and technical choices | Accepted |
 | [0007](0007-english-first-1-0.md) | English first: 1.0 has an English interface only | Accepted |
 | [0008](0008-marks-with-qpdf.md) | Comments, marks and new objects are written with qpdf in a helper program | Accepted |
-| [0009](0009-pages-with-qpdf.md) | Pages are organized, combined and split with qpdf | Proposed, until the Organize workspace is merged |
+| [0009](0009-pages-with-qpdf.md) | Pages are organized, combined and split with qpdf | Accepted |
+| [0010](0010-redaction-with-qpdf.md) | Redaction rewrites pages with qpdf, or makes them pictures | Accepted |

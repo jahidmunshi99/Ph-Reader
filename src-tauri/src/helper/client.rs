@@ -7,6 +7,8 @@ use std::sync::mpsc;
 use std::thread;
 use std::time::Duration;
 
+use super::protection::{Protection, Wanted};
+use super::redaction::{Redaction, Removed};
 use super::{Answer, Changes, Input, Output, Part, Problem, Reading, Request, VERSION, Work};
 use crate::errors::AppError;
 
@@ -73,8 +75,49 @@ impl Helper {
             input: input_at(source, password),
             target: target.to_owned(),
             changes,
+            protection: None,
         };
         self.write_files(work)
+    }
+
+    /// Finds out how a file is protected. Gives nothing when the password does not fit.
+    ///
+    /// # Errors
+    ///
+    /// As [`Helper::read`].
+    pub fn inspect(
+        &self,
+        source: &Path,
+        password: Option<String>,
+    ) -> Result<Option<Protection>, AppError> {
+        let input = input_at(source, password);
+        match self.ask(Work::Inspect { input })? {
+            Answer::Protection(protection) => Ok(Some(protection)),
+            Answer::Failed {
+                problem: Problem::Password,
+                ..
+            } => Ok(None),
+            answer => Err(unexpected(answer)),
+        }
+    }
+
+    /// Writes a file with changes and another protection to `target`. The source is only read.
+    ///
+    /// # Errors
+    ///
+    /// As [`Helper::write`], and `PDF_NOT_EDITABLE` when the password does not allow it.
+    pub fn protect(
+        &self,
+        Part { input, changes }: Part,
+        protection: Wanted,
+        target: &Path,
+    ) -> Result<(), AppError> {
+        self.write_files(Work::Write {
+            input,
+            target: target.to_owned(),
+            changes,
+            protection: Some(protection),
+        })
     }
 
     /// Writes new files with pages of documents, which are only read. When it fails, nothing of
@@ -105,6 +148,31 @@ impl Helper {
     pub fn divide(&self, part: Part, limit: u64) -> Result<Vec<u32>, AppError> {
         match self.ask(Work::Divide { part, limit })? {
             Answer::Divided { lengths } => Ok(lengths),
+            answer => Err(unexpected(answer)),
+        }
+    }
+
+    /// Writes a file without some parts of its pages to `target`. The source is only read. When it
+    /// gives pages instead, nothing was written and they have to be given as pictures.
+    ///
+    /// # Errors
+    ///
+    /// As [`Helper::write`].
+    pub fn redact(
+        &self,
+        Part { input, changes }: Part,
+        redaction: Redaction,
+        target: &Path,
+    ) -> Result<Result<Removed, Vec<u32>>, AppError> {
+        let work = Work::Redact {
+            input,
+            target: target.to_owned(),
+            changes,
+            redaction,
+        };
+        match self.ask(work)? {
+            Answer::Redacted(removed) => Ok(Ok(removed)),
+            Answer::NeedsPictures { pages } => Ok(Err(pages)),
             answer => Err(unexpected(answer)),
         }
     }

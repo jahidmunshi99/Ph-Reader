@@ -58,6 +58,16 @@ today:
 -   A picture for a page is known by its first bytes, not by its name, and
     decoded only by the web view. Its copy is a temporary file that is
     removed when the document is closed.
+-   A new password always means AES-256 (revision 6) in a new file; weaker
+    encryption is only read. The new file is opened again and checked for
+    its password and permissions before it gets its name.
+-   Permissions are requests to other programs, and the app says so. They
+    need a password of their own, because who has it may change them. In a
+    file with limits PhReader changes the protection only with that
+    password. For encryption before AES-256 it cannot always tell the two
+    passwords apart; then it refuses.
+-   The strength of a password is a rough hint that is worked out on the
+    computer.
 -   Extracting, combining and splitting write new files only. The parts of
     a split get another name when one is taken, so no file is replaced. The
     names come from the interface and are cleaned in Rust: they cannot name
@@ -72,7 +82,7 @@ today:
     whenever an overlay is chosen.
 -   The user can switch off recent files and previews, and clear them.
 
-Redaction, signatures and updates are not built yet.
+Signatures and updates are not built yet.
 
 ## 3. Required Controls
 
@@ -166,6 +176,22 @@ A redaction workflow must remove selected underlying text, images,
 vector content, and relevant metadata as appropriate. It must then save
 a new output and run tests that attempt to extract the supposedly
 removed content. Warn users that digital signatures may be invalidated.
+
+How it is built ([ADR 0010](docs/decisions/0010-redaction-with-qpdf.md)):
+
+-   Letters, pixels, lines and shapes under a mark are taken out of the
+    page, also in its form fields, links and stamps. The whole file is
+    written again, without earlier versions.
+-   What cannot be measured or decoded is never guessed. The page becomes a
+    picture if the user agrees; otherwise nothing is written.
+-   The new file is read again before it is saved. If anything is left under
+    a mark, there is no new file.
+-   The report says where marked words still are outside the marks.
+
+Limits: the width of a black box stays; a font in the file can tell which
+letters the document used; attached files are not looked into; a picture
+that other pages show too stays there, and the report names them; marks
+that were not applied are lost when the document is closed.
 
 ## 6. Digital Signatures
 

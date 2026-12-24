@@ -14,10 +14,12 @@ performance, accessibility, and security.
 | Rust | in `src-tauri/src/` | Settings, damaged and newer databases, two copies at once, log, permissions |
 | Marks and saving | `src-tauri/tests/marks.rs`, with the real helper program | Every kind of mark, new objects and pictures on shared and turned pages, marks of other programs, protected, signed, changed and read-only files; a failure leaves the file as it was |
 | Pages and new files | `src-tauri/tests/pages.rs`, with the real helper program | Moving, turning, removing and adding pages, with marks and bookmarks; combining, splitting by parts and by size; protected files; nothing is replaced |
+| Passwords | `src-tauri/tests/protection.rs`, with the real helper program | Setting, changing and removing; permissions and who may change them; old encryption; wishes that would not protect |
+| Redaction | `src-tauri/tests/redaction.rs`, with the real helper program | Looks through the whole uncompressed new file for removed letters and pixels: all ways to write text, pictures with masks, shapes, form fields, texts for screen readers, hidden layers; pages that must become pictures; protected and rearranged files |
 | Real app | `.github/workflows/ci.yml` | Starts on Windows and macOS and draws three documents; also with a damaged database; menu keys and the print window on Windows |
 | Compatibility | `tests/e2e/corpus.spec.js` | The kinds of PDF in `docs/modules/reader/overview.md` |
 
-OCR, redaction and signatures are still a plan.
+OCR and signatures are still a plan.
 
 ## 2. Test Layers
 
@@ -178,6 +180,7 @@ with Open Anyway in the system settings.
 | 9 | Settings: switch off previews, then clear the history | Home shows no pictures, then no files |
 | 10 | Windows: install, make PhReader the default app for PDF files, look at a folder with PDFs in large icons and in a list | Each file has the white page with the red book, not the logo |
 | 11 | Windows, with version 0.1.0 ("Ph Reader") installed and the default app for PDF files: install the new version, then double-click a PDF | Only PhReader is in the Start menu, it opens the PDF, the icon is still the red book, Home still has the recent files |
+| 12 | Windows 10: make the app the default with "Open with", "Choose another app", "Look for another app on this PC" and `ph-reader.exe`, then install the new version | PDFs have the red book icon and open with a double-click |
 
 The owner tested the build of CI run 51265547842 on Windows 11 on
 2026-12-23: all well, with three wishes (print button, more room between
@@ -242,6 +245,32 @@ Not done yet.
 | 4 | Press Ctrl+S (Cmd+S), choose Save a copy, open it in Acrobat Reader, Edge or Preview | Same order, nothing is missing; the original is as before |
 | 5 | Press Combine, add three files, change their order, press the main button | The new file opens with all pages in this order |
 | 6 | Press Split, choose Every 2 pages, press the main button | The files are in the folder that is named, and no other file was replaced |
+
+Not done yet.
+
+### Hand test of the Protect workspace (Phase 7, passwords)
+
+| No. | Do | Expected |
+|---|---|---|
+| 1 | Open a PDF, go to Protect, press Password, type the same password twice, save | A new tab with the copy opens without asking; the original has no password |
+| 2 | Open the copy in Acrobat Reader, Edge or Preview | It asks for the password, and opens with it |
+| 3 | Close the copy, open it again with a wrong password, then the right one | The first is refused in words, the second opens |
+| 4 | Press Password, take the first check mark away, save | The new copy opens everywhere without a password |
+| 5 | On the tab Permissions switch printing off, type a password for the permissions, save, open the copy in Acrobat Reader | Printing is not offered there |
+| 6 | Open that copy in PhReader and try to change its protection | It asks for the password for the permissions |
+
+Not done yet.
+
+### Hand test of redaction (Phase 7)
+
+| No. | Do | Expected |
+|---|---|---|
+| 1 | Protect, Mark text, drag over a name; Mark area, drag over a part of a picture | Red outlines; the content can still be read; both are in the list |
+| 2 | Mark search results, type a word, press Mark all | Every place on all pages is in the list |
+| 3 | Apply redactions, Apply and save new file | A new tab with black boxes and a report; the original is unchanged |
+| 4 | Open the new file in Acrobat Reader, choose all, copy, paste into a text editor; search the word | The removed words are not there; the rest looks as before |
+| 5 | The same with a scan and with a Bengali document | Only the marked part is black |
+| 6 | Apply again with Turn marked pages into pictures | The marked pages look the same, but no text can be chosen there |
 
 Not done yet.
 

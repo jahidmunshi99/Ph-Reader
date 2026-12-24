@@ -13,23 +13,27 @@ pub mod marks;
 mod objects;
 mod outline;
 pub mod pages;
+pub mod protection;
 mod reading;
+pub mod redaction;
 mod sizes;
 mod writing;
 
 use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
 
-use qpdf::{QPdf, QPdfErrorCode};
+use qpdf::{QPdf, QPdfErrorCode, QPdfWriter};
 use serde::{Deserialize, Serialize};
 
 pub use client::Helper;
 use marks::{Mark, Operation};
 use pages::{Added, Placed};
+use protection::{Protection, Wanted};
+use redaction::{Outcome, Redaction, Removed};
 
 /// Version of the request and the answer. The app and the helper are always installed together, so
 /// another version means a broken installation.
-pub const VERSION: u32 = 2;
+pub const VERSION: u32 = 4;
 
 /// A task for the helper.
 #[derive(Debug, Serialize, Deserialize)]
@@ -149,6 +153,25 @@ pub enum Work {
         target: PathBuf,
         /// What is different.
         changes: Changes,
+        /// How it is protected. Without this it stays as the document is.
+        #[serde(default)]
+        protection: Option<Wanted>,
+    },
+    /// Writes a changed version of a document without some parts of its pages and checks it.
+    Redact {
+        /// The document.
+        input: Input,
+        /// Where to write. What is there is replaced.
+        target: PathBuf,
+        /// What else is different.
+        changes: Changes,
+        /// What is taken out.
+        redaction: Redaction,
+    },
+    /// Finds out how a document is protected.
+    Inspect {
+        /// The document.
+        input: Input,
     },
     /// Writes new files with pages of documents and checks them.
     Collect {
@@ -176,6 +199,15 @@ pub enum Answer {
     Read(Reading),
     /// The new files are complete and were read again without a difference.
     Written,
+    /// For [`Work::Redact`]. The new file is complete, and nothing was found in the areas.
+    Redacted(Removed),
+    /// For [`Work::Redact`]. Nothing was written, because these pages can only be cleaned as pictures.
+    NeedsPictures {
+        /// The pages of the new version, from 1.
+        pages: Vec<u32>,
+    },
+    /// For [`Work::Inspect`].
+    Protection(Protection),
     /// For [`Work::Divide`].
     Divided {
         /// How many pages each part has.
@@ -262,6 +294,7 @@ fn work(request: &Request) -> Result<Answer, Failure> {
             input,
             target,
             changes,
+            protection,
         } => {
             let (pdf, looks) = prepare(input, changes)?;
             // Pages in another order are compared by their looks, which hold the objects.
@@ -271,9 +304,24 @@ fn work(request: &Request) -> Result<Answer, Failure> {
                 &[]
             };
             let expected = content_of(&pdf, objects)?;
-            write(&pdf, target, "1.5")?;
+            let mut writer = pdf.writer();
+            writer.minimum_pdf_version("1.5");
+            let mut password = input.password.clone();
+            if let Some(wanted) = protection {
+                protection::apply(&pdf, input, wanted, &mut writer)?;
+                password.clone_from(&wanted.password);
+            }
+            write(&writer, target)?;
             // What counts is what another program will find in the file.
-            let written = reopen(target, input.password.clone())?;
+            let written = reopen(target, password.clone())?;
+            if let Some(wanted) = protection {
+                let output = Input {
+                    path: target.clone(),
+                    password,
+                    ..Input::default()
+                };
+                protection::check(&written, &output, wanted)?;
+            }
             if content_of(&written, objects)? != expected {
                 return Err(Failure::new(Problem::NotValid, "the new file differs"));
             }
@@ -282,6 +330,12 @@ fn work(request: &Request) -> Result<Answer, Failure> {
             }
             Ok(Answer::Written)
         }
+        Work::Redact {
+            input,
+            target,
+            changes,
+            redaction,
+        } => redact(input, target, changes, redaction),
         Work::Collect {
             parts,
             outputs,
@@ -290,12 +344,44 @@ fn work(request: &Request) -> Result<Answer, Failure> {
             collecting::collect(parts, outputs, *keeps_bookmarks)?;
             Ok(Answer::Written)
         }
+        Work::Inspect { input } => {
+            let protection = protection::read(&open(input)?, input)?;
+            Ok(Answer::Protection(protection))
+        }
         Work::Divide { part, limit } => {
             let (pdf, _) = prepare(&part.input, &part.changes)?;
             let lengths = sizes::divide(&pdf, *limit)?;
             Ok(Answer::Divided { lengths })
         }
     }
+}
+
+fn redact(
+    input: &Input,
+    target: &Path,
+    changes: &Changes,
+    redaction: &Redaction,
+) -> Result<Answer, Failure> {
+    let (pdf, _) = prepare(input, changes)?;
+    let removed = match redaction::apply(&pdf, redaction, &changes.pictures)? {
+        Outcome::Done(removed) => removed,
+        Outcome::NeedsPictures(pages) => return Ok(Answer::NeedsPictures { pages }),
+    };
+    let expected = content_of(&pdf, &[])?;
+    let mut looks = Vec::new();
+    for page in pages::all(&pdf)? {
+        looks.push(pages::Look::of(&page));
+    }
+    let mut writer = pdf.writer();
+    writer.minimum_pdf_version("1.5");
+    write(&writer, target)?;
+    let written = reopen(target, input.password.clone())?;
+    if content_of(&written, &[])? != expected {
+        return Err(Failure::new(Problem::NotValid, "the new file differs"));
+    }
+    pages::check(&written, &looks)?;
+    redaction::check(&written, redaction)?;
+    Ok(Answer::Redacted(removed))
 }
 
 /// Opens a document and changes it in memory. When its pages have another order, it also gives how
@@ -312,9 +398,8 @@ fn prepare(input: &Input, changes: &Changes) -> Result<(QPdf, Option<Vec<pages::
     Ok((pdf, looks))
 }
 
-fn write(pdf: &QPdf, target: &Path, version: &str) -> Result<(), Failure> {
-    pdf.writer()
-        .minimum_pdf_version(version)
+fn write(writer: &QPdfWriter, target: &Path) -> Result<(), Failure> {
+    writer
         .write(target)
         .map_err(|error| Failure::new(Problem::NotWritten, describe(&error)))
 }

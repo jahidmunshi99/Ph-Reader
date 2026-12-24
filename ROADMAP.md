@@ -145,7 +145,7 @@ workspace with new text, images, shapes and overlays.
 
 ## Phase 4 --- Page Operations (in progress)
 
-Started by the owner on 2026-12-24. Built: moving, turning, deleting,
+Started by the owner on 2026-12-24. Built and merged: moving, turning, deleting,
 inserting, replacing and extracting pages, combining and splitting files.
 Not built: crop, duplicate, page numbers, headers and footers, watermarks,
 batch operations.
@@ -179,6 +179,9 @@ both platforms.
 **Exit criteria:** offline OCR and conversion limitations documented.
 
 ## Phase 7 --- Advanced Features (security review gate)
+
+The owner started passwords and permissions, and then redaction, on
+2026-12-24. The other parts have not been started.
 
 -   Form filling.
 -   Encryption and permissions (qpdf).

@@ -107,11 +107,23 @@ export function TextField({
  * @param {string} props.label Name above the field.
  * @param {string} props.value What is typed.
  * @param {(value: string) => void} props.onChange Called on every change.
- * @param {() => void} props.onEnter Called when Enter is pressed.
- * @param {string} [props.error] What is wrong.
- * @returns {import('react').JSX.Element} The field, which takes the focus when it appears.
+ * @param {() => void} [props.onEnter] Called when Enter is pressed.
+ * @param {string} [props.error] What is wrong. Replaces the help.
+ * @param {string} [props.help] Line below the field.
+ * @param {boolean} [props.hasFocus] Whether it takes the focus when it appears.
+ * @param {import('react').ReactNode} [props.children] What is said about the password, below the field.
+ * @returns {import('react').JSX.Element} The field.
  */
-export function PasswordField({ label, value, onChange, onEnter, error }) {
+export function PasswordField({
+  label,
+  value,
+  onChange,
+  onEnter,
+  error,
+  help,
+  hasFocus = true,
+  children,
+}) {
   const { t } = useTranslation();
   const [isShown, setIsShown] = useState(false);
   const [hasCapsLock, setHasCapsLock] = useState(false);
@@ -124,7 +136,7 @@ export function PasswordField({ label, value, onChange, onEnter, error }) {
       isInvalid={Boolean(error)}
       type={isShown ? 'text' : 'password'}
       autoComplete="off"
-      autoFocus
+      autoFocus={hasFocus}
       className="flex flex-col gap-1"
     >
       <Label className="text-small text-secondary">{label}</Label>
@@ -134,7 +146,7 @@ export function PasswordField({ label, value, onChange, onEnter, error }) {
           onKeyUp={readCapsLock}
           onKeyDown={(event) => {
             readCapsLock(event);
-            if (event.key === 'Enter') onEnter();
+            if (event.key === 'Enter') onEnter?.();
           }}
           className={classNames(
             BOX,
@@ -149,6 +161,12 @@ export function PasswordField({ label, value, onChange, onEnter, error }) {
           {isShown ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
         </AriaButton>
       </span>
+      {children}
+      {help && !error && (
+        <Text slot="description" className="text-small text-secondary">
+          {help}
+        </Text>
+      )}
       <FieldError className="flex items-center gap-1.5 text-small font-semibold text-danger-base">
         <CircleAlert size={14} aria-hidden="true" />
         {error}

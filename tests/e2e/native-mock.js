@@ -34,6 +34,21 @@ export async function pretendNative(page, system, start = {}, recent = []) {
     /** What `read_marks` finds in each file. */
     /** @type {Record<string, object>} */
     const readings = {};
+    const UNPROTECTED = {
+      encryption: 'none',
+      needsPassword: false,
+      permissions: { print: true, copy: true, comment: true, fill: true, change: true },
+      isOwner: true,
+      mayChange: true,
+    };
+    /** What `inspect_protection` finds in each file, and the password for the permissions. */
+    /** @type {Record<string, any>} */
+    const protections = {};
+    /** Pages that `redact_document` cannot clean, and the file that it makes. */
+    /** @type {number[]} */
+    const hardPages = [];
+    /** @type {Uint8Array | null} */
+    let redactedFile = null;
     let listed = /** @type {any[]} */ (recent).map((item) => ({ isStarred: false, ...item }));
     const answers = /** @type {Record<string, unknown>} */ ({
       app_info: { version: '0.1.0', ...info },
@@ -99,6 +114,39 @@ export async function pretendNative(page, system, start = {}, recent = []) {
       divide_document: () => [2, 1],
       parts_folder: ({ isChoosing }) => (isChoosing ? 'Reports' : 'Documents'),
       split_document: ({ parts }) => parts.map((/** @type {any} */ part) => part.name),
+      inspect_protection: ({ id, password }) => {
+        const found = protections[files.get(id)?.name ?? ''];
+        if (!found) return UNPROTECTED;
+        if (found.needsPassword && !password) return null;
+        const isOwner = password === found.owner;
+        return { ...found, isOwner, mayChange: isOwner || found.mayChange };
+      },
+      protect_document: ({ source, name }) => {
+        const file = files.get(source.id);
+        if (!file) throw { code: 'INTERNAL', message: 'not open' };
+        files.set(nextId, { ...file, name });
+        return { documents: [{ id: nextId++, name, size: file.bytes.length }], failures: [] };
+      },
+      // The new file shows the same as the old one, and a test can make pages need pictures.
+      redact_document: ({ source, redaction, name }) => {
+        const needsPictures = hardPages.filter(
+          (page) => !redaction.flat.some((/** @type {any} */ flat) => flat.page === page),
+        );
+        const nothing = { documents: [], failures: [] };
+        if (needsPictures.length > 0) return { opened: nothing, removed: null, needsPictures };
+        const file = files.get(source.id);
+        if (!file) throw { code: 'INTERNAL', message: 'not open' };
+        files.set(nextId, { bytes: redactedFile ?? file.bytes, name });
+        const removed = {
+          letters: 8,
+          pictures: 1,
+          drawings: 0,
+          annotations: 0,
+          samePictureOn: [],
+        };
+        const document = { id: nextId++, name, size: files.get(nextId - 1)?.bytes.length };
+        return { opened: { documents: [document], failures: [] }, removed, needsPictures: [] };
+      },
       read_marks: ({ id }) => readings[files.get(id)?.name ?? ''] ?? { marks: [], isSigned: false },
       preview_document: ({ id }) => {
         const file = files.get(id);
@@ -155,6 +203,11 @@ export async function pretendNative(page, system, start = {}, recent = []) {
       nativeCalls: calls,
       nativeFiles: files,
       nativeReadings: readings,
+      nativeProtections: protections,
+      nativeHardPages: hardPages,
+      setRedactedFile: (/** @type {string} */ base64) => {
+        redactedFile = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
+      },
       // Lets a test answer in another way.
       nativeCommands: commands,
       // Sets what the file dialog gives.

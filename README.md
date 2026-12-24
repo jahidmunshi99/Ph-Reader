@@ -100,8 +100,9 @@ All 24 screens are described in [docs/design](docs/design/README.md).
 | App foundation: window, menus, themes, settings | ✅ Done |
 | Opening and reading PDFs | ✅ Done |
 | Comments, new text and images, saving | ✅ Done, in the next version |
-| Organizing, combining and splitting | 🚧 Being tested |
-| OCR, forms, protection | Planned |
+| Organizing, combining and splitting | ✅ Done, in the next version |
+| Passwords, permissions and redaction | ✅ Done, in the next version |
+| OCR, forms, signatures | Planned |
 | First public release (Preview 0.1.0) | ✅ Done |
 
 The full plan is in the [roadmap](ROADMAP.md), and finished work is in the [changelog](CHANGELOG.md).
