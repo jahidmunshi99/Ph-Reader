@@ -179,7 +179,8 @@ test('shows on the page what was filled in when Forms is closed', async ({ page 
   await page.getByRole('menuitem', { name: '100 %' }).click();
   await expect(zoom).toHaveText('100 %');
   const canvas = page.locator('.page[data-page-number="1"] canvas').first();
-  const width = () => canvas.evaluate((element) => Number(element.getAttribute('width')));
+  const width = () =>
+    canvas.evaluate((element) => Number(element.getAttribute('width')) / window.devicePixelRatio);
   await expect.poll(async () => Math.abs((await width()) - (595 * 96) / 72)).toBeLessThan(3);
   let empty = 0;
   const isSteady = async () => {
