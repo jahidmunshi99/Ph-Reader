@@ -15,7 +15,7 @@ it('says that the app stopped and offers to start again', () => {
       <Broken />
     </CrashBoundary>,
   );
-  expect(screen.getByRole('alert')).toHaveTextContent('Ph Reader stopped working');
+  expect(screen.getByRole('alert')).toHaveTextContent('PhReader stopped working');
   expect(screen.getByRole('button', { name: 'Start again' })).toBeEnabled();
   expect(log).toHaveBeenCalled();
   log.mockRestore();

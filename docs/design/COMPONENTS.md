@@ -52,7 +52,7 @@ Apart from a password request or a choice about unsaved work, nothing opens over
 
 | Component | Rules |
 |---|---|
-| Title bar | Logo, file name, Ph Reader. Native buttons of each system. Dark in both themes |
+| Title bar | Logo, file name, PhReader. Native buttons of each system. Dark in both themes |
 | Menu bar | All commands. In the system bar on macOS. Dark in both themes |
 | Tabs | Home and Tools, then documents and Settings, on `surface/strip`. Active has a line on top, unsaved a dot. Ctrl+Tab moves, Ctrl+W closes |
 | List of tools | On the right of a document. Names while reading, icons beside other panels and in a small window |

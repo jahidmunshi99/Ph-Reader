@@ -1,4 +1,4 @@
-//! Starts Ph Reader. Everything else is in the library, where it can be tested.
+//! Starts PhReader. Everything else is in the library, where it can be tested.
 
 // Without this, Windows opens a console window next to the app.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
@@ -9,7 +9,7 @@ fn main() -> ExitCode {
     match ph_reader_lib::run() {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
-            eprintln!("Ph Reader could not start: {error}");
+            eprintln!("PhReader could not start: {error}");
             ExitCode::FAILURE
         }
     }

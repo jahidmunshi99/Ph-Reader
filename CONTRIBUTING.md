@@ -1,4 +1,4 @@
-# Contributing to Ph Reader
+# Contributing to PhReader
 
 ## Project Principles
 

@@ -67,14 +67,14 @@ jobs:
           mkdir files
           for part in windows-x64 mac-apple-silicon mac-intel-preview; do
             gh run download "$GITHUB_RUN_ID" --name "release-$part" --dir "parts/$part"
-            mv "parts/$part/Ph-Reader-$VERSION-$part".* files/
+            mv "parts/$part/PhReader-$VERSION-$part".* files/
           done
-          node scripts/make-licences.js --saved-text "files/Ph-Reader-$VERSION-licences.txt"
-          cp src/assets/licences.json "files/Ph-Reader-$VERSION-components.json"
+          node scripts/make-licences.js --saved-text "files/PhReader-$VERSION-licences.txt"
+          cp src/assets/licences.json "files/PhReader-$VERSION-components.json"
           cd files
           sha256sum * > SHA256SUMS.txt
           cat SHA256SUMS.txt
       - name: Make the draft
         run: |
           gh release create "v$VERSION" files/* --draft --prerelease --target "$GITHUB_SHA" \
-            --title "Ph Reader $VERSION (Preview)" --notes-file "docs/releases/$VERSION.md"
+            --title "PhReader $VERSION (Preview)" --notes-file "docs/releases/$VERSION.md"

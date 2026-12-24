@@ -1,4 +1,4 @@
-# Ph Reader --- System Architecture
+# PhReader --- System Architecture
 
 Status on 2026-12-23: the foundation exists (window, menus, commands,
 settings, database, log), reading PDF files with PDF.js, and marks and

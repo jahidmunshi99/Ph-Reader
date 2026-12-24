@@ -20,7 +20,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('the licences of all parts can be found, read and saved', async ({ page }) => {
-  await openHelp(page, 'About Ph Reader');
+  await openHelp(page, 'About PhReader');
   await page.getByRole('button', { name: 'Open-source licences' }).click();
   const dialog = page.getByRole('dialog', { name: 'Open-source licences' });
   const list = dialog.getByRole('listbox');

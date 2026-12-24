@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Check for and install official Ph Reader releases.
+Check for and install official PhReader releases.
 
 ## Distribution
 

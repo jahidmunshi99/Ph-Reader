@@ -1,4 +1,4 @@
-# Ph Reader design system
+# PhReader design system
 
 - **Status:** approved by the owner on 2026-12-22 ([decision 0004](../decisions/0004-final-design-approval.md)). The blue accent was approved the same day.
 - **Date:** 2026-12-22
@@ -172,7 +172,7 @@ An open book on a dark blue tile. Files and rules: [LOGO.md](LOGO.md).
 
 ## Icons
 
-Lucide (ISC licence) is the base: 24-unit grid, one line width. Icons for redaction, text recognition and page insertion are drawn for Ph Reader. 18 px in the toolbar of the document, 16 px in other toolbars and menus, 20 px in the rail. The mockup icons are close drawings, not the final files.
+Lucide (ISC licence) is the base: 24-unit grid, one line width. Icons for redaction, text recognition and page insertion are drawn for PhReader. 18 px in the toolbar of the document, 16 px in other toolbars and menus, 20 px in the rail. The mockup icons are close drawings, not the final files.
 
 ## Motion
 

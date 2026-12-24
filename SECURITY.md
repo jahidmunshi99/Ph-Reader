@@ -1,4 +1,4 @@
-# Ph Reader --- Security and Privacy Policy
+# PhReader --- Security and Privacy Policy
 
 ## 1. Security Objectives
 
@@ -34,7 +34,7 @@ today:
 -   Saving writes a new file next to the target, reads it again, compares
     its pages and marks, and only then puts it in place. A file that
     another program changed meanwhile is not replaced.
--   Ph Reader asks before it replaces an original. A signed file is only
+-   PhReader asks before it replaces an original. A signed file is only
     saved as a copy.
 -   Files are opened only by the system's dialog, by dropping them, at the
     start of the app, or from the recent files. The interface gets a

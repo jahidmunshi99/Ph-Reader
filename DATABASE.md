@@ -1,4 +1,4 @@
-# Ph Reader --- Database Design
+# PhReader --- Database Design
 
 ## 1. Purpose
 

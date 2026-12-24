@@ -84,7 +84,7 @@ jobs:
       - name: Check the signature
         if: runner.os == 'macOS'
         run: |
-          app="src-tauri/target/release/bundle/macos/Ph Reader.app"
+          app="src-tauri/target/release/bundle/macos/PhReader.app"
           codesign --verify --deep --strict --verbose=2 "$app"
           codesign -dvvv "$app" 2>&1 | grep -E 'flags=.*adhoc.*runtime'
       - name: Read and write marks with the helper program of the build
@@ -92,7 +92,7 @@ jobs:
           if [ "$RUNNER_OS" = Windows ]; then
             helper="src-tauri/target/release/ph-reader-helper.exe"
           else
-            helper="src-tauri/target/release/bundle/macos/Ph Reader.app/Contents/MacOS/ph-reader-helper"
+            helper="src-tauri/target/release/bundle/macos/PhReader.app/Contents/MacOS/ph-reader-helper"
           fi
           ask() { echo "{\"version\":2,\"work\":$1}" | "$helper"; }
           ask '{"type":"write","input":{"path":"tests/fixtures/form.pdf"},"target":"written.pdf","changes":{"operations":[]}}' | grep '"type":"written"'
@@ -104,7 +104,7 @@ jobs:
             app="src-tauri/target/release/ph-reader.exe"
             log="$(cygpath "$LOCALAPPDATA")/io.github.jahidmunshi99.phreader/logs/ph-reader.log"
           else
-            app="src-tauri/target/release/bundle/macos/Ph Reader.app/Contents/MacOS/ph-reader"
+            app="src-tauri/target/release/bundle/macos/PhReader.app/Contents/MacOS/ph-reader"
             log="$HOME/Library/Logs/io.github.jahidmunshi99.phreader/ph-reader.log"
           fi
           "$app" tests/fixtures/{scan,japanese,bengali}.pdf & pid=$!
@@ -142,17 +142,21 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: ./scripts/check-print.ps1 src-tauri/target/release/ph-reader.exe tests/fixtures/form.pdf out/print.png
-      - name: Install it and look at the icon of PDF files
+      - name: Install it over version 0.1.0 and look at the icon of PDF files
         if: runner.os == 'Windows'
         shell: pwsh
-        run: ./scripts/check-file-icon.ps1 (Get-Item src-tauri/target/release/bundle/nsis/*-setup.exe) tests/fixtures/form.pdf out/pdf-file-icon.png
+        run: |
+          $old = "$env:RUNNER_TEMP/old-setup.exe"
+          Invoke-WebRequest https://github.com/jahidmunshi99/Ph-Reader/releases/download/v0.1.0/Ph-Reader-0.1.0-windows-x64.exe -OutFile $old
+          if ((Get-FileHash $old).Hash -ne '35af1129efe6091ba84f1f9c84555ad362e354b514ba9011c1ab01f463174806') { throw 'Not the published file' }
+          ./scripts/check-file-icon.ps1 -Installer (Get-Item src-tauri/target/release/bundle/nsis/*-setup.exe) -OldInstaller $old -Document tests/fixtures/form.pdf -Picture out/pdf-file-icon.png
       - name: Start it again with a damaged database
         run: |
           if [ "$RUNNER_OS" = Windows ]; then
             app="src-tauri/target/release/ph-reader.exe"
             data="$(cygpath "$APPDATA")/io.github.jahidmunshi99.phreader"
           else
-            app="src-tauri/target/release/bundle/macos/Ph Reader.app/Contents/MacOS/ph-reader"
+            app="src-tauri/target/release/bundle/macos/PhReader.app/Contents/MacOS/ph-reader"
             data="$HOME/Library/Application Support/io.github.jahidmunshi99.phreader"
           fi
           test -f "$data/ph-reader.db"
@@ -178,14 +182,14 @@ jobs:
         env:
           VERSION: ${{ inputs.version }}
         run: |
-          name="Ph-Reader-${VERSION:-TEST-BUILD-ONLY}-${{ matrix.file }}"
+          name="PhReader-${VERSION:-TEST-BUILD-ONLY}-${{ matrix.file }}"
           if [ "$RUNNER_OS" = Windows ]; then
             cp src-tauri/target/release/bundle/nsis/*-setup.exe "out/$name.exe"
           else
             mkdir dmg
-            ditto "src-tauri/target/release/bundle/macos/Ph Reader.app" "dmg/Ph Reader.app"
+            ditto "src-tauri/target/release/bundle/macos/PhReader.app" "dmg/PhReader.app"
             ln -s /Applications dmg/Applications
-            hdiutil create -volname "Ph Reader ${VERSION:-TEST BUILD}" -srcfolder dmg -format UDZO "out/$name.dmg"
+            hdiutil create -volname "PhReader ${VERSION:-TEST BUILD}" -srcfolder dmg -format UDZO "out/$name.dmg"
           fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

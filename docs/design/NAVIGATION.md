@@ -6,7 +6,7 @@
 
 | Part | Holds |
 |---|---|
-| Title bar | Logo, which goes to Home; file name; Ph Reader |
+| Title bar | Logo, which goes to Home; file name; PhReader |
 | Menu bar | File, Edit, View, Comment, Pages, Forms, Protect, Tools, Window, Help, and command search at the end. On macOS the menus are in the system menu bar |
 | Tabs | Home and Tools, always there; then one tab for each document; Settings opens as a tab. Jobs and Settings are at the end of the row |
 | List of tools (right) | Review, Edit, Organize, Combine files, Fill forms, Protect, Recognise text and Convert, beside a document. Names while reading, icons beside the panels of a tool. Can be hidden |

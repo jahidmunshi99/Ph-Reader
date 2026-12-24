@@ -1,4 +1,4 @@
-# Ph Reader --- PDF Engine Strategy
+# PhReader --- PDF Engine Strategy
 
 ## 1. Purpose
 

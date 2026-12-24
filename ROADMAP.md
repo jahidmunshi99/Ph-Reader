@@ -1,4 +1,4 @@
-# Ph Reader --- Development Roadmap
+# PhReader --- Development Roadmap
 
 ## Development Policy
 
@@ -223,7 +223,7 @@ makes a draft of a release (`BUILD_AND_RELEASE.md`).
 -   Known limitations published.
 -   Copyright holder's legal name confirmed in `LICENSE` and `NOTICE`
     (required before the first public release, including previews).
--   Release Ph Reader 1.0.0 only when acceptance criteria pass.
+-   Release PhReader 1.0.0 only when acceptance criteria pass.
 
 ## 1.0 Scope (accepted as the planning baseline, subject to technical validation)
 

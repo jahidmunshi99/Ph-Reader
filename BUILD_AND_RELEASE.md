@@ -1,4 +1,4 @@
-# Ph Reader --- Build and Release Guide
+# PhReader --- Build and Release Guide
 
 ## 1. Prerequisites
 
@@ -84,7 +84,7 @@ actions:
 |---|---|
 | Interface | `pnpm check`, and the browser tests in Chromium and WebKit |
 | Native rules and licences | `cargo fmt`, `cargo deny` |
-| Build (Windows, Mac Apple Silicon, Mac Intel preview) | Rust checks and tests, the app and its installer, signature on macOS, the helper program, a start, a second start with a damaged database, on Windows also installing, the icon of PDF files and uninstalling, a test build to download |
+| Build (Windows, Mac Apple Silicon, Mac Intel preview) | Rust checks and tests, the app and its installer, signature on macOS, the helper program, a start, a second start with a damaged database, on Windows also installing over version 0.1.0, the icon of PDF files and uninstalling, a test build to download |
 
 GitHub often has no free Apple Silicon machine and then cancels that job
 after about 15 minutes. Run it again later.

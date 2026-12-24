@@ -1,8 +1,8 @@
-# Ph Reader --- Third-Party License Inventory
+# PhReader --- Third-Party License Inventory
 
 ## Important
 
-Ph Reader's own code is intended to use the MIT License. This does not
+PhReader's own code is intended to use the MIT License. This does not
 change the licenses of third-party libraries, binaries, fonts, OCR
 language data, or conversion tools.
 

@@ -1,9 +1,9 @@
-Ph Reader
+PhReader
 Copyright (c) 2026 Jahid Munshi
 
-Ph Reader's own source code is licensed under the MIT License (see LICENSE).
+PhReader's own source code is licensed under the MIT License (see LICENSE).
 
-Ph Reader distributions include third-party software that is licensed under
+PhReader distributions include third-party software that is licensed under
 its own terms. Those components, their licences and required attributions are
 listed in THIRD_PARTY_LICENSES.md. Their full texts are in the app, under
 Help > Open-source licences, and beside every release.

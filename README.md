@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="src/assets/logo.svg" width="96" height="96" alt="Ph Reader logo">
+<img src="src/assets/logo.svg" width="96" height="96" alt="PhReader logo">
 
-# Ph Reader
+# PhReader
 
 **A free, open-source PDF reader and editor for Windows 11 and macOS.**
 
@@ -26,11 +26,14 @@ Your documents stay on your own computer.
 
 <br>
 
-<img src="docs/images/reading.png" alt="Ph Reader with an open PDF, its headings on the left and the search on the right" width="860">
+<img src="docs/images/reading.png" alt="PhReader with an open PDF, its headings on the left and the search on the right" width="860">
 
-<sub>Reading and searching in Ph Reader 0.1.0</sub>
+<sub>Reading and searching in version 0.1.0</sub>
 
 </div>
+
+> [!NOTE]
+> Version 0.1.0 was published as "Ph Reader". From the next version on the app is called **PhReader**.
 
 > [!IMPORTANT]
 > This is a first **Preview**. It opens, reads, searches and prints PDF files; it cannot change them yet.
@@ -48,7 +51,7 @@ Your documents stay on your own computer.
 **Want to hear about new versions?** At the top of this page choose **Watch › Custom › Releases**, and GitHub will tell you.
 Every version appears on the [Releases page](https://github.com/jahidmunshi99/Ph-Reader/releases).
 
-## What Ph Reader will do
+## What PhReader will do
 
 These features are planned for version 1.0. Reading is built, the rest is not yet; [FEATURES.md](FEATURES.md) shows the exact state of each one.
 
@@ -109,7 +112,7 @@ Found a problem or have an idea? [Open an issue](https://github.com/jahidmunshi9
 
 ## For developers
 
-Ph Reader is built with Tauri 2, Rust, React (JavaScript only) and Tailwind CSS.
+PhReader is built with Tauri 2, Rust, React (JavaScript only) and Tailwind CSS.
 You need Node.js 24, pnpm, Rust, and Microsoft C++ Build Tools on Windows or Xcode Command Line Tools on macOS.
 
 ```bash
@@ -151,16 +154,16 @@ see [CONTRIBUTING.md](CONTRIBUTING.md). Read [AGENTS.md](AGENTS.md) before chang
 
 ## Credits
 
-Ph Reader is created and maintained by **[Jahid Munshi](https://github.com/jahidmunshi99)**, full-stack developer and UI/UX designer.
+PhReader is created and maintained by **[Jahid Munshi](https://github.com/jahidmunshi99)**, full-stack developer and UI/UX designer.
 It builds on open-source work such as Tauri, React and PDF.js; see [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
 
 ## ☕ Buy me a cup of tea
 
-Ph Reader is free, and I build it because I enjoy it.
+PhReader is free, and I build it because I enjoy it.
 If you would like to treat me to a cup of tea, [send me a message](https://linkedin.com/in/ebookformattingexpert). Thank you! ধন্যবাদ!
 
 ## License
 
-Ph Reader's own code is released under the [MIT License](LICENSE). Third-party components keep their own licences.
+PhReader's own code is released under the [MIT License](LICENSE). Third-party components keep their own licences.
 
-<div align="center"><sub>Ph Reader · Made by <a href="https://github.com/jahidmunshi99">Jahid Munshi</a></sub></div>
+<div align="center"><sub>PhReader · Made by <a href="https://github.com/jahidmunshi99">Jahid Munshi</a></sub></div>

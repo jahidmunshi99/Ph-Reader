@@ -36,7 +36,7 @@ async function placePages(page, name) {
 test.beforeEach(async ({ page }) => {
   await pretendNative(page, { os: 'windows', arch: 'x86_64' });
   await openApp(page);
-  await expect(page.getByRole('heading', { name: 'Welcome to Ph Reader' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Welcome to PhReader' })).toBeVisible();
 });
 
 test('opens a file, draws its pages and names it', async ({ page }) => {
@@ -44,7 +44,7 @@ test('opens a file, draws its pages and names it', async ({ page }) => {
   await expect(pages(page)).toBeFocused();
   await expect(page.getByText('Page 1 of the report')).toBeVisible();
   await expect.poll(() => inkOn(page, 1)).toBeGreaterThan(200);
-  await expect(page).toHaveTitle('Report.pdf • Ph Reader');
+  await expect(page).toHaveTitle('Report.pdf • PhReader');
   await expect(page.getByRole('status').first()).toHaveText('Read, Report.pdf is open');
   await expect(pageField(page)).toHaveValue('1');
   await expect(page.getByText('/ 12')).toBeVisible();
@@ -218,7 +218,7 @@ test('asks for a password until it fits, and never logs it', async ({ page }) =>
 test('cancelling the password closes the document', async ({ page }) => {
   await openFiles(page, secret);
   await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click();
-  await expect(page.getByRole('heading', { name: 'Welcome to Ph Reader' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Welcome to PhReader' })).toBeVisible();
   await expect(tabs(page).getByRole('button', { name: 'Secret.pdf' })).toHaveCount(0);
 });
 
