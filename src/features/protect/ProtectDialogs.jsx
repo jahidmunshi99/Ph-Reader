@@ -4,6 +4,7 @@
 import { useDocumentsStore } from '../../stores/documents-store.js';
 import { useWindowStore } from '../../stores/window-store.js';
 import { shownDocument } from '../reader/reader-actions.js';
+import { RedactDialog, RedactReport } from './RedactDialog.jsx';
 import { SecurityDialog } from './SecurityDialog.jsx';
 
 /**
@@ -15,6 +16,11 @@ export function ProtectDialogs() {
   const dialog = useWindowStore((state) => state.dialog);
   // Draws again when the document changes.
   useDocumentsStore();
+  if (dialog === 'redactReport') return <RedactReport />;
+  if (dialog === 'redact') {
+    const document = shownDocument();
+    return document && <RedactDialog key={document.id} document={document} />;
+  }
   if (dialog !== 'setPassword' && dialog !== 'security') return null;
   const document = shownDocument();
   if (!document) return null;

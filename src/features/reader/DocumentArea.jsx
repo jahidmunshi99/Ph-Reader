@@ -11,6 +11,7 @@ import { useDocumentsStore } from '../../stores/documents-store.js';
 import { useSearchStore } from '../../stores/search-store.js';
 import { showDialog, useWindowStore } from '../../stores/window-store.js';
 import { CoverNotice, EditNotices } from '../edit/EditNotices.jsx';
+import { RedactPanel, useIsRedactListShown } from '../protect/RedactPanel.jsx';
 import { Connector } from '../review/Connector.jsx';
 import { ReviewPanel } from '../review/ReviewPanel.jsx';
 import { useIsStreamShown } from '../review/ReviewToolbar.jsx';
@@ -58,6 +59,7 @@ export default function DocumentArea({ document }) {
     [matches, match],
   );
   const isStreamShown = useIsStreamShown();
+  const isRedactListShown = useIsRedactListShown();
   const isPrinting = useWindowStore((state) => state.dialog === 'print');
   const hasXfa = useLoaded(id, hasXfaForm, false);
   return (
@@ -81,6 +83,7 @@ export default function DocumentArea({ document }) {
         </div>
         {isStreamShown && <ReviewPanel document={document} />}
         {isStreamShown && <Connector />}
+        {isRedactListShown && <RedactPanel document={document} />}
         {panel === 'search' && <SearchPanel />}
         {isPrinting && <PrintDialog document={document} onClose={() => showDialog(null)} />}
         {link && <LinkDialog url={link} onClose={() => setLink(null)} />}

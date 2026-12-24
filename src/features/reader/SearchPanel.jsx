@@ -1,7 +1,7 @@
 /**
  * @file The search panel (S11): the field, how to compare, and what was found by page.
  */
-import { Files, ScanText } from 'lucide-react';
+import { Files, ScanText, TextSelect } from 'lucide-react';
 import { memo, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../../components/common/Button.jsx';
@@ -19,8 +19,9 @@ import {
   showMatch,
   useSearchStore,
 } from '../../stores/search-store.js';
-import { togglePanel } from '../../stores/window-store.js';
+import { togglePanel, useWindowStore } from '../../stores/window-store.js';
 import { classNames } from '../../utils/class-names.js';
+import { markMatches } from '../protect/redact-actions.js';
 import { withViewer } from './reader-actions.js';
 
 /** @typedef {import('../../services/pdf/text-search.js').Match} Match */
@@ -69,6 +70,16 @@ export function SearchPanel() {
   const position = positionOf(current, searched);
   const withoutText = searched.reduce((sum, item) => sum + item.withoutText.length, 0);
   const isDone = query.trim() !== '' && !isSearching;
+
+  // In Protect the matches of the document on the screen can be marked for redaction.
+  const isProtect = useWindowStore((state) => state.workspace === 'protect');
+  const active = documents.find(({ id }) => id === activeId);
+  const own = (isProtect && activeId !== null && found[activeId]?.matches.length) || 0;
+  const marking = isDone && own > 0 && active?.mayEdit && (
+    <Button icon={TextSelect} onPress={() => void markMatches()}>
+      {t('redact.markFound', { count: own })}
+    </Button>
+  );
 
   const onKeyDownCapture = (/** @type {import('react').KeyboardEvent} */ event) => {
     if (event.key !== 'Escape') return;
@@ -142,6 +153,7 @@ export function SearchPanel() {
       }
     >
       <div className="flex flex-col gap-2.5" onKeyDownCapture={onKeyDownCapture}>
+        {marking}
         {isDone && withoutText > 0 && (
           <>
             <Notice

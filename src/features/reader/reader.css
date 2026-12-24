@@ -101,6 +101,28 @@
     cursor: crosshair;
   }
 
+  .mark-layer .redact-mark {
+    position: absolute;
+    outline: 1.5px solid #c0143f;
+    background-color: rgb(192 20 63 / 18%);
+    cursor: pointer;
+  }
+
+  button.redact-mark {
+    pointer-events: auto;
+  }
+
+  .mark-layer .redact-mark:is([aria-current], [data-chosen], :focus-visible) {
+    box-shadow:
+      0 0 0 3px var(--page-paper),
+      0 0 0 5px var(--accent-on-page);
+  }
+
+  .redact-sign {
+    border: 1.5px solid #c0143f;
+    background-color: rgb(192 20 63 / 18%);
+  }
+
   .mark-layer .outline-only {
     fill: none;
     stroke: var(--accent-on-page);

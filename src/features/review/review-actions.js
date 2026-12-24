@@ -47,6 +47,15 @@ export function registerLayers(layers) {
 }
 
 /**
+ * Gives the pages that are drawn.
+ *
+ * @returns {MarkLayer[]} Their layers.
+ */
+export function drawnLayers() {
+  return shownLayers;
+}
+
+/**
  * Finds the middle of the part of a page that can be seen.
  *
  * @param {number} position Where the page is, from 1.
@@ -105,8 +114,8 @@ export async function markChosenWords(kind, isWriting = false) {
   if (!document?.mayComment || words.length === 0) return;
   await startEdits(document.id);
   const { marker, pen } = useReviewStore.getState().style;
-  const marks = words.map(({ quads, rect, ...page }) => ({
-    ...newMark(kind, page, kind === 'highlight' ? marker : pen),
+  const marks = words.map(({ quads, rect, page, turns }) => ({
+    ...newMark(kind, { page, turns }, kind === 'highlight' ? marker : pen),
     quads,
     rect,
   }));

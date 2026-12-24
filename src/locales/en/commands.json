@@ -89,7 +89,10 @@
     "fillForms": "Fill forms",
     "setPassword": "Set password…",
     "securityProperties": "Security properties…",
-    "redact": "Redact…",
+    "redact": "Mark text for redaction",
+    "redactArea": "Mark area for redaction",
+    "redactSearch": "Mark search results…",
+    "redactApply": "Apply redactions…",
     "visualSignature": "Add visual signature…",
     "verifySignatures": "Verify signatures",
     "allTools": "All tools",
@@ -122,7 +125,8 @@
     "copyForbidden": "This file does not allow taking pages out",
     "lastPage": "A document needs at least one page",
     "onePage": "It has only one page",
-    "busy": "Wait until the new file is written"
+    "busy": "Wait until the new file is written",
+    "noMarks": "Mark something first"
   },
   "system": {
     "app": "PhReader",

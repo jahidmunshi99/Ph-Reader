@@ -272,7 +272,9 @@ export function createViewer({ container, pdf, view, onChange, onLink, onLayers 
     updateLayers,
     replaceMarks: layers.replace,
     // Goes to a mark, unless it can be seen already.
-    showMark: (/** @type {import('../native/marks.js').Mark} */ { page, rect }) => {
+    showMark: (
+      /** @type {Pick<import('../native/marks.js').Mark, 'page' | 'rect'>} */ { page, rect },
+    ) => {
       if (!layers.isVisible(page, rect)) layers.scrollTo(page, rect);
     },
     showMatches,

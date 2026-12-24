@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { getPdf } from '../../services/pdf/engine.js';
 import { createViewer } from '../../services/pdf/viewer.js';
 import { changeView, useDocumentsStore } from '../../stores/documents-store.js';
+import { RedactLayers } from '../protect/RedactLayers.jsx';
 import { FloatingToolbar } from '../review/FloatingToolbar.jsx';
 import { MarkLayers } from '../review/MarkLayers.jsx';
 import { useWindowStore } from '../../stores/window-store.js';
@@ -81,6 +82,7 @@ export function PageArea({ document, isFocusColumn, onLink }) {
         <div className="pdfViewer" />
       </div>
       <MarkLayers document={document} layers={layers} area={container} />
+      <RedactLayers document={document} layers={layers} area={container} />
       <FloatingToolbar area={container} />
       {/* Above the pages, which would cover an outline of the area itself. */}
       <span className="pointer-events-none absolute inset-0 border-2 border-transparent peer-focus-visible:border-accent-base" />
