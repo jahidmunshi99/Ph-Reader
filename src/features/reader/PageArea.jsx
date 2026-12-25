@@ -62,8 +62,10 @@ export function PageArea({ document, isFocusColumn, onLink }) {
       onLayers: setLayers,
     });
     const unregister = registerViewer(viewer);
-    // After a change of the pages the focus stays where the person is working.
-    if (isFirst.current) viewer.focus();
+    // After a change of the pages the focus stays where the person is working, and so it does in a menu
+    // that was opened while the document was not ready: without the focus the menu would close.
+    const isInMenu = window.document.activeElement?.closest('[role="menu"]');
+    if (isFirst.current && !isInMenu) viewer.focus();
     isFirst.current = false;
     return () => {
       unregister();

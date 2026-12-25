@@ -52,6 +52,27 @@ test('opens a file, draws its pages and names it', async ({ page }) => {
   expect(problems).toEqual([]);
 });
 
+test('leaves a menu open while a document becomes ready', async ({ page }) => {
+  await page.evaluate(() => {
+    const native = /** @type {any} */ (window);
+    const read = native.nativeCommands.read_document;
+    const whenReady = new Promise((resolve) => (native.goOn = resolve));
+    native.nativeCommands.read_document = async (/** @type {any} */ args) => {
+      await whenReady;
+      return read(args);
+    };
+  });
+  await openFiles(page, report);
+  await expect(tabs(page).getByRole('button', { name: /^Report\.pdf/ })).toBeVisible();
+  await page.getByRole('menuitem', { name: 'File', exact: true }).click();
+  const command = page.getByRole('menuitem', { name: /^Export text/ });
+  await expect(command).toHaveAttribute('aria-disabled', 'true');
+  await page.evaluate(() => /** @type {any} */ (window).goOn());
+  await expect(page.getByText('Page 1 of the report')).toBeVisible();
+  await expect(command).toBeVisible();
+  await expect(command).not.toHaveAttribute('aria-disabled', 'true');
+});
+
 test('goes to pages with the field, the keys and by scrolling', async ({ page }) => {
   await openFiles(page, report);
   await expect(page.getByText('Page 1 of the report')).toBeVisible();

@@ -36,6 +36,18 @@ const pickOne = (/** @type {Page} */ page, /** @type {string} */ name) =>
   page.getByRole('dialog').getByRole('radio', { name }).click();
 
 /**
+ * Closes the open dialog with the keyboard. While one is open, no command runs behind it.
+ *
+ * @param {Page} page The page.
+ */
+async function leave(page) {
+  const open = page.getByRole('dialog');
+  await fadedIn(open);
+  await page.keyboard.press('Escape');
+  await expect(open).toBeHidden();
+}
+
+/**
  * Gives the arguments of all calls of a native command.
  *
  * @param {Page} page The page.
@@ -199,7 +211,7 @@ test('leaves comments and colours out of images', async ({ page }) => {
   await expect(dialog(page, '1 image is saved')).toBeVisible();
   const [plain] = await savedPictures(page);
   expect(plain).toMatchObject({ name: 'Report-001', type: 'jpeg', red: 0 });
-  await page.keyboard.press('Escape');
+  await leave(page);
 
   await openDialog(page, 'File', 'Export pages as images…', null);
   await choose(page, 'Current (1)');
@@ -245,7 +257,7 @@ test('goes on in the background, and keeps finished images when it is stopped', 
   await press(page, 'Export 3 images');
   await press(page, 'Stop');
   await expect(dialog(page, 'Stopped')).toContainText('No file was made.');
-  await page.keyboard.press('Escape');
+  await leave(page);
   await expect(jobs).toContainText(/Stopped at/);
   await jobs.getByRole('button', { name: 'Clear' }).click();
   await expect(jobs).toContainText('No jobs');
@@ -258,7 +270,7 @@ test('says why an export did not finish, and stops with the document', async ({ 
   const result = dialog(page, 'The export did not finish');
   await expect(result).toContainText('Check that the disk is not full');
   await expect(result).toContainText('No file was made.');
-  await page.keyboard.press('Escape');
+  await leave(page);
 
   await openDialog(page, 'File', 'Export pages as images…', null);
   await change(page, 'save_picture', null);
@@ -277,7 +289,7 @@ test('extracts the images that are inside a document', async ({ page }) => {
   const [first] = await savedPictures(page);
   expect(first).toMatchObject({ name: 'Scan-image-001', type: 'png' });
   expect(first?.width).toBeGreaterThan(500);
-  await page.keyboard.press('Escape');
+  await leave(page);
 
   await openDialog(page, 'File', 'Extract images…');
   await press(page, 'Extract images');
@@ -300,7 +312,7 @@ test('exports the text', async ({ page }) => {
       text: '— Page 1 —\n\nFirst line\nSecond line\n\n— Page 2 —\n\nSmall page\n',
     },
   ]);
-  await page.keyboard.press('Escape');
+  await leave(page);
 
   await openDialog(page, 'File', 'Export text…', scan);
   await expect(own).toContainText('Page 1 has no text');
@@ -444,7 +456,7 @@ test('makes a smaller copy, or says that it would not be smaller', async ({ page
   await expect(dialog(page, 'The new file is 50 % smaller')).toContainText(
     '2.1 MB instead of 4.2 MB. Report.pdf itself did not change.',
   );
-  await page.keyboard.press('Escape');
+  await leave(page);
   await expect(page.getByRole('button', { name: /^Report \(smaller\)\.pdf/ })).toBeVisible();
 
   await page.evaluate(() => {
