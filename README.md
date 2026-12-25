@@ -14,11 +14,11 @@ Your documents stay on your own computer.
 
 <br>
 
-<a href="https://github.com/jahidmunshi99/Ph-Reader/releases/download/v0.1.0/Ph-Reader-0.1.0-windows-x64.exe"><img src="docs/images/download-windows.svg" alt="Download for Windows 11" height="56"></a>
+<a href="https://github.com/jahidmunshi99/Ph-Reader/releases/download/v0.2.0/PhReader-0.2.0-windows-x64.exe"><img src="docs/images/download-windows.svg" alt="Download for Windows 11" height="56"></a>
 &nbsp;
-<a href="https://github.com/jahidmunshi99/Ph-Reader/releases/download/v0.1.0/Ph-Reader-0.1.0-mac-apple-silicon.dmg"><img src="docs/images/download-macos.svg" alt="Download for macOS, Apple silicon" height="56"></a>
+<a href="https://github.com/jahidmunshi99/Ph-Reader/releases/download/v0.2.0/PhReader-0.2.0-mac-apple-silicon.dmg"><img src="docs/images/download-macos.svg" alt="Download for macOS, Apple silicon" height="56"></a>
 &nbsp;
-<a href="https://github.com/jahidmunshi99/Ph-Reader/releases/download/v0.1.0/Ph-Reader-0.1.0-mac-intel-preview.dmg"><img src="docs/images/download-macos-intel.svg" alt="Download for macOS, Intel" height="56"></a>
+<a href="https://github.com/jahidmunshi99/Ph-Reader/releases/download/v0.2.0/PhReader-0.2.0-mac-intel-preview.dmg"><img src="docs/images/download-macos-intel.svg" alt="Download for macOS, Intel" height="56"></a>
 
 <sub>Free · No account · No subscription · No telemetry</sub>
 
@@ -26,34 +26,34 @@ Your documents stay on your own computer.
 
 <br>
 
-<img src="docs/images/reading.png" alt="PhReader with an open PDF, its headings on the left and the search on the right" width="860">
+<img src="docs/images/review.png" alt="PhReader with an open PDF, two highlighted lines and their comments beside the page" width="860">
 
-<sub>Reading and searching in version 0.1.0</sub>
+<sub>Commenting in version 0.2.0</sub>
 
 </div>
 
 > [!NOTE]
-> Version 0.1.0 was published as "Ph Reader". From the next version on the app is called **PhReader**.
+> Version 0.1.0 was called "Ph Reader". On Windows the new installer replaces it; on a Mac move the old app to the Trash. Settings and recent files stay.
 
 > [!IMPORTANT]
-> This is a first **Preview**. It opens, reads, searches and prints PDF files; it cannot change them yet.
+> This is a **Preview**. Keep a copy of important documents.
 > It is not signed, so Windows and macOS show a warning at the first start.
-> The [release notes](https://github.com/jahidmunshi99/Ph-Reader/releases/tag/v0.1.0) show what to click, the checksums and the known limits.
+> The [release notes](https://github.com/jahidmunshi99/Ph-Reader/releases/tag/v0.2.0) show what to click, the checksums and the known limits.
 
 ## Download
 
 | Your computer | Needs | Download |
 |---|---|---|
-| **Windows** (64-bit, x64) | Windows 11 25H2 or later | [Download 0.1.0](https://github.com/jahidmunshi99/Ph-Reader/releases/download/v0.1.0/Ph-Reader-0.1.0-windows-x64.exe) |
-| **Mac with Apple silicon** (M1 or newer) | macOS 15 or later | [Download 0.1.0](https://github.com/jahidmunshi99/Ph-Reader/releases/download/v0.1.0/Ph-Reader-0.1.0-mac-apple-silicon.dmg) |
-| **Mac with an Intel processor** (Preview) | macOS 15 or later | [Download 0.1.0](https://github.com/jahidmunshi99/Ph-Reader/releases/download/v0.1.0/Ph-Reader-0.1.0-mac-intel-preview.dmg) |
+| **Windows** (64-bit, x64) | Windows 11 25H2 or later | [Download 0.2.0](https://github.com/jahidmunshi99/Ph-Reader/releases/download/v0.2.0/PhReader-0.2.0-windows-x64.exe) |
+| **Mac with Apple silicon** (M1 or newer) | macOS 15 or later | [Download 0.2.0](https://github.com/jahidmunshi99/Ph-Reader/releases/download/v0.2.0/PhReader-0.2.0-mac-apple-silicon.dmg) |
+| **Mac with an Intel processor** (Preview) | macOS 15 or later | [Download 0.2.0](https://github.com/jahidmunshi99/Ph-Reader/releases/download/v0.2.0/PhReader-0.2.0-mac-intel-preview.dmg) |
 
 **Want to hear about new versions?** At the top of this page choose **Watch › Custom › Releases**, and GitHub will tell you.
 Every version appears on the [Releases page](https://github.com/jahidmunshi99/Ph-Reader/releases).
 
-## What PhReader will do
+## What PhReader does
 
-These features are planned for version 1.0. Reading is built, the rest is not yet; [FEATURES.md](FEATURES.md) shows the exact state of each one.
+All of this is in version 0.2.0 and still being tested by hand; [FEATURES.md](FEATURES.md) shows the exact state of each feature.
 
 | Feature | What you will get |
 |---|---|
@@ -99,15 +99,16 @@ All 24 screens are described in [docs/design](docs/design/README.md).
 | Design of all 24 screens | ✅ Done |
 | App foundation: window, menus, themes, settings | ✅ Done |
 | Opening and reading PDFs | ✅ Done |
-| Comments, new text and images, saving | ✅ Done, in the next version |
-| Organizing, combining and splitting | ✅ Done, in the next version |
-| Passwords, permissions and redaction | ✅ Done, in the next version |
-| Filling in forms | ✅ Done, in the next version |
-| Checking signatures, visual signatures | ✅ Done, in the next version |
-| Text recognition (OCR) | ✅ Done, in the next version |
-| Export and conversion | ✅ Done, in the next version |
-| Document properties | ✅ Done, in the next version |
+| Comments, new text and images, saving | ✅ Done |
+| Organizing, combining and splitting | ✅ Done |
+| Passwords, permissions and redaction | ✅ Done |
+| Filling in forms | ✅ Done |
+| Checking signatures, visual signatures | ✅ Done |
+| Text recognition (OCR) | ✅ Done |
+| Export and conversion | ✅ Done |
+| Document properties | ✅ Done |
 | First public release (Preview 0.1.0) | ✅ Done |
+| Second release (Preview 0.2.0) | ✅ Done |
 
 The full plan is in the [roadmap](ROADMAP.md), and finished work is in the [changelog](CHANGELOG.md).
 
