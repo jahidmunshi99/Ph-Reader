@@ -22,7 +22,7 @@ Right panel with Signatures, Security and Document. Each signature lists five se
 - Certificate details open in a dialog of the app. Reason, place and what the author allows are under the checks.
 - "View signed version" and "Compare" open a dialog with one page at a time, the two versions side by side. A button goes to the next page with a change.
 - The panel says that everything was checked without the internet and that revocation is not known.
-- Document lists what the file says about itself. Document properties (S17) come later.
+- Document lists what the file says about itself. More is in [document properties](S17-properties.md).
 - Add visual signature: Type, Draw or Image. It becomes a picture in Edit, where it can be moved and resized.
 
 ## Components

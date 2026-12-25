@@ -1,7 +1,7 @@
 # 0015 — Pictures come from PDF.js, new files from qpdf, and office files from an installed LibreOffice
 
 - **Date:** 2026-12-24
-- **Status:** Proposed
+- **Status:** Accepted
 - **Builds on:** decision D7 in [0000](0000-phase-0-decision-record.md) (LibreOffice is never bundled), [0008](0008-marks-with-qpdf.md) and [0009](0009-pages-with-qpdf.md)
 
 ## Context

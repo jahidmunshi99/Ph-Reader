@@ -103,9 +103,9 @@ test.describe('on Windows', () => {
   test('a command that is not built can be reached in the menu and does nothing', async ({
     page,
   }) => {
-    await page.getByRole('menuitem', { name: 'File' }).click();
-    const item = page.getByRole('menu').getByRole('menuitem', { name: /^Properties/ });
-    for (let step = 0; step < 8; step++) await page.keyboard.press('ArrowDown');
+    await page.getByRole('menuitem', { name: 'Comment' }).click();
+    const item = page.getByRole('menu').getByRole('menuitem', { name: /^Export comments/ });
+    await page.keyboard.press('End');
     await expect(item).toBeFocused();
     await expect(item).toHaveAttribute('aria-disabled', 'true');
     await expect(item).toContainText('Not built yet');

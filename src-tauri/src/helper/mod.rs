@@ -15,6 +15,7 @@ pub mod marks;
 mod objects;
 mod outline;
 pub mod pages;
+pub mod properties;
 pub mod protection;
 mod reading;
 pub mod recognized;
@@ -35,6 +36,7 @@ use creating::NewPage;
 use forms::Filled;
 use marks::{Mark, Operation, Rect};
 use pages::{Added, Placed};
+use properties::{Description, Font};
 use protection::{Protection, Wanted};
 use recognized::PageText;
 use redaction::{Outcome, Redaction, Removed};
@@ -43,7 +45,7 @@ use stamps::{Stamp, Stored};
 
 /// Version of the request and the answer. The app and the helper are always installed together, so
 /// another version means a broken installation.
-pub const VERSION: u32 = 9;
+pub const VERSION: u32 = 10;
 
 /// A task for the helper.
 #[derive(Debug, Serialize, Deserialize)]
@@ -195,6 +197,22 @@ pub enum Work {
         /// The text.
         texts: Vec<PageText>,
     },
+    /// Writes a changed version of a document that says something else about itself and checks it.
+    Describe {
+        /// The document.
+        input: Input,
+        /// Where to write. What is there is replaced.
+        target: PathBuf,
+        /// What else is different.
+        changes: Changes,
+        /// What it says.
+        description: Description,
+    },
+    /// Lists the fonts.
+    Fonts {
+        /// The document.
+        input: Input,
+    },
     /// Writes a changed version of a document so that it takes less space, and checks it. Nothing on
     /// its pages becomes less exact.
     Shrink {
@@ -261,6 +279,11 @@ pub enum Answer {
     },
     /// For [`Work::Inspect`].
     Protection(Protection),
+    /// For [`Work::Fonts`].
+    Fonts {
+        /// The fonts by their names.
+        fonts: Vec<Font>,
+    },
     /// For [`Work::Signatures`].
     Signatures(Signatures),
     /// For [`Work::Divide`].
@@ -427,6 +450,22 @@ fn work(request: &Request) -> Result<Answer, Failure> {
             recognized::add(&pdf, texts)?;
             write_same(&pdf, target, input.password.clone(), false)?;
             Ok(Answer::Written)
+        }
+        Work::Describe {
+            input,
+            target,
+            changes,
+            description,
+        } => {
+            let (pdf, _) = prepare(input, changes)?;
+            properties::describe(&pdf, description)?;
+            let written = write_same(&pdf, target, input.password.clone(), false)?;
+            properties::check(&written, description)?;
+            Ok(Answer::Written)
+        }
+        Work::Fonts { input } => {
+            let fonts = properties::fonts(&open(input)?)?;
+            Ok(Answer::Fonts { fonts })
         }
         Work::Shrink {
             input,

@@ -9,6 +9,7 @@ use std::time::Duration;
 
 use super::creating::NewPage;
 use super::marks::Mark;
+use super::properties::{Description, Font};
 use super::protection::{Protection, Wanted};
 use super::recognized::PageText;
 use super::redaction::{Redaction, Removed};
@@ -217,6 +218,38 @@ impl Helper {
             changes,
             texts,
         })
+    }
+
+    /// Writes a file that says something else about itself to `target`. The source is only read.
+    ///
+    /// # Errors
+    ///
+    /// As [`Helper::write`].
+    pub fn describe(
+        &self,
+        Part { input, changes }: Part,
+        description: Description,
+        target: &Path,
+    ) -> Result<(), AppError> {
+        self.write_files(Work::Describe {
+            input,
+            target: target.to_owned(),
+            changes,
+            description,
+        })
+    }
+
+    /// Lists the fonts of a file.
+    ///
+    /// # Errors
+    ///
+    /// As [`Helper::read`].
+    pub fn fonts(&self, source: &Path, password: Option<String>) -> Result<Vec<Font>, AppError> {
+        let input = input_at(source, password);
+        match self.ask(Work::Fonts { input })? {
+            Answer::Fonts { fonts } => Ok(fonts),
+            answer => Err(unexpected(answer)),
+        }
     }
 
     /// Writes a file so that it takes less space to `target`. The source is only read.

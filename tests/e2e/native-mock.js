@@ -137,6 +137,8 @@ export async function pretendNative(page, system, start = {}, recent = []) {
         files.set(nextId, { ...file, name });
         return { documents: [{ id: nextId++, name, size: file.bytes.length }], failures: [] };
       },
+      read_fonts: () => [],
+      describe_document: ({ source, name }) => openNew(name, files.get(source.id)?.bytes),
       // The new file shows the same as the old one, and a test can make pages need pictures.
       redact_document: ({ source, redaction, name }) => {
         const needsPictures = hardPages.filter(

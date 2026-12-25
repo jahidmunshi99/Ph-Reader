@@ -439,7 +439,7 @@ export async function writeDocument(id, isCopy) {
     const source = await sourceOf(id);
     const document = await saveDocument(source, isCopy);
     if (document) {
-      renameDocument(id, document.name);
+      renameDocument(id, document);
       patch(id, { saved: last, mayReplace: true });
       const about = useDocumentsStore.getState().documents.find((item) => item.id === id);
       if (isCopy && about) void rememberDocument(about);
