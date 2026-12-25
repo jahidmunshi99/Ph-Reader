@@ -361,7 +361,11 @@ Not done yet.
 | 4 | Open Security, Fonts and In this file, with a protected file and one with attachments | They fit the file; Show opens the attachments |
 | 5 | Copy all properties, paste into a text editor | All rows as text |
 
-Not done yet.
+Done on 2026-12-25 on Windows 11 with the build of CI run 51744741305 and
+`tests/fixtures/application.pdf`: tests 1, 2 and 3 (Acrobat Pro). Test 4 only
+with this file, and test 5 without pasting. A file with a password, one with
+attachments, and a Mac are not tested. A file of 6,093 bytes was shown as
+7 kB; it is 6.1 kB now.
 
 ### Hand test of a release draft
 
