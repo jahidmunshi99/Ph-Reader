@@ -10,7 +10,7 @@ import { changesOf, checkSignature, makeUpdate } from './make-update.js';
 
 const fixture = (/** @type {string} */ name) => path.resolve('tests/fixtures/updates', name);
 const text = (/** @type {string} */ name) => readFileSync(fixture(name), 'utf8');
-const KEY = text('public.key');
+const KEY = text('public-key.txt');
 const PACKAGE = readFileSync(fixture('package.bin'));
 const NOTES = `Hello.
 

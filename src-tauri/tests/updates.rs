@@ -20,7 +20,7 @@ use tauri::test::{MockRuntime, mock_builder, mock_context, noop_assets};
 use tauri::{App, Url};
 use tauri_plugin_updater::UpdaterExt;
 
-const KEY: &str = include_str!("../../tests/fixtures/updates/public.key");
+const KEY: &str = include_str!("../../tests/fixtures/updates/public-key.txt");
 const PACKAGE: &[u8] = include_bytes!("../../tests/fixtures/updates/package.bin");
 const SIGNATURE: &str = include_str!("../../tests/fixtures/updates/package.sig");
 const OTHER_VERSION: &str = include_str!("../../tests/fixtures/updates/package-other-version.sig");
