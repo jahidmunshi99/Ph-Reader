@@ -197,10 +197,9 @@ fn a_file_that_changed_since_is_not_replaced() {
     let path = desk.path("a.pdf");
     assert_eq!(desk.save(id, &path), Err("FILE_CHANGED"));
     assert_eq!(fs::read(&path).unwrap(), b"of another program");
-    assert_eq!(
-        desk.documents.failed_target(id).unwrap(),
-        path.canonicalize().unwrap()
-    );
+    // Windows has more than one way to write the same path.
+    let failed = desk.documents.failed_target(id).unwrap();
+    assert_eq!(failed.canonicalize().unwrap(), path.canonicalize().unwrap());
     desk.save(id, &desk.path("copy.pdf")).unwrap();
     assert_eq!(desk.documents.failed_target(id), None);
 }
