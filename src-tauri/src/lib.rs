@@ -11,6 +11,7 @@ pub mod office;
 pub mod printing;
 pub mod recognition;
 pub mod recovery;
+pub mod updates;
 
 use tauri::Manager;
 use tauri::webview::NewWindowResponse;
@@ -103,6 +104,7 @@ fn context<R: tauri::Runtime>() -> tauri::Context<R> {
 fn with_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Builder<R> {
     builder
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(commands::settings::Store::default())
         .manage(documents::Documents::default())
         .manage(helper::Helper::default())
@@ -110,6 +112,7 @@ fn with_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Builde
         .manage(office::Office::default())
         .manage(commands::conversion::Made::default())
         .manage(printing::Press::default())
+        .manage(updates::Updates::default())
         .invoke_handler(tauri::generate_handler![
             commands::app_info::app_info,
             commands::documents::pick_documents,
@@ -167,6 +170,11 @@ fn with_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Builde
             commands::recent::clear_recent,
             commands::settings::load_settings,
             commands::settings::save_settings,
+            commands::updates::load_updates,
+            commands::updates::check_update,
+            commands::updates::download_update,
+            commands::updates::stop_update,
+            commands::updates::install_update,
         ])
 }
 
@@ -265,6 +273,8 @@ mod tests {
             ("restore_work", "number"),
             ("discard_work", "numbers"),
             ("read_picture", "document"),
+            ("check_update", "isAutomatic"),
+            ("download_update", "onProgress"),
         ] {
             let error = format!("{:?}", call(command));
             let expected = format!("missing required key {key}");
@@ -278,6 +288,7 @@ mod tests {
         let error = format!("{:?}", call("print_sheet"));
         assert!(error.contains("the sheet is not complete"), "{error}");
         call("stop_office").unwrap();
+        call("stop_update").unwrap();
     }
 
     #[test]
@@ -294,6 +305,7 @@ mod tests {
         assert!(call("plugin:app|version").is_err());
         assert!(call("plugin:dialog|open").is_err());
         assert!(call("plugin:opener|open_url").is_err());
+        assert!(call("plugin:updater|check").is_err());
         assert!(call("plugin:window|set_size").is_err());
         assert!(call("plugin:webview|create_webview_window").is_err());
         assert!(call("no_such_command").is_err());

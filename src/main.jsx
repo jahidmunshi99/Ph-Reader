@@ -12,6 +12,7 @@ import { logProblem } from './services/native/log.js';
 import { openStartFiles } from './stores/documents-store.js';
 import { findWork } from './stores/recovery-store.js';
 import { startSettings } from './stores/settings-store.js';
+import { startUpdates } from './stores/updates-store.js';
 import './styles/index.css';
 
 const root = document.getElementById('root');
@@ -41,4 +42,7 @@ createRoot(root).render(
     </CrashBoundary>
   </StrictMode>,
 );
-if (platform.info) void openStartFiles();
+if (platform.info) {
+  void openStartFiles();
+  void startUpdates();
+}

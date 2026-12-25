@@ -59,6 +59,7 @@ import {
   toggleSide,
   useWindowStore,
 } from '../../stores/window-store.js';
+import { openUpdates, useUpdatesStore, waitingVersion } from '../../stores/updates-store.js';
 import { controlWindow } from '../../services/native/window.js';
 import { WORKSPACES } from '../workspaces.js';
 
@@ -73,6 +74,8 @@ import { WORKSPACES } from '../workspaces.js';
  * @property {WorkspaceId} [workspace] The workspace it belongs to; none for the whole app.
  * @property {() => unknown} [run] What it does. Missing while it is not built.
  * @property {() => string | null} [unavailable] Key of the reason in `commands:reason`, or null.
+ * @property {() => { key: string, version: string } | null} [news] Another name while there is news,
+ *   as a key of `commands:news`. It is marked in the menu.
  * @property {() => boolean} [isCurrent] True when it is the chosen one of a group.
  *
  * @typedef {'file' | 'edit' | 'view' | 'comment' | 'pages' | 'forms' | 'protect' | 'tools' | 'window' | 'help'} MenuId
@@ -780,7 +783,19 @@ export const MENUS = [
         { id: 'help', shortcut: 'F1' },
         { id: 'shortcuts', shortcut: 'Mod+/', run: () => openSettings('shortcuts') },
       ],
-      [{ id: 'checkUpdates' }, { id: 'reportProblem', run: () => showDialog('reportProblem') }],
+      [
+        {
+          id: 'checkUpdates',
+          run: openUpdates,
+          news: () => {
+            const version = waitingVersion();
+            const { step } = useUpdatesStore.getState();
+            const key = step === 'downloading' || step === 'ready' ? step : 'available';
+            return version ? { key, version } : null;
+          },
+        },
+        { id: 'reportProblem', run: () => showDialog('reportProblem') },
+      ],
       [
         { id: 'licences', run: () => showDialog('licences') },
         { id: 'about', run: () => showDialog('about') },

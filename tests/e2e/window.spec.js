@@ -358,6 +358,9 @@ test('starts with the saved settings and says that the old ones were damaged', a
   await pretendNative(page, windows, {
     settings: {
       keepUnsaved: true,
+      checkUpdates: null,
+      betaUpdates: false,
+      skippedUpdate: null,
       commentName: '',
       theme: 'dark',
       reduceMotion: false,

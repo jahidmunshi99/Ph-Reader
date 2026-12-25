@@ -12,6 +12,10 @@ const settingsSchema = v.object({
   showPreviews: v.boolean(),
   recentAsList: v.boolean(),
   keepUnsaved: v.boolean(),
+  // Null until the person has answered whether to look for updates.
+  checkUpdates: v.nullable(v.boolean()),
+  betaUpdates: v.boolean(),
+  skippedUpdate: v.nullable(v.string()),
   commentName: v.string(),
 });
 

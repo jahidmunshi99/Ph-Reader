@@ -55,6 +55,21 @@ pub enum AppError {
     /// The address of a link is of a kind that is never opened.
     #[error("this kind of link is not opened")]
     LinkNotAllowed,
+    /// GitHub cannot be reached, or does not answer as it should.
+    #[error("GitHub did not answer: {0}")]
+    UpdateUnreachable(String),
+    /// A downloaded update is not signed by PhReader for the version it claims to be.
+    #[error("the update is not genuine: {0}")]
+    UpdateNotVerified(String),
+    /// The update is good but could not be put in place. The old version stays.
+    #[error("the update was not installed: {0}")]
+    UpdateNotInstalled(String),
+    /// macOS runs the app from a place that cannot be changed, such as the disk image it came in.
+    #[error("the app is in a place that cannot be changed")]
+    AppNotInstalled,
+    /// Another window of the app is open, which an update would end.
+    #[error("another copy of the app is running")]
+    OtherCopyRunning,
     /// The settings could not be read or written, for example because the disk is full.
     #[error("{0}")]
     Storage(#[from] rusqlite::Error),
@@ -78,6 +93,11 @@ impl AppError {
             Self::OfficeFailed(_) => "OFFICE_FAILED",
             Self::PrinterFailed(_) => "PRINTER_FAILED",
             Self::LinkNotAllowed => "LINK_NOT_ALLOWED",
+            Self::UpdateUnreachable(_) => "UPDATE_UNREACHABLE",
+            Self::UpdateNotVerified(_) => "UPDATE_NOT_VERIFIED",
+            Self::UpdateNotInstalled(_) => "UPDATE_NOT_INSTALLED",
+            Self::AppNotInstalled => "APP_NOT_INSTALLED",
+            Self::OtherCopyRunning => "OTHER_COPY_RUNNING",
             Self::Storage(_) => "STORAGE",
         }
     }

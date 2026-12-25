@@ -13,6 +13,7 @@ import { Notice } from '../../components/common/Message.jsx';
 import { Shortcut } from '../../components/common/Shortcut.jsx';
 import { useWindowStore } from '../../stores/window-store.js';
 import { classNames } from '../../utils/class-names.js';
+import { UpdateHistory, UpdateStatus } from '../updates/UpdateSettings.jsx';
 import { SECTIONS } from './sections.js';
 import { useSettingRows } from './use-setting-rows.jsx';
 
@@ -172,6 +173,7 @@ function Section({ id, isResult, rows }) {
           />
         </div>
       )}
+      {id === 'updates' && !isResult && <UpdateStatus />}
       {rows.length === 0 && <p className="mt-1 text-secondary">{t('settings.notBuilt')}</p>}
       {rows.map(({ id: rowId, name, text, control, isWide }) => (
         <div
@@ -192,6 +194,7 @@ function Section({ id, isResult, rows }) {
           {control}
         </div>
       ))}
+      {id === 'updates' && !isResult && <UpdateHistory />}
     </section>
   );
 }
