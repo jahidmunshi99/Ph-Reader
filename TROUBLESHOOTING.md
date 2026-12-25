@@ -11,8 +11,7 @@ Never upload confidential documents to a public issue.
 
 ## Test Builds
 
-The app can open and read PDF files but not change them, so the topics
-about editing and saving are for later versions. Commands that are not built say "Not built yet".
+Commands that are not built say "Not built yet".
 
 If the window takes a few seconds to appear on Windows, an earlier copy
 may still be closing. The app tries again by itself.
