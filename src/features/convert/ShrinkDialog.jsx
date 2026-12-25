@@ -66,7 +66,9 @@ export function ShrinkDialog({ document }) {
     const { before, after, isSaved } = result;
     const percent = Math.max(1, Math.round((1 - after / before) * 100));
     return (
+      // A dialog of its own, so that the focus goes to its button.
       <Dialog
+        key="result"
         isOpen
         onClose={close}
         title={isSaved ? t('convert.shrink.done', { percent }) : t('convert.shrink.isSmall')}

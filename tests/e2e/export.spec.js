@@ -306,6 +306,9 @@ test('exports the text', async ({ page }) => {
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await press(page, 'Save text…');
   await expect(dialog(page, 'The text is saved')).toContainText('1 page had no text.');
+  await expect(
+    page.getByRole('dialog').getByRole('button', { name: 'Close' }).last(),
+  ).toBeFocused();
   expect(await argsOf(page, 'save_text')).toMatchObject([
     {
       name: 'Report.txt',
@@ -456,6 +459,9 @@ test('makes a smaller copy, or says that it would not be smaller', async ({ page
   await expect(dialog(page, 'The new file is 50 % smaller')).toContainText(
     '2.1 MB instead of 4.2 MB. Report.pdf itself did not change.',
   );
+  await expect(
+    page.getByRole('dialog').getByRole('button', { name: 'Close' }).last(),
+  ).toBeFocused();
   await leave(page);
   await expect(page.getByRole('button', { name: /^Report \(smaller\)\.pdf/ })).toBeVisible();
 

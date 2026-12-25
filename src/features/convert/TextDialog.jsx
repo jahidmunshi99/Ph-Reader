@@ -74,7 +74,9 @@ export function TextDialog({ document: { id, name, ...document } }) {
 
   if (saved) {
     return (
+      // A dialog of its own, so that the focus goes to its button.
       <Dialog
+        key="result"
         isOpen
         onClose={close}
         title={t('convert.text.saved')}
