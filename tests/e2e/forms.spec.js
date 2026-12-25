@@ -8,7 +8,7 @@ import { expect, test } from '@playwright/test';
 import { numberedPdf } from '../pdf-builder.js';
 import { fadedIn } from './fade.js';
 import { nativeCalls, openApp, openFiles, pretendNative } from './native-mock.js';
-import { inkOn } from './page-ink.js';
+import { inkOfImage, inkOn } from './page-ink.js';
 
 /** @typedef {import('@playwright/test').Page} Page */
 
@@ -201,6 +201,43 @@ test('shows on the page what was filled in when Forms is closed', async ({ page 
   await expect.poll(() => inkOn(page, 1)).toBeGreaterThan(empty + 100);
   await page.keyboard.press('Control+z');
   await expect.poll(() => inkOn(page, 1)).toBe(empty);
+});
+
+test('shows what a file holds without a picture of it, on the page and on paper', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    window.print = () => {};
+  });
+  await page.reload();
+  // The same file without the words "Half an inch" and "Office" in its fields.
+  const text = application.bytes.toString('latin1');
+  const empty = text.replace('/V (h)', '      ').replace('/V (Office)', '           ');
+  expect(empty).toHaveLength(text.length);
+  /** @type {{ shown: number, paper: number }[]} */
+  const ink = [];
+  for (const file of [
+    { name: 'Empty.pdf', bytes: Buffer.from(empty, 'latin1') },
+    { name: 'Filled.pdf', bytes: application.bytes },
+  ]) {
+    await openFiles(page, file);
+    let shown = 0;
+    const isSteady = async () => {
+      const before = shown;
+      shown = await inkOn(page, 1);
+      return shown > 0 && shown === before;
+    };
+    await expect.poll(isSteady, { intervals: [500] }).toBe(true);
+    await page.keyboard.press('Control+p');
+    await page.getByRole('button', { name: /^Print \d/ }).click();
+    const sheet = page.locator('#print-pages img').first();
+    await expect(sheet).toBeAttached();
+    const paper = await sheet.evaluate(inkOfImage);
+    ink.push({ shown, paper });
+    await page.keyboard.press('Escape');
+  }
+  expect(ink[1]?.shown).toBeGreaterThan((ink[0]?.shown ?? 0) + 100);
+  expect(ink[1]?.paper).toBeGreaterThan((ink[0]?.paper ?? 0) + 500);
 });
 
 test('can hide the colour of the fields and the list', async ({ page }) => {

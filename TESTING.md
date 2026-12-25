@@ -258,7 +258,7 @@ Not done yet.
 | 2 | Press Crop, drag the handles, press Fit to content, then the main button | The page is smaller; Crop shows the whole page again, and Reset brings the edges back |
 | 3 | Add to pages, Header and footer, click a place, type words, press Page number, then Add | The words are on all pages and thumbnails, with the right number |
 | 4 | Add to pages, Page numbers, click another place, change Start at, then Add; move a page | The numbers follow the new order |
-| 5 | Add to pages, Watermark, move, resize and turn it, change its strength, then Add; do the same with a picture | It looks the same on every page |
+| 5 | Add to pages, Watermark, move, resize and turn it, change its strength, then Add; do the same with a picture, and with a scan. Save and open the file again, also in another program | It looks the same on every page and in both programs, also on the scan |
 | 6 | Save a copy, open it in Acrobat Reader, Edge or Preview | It looks as in PhReader; the original is as before |
 | 7 | Open the copy in PhReader, change the watermark and remove the page numbers, save | Only the new watermark is there, and no numbers |
 

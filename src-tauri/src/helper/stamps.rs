@@ -33,7 +33,7 @@ pub enum StampKind {
     Header,
     /// Page numbers.
     Numbers,
-    /// Words or a picture over or behind the content.
+    /// Words or a picture over the content, or mixed with it.
     Watermark,
 }
 
@@ -98,7 +98,8 @@ pub struct StampPart {
     /// Where it is on the page: from letters that are one unit high and begin at zero, or from a
     /// picture that is one unit wide and high.
     pub matrix: [f64; 6],
-    /// Whether it is below the content of the page.
+    /// Whether it looks as if it was below the content of the page: it is mixed with it, so that dark
+    /// words stay as they are. Really below, the picture of a scan would hide it.
     pub is_behind: bool,
 }
 
@@ -161,11 +162,7 @@ pub(super) fn apply(pdf: &QPdf, stamp: &Stamp, pictures: &[Picture]) -> Result<(
         let piece = pdf.new_stream(content);
         let about = piece.get_dictionary();
         about.set(PART, pdf.new_name(stamp.kind.name()));
-        if first.is_behind {
-            put_before(pdf, page, &piece);
-        } else {
-            append(pdf, page, &piece);
-        }
+        append(pdf, page, &piece);
     }
     remember(pdf, stamp.kind, settings, &layer)
 }
@@ -206,6 +203,9 @@ fn draw<'a>(
         ("/ca", pdf.new_real(part.opacity, 3).into()),
         ("/CA", pdf.new_real(part.opacity, 3).into()),
     ]);
+    if part.is_behind {
+        strength.set("/BM", pdf.new_name("/Multiply"));
+    }
     let states = pdf.new_dictionary_from([("/Strength", strength)]);
     resources.set("/ExtGState", &states);
     if let Some(id) = &part.image {
@@ -215,16 +215,6 @@ fn draw<'a>(
     }
     about.set("/Resources", &resources);
     Ok(form)
-}
-
-/// Puts a piece before the content of a page.
-fn put_before(pdf: &QPdf, page: &QPdfDictionary, piece: &QPdfStream) {
-    let list = pdf.new_array();
-    list.push(piece);
-    for item in pieces(page) {
-        list.push(item);
-    }
-    page.set("/Contents", &list);
 }
 
 /// The pieces that the content of a page is made of.

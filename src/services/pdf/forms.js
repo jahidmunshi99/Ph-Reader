@@ -2,6 +2,7 @@
  * @file Reads the form of a document with PDF.js, and shows on its pages what was filled in. Scripts
  * of a form are never run.
  */
+import { logProblem } from '../native/log.js';
 import { baseOf } from './arranged.js';
 import { hasXfaForm } from './extras.js';
 
@@ -45,6 +46,9 @@ import { hasXfaForm } from './extras.js';
  * @property {boolean} isItalic Whether they lean.
  * @property {number} fontSize Their size, or 0 when they fill the field.
  * @property {string} color Their colour.
+ *
+ * @typedef {Map<string, { page: number, value: string | string[] }>} Undrawn The page and the value of
+ *   places, by their names.
  */
 
 /** The bit for a drop-down list that also takes other words. */
@@ -55,6 +59,13 @@ const NAME = /^\d+R\d*$/;
 
 /** @type {WeakMap<Pdf, Promise<Field[]>>} */
 const known = new WeakMap();
+
+/**
+ * Values that a file holds but does not draw, and when all are found.
+ *
+ * @type {WeakMap<Pdf, { places: Undrawn, ready: Promise<void> }>}
+ */
+const undrawn = new WeakMap();
 
 /**
  * Lists the fields that a person can fill in, in the order of the pages. They are those of the file as
@@ -77,13 +88,7 @@ export function readFields(pdf) {
 async function read(pdf) {
   const objects = await pdf.getFieldObjects();
   if (!objects || (await hasXfaForm(pdf))) return [];
-  const places = [...objects.values()]
-    .flat()
-    .map((object) => /** @type {{ page?: number }} */ (object).page ?? -1);
-  // Looking at all pages takes long in a large file, and is needed only when one is not named.
-  const pages = places.some((page) => page < 0)
-    ? [...Array(pdf.numPages).keys()]
-    : [...new Set(places)].sort((a, b) => a - b);
+  const pages = pagesOf(pdf, /** @type {{ page?: number }[]} */ ([...objects.values()].flat()));
   /** @type {Map<string, Field>} */
   const fields = new Map();
   for (const index of pages) {
@@ -237,6 +242,72 @@ function lettersOf(name) {
 }
 
 /**
+ * Lets PDF.js draw the words and choices that a file holds without a picture of them. It leaves such a
+ * field empty otherwise. Many programs that fill in forms write files like that.
+ *
+ * @param {Pdf} pdf The document.
+ * @returns {Promise<Set<number>>} The pages of the file with such fields, from 1.
+ */
+export async function showUndrawnValues(pdf) {
+  const base = baseOf(pdf);
+  let entry = undrawn.get(base);
+  if (!entry) {
+    /** @type {Undrawn} */
+    const places = new Map();
+    // Pages can be shown and printed without these values.
+    const ready = findUndrawn(base, places).catch((error) => logProblem('form values', error));
+    entry = { places, ready };
+    undrawn.set(base, entry);
+  }
+  await entry.ready;
+  return new Set([...entry.places.values()].map(({ page }) => page));
+}
+
+/**
+ * Does the work of {@link showUndrawnValues}.
+ *
+ * @param {Pdf} pdf The document as it was opened.
+ * @param {Undrawn} found Gets the places.
+ */
+async function findUndrawn(pdf, found) {
+  const objects = await pdf.getFieldObjects();
+  if (!objects || (await hasXfaForm(pdf))) return;
+  const filled = /** @type {{ type?: string, value?: unknown, page?: number }[]} */ (
+    [...objects.values()].flat()
+  ).filter(({ type = '', value }) => value && ['text', 'combobox', 'listbox'].includes(type));
+  const storage = pdf.annotationStorage;
+  for (const index of pagesOf(pdf, filled)) {
+    const page = await pdf.getPage(index + 1);
+    for (const data of await page.getAnnotations()) {
+      const { id, fieldType, fieldValue, hasAppearance, hidden, password } = data;
+      if (hasAppearance || hidden || password || !fieldValue?.length) continue;
+      if (fieldType !== 'Tx' && fieldType !== 'Ch') continue;
+      const isList = fieldType === 'Ch' && !data.combo;
+      const words = [fieldValue].flat();
+      const value = isList ? words : words[0];
+      found.set(id, { page: index + 1, value });
+      // The person may have changed it already.
+      if (storage.getRawValue(id) === undefined) storage.setValue(id, { value });
+    }
+  }
+}
+
+/**
+ * Finds the pages that have to be looked at for fields.
+ *
+ * @param {Pdf} pdf The document as it was opened.
+ * @param {{ page?: number }[]} objects The fields, as PDF.js lists them.
+ * @returns {number[]} The pages, from 0.
+ */
+function pagesOf(pdf, objects) {
+  const places = objects.map(({ page = -1 }) => page);
+  // Looking at all pages takes long in a large file, and is needed only when one is not named.
+  return places.some((page) => page < 0)
+    ? [...Array(pdf.numPages).keys()]
+    : [...new Set(places)].sort((a, b) => a - b);
+}
+
+/**
  * Lets PDF.js draw what the fields hold now, from the next time on that a page is drawn.
  *
  * @param {Pdf} pdf The document.
@@ -244,11 +315,15 @@ function lettersOf(name) {
  * @param {ReadonlyMap<string, readonly string[]>} values What was filled in, by the keys of the fields.
  */
 export function setShownValues(pdf, fields, values) {
-  const storage = baseOf(pdf).annotationStorage;
+  const base = baseOf(pdf);
+  const storage = base.annotationStorage;
+  const places = undrawn.get(base)?.places;
   for (const { key, type, widgets } of fields) {
     const value = values.get(key);
     for (const { id, value: own } of widgets) {
-      if (!value) storage.remove(id);
+      const held = places?.get(id);
+      if (!value && held) storage.setValue(id, { value: held.value });
+      else if (!value) storage.remove(id);
       else if (type === 'list') storage.setValue(id, { value: [...value] });
       else if (type === 'text' || type === 'combo') storage.setValue(id, { value: value[0] ?? '' });
       else storage.setValue(id, { value: value[0] === own });

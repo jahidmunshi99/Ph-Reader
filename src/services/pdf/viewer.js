@@ -11,6 +11,7 @@ import {
   SpreadMode,
 } from 'pdfjs-dist/legacy/web/pdf_viewer.mjs';
 import { ASSETS } from './engine.js';
+import { showUndrawnValues } from './forms.js';
 import { createHighlights } from './highlights.js';
 import { getLayerConfig } from './extras.js';
 import { createMarkLayers } from './mark-layers.js';
@@ -61,7 +62,7 @@ export function createViewer({ container, pdf, view, onChange, onLink, onLayers 
     container,
     eventBus,
     linkService,
-    // Draws no form fields, but leaves out what `mark-layers.js` hides.
+    // Makes no form fields, but leaves out what `mark-layers.js` hides and draws what `forms.js` says.
     annotationMode: AnnotationMode.ENABLE_STORAGE,
     imageResourcesPath: `${ASSETS}legacy/web/images/`,
     annotationEditorMode: AnnotationEditorType.DISABLE,
@@ -235,6 +236,9 @@ export function createViewer({ container, pdf, view, onChange, onLink, onLayers 
   };
 
   const layers = createMarkLayers({ container, eventBus, viewer, pdf, onLayers });
+  void showUndrawnValues(pdf).then((pages) => {
+    if (!stop.signal.aborted) layers.redraw(pages);
+  });
 
   const highlight = createHighlights({ container, eventBus, showPage });
   const showMatches = (/** @type {Parameters<typeof highlight>} */ ...found) => {
