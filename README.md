@@ -106,7 +106,7 @@ All 24 screens are described in [docs/design](docs/design/README.md).
 | Checking signatures, visual signatures | ✅ Done, in the next version |
 | Text recognition (OCR) | ✅ Done, in the next version |
 | Export and conversion | ✅ Done, in the next version |
-| Document properties | 🚧 Being tested |
+| Document properties | ✅ Done, in the next version |
 | First public release (Preview 0.1.0) | ✅ Done |
 
 The full plan is in the [roadmap](ROADMAP.md), and finished work is in the [changelog](CHANGELOG.md).

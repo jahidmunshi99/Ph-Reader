@@ -69,8 +69,8 @@ in Phase 5.
 -   Some PDF makers store Bengali letters without their full text. Such
     words look right, but search and copy get them wrong (ADR 0007).
 -   XFA forms show only their plain pages, with a notice.
--   Scanned pages have no text until text recognition is built; the search
-    says how many pages have none.
+-   Scanned pages have no text until it was recognized (Recognise text); the
+    search says how many pages have none.
 -   Reading progress and the size of the window are not kept between two
     starts of the app.
 
