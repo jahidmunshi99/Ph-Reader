@@ -81,6 +81,11 @@ The project follows Semantic Versioning.
 -   Document properties (Ctrl+D): description, file, security, fonts and
     what else is in a file. Title, author, subject and keywords can be
     changed and saved as a new file, and everything can be copied as text.
+-   A full print dialog with a preview: paper, orientation, size, several
+    pages on a sheet, with or without comments, and black and white. On
+    Windows also printer, copies and both sides, without a second window;
+    the print dialog of Windows can still be used. On a Mac the print
+    window of the system follows, with the chosen paper.
 
 ### Changed
 
@@ -89,6 +94,8 @@ The project follows Semantic Versioning.
     first; settings, recent files and the choice as the default app for PDF
     files belong to both. On a Mac the old app can be put in the Trash.
 -   Printing includes marks and the order of pages that are not saved yet.
+-   Pages are printed on the chosen paper. Before, Windows was asked for
+    paper of the size of each page.
 -   New top bar: logo, file name and app name in the title bar; Home, Tools
     and the open files in one row; one toolbar for each workspace.
 -   The tools are in a list on the right of the document and the navigator

@@ -30,22 +30,3 @@ export function inkOn(page, number) {
       return dark;
     });
 }
-
-/**
- * Tells how much of a picture is dark. Runs in the browser page.
- *
- * @param {Element} element The picture.
- * @returns {number} Number of dark pixels.
- */
-export function inkOfImage(element) {
-  const image = /** @type {HTMLImageElement} */ (element);
-  const canvas = document.createElement('canvas');
-  canvas.width = image.naturalWidth;
-  canvas.height = image.naturalHeight;
-  const context = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d'));
-  context.drawImage(image, 0, 0);
-  const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
-  let dark = 0;
-  for (let at = 0; at < data.length; at += 4) if ((data[at] ?? 255) < 128) dark++;
-  return dark;
-}

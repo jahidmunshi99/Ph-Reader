@@ -33,6 +33,14 @@ export async function pretendNative(page, system, start = {}, recent = []) {
     let nextId = 1;
     /** What `save_picture` got. @type {{ name: string, content: Uint8Array }[]} */
     const pictures = [];
+    /** What `print_sheet` got, with how many pixels are dark and whether any has a colour. */
+    /** @type {{ job: number, width: number, height: number, isTurned: boolean, dark: number, isGray: boolean }[]} */
+    const sheets = [];
+    const PAPERS = [
+      { id: 9, name: 'A4', width: 595.3, height: 841.9 },
+      { id: 11, name: 'A5', width: 419.5, height: 595.3 },
+      { id: 1, name: 'Letter', width: 612, height: 792 },
+    ];
     /** What `pick_material` gives. */
     let material = { documents: /** @type {object[]} */ ([]), failures: [] };
     /** The file that new documents show. */
@@ -192,6 +200,38 @@ export async function pretendNative(page, system, start = {}, recent = []) {
         return { name: `${name}.${ending}`, file: pictures.length };
       },
       show_file: () => null,
+      list_printers: () => [
+        { name: 'Office Laser 2F', isDefault: true, state: 'ready' },
+        { name: 'Old Inkjet', isDefault: false, state: 'offline' },
+      ],
+      describe_printer: ({ printer, paper }) => {
+        const isOffice = printer === 'Office Laser 2F';
+        return {
+          papers: PAPERS,
+          paper: paper ?? 9,
+          margins: { left: 12, top: 12, right: 12, bottom: 12 },
+          hasBothSides: isOffice,
+          sides: isOffice ? 'longEdge' : 'one',
+          mostCopies: isOffice ? 99 : 1,
+        };
+      },
+      start_printing: () => 1,
+      print_sheet: (pixels, { sheet }) => {
+        let dark = 0;
+        let isGray = true;
+        for (let at = 0; at < pixels.length; at += 4) {
+          if (pixels[at] < 128) dark++;
+          if (pixels[at] !== pixels[at + 1] || pixels[at] !== pixels[at + 2]) isGray = false;
+        }
+        const about = JSON.parse(sheet);
+        if (pixels.length !== about.width * about.height * 4) {
+          throw { code: 'INTERNAL', message: 'not complete' };
+        }
+        sheets.push({ ...about, dark, isGray });
+        return null;
+      },
+      end_printing: () => null,
+      open_printer_settings: () => null,
       // A test adds what was chosen with `setMaterial`.
       pick_material: () => material,
       create_document: ({ name }) => openNew(name),
@@ -274,6 +314,7 @@ export async function pretendNative(page, system, start = {}, recent = []) {
       // Lets a test answer in another way.
       nativeCommands: commands,
       nativePictures: pictures,
+      nativeSheets: sheets,
       // Sets what the file dialog for a new document gives, and what that document shows.
       setMaterial: (
         /** @type {{ name: string, bytes: Uint8Array }[]} */ given,
@@ -317,7 +358,7 @@ export async function pretendNative(page, system, start = {}, recent = []) {
           /** @type {{ headers?: Record<string, string> } | undefined} */ options,
         ) => {
           // A picture of a page is large, and nobody looks at it here.
-          const isPicture = command === 'recognize_page' || command === 'save_picture';
+          const isPicture = ['recognize_page', 'save_picture', 'print_sheet'].includes(command);
           calls.push({ command, args: isPicture ? options?.headers : args });
           return commands[command]?.(args, options?.headers) ?? answers[command] ?? null;
         },

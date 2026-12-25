@@ -7,6 +7,8 @@ import {
   CircleAlert,
   Eye,
   EyeOff,
+  Minus,
+  Plus,
   Search,
   TriangleAlert,
   X,
@@ -283,6 +285,52 @@ export function NumberField({ label, unit, value, onChange, least, most, isInlin
 }
 
 /**
+ * A small whole number with a button on each side.
+ *
+ * @param {object} props
+ * @param {string} props.label Name above the field.
+ * @param {string} props.lessName Spoken name of the button for one less.
+ * @param {string} props.moreName Spoken name of the button for one more.
+ * @param {number} props.value The number.
+ * @param {(value: number) => void} props.onChange Called with a new number.
+ * @param {number} props.least The smallest number.
+ * @param {number} props.most The largest number.
+ * @returns {import('react').JSX.Element} The field.
+ */
+export function Stepper({ label, lessName, moreName, value, onChange, least, most }) {
+  const button =
+    'grid w-8 shrink-0 place-content-center outline-none data-disabled:text-tertiary data-hovered:bg-surface-hover';
+  return (
+    <AriaNumberField
+      value={value}
+      minValue={least}
+      maxValue={most}
+      formatOptions={{ maximumFractionDigits: 0 }}
+      onChange={(next) => {
+        if (!Number.isNaN(next)) onChange(next);
+      }}
+      className="flex flex-col gap-1.5"
+    >
+      <Label className="text-small font-semibold text-secondary">{label}</Label>
+      <span
+        className={classNames(
+          BOX,
+          'flex overflow-hidden has-data-focused:border-accent-base has-data-focused:outline-accent-base',
+        )}
+      >
+        <AriaButton slot="decrement" aria-label={lessName} className={button}>
+          <Minus size={14} aria-hidden="true" />
+        </AriaButton>
+        <Input className="w-9 min-w-0 flex-1 border-x border-line-control bg-transparent text-center tabular-nums outline-none" />
+        <AriaButton slot="increment" aria-label={moreName} className={button}>
+          <Plus size={14} aria-hidden="true" />
+        </AriaButton>
+      </span>
+    </AriaNumberField>
+  );
+}
+
+/**
  * A list that opens below. Type to find, arrows and Enter to choose.
  *
  * @template {string} Value
@@ -293,9 +341,21 @@ export function NumberField({ label, unit, value, onChange, least, most, isInlin
  * @param {Value} props.value The chosen one.
  * @param {(value: Value) => void} props.onChange Called with the new choice.
  * @param {string} [props.className] Classes for its width.
+ * @param {import('lucide-react').LucideIcon} [props.icon] Sign before what is chosen.
+ * @param {(value: Value) => import('react').ReactNode} [props.renderState] What is said about a choice
+ *   at the end of its line.
  * @returns {import('react').JSX.Element} The list.
  */
-export function Select({ name, descriptionId, options, value, onChange, className = 'min-w-52' }) {
+export function Select({
+  name,
+  descriptionId,
+  options,
+  value,
+  onChange,
+  className = 'min-w-52',
+  icon: Icon,
+  renderState,
+}) {
   return (
     <AriaSelect
       aria-label={name}
@@ -313,12 +373,20 @@ export function Select({ name, descriptionId, options, value, onChange, classNam
           className,
         )}
       >
-        <SelectValue className="flex-1 truncate">{({ selectedText }) => selectedText}</SelectValue>
+        {Icon && <Icon size={16} aria-hidden="true" className="shrink-0" />}
+        <SelectValue className="flex min-w-0 flex-1 gap-1.5">
+          {({ selectedText }) => (
+            <>
+              <span className="flex-1 truncate">{selectedText}</span>
+              {renderState?.(value)}
+            </>
+          )}
+        </SelectValue>
         <ChevronDown size={16} aria-hidden="true" />
       </AriaButton>
       <Popover
         offset={4}
-        className="min-w-(--trigger-width) rounded-notification border border-line-divider bg-surface-raised p-1 shadow-popover"
+        className="min-w-(--trigger-width) overflow-y-auto rounded-notification border border-line-divider bg-surface-raised p-1 shadow-popover"
       >
         <ListBox className="outline-none">
           {options.map((option) => (
@@ -332,6 +400,7 @@ export function Select({ name, descriptionId, options, value, onChange, classNam
                 {option.value === value && <Check size={14} aria-hidden="true" />}
               </span>
               {option.label}
+              {renderState && <span className="ml-auto pl-4">{renderState(option.value)}</span>}
             </ListBoxItem>
           ))}
         </ListBox>

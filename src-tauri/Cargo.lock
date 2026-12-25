@@ -2404,6 +2404,8 @@ version = "0.1.0"
 dependencies = [
  "jpeg-encoder",
  "log",
+ "objc2-app-kit",
+ "objc2-foundation",
  "percent-encoding",
  "qpdf",
  "ring",
@@ -2421,6 +2423,7 @@ dependencies = [
  "tempfile",
  "thiserror 2.0.21",
  "time",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]

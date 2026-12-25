@@ -8,6 +8,7 @@ pub mod errors;
 pub mod helper;
 pub mod logging;
 pub mod office;
+pub mod printing;
 pub mod recognition;
 
 use tauri::Manager;
@@ -106,6 +107,7 @@ fn with_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Builde
         .manage(helper::Helper::default())
         .manage(office::Office::default())
         .manage(commands::conversion::Made::default())
+        .manage(printing::Press::default())
         .invoke_handler(tauri::generate_handler![
             commands::app_info::app_info,
             commands::documents::pick_documents,
@@ -141,6 +143,13 @@ fn with_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Builde
             commands::pictures::pick_picture,
             commands::pictures::add_picture,
             commands::links::open_link,
+            commands::printing::list_printers,
+            commands::printing::describe_printer,
+            commands::printing::start_printing,
+            commands::printing::print_sheet,
+            commands::printing::end_printing,
+            commands::printing::open_printer_settings,
+            commands::printing::window_paper,
             commands::log_problem::log_problem,
             commands::recent::recent_documents,
             commands::recent::remember_document,
@@ -240,6 +249,9 @@ mod tests {
             ("shrink_document", "source"),
             ("find_office", "isChoosing"),
             ("convert_office", "id"),
+            ("describe_printer", "printer"),
+            ("start_printing", "ticket"),
+            ("end_printing", "job"),
         ] {
             let error = format!("{:?}", call(command));
             let expected = format!("missing required key {key}");
@@ -250,6 +262,8 @@ mod tests {
             let error = format!("{:?}", call(command));
             assert!(error.contains("the picture is not complete"), "{error}");
         }
+        let error = format!("{:?}", call("print_sheet"));
+        assert!(error.contains("the sheet is not complete"), "{error}");
         call("stop_office").unwrap();
     }
 

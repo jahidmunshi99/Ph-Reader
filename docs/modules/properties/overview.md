@@ -1,6 +1,6 @@
 # Document Properties
 
-Status: built, in testing. Design: `docs/design/SCREENS/S17-properties.md`.
+Status: built and merged. Design: `docs/design/SCREENS/S17-properties.md`.
 
 ## What it does
 

@@ -119,6 +119,17 @@ jobs:
             brew install --cask libreoffice
           fi
           echo "PH_OFFICE_TESTS=1" >> "$GITHUB_ENV"
+      - name: See that Windows can print into a PDF file
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Start-Service Spooler
+          if (-not (Get-Printer | Where-Object Name -eq 'Microsoft Print to PDF')) {
+            Enable-WindowsOptionalFeature -Online -NoRestart -FeatureName Printing-PrintToPDFServices-Features
+          }
+          Get-Printer | Format-Table Name, DriverName, PortName
+          "PH_PRINT_TESTS=1" >> $env:GITHUB_ENV
+          "PH_PRINT_KEEP=$PWD/out" >> $env:GITHUB_ENV
       - run: cargo test --locked
         working-directory: src-tauri
       - run: pnpm tauri build --bundles ${{ matrix.bundle }} -- --locked

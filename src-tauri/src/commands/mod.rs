@@ -10,6 +10,7 @@ pub mod log_problem;
 pub mod marks;
 pub mod new_files;
 pub mod pictures;
+pub mod printing;
 pub mod properties;
 pub mod recent;
 pub mod recognition;

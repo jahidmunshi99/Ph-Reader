@@ -20,6 +20,7 @@ performance, accessibility, and security.
 | Signatures | `src-tauri/src/helper/signatures/tests.rs` and `src-tauri/tests/signatures.rs` | Files signed by another program: RSA, PSS, ECDSA, time stamps, several signatures, certification, a password; changed bytes, left out bytes, other purposes, expired certificates, later comments and content |
 | Text recognition | `src-tauri/tests/recognition.rs`, with the real programs | Shaded, skew and grainy scans in English and Bengali with at most 10 and 20 wrong signs; an empty page; a page that takes too long; unseen text on a page, also in a protected file; wrong wishes |
 | Export and conversion | `src-tauri/tests/conversion.rs`, with the real helper program and, where it is installed, the real LibreOffice; `src/services/export/exports.test.js`; `tests/e2e/export.spec.js` | New documents from images and words; smaller copies that look the same; names and folders; an office file whose link must not be loaded, one that is stopped and one that is broken. CI installs LibreOffice on Windows and Apple Silicon and sets `PH_OFFICE_TESTS`, so that these tests cannot be left out there |
+| Printing | `src-tauri/tests/printing.rs` on Windows with "Microsoft Print to PDF"; `src-tauri/src/printing/`; `src/services/print/print.test.js`; `tests/e2e/print.spec.js` | A real job with upright and turned sheets on A4 and A5, one that is stopped; what the printer gets for every choice; no printer, one that fails; the paper of the macOS print window. CI sets `PH_PRINT_TESTS`, so that the real job cannot be left out there |
 | Real app | `.github/workflows/ci.yml` | Starts on Windows and macOS and draws three documents; also with a damaged database; menu keys and the print window on Windows |
 | Properties | `src-tauri/tests/properties.rs`, with the real helper program; `src/services/pdf/packet.test.js`; `tests/e2e/properties.spec.js` | Fonts and their kinds; a description changed in both places, removed, and in protected files; the rest of the packet stays; the panel, its words, copying and saving |
 | Compatibility | `tests/e2e/corpus.spec.js` | The kinds of PDF in `docs/modules/reader/overview.md` |
@@ -366,6 +367,22 @@ Done on 2026-12-25 on Windows 11 with the build of CI run 51744741305 and
 with this file, and test 5 without pasting. A file with a password, one with
 attachments, and a Mac are not tested. A file of 6,093 bytes was shown as
 7 kB; it is 6.1 kB now.
+
+### Hand test of printing (Phase 5)
+
+| No. | Do | Expected |
+|---|---|---|
+| 1 | Windows: open a PDF, press Ctrl+P | Your usual printer with its state, its paper, and a preview |
+| 2 | Print two pages on both sides | One sheet; the back stands the right way up when it is turned like a book |
+| 3 | Print a page in Actual size and measure something on it with a ruler | It has its real length |
+| 4 | Print a wide page, then two pages on a sheet | The paper is used across; nothing is cut off |
+| 5 | Choose Microsoft Print to PDF, two copies, and cancel the question for the file; then do it again and save | After cancelling the dialog is still there; the saved file has all pages twice |
+| 6 | A PDF with comments: Document only | The comments are not on paper |
+| 7 | Press Use the Windows print dialog | It opens and shows the same pages |
+| 8 | Mac: press Cmd+P, choose A4 or Letter, Landscape, Print | The print window opens with this paper; every sheet has one page and none is empty |
+| 9 | Mac: Actual size, print or save as PDF, and measure | It has its real length |
+
+Not done yet.
 
 ### Hand test of a release draft
 
