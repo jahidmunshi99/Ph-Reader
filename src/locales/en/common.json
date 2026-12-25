@@ -34,7 +34,9 @@
     "FILE_CHANGED": "Another program changed this file after you opened it. Save a copy, so that nothing is lost.",
     "PDF_NOT_EDITABLE": "PhReader can show this file but cannot change it, because a part of it is damaged or unusual. The file was not changed.",
     "ENGINE_FAILED": "The part of PhReader that changes PDFs did not answer. The file was not changed. Try again.",
-    "OUTPUT_NOT_VALID": "The new file was not as it should be, so PhReader threw it away. Your file was not changed."
+    "OUTPUT_NOT_VALID": "The new file was not as it should be, so PhReader threw it away. Your file was not changed.",
+    "OFFICE_NOT_FOUND": "LibreOffice is not on this computer any more, or it was moved. Choose “PDF from an office file…” again to find it.",
+    "OFFICE_FAILED": "LibreOffice could not convert the file. Open the file in LibreOffice to see if it is damaged or needs a password."
   },
   "window": {
     "goHome": "Go to Home",
@@ -97,7 +99,7 @@
     "forms": "Fill forms",
     "protect": "Protect",
     "recognise": "Recognise text",
-    "convert": "Convert"
+    "convert": "Export and convert"
   },
   "tools": {
     "title": "Tools",
@@ -111,14 +113,15 @@
       "forms": "Type into the fields of a form",
       "protect": "Password and permissions",
       "recognise": "Make scans searchable",
-      "convert": "To Word, images and more"
+      "convert": "Images and text from a PDF, or a PDF from other files"
     }
   },
   "workspace": {
     "needsFile": "Open a file to use {{name}}",
     "needsFileText": "Choose a PDF, or drop one anywhere in this window.",
     "fileTools": "Save and undo",
-    "close": "Close"
+    "close": "Close",
+    "newFiles": "Or make a new PDF from other files:"
   },
   "reader": {
     "pages": "Pages of {{name}}",
@@ -1092,8 +1095,6 @@
   "recognise": {
     "toolbar": "Process tools",
     "tool": "Recognise text…",
-    "convert": "Convert…",
-    "export": "Export…",
     "showList": "Recognised text",
     "title": "Recognise text (OCR)",
     "languages": "Languages",
@@ -1166,11 +1167,182 @@
     "problems_one": "{{count}} page could not be read.",
     "problems_other": "{{count}} pages could not be read."
   },
+  "convert": {
+    "convert": "Convert",
+    "export": "Export",
+    "pages": "Pages",
+    "all_one": "The only page",
+    "all_other": "All {{count}}",
+    "current": "Current ({{page}})",
+    "range": "Range",
+    "rangeLabel": "Which pages",
+    "rangeHelp": "For example 1–5, 8 or 40–end",
+    "rangeWrong": "Type pages from 1 to {{count}}, for example 1–5, 8",
+    "noPages": "Choose the pages first",
+    "saveIn": "Save in",
+    "names": "File names",
+    "namesHelp": "{page} is the number of the page",
+    "more_one": "and 1 more",
+    "more_other": "and {{count}} more",
+    "noPreview": "The pages cannot be shown here",
+    "opening": "The document is being read…",
+    "notChanged": "{{name}} itself did not change.",
+    "other": "Choose another file…",
+    "make": "Make PDF",
+    "making": "Making the new file…",
+    "reading": "Reading the images…",
+    "pageCount_one": "1 page",
+    "pageCount_other": "{{count}} pages",
+    "notMade": "The new file was not made",
+    "paper": "Page size",
+    "paperOf": {
+      "picture": "Same as the image",
+      "a4": "A4",
+      "letter": "Letter"
+    },
+    "margin": "Margin",
+    "marginOf": {
+      "none": "None",
+      "narrow": "1 cm"
+    },
+    "images": {
+      "title": "Export pages as images",
+      "format": "Format",
+      "color": "Colour",
+      "full": "Full colour",
+      "gray": "Shades of grey",
+      "density": "Resolution",
+      "densityOf": {
+        "150": "Screen 150",
+        "300": "Print 300",
+        "600": "Fine 600"
+      },
+      "dpi": "{{dpi}} dpi",
+      "pixels": "{{dpi}} dpi · first page {{width}} × {{height}} px",
+      "comments": "Include comments and highlights",
+      "preview": "Preview of page {{page}}",
+      "shown": "Page {{page}} · 1 of {{count}}",
+      "size": "About {{size}} in total",
+      "about_one": "1 new file. The PDF is not changed.",
+      "about_other": "{{count}} new files. The PDF is not changed.",
+      "start_zero": "Export images",
+      "start_one": "Export 1 image",
+      "start_other": "Export {{count}} images"
+    },
+    "pictures": {
+      "title": "Extract images",
+      "about": "Saves the photos and other images inside the PDF as PNG files, in their own size. An image that is there several times is saved once.",
+      "small": "Also very small ones, such as icons and lines",
+      "names": "File names begin with",
+      "namesHelp": "A number follows, such as -001",
+      "start": "{{name}}-image",
+      "button": "Extract images"
+    },
+    "text": {
+      "title": "Export text",
+      "about": "Saves the words as a plain text file, without images and layout.",
+      "titles": "Mark where each page begins",
+      "pageTitle": "— Page {{page}} —",
+      "preview": "Preview of page {{page}}",
+      "noText": "Page {{page}} has no text",
+      "scan": "It may be a scan. Use “Recognise text…” first.",
+      "empty": "There is no text on these pages",
+      "save": "Save text…",
+      "reading": "Reading page {{page}} of {{count}}",
+      "saved": "The text is saved",
+      "failed": "The text was not exported",
+      "without_one": "1 page had no text.",
+      "without_other": "{{count}} pages had no text."
+    },
+    "fromPictures": {
+      "title": "PDF from images",
+      "add": "Add images…",
+      "empty": "No images yet",
+      "emptyText": "PNG, JPEG, WebP, GIF and BMP. Each image gets a page of its own.",
+      "list": "Images in the order of the pages",
+      "size": "{{width}} × {{height}} px",
+      "notRead": "These could not be read as images: {{names}}",
+      "needsOne": "Add an image first"
+    },
+    "fromText": {
+      "title": "PDF from a text file",
+      "choose": "Choose a text file…",
+      "about": "Files with nothing but words, such as .txt, .md, .log or .csv",
+      "preview": "Preview of the first page",
+      "needsFile": "Choose a file first",
+      "empty": "The file is empty",
+      "tooMany": "That would be more than {{count}} pages",
+      "foreign": "“{{sign}}” cannot be written here",
+      "foreignShort": "The text has letters that cannot be written here",
+      "foreignText": "This works only with Western letters. For Bengali and other scripts use “PDF from an office file…” with this text file.",
+      "tooLarge": "The file is too large",
+      "tooLargeText": "A text file can have up to {{size}}. Split it into smaller ones."
+    },
+    "office": {
+      "title": "PDF from an office file",
+      "choose": "Choose an office file…",
+      "kinds": "Word, Excel, PowerPoint, OpenDocument, RTF and text files",
+      "missing": "LibreOffice was not found",
+      "what": "Office files need LibreOffice, a separate free program. PhReader does not install it.",
+      "stillMissing": "It is still not there. Install it, or show where it is: LibreOffice.app on a Mac, soffice.exe on Windows.",
+      "get": "Get LibreOffice",
+      "again": "Check again",
+      "locate": "Show where it is…",
+      "address": "“Get LibreOffice” opens {{address}} in your browser.",
+      "local": "Converted by LibreOffice on this computer",
+      "fidelity": "Nothing is uploaded. Lines, fonts and page breaks can differ from Microsoft Office, so look through the result.",
+      "looking": "Looking for LibreOffice…",
+      "needsProgram": "This needs LibreOffice",
+      "needsFile": "Choose a file first"
+    },
+    "shrink": {
+      "title": "Make file smaller",
+      "now": "{{name}} has {{size}} now.",
+      "about": "Packs the file more tightly and leaves out parts that nothing uses. Images and text keep their quality, so files with large photos hardly get smaller.",
+      "button": "Make smaller",
+      "name": "{{name}} (smaller).pdf",
+      "done": "The new file is {{percent}} % smaller",
+      "doneText": "{{after}} instead of {{before}}. {{name}} itself did not change.",
+      "isSmall": "This file is already small",
+      "isSmallText": "Packing it again would not save space, so no new file was made."
+    },
+    "running": {
+      "pages": "Exporting images",
+      "pictures": "Extracting images",
+      "office": "Converting to PDF",
+      "step": "Page {{page}} · {{number}} of {{count}}",
+      "saved_zero": "Nothing saved yet",
+      "saved_one": "1 image saved in {{folder}}",
+      "saved_other": "{{count}} images saved in {{folder}}",
+      "keeps": "If you stop, finished images are kept.",
+      "officeText": "LibreOffice is working on this computer. The first time takes longer.",
+      "stop": "Stop",
+      "background": "Continue in background"
+    },
+    "result": {
+      "saved_one": "1 image is saved",
+      "saved_other": "{{count}} images are saved",
+      "folder": "In the folder {{folder}}.",
+      "kept_one": "1 finished image is in {{folder}}.",
+      "kept_other": "{{count}} finished images are in {{folder}}.",
+      "nothing": "No file was made.",
+      "empty": "No images were found",
+      "emptyText": "Drawings and text are not images. “Export pages as images…” saves whole pages.",
+      "failed": "The export did not finish",
+      "stopped": "Stopped",
+      "office": "The PDF is ready",
+      "officeFailed": "The file was not converted",
+      "unread_one": "1 page could not be read.",
+      "unread_other": "{{count}} pages could not be read.",
+      "show": "Show in folder",
+      "notShown": "The folder could not be shown"
+    }
+  },
   "jobs": {
     "title": "Jobs",
     "count": "{{name}} ({{count}})",
     "empty": "No jobs",
-    "emptyText": "Long tasks, such as text recognition, will be listed here.",
+    "emptyText": "Long tasks, such as text recognition and exports, will be listed here.",
     "now": "Now",
     "finished": "Finished",
     "clear": "Clear",
@@ -1178,7 +1350,8 @@
     "recognising": "Recognising text",
     "cancelled": "Cancelled at {{time}}. Nothing was kept.",
     "finishedAt": "Finished at {{time}}",
-    "failedAt": "Failed at {{time}}"
+    "failedAt": "Failed at {{time}}",
+    "stoppedAt": "Stopped at {{time}}"
   },
   "settings": {
     "title": "Settings",

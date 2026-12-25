@@ -11,6 +11,7 @@ import { runCommand } from '../../app/commands/registry.js';
 import { useCommandView } from '../../app/commands/use-command.js';
 import { showDocument, useDocumentsStore } from '../../stores/documents-store.js';
 import { hasChanges, useEditsStore } from '../../stores/edits-store.js';
+import { isRunning, useExportStore } from '../../stores/export-store.js';
 import { isOpenJob, useRecogniseStore } from '../../stores/recognise-store.js';
 import { requestClose } from '../../stores/saving.js';
 import {
@@ -39,7 +40,9 @@ export function TabBar() {
   const workspace = useWindowStore((state) => state.workspace);
   const documents = useDocumentsStore((state) => state.documents);
   const activeId = useDocumentsStore((state) => state.activeId);
-  const jobs = useRecogniseStore((state) => state.jobs.filter(isOpenJob).length);
+  const readings = useRecogniseStore((state) => state.jobs.filter(isOpenJob).length);
+  const exports = useExportStore((state) => state.jobs.filter(isRunning).length);
+  const jobs = readings + exports;
   // Drawn again when something changed.
   useEditsStore();
   const isDocumentShown = tab === 'workspace' && workspace !== 'home';

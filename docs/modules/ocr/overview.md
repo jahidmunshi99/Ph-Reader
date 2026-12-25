@@ -1,6 +1,6 @@
 # Text Recognition (OCR)
 
-Status: built, in testing. Design: `docs/design/SCREENS/S12-ocr.md`. Decision: ADR 0014.
+Status: built and merged; the hand tests in `TESTING.md` are not done yet. Design: `docs/design/SCREENS/S12-ocr.md`. Decision: ADR 0014.
 
 ## What it does
 

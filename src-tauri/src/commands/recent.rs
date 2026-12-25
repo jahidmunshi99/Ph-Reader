@@ -3,7 +3,7 @@
 use serde::Serialize;
 use tauri::{AppHandle, Runtime, State, Window};
 
-use super::documents::choose;
+use super::documents::{PDF, choose};
 use super::settings::Store;
 use crate::database::{recent, settings};
 use crate::documents::{Documents, Opened};
@@ -150,7 +150,7 @@ pub fn locate_recent<R: Runtime>(
     documents: State<'_, Documents>,
     id: i64,
 ) -> Result<Opened, AppError> {
-    let Some(path) = choose(&app, &window, false).pop() else {
+    let Some(path) = choose(&app, &window, PDF, false).pop() else {
         return Ok(Opened::default());
     };
     let opened = documents.open(&[path]);

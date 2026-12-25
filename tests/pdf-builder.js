@@ -8,6 +8,7 @@
  * @property {[number, number]} [size] Width and height in points; A4 when left out.
  * @property {number} [rotate] 0, 90, 180 or 270.
  * @property {string} [link] An address; a link to it lies over the first line.
+ * @property {boolean} [hasComment] Puts a red square, which is a comment, below the text.
  * @property {string} [layer] Name of a layer that holds the text.
  *
  * @typedef {object} Heading
@@ -50,7 +51,7 @@ export function makePdf({ pages, outline = [], attachments = [] }) {
 
   /** @type {number[]} */
   const layers = [];
-  const pageIds = pages.map(({ lines = [], size = A4, rotate = 0, link, layer }) => {
+  const pageIds = pages.map(({ lines = [], size = A4, rotate = 0, link, layer, hasComment }) => {
     const [width, height] = size;
     const text = lines.map((line) => `(${line.replace(/[\\()]/g, '\\$&')}) Tj 0 -22 Td`).join('\n');
     const words = `BT /F1 14 Tf 56 ${height - 70} Td\n${text}\nET`;
@@ -63,12 +64,23 @@ export function makePdf({ pages, outline = [], attachments = [] }) {
         `<< /Type /Annot /Subtype /Link /Rect [50 ${height - 76} 300 ${height - 50}] /Border [0 0 0] ` +
           `/A << /S /URI /URI (${link}) >> >>`,
       );
+    const look = 'q 1 0 0 rg 0 0 200 200 re f Q';
+    const square =
+      hasComment &&
+      add(
+        `<< /Type /Annot /Subtype /Square /Rect [200 300 400 500] /F 4 /C [1 0 0] ` +
+          `/AP << /N ${add(
+            `<< /Type /XObject /Subtype /Form /BBox [0 0 200 200] /Length ${look.length} >>\n` +
+              `stream\n${look}\nendstream`,
+          )} 0 R >> >>`,
+      );
+    const onPage = [annotation, square].flatMap((id) => (id ? [`${id} 0 R`] : []));
     const stream = add(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
     return add(
       `<< /Type /Page /Parent ${tree} 0 R /MediaBox [0 0 ${width} ${height}] /Rotate ${rotate} ` +
         `/Resources << /Font << /F1 ${font} 0 R >> ` +
         (group ? `/Properties << /L1 ${group} 0 R >> ` : '') +
-        `>> /Contents ${stream} 0 R ${annotation ? `/Annots [${annotation} 0 R] ` : ''}>>`,
+        `>> /Contents ${stream} 0 R ${onPage.length > 0 ? `/Annots [${onPage.join(' ')}] ` : ''}>>`,
     );
   });
   objects[tree - 1] =

@@ -1,6 +1,8 @@
 //! Reads and writes the settings. A value that is missing or not understood becomes its default, so
 //! that one bad row never costs the person the rest.
 
+use std::path::{Path, PathBuf};
+
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
@@ -83,6 +85,28 @@ pub fn save(connection: &mut Connection, settings: &Settings) -> rusqlite::Resul
     transaction.commit()
 }
 
+/// Name of the row that [`save_office`] writes. It is no setting that the interface knows, because the
+/// interface never sees a path.
+const OFFICE: &str = "officeProgram";
+
+/// Reads where the person said that LibreOffice is.
+///
+/// # Errors
+///
+/// Returns the SQLite error when the table cannot be read.
+pub fn load_office(connection: &Connection) -> rusqlite::Result<Option<PathBuf>> {
+    read(connection, OFFICE, None)
+}
+
+/// Remembers where LibreOffice is.
+///
+/// # Errors
+///
+/// Returns the SQLite error, for example when the disk is full.
+pub fn save_office(connection: &Connection, program: &Path) -> rusqlite::Result<()> {
+    write(connection, OFFICE, &program)
+}
+
 fn read<T: DeserializeOwned>(
     connection: &Connection,
     key: &str,
@@ -137,9 +161,13 @@ mod tests {
             comment_name: "Ana".into(),
         };
         save(&mut database.connection, &changed).unwrap();
+        assert_eq!(load_office(&database.connection).unwrap(), None);
+        save_office(&database.connection, Path::new("/apps/soffice")).unwrap();
         drop(database);
         let database = open(folder.path()).unwrap();
         assert_eq!(load(&database.connection).unwrap(), changed);
+        let program = load_office(&database.connection).unwrap();
+        assert_eq!(program.as_deref(), Some(Path::new("/apps/soffice")));
     }
 
     #[test]

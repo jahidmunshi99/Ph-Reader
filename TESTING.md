@@ -19,6 +19,7 @@ performance, accessibility, and security.
 | Redaction | `src-tauri/tests/redaction.rs`, with the real helper program | Looks through the whole uncompressed new file for removed letters and pixels: all ways to write text, pictures with masks, shapes, form fields, texts for screen readers, hidden layers; pages that must become pictures; protected and rearranged files |
 | Signatures | `src-tauri/src/helper/signatures/tests.rs` and `src-tauri/tests/signatures.rs` | Files signed by another program: RSA, PSS, ECDSA, time stamps, several signatures, certification, a password; changed bytes, left out bytes, other purposes, expired certificates, later comments and content |
 | Text recognition | `src-tauri/tests/recognition.rs`, with the real programs | Shaded, skew and grainy scans in English and Bengali with at most 10 and 20 wrong signs; an empty page; a page that takes too long; unseen text on a page, also in a protected file; wrong wishes |
+| Export and conversion | `src-tauri/tests/conversion.rs`, with the real helper program and, where it is installed, the real LibreOffice; `src/services/export/exports.test.js`; `tests/e2e/export.spec.js` | New documents from images and words; smaller copies that look the same; names and folders; an office file whose link must not be loaded, one that is stopped and one that is broken. CI installs LibreOffice on Windows and Apple Silicon and sets `PH_OFFICE_TESTS`, so that these tests cannot be left out there |
 | Real app | `.github/workflows/ci.yml` | Starts on Windows and macOS and draws three documents; also with a damaged database; menu keys and the print window on Windows |
 | Compatibility | `tests/e2e/corpus.spec.js` | The kinds of PDF in `docs/modules/reader/overview.md` |
 
@@ -329,6 +330,23 @@ Not done yet.
 | 4 | A photo of a page with Bengali: tick Bengali, choose Plain text and Best | A text file that opens in a text editor, with Bengali letters |
 | 5 | Start with many pages, go on reading, then press Cancel | The window can be used all the time; no file is made |
 | 6 | Switch the internet off and repeat test 1 | It works |
+
+Not done yet.
+
+### Hand test of export and conversion (Phase 6)
+
+| No. | Do | Expected |
+|---|---|---|
+| 1 | Open a PDF with a comment, choose File > Export pages as images, JPEG, Screen 150, Export | One image for each page in the shown folder; Show in folder opens it with a file chosen; the comment is on the image |
+| 2 | The same without "Include comments and highlights", in shades of grey | No comment and no colours; filled in fields of a form are still there |
+| 3 | Export a long file with Fine 600, press Continue in background, go on reading | The window can be used all the time; at the end a message comes at the top |
+| 4 | Press Stop in Jobs during an export | The images that are finished stay |
+| 5 | File > Export text, and Extract images | A text file that opens in a text editor with the right letters and nothing added; the photos of the file as PNG |
+| 6 | Tools > PDF from images: add three photos of a phone, change their order, A4 with 1 cm | Three upright pages in this order |
+| 7 | Tools > PDF from a text file, one with columns or indents | The pages look like the preview, with the lines, columns and indents of the file |
+| 8 | Without LibreOffice: Tools > PDF from an office file | It says that LibreOffice is missing; Get LibreOffice opens its page in the browser |
+| 9 | Install LibreOffice, press Check again, convert a Word file and an Excel file | A PDF opens; compare it with the file |
+| 10 | Tools > Make file smaller with a file of Word or a scanner | A smaller copy that looks the same, or the message that the file is small already |
 
 Not done yet.
 

@@ -1,12 +1,19 @@
 /**
  * @file What a workspace shows without a document: that it needs one, and the way to open it.
  */
-import { Combine, FolderOpen } from 'lucide-react';
+import { Combine, FileInput, FileType, FolderOpen, ImagePlus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { runCommand } from '../../app/commands/registry.js';
 import { useCommandView } from '../../app/commands/use-command.js';
 import { Button } from '../../components/common/Button.jsx';
 import { ToolList } from '../../components/layout/ToolList.jsx';
+
+/** What can be done in Process without a document. */
+const NEW_FILES = [
+  { id: 'imagesToPdf', icon: ImagePlus },
+  { id: 'textToPdf', icon: FileType },
+  { id: 'officeToPdf', icon: FileInput },
+];
 
 /**
  * Draws the toolbar with the workspace's name and the empty page area.
@@ -44,6 +51,23 @@ export function EmptyWorkspace({ workspace }) {
             <Button icon={Combine} onPress={() => runCommand('combineFiles')}>
               {view('combineFiles').name}
             </Button>
+          )}
+          {workspace === 'process' && (
+            <>
+              <p className="mt-3">{t('workspace.newFiles')}</p>
+              <div className="flex flex-wrap justify-center gap-2">
+                {NEW_FILES.map(({ id, icon }) => (
+                  <Button
+                    key={id}
+                    icon={icon}
+                    unavailableReason={view(id).reason}
+                    onPress={() => runCommand(id)}
+                  >
+                    {view(id).name}
+                  </Button>
+                ))}
+              </div>
+            </>
           )}
         </div>
         <ToolList />

@@ -1,23 +1,41 @@
 /**
- * @file The toolbar of the Process workspace (S12, S18). Convert and Export are not built yet.
+ * @file The toolbar of the Process workspace (S12, S18).
  */
-import { ArrowRightLeft, PanelRight, ScanText, Upload } from 'lucide-react';
+import {
+  ArrowRightLeft,
+  FileArchive,
+  FileInput,
+  FileText,
+  FileType,
+  Image,
+  ImagePlus,
+  Images,
+  PanelRight,
+  ScanText,
+  Upload,
+} from 'lucide-react';
 import { Toolbar } from 'react-aria-components';
 import { useTranslation } from 'react-i18next';
 import { runCommand } from '../../app/commands/registry.js';
 import { useCommandView } from '../../app/commands/use-command.js';
 import { IconToggle } from '../../components/common/Choice.jsx';
-import { ToolAction } from '../../components/common/ToolButton.jsx';
+import { ToolAction, ToolMenu } from '../../components/common/ToolButton.jsx';
 import { activeDocument, useDocumentsStore } from '../../stores/documents-store.js';
 import { jobOf, useRecogniseStore } from '../../stores/recognise-store.js';
 import { openPanel, useWindowStore } from '../../stores/window-store.js';
 import { useIsRecognisedShown } from './RecognisedPanel.jsx';
 
-const ACTIONS = /** @type {const} */ ([
-  { id: 'recogniseText', icon: ScanText, words: 'recognise.tool' },
-  { id: 'convert', icon: ArrowRightLeft, words: 'recognise.convert' },
-  { id: 'export', icon: Upload, words: 'recognise.export' },
-]);
+const CONVERT = [
+  { id: 'imagesToPdf', icon: ImagePlus },
+  { id: 'textToPdf', icon: FileType },
+  { id: 'officeToPdf', icon: FileInput },
+  { id: 'makeSmaller', icon: FileArchive, isApart: true },
+];
+const EXPORT = [
+  { id: 'exportImages', icon: Image },
+  { id: 'exportText', icon: FileText },
+  { id: 'exportPictures', icon: Images },
+];
 
 /**
  * Draws the tools.
@@ -30,22 +48,42 @@ export function ProcessToolbar() {
   const id = useDocumentsStore((state) => activeDocument(state)?.id);
   const hasList = useRecogniseStore((state) => jobOf(state, id) !== null);
   const isShown = useIsRecognisedShown(id);
+  const toOptions = (/** @type {typeof CONVERT} */ commands) =>
+    commands.map((command) => {
+      const { name, reason } = view(command.id);
+      return { ...command, label: name, reason };
+    });
   return (
     <>
       <Toolbar
         aria-label={t('recognise.toolbar')}
         className="flex min-w-0 flex-1 items-center gap-1 wide:gap-1.5"
       >
-        {ACTIONS.map(({ id, icon, words }) => (
-          <ToolAction
-            key={id}
-            name={view(id).name}
-            words={t(words)}
-            icon={icon}
-            reason={view(id).reason}
-            onPress={() => runCommand(id)}
-          />
-        ))}
+        <ToolAction
+          name={view('recogniseText').name}
+          words={t('recognise.tool')}
+          icon={ScanText}
+          reason={view('recogniseText').reason}
+          onPress={() => runCommand('recogniseText')}
+        />
+        <ToolMenu
+          name={t('convert.convert')}
+          words={t('convert.convert')}
+          icon={ArrowRightLeft}
+          isOn={false}
+          reason={undefined}
+          options={toOptions(CONVERT)}
+          onChoose={runCommand}
+        />
+        <ToolMenu
+          name={t('convert.export')}
+          words={t('convert.export')}
+          icon={Upload}
+          isOn={false}
+          reason={undefined}
+          options={toOptions(EXPORT)}
+          onChoose={runCommand}
+        />
       </Toolbar>
       {hasList && (
         <IconToggle

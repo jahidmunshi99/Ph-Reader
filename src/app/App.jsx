@@ -14,6 +14,8 @@ import { AboutDialog } from '../features/help/AboutDialog.jsx';
 import { LicencesDialog } from '../features/help/LicencesDialog.jsx';
 import { PROJECT_LINKS } from '../features/help/links.js';
 import { LinkDialog } from '../features/reader/LinkDialog.jsx';
+import { ConvertDialogs } from '../features/convert/ConvertDialogs.jsx';
+import { ExportNote } from '../features/convert/ExportNote.jsx';
 import { ClearFormDialog } from '../features/forms/ClearFormDialog.jsx';
 import { Home } from '../features/home/Home.jsx';
 import { JobsPanel } from '../features/jobs/JobsPanel.jsx';
@@ -94,6 +96,7 @@ export function App() {
         )}
         <SettingsProblem />
         <FailedFiles />
+        <ExportNote />
         <div className="flex min-h-0 flex-1">
           {/* A workspace has parts of its own for F6. */}
           <main
@@ -123,6 +126,7 @@ export function App() {
       <ProtectDialogs />
       <ClearFormDialog />
       <RecogniseDialog />
+      <ConvertDialogs />
       {dialog === 'licences' && <LicencesDialog />}
       {(dialog === 'sourceCode' || dialog === 'reportProblem') && (
         <LinkDialog

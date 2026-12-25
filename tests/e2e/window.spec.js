@@ -104,8 +104,8 @@ test.describe('on Windows', () => {
     page,
   }) => {
     await page.getByRole('menuitem', { name: 'File' }).click();
-    const item = page.getByRole('menu').getByRole('menuitem', { name: /^Export/ });
-    for (let step = 0; step < 3; step++) await page.keyboard.press('ArrowDown');
+    const item = page.getByRole('menu').getByRole('menuitem', { name: /^Properties/ });
+    for (let step = 0; step < 8; step++) await page.keyboard.press('ArrowDown');
     await expect(item).toBeFocused();
     await expect(item).toHaveAttribute('aria-disabled', 'true');
     await expect(item).toContainText('Not built yet');

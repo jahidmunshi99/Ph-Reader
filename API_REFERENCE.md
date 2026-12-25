@@ -159,14 +159,35 @@ away the answer for those that are being read.
 
 Tests: `src-tauri/tests/recognition.rs`, `tests/e2e/recognise.spec.js`.
 
+### Export and conversion
+
+JavaScript: `src/services/native/conversion.js`. Rust:
+`src-tauri/src/commands/conversion.rs`, `src-tauri/src/office.rs` and
+`src-tauri/src/helper/creating.rs`. PDF.js draws the images and reads the
+text in the interface; text is saved with `save_text`.
+
+| Command | Input | Output | Notes |
+|---|---|---|---|
+| `save_picture` | Raw bytes: a PNG or JPEG file; the header `about` holds `{ document, name }` as JSON with everything but ASCII escaped | `{ name, file }` | Writes into the folder of `parts_folder`. Never replaces a file; the name can become another one. `file` is a number for `show_file` |
+| `show_file` | `{ file }` | `null` | Shows the file in the file manager. `FILE_NOT_FOUND` when it is gone |
+| `pick_material` | `{ material }` | `Opened` | `pictures`, `text` or `office`. The files are closed like documents |
+| `create_document` | `{ id, pages, objects, name }` | `Opened`, empty when cancelled | `pages` are `{ width, height }` in points, `objects` are marks of the kinds `image` (from `add_picture`) and `textBox`. `id` is a file that it is made from. Shows the save dialog, writes a new file and opens it |
+| `shrink_document` | `{ source, name }` | `{ opened, before, after }` | Asks where to save only when the copy is smaller; sizes are in bytes |
+| `find_office` | `{ isChoosing }` | `true` when LibreOffice is there | Can let the person show it first; that place is remembered |
+| `convert_office` | `{ id, name }` | `Opened`, empty when cancelled or stopped | Shows the save dialog first. `OFFICE_NOT_FOUND`, or `OFFICE_FAILED`, also after ten minutes |
+| `stop_office` | none | `null` | Ends LibreOffice; `convert_office` answers then |
+
+Tests: `src-tauri/tests/conversion.rs`, `tests/e2e/export.spec.js`.
+
 ### Helper program
 
 `ph-reader-helper` is started for one task. It gets one JSON request on
-its standard input, `{ version: 8, work }`. `work.type` is `read` (marks of
+its standard input, `{ version: 9, work }`. `work.type` is `read` (marks of
 a file), `write` (a changed version of a file), `collect` (new files from
 pages), `divide` (where to split by size), `inspect` (how a file is
-protected), `signatures` (checks them), `redact` (a new file without some content) or `recognize` (a
-new file with unseen text on its pages). It answers with one JSON object: `read` with the marks,
+protected), `signatures` (checks them), `redact` (a new file without some content) `recognize` (a
+new file with unseen text on its pages), `create` (a new file from sizes of pages and
+what is on them) or `shrink` (a smaller copy). It answers with one JSON object: `read` with the marks,
 `written`, `divided` with the lengths, `protection`, `signatures`, `redacted` with what
 was removed, `needsPictures` with pages, or `failed` with `problem` and `detail`. See `src-tauri/src/helper/mod.rs`.
 
@@ -267,7 +288,6 @@ not contain document text or personal paths.
 -   Insert pages
 -   Rotate pages
 -   Delete pages
--   Export page images
 
 ### Database
 

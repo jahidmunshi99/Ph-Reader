@@ -202,7 +202,7 @@ function Page({ version: { pdf, hasFailed }, page, title, places, isDifferent })
       {hasFailed || problem ? (
         <Notice tone="danger" title={t('signatures.noVersion')} text={t('error.PDF_UNREADABLE')} />
       ) : isThere ? (
-        <div className="relative min-h-60 border border-line-divider bg-white">
+        <div className="relative min-h-60 border border-line-divider bg-page-paper">
           <div
             ref={holder}
             role="img"

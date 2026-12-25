@@ -95,6 +95,19 @@ today:
     stopped after three minutes. Its source code and language data are
     compared with checksums when the app is built (ADR 0014).
 
+-   Office files are converted by a LibreOffice that the person installed.
+    PhReader starts only a program with the name of LibreOffice, from its
+    usual places or from the place that the person chose. It gets a copy of
+    the file and settings that are thrown away afterwards: macros are off,
+    links are not updated, and a proxy that does not exist keeps it from
+    loading what a file links to. These are settings of another program and
+    no sandbox. After ten minutes, or when the person stops it, it is ended
+    with everything that it started. The new PDF is read by the helper
+    program before it is saved (ADR 0015).
+-   The interface gets no path of exported files, only a number for each,
+    and can only ask to show that file in its folder. No file is replaced by
+    exported images.
+
 Updates are not built yet.
 
 ## 3. Required Controls

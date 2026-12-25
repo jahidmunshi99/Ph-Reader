@@ -9,7 +9,7 @@
 | Title bar | Logo, which goes to Home; file name; PhReader |
 | Menu bar | File, Edit, View, Comment, Pages, Forms, Protect, Tools, Window, Help, and command search at the end. On macOS the menus are in the system menu bar |
 | Tabs | Home and Tools, always there; then one tab for each document; Settings opens as a tab. Jobs and Settings are at the end of the row |
-| List of tools (right) | Review, Edit, Organize, Combine files, Fill forms, Protect, Recognise text and Convert, beside a document. Names while reading, icons beside the panels of a tool. Can be hidden |
+| List of tools (right) | Review, Edit, Organize, Combine files, Fill forms, Protect, Recognise text, and Export and convert, beside a document. Names while reading, icons beside the panels of a tool. Can be hidden |
 | Toolbar | One for each workspace. Read has the tools for pages and zoom. The others begin with save, undo and redo, then their own tools, and end with Close, which goes back to Read |
 | Left panel | Icons for the navigator (S05) and the attachments; in Organize the pages (S09) in place of the navigator. Can be hidden |
 | Right panel | One panel about the document |

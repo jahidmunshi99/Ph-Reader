@@ -1,7 +1,7 @@
 # 0014 — Text is recognized by Tesseract, built from its source, with language data that was measured
 
 - **Date:** 2026-12-24
-- **Status:** Proposed
+- **Status:** Accepted
 - **Builds on:** decision D6 in [0000](0000-phase-0-decision-record.md) (Tesseract as a command-line program), [0007](0007-english-first-1-0.md) and [0008](0008-marks-with-qpdf.md)
 
 ## Context

@@ -10,6 +10,8 @@ use tempfile::{NamedTempFile, TempPath};
 
 use super::{Documents, lasting, name_of, new_file};
 use crate::errors::AppError;
+use crate::helper::creating::NewPage;
+use crate::helper::marks::Mark;
 use crate::helper::protection::{Protection, Wanted};
 use crate::helper::recognized::PageText;
 use crate::helper::redaction::{Redaction, Removed};
@@ -50,6 +52,17 @@ pub struct NewFile {
     pub name: String,
     /// Its pages, from 1.
     pub pages: Vec<u32>,
+}
+
+/// What came of [`Documents::shrink`].
+#[derive(Debug)]
+pub struct Shrunk {
+    /// The smaller document; nothing when it did not become smaller.
+    pub file: Option<TempPath>,
+    /// Bytes of the document as it was opened.
+    pub before: u64,
+    /// Bytes of the new one.
+    pub after: u64,
 }
 
 impl Documents {
@@ -177,6 +190,75 @@ impl Documents {
         put(new, target)
     }
 
+    /// Makes a document with its changes that takes less space, as a temporary file. Gives also the
+    /// size that it has without that, and nothing when it would not become smaller.
+    ///
+    /// # Errors
+    ///
+    /// As [`Helper::shrink`].
+    pub fn shrink(&self, helper: &Helper, source: Source) -> Result<Shrunk, AppError> {
+        let mut files = Vec::new();
+        let part = self.part(source, &mut files)?;
+        let before = fs::metadata(&part.input.path)?.len();
+        let new = NamedTempFile::new()?.into_temp_path();
+        helper.shrink(part, &new)?;
+        let after = fs::metadata(&new)?.len();
+        Ok(Shrunk {
+            file: (after < before).then_some(new),
+            before,
+            after,
+        })
+    }
+
+    /// Writes a new document with pictures that belong to open files, or with words.
+    ///
+    /// # Errors
+    ///
+    /// As [`Helper::create`], and `FILE_NOT_SAVED` when `target` is the file of an open document.
+    /// What was at `target` before is still there then.
+    pub fn create(
+        &self,
+        helper: &Helper,
+        pages: Vec<NewPage>,
+        objects: Vec<Mark>,
+        target: &Path,
+    ) -> Result<(), AppError> {
+        self.check_closed(target)?;
+        let pictures = {
+            let list = self.list();
+            let stored = list.entries.values().flat_map(|entry| &entry.pictures);
+            stored
+                .map(|stored| stored.picture.clone())
+                .filter(|picture| {
+                    let mut objects = objects.iter();
+                    objects.any(|object| object.image.as_ref() == Some(&picture.id))
+                })
+                .collect()
+        };
+        let new = beside(target.parent())?;
+        helper.create(pages, objects, pictures, &new)?;
+        put(new, target)
+    }
+
+    /// Writes a picture into [`Documents::parts_folder`]. No file is replaced. Gives the new file.
+    ///
+    /// # Errors
+    ///
+    /// `INTERNAL` when the document is not open or `content` is not a picture, `FILE_NOT_SAVED` when
+    /// it cannot be written.
+    pub fn save_picture(&self, id: u32, name: &str, content: &[u8]) -> Result<PathBuf, AppError> {
+        let ending = match content {
+            [0x89, b'P', b'N', b'G', ..] => "png",
+            [0xff, 0xd8, 0xff, ..] => "jpg",
+            _ => return Err(AppError::Internal("this is not a picture".into())),
+        };
+        let folder = self.parts_folder(id, None)?;
+        let new = beside(Some(&folder))?;
+        fs::write(&new, content).map_err(not_saved)?;
+        store(&new)?;
+        place(new, &folder, &safe_name(name), ending)
+    }
+
     /// Puts a copy of a temporary file at `target`.
     ///
     /// # Errors
@@ -261,7 +343,7 @@ impl Documents {
         helper.collect(vec![document], outputs, true)?;
         let mut done: Vec<PathBuf> = Vec::new();
         for (file, name) in new {
-            let placed = store(&file).and_then(|()| place(file, &folder, &safe_name(&name)));
+            let placed = store(&file).and_then(|()| place(file, &folder, &safe_name(&name), "pdf"));
             match placed {
                 Ok(path) => done.push(path),
                 Err(error) => {
@@ -322,13 +404,13 @@ fn store(path: &Path) -> Result<(), AppError> {
 }
 
 /// Gives a file its name, or the next free one such as "Report (2).pdf".
-fn place(mut file: TempPath, folder: &Path, name: &str) -> Result<PathBuf, AppError> {
+fn place(mut file: TempPath, folder: &Path, name: &str, ending: &str) -> Result<PathBuf, AppError> {
     let mut count = 1;
     loop {
         let path = folder.join(if count == 1 {
-            format!("{name}.pdf")
+            format!("{name}.{ending}")
         } else {
-            format!("{name} ({count}).pdf")
+            format!("{name} ({count}).{ending}")
         });
         match file.persist_noclobber(&path) {
             Ok(()) => return Ok(path),

@@ -63,9 +63,10 @@ drawn. See `docs/modules/ocr/overview.md`.
 
 ### Office conversion (LibreOffice, external)
 
-Use an externally installed LibreOffice (headless) only when it is
-detected on the user's system. Do not bundle it in 1.0. Conversion
-fidelity varies; provide warnings and quality tests.
+Uses a LibreOffice that the person has installed, without a window, one
+file at a time, with settings of its own that are thrown away afterwards
+(ADR 0015). It is not bundled in 1.0. Fidelity varies; the dialog says so.
+See `docs/modules/conversion/overview.md`.
 
 ### Not supported in 1.0
 
@@ -136,6 +137,23 @@ Maintain a tested matrix:
                  writes the text  English and    errors, more   `tests/
                                   Bengali        with small     recognition.rs`,
                                                  print          ADR 0014
+
+  Export to      PDF.js draws     PNG, JPEG,     Very large     Tested, see
+  images         the pages        three          pages get      `tests/e2e/
+                                  densities      fewer pixels   export.spec.js`
+
+  New files      qpdf             Images; text   Other scripts  Tested, see
+                                  with Western   than Western   `tests/
+                                  letters        in text files  conversion.rs`,
+                                                                ADR 0015
+
+  Smaller files  qpdf             Without any    Large photos   Tested, see
+                                  loss           stay as large  `tests/
+                                                                conversion.rs`
+
+  Office files   LibreOffice,     Its formats    Lines, fonts   Tested with a
+                 installed by     that the       and pages can  plain file; no
+                 the person       dialog lists   differ         fidelity tests
 
   Redaction      qpdf; PDF.js     Unknown        Attached files Tested, see
                  for pages that   content makes  not looked     `tests/

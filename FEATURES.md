@@ -80,12 +80,12 @@ Items marked **(post-1.0)** are outside the proposed 1.0 scope (see
 
 ## Creation and Conversion
 
--   [ ] Create PDF from images
--   [ ] Create PDF from text
--   [ ] Create PDF from office formats via an installed LibreOffice
--   [ ] Export pages to images
--   [ ] Extract text and images
--   [ ] Office document conversion through a user-installed LibreOffice (not bundled)
+-   [ ] Create PDF from images (Testing)
+-   [ ] Create PDF from text (Testing; Western letters only)
+-   [ ] Create PDF from office formats through a user-installed
+    LibreOffice, which is not bundled (Testing)
+-   [ ] Export pages to images (Testing; PNG and JPEG)
+-   [ ] Extract text and images (Testing)
 -   [ ] Batch conversion **(post-1.0)**
 -   [ ] Document fidelity report **(post-1.0)**
 
@@ -132,7 +132,7 @@ Items marked **(post-1.0)** are outside the proposed 1.0 scope (see
 
 -   [ ] Document comparison **(post-1.0)**
 -   [ ] Batch processing queue
--   [ ] Basic optimization (qpdf); advanced compression **(post-1.0)**
+-   [ ] Basic optimization with qpdf (Testing); advanced compression **(post-1.0)**
 -   [ ] Collections, favorites, and tags **(post-1.0)**
 -   [ ] Reading progress
 -   [ ] Version snapshots **(post-1.0)**

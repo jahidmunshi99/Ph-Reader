@@ -85,6 +85,16 @@ jobs:
       - run: pnpm get:tesseract
       - run: cargo clippy --locked --all-targets -- -D warnings
         working-directory: src-tauri
+      # Only for the tests; it is never a part of the app.
+      - name: Install LibreOffice
+        if: matrix.file != 'mac-intel-preview'
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then
+            choco install libreoffice-fresh --yes --no-progress
+          else
+            brew install --cask libreoffice
+          fi
+          echo "PH_OFFICE_TESTS=1" >> "$GITHUB_ENV"
       - run: cargo test --locked
         working-directory: src-tauri
       - run: pnpm tauri build --bundles ${{ matrix.bundle }} -- --locked
@@ -101,7 +111,7 @@ jobs:
           else
             helper="src-tauri/target/release/bundle/macos/PhReader.app/Contents/MacOS/ph-reader-helper"
           fi
-          ask() { echo "{\"version\":8,\"work\":$1}" | "$helper"; }
+          ask() { echo "{\"version\":9,\"work\":$1}" | "$helper"; }
           ask '{"type":"write","input":{"path":"tests/fixtures/form.pdf"},"target":"written.pdf","changes":{"operations":[]}}' | grep '"type":"written"'
           ask '{"type":"read","input":{"path":"written.pdf"}}' | grep '"type":"read"'
           rm written.pdf

@@ -24,16 +24,23 @@ pub fn pick_documents<R: Runtime>(
     window: Window<R>,
     documents: State<'_, Documents>,
 ) -> Result<Opened, AppError> {
-    Ok(documents.open(&choose(&app, &window, true)))
+    Ok(documents.open(&choose(&app, &window, PDF, true)))
 }
 
-/// Shows the file dialog for PDF files and waits for the answer.
+/// A kind of files for a file dialog: its name and the endings of its files.
+pub(super) type FileKind = (&'static str, &'static [&'static str]);
+
+/// PDF files.
+pub(super) const PDF: FileKind = ("PDF", &["pdf"]);
+
+/// Shows the file dialog for a kind of files and waits for the answer.
 pub(super) fn choose<R: Runtime>(
     app: &AppHandle<R>,
     window: &Window<R>,
+    (kind, endings): FileKind,
     is_several: bool,
 ) -> Vec<PathBuf> {
-    let dialog = app.dialog().file().add_filter("PDF", &["pdf"]);
+    let dialog = app.dialog().file().add_filter(kind, endings);
     // The dialog belongs to the window, except on Linux, where only tests run.
     #[cfg(any(windows, target_os = "macos"))]
     let dialog = dialog.set_parent(window);

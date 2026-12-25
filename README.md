@@ -64,7 +64,7 @@ These features are planned for version 1.0. Reading is built, the rest is not ye
 | 📝 **Fill forms** | Fill in, save and print supported PDF forms. |
 | 🔒 **Protect** | Passwords, redaction that really removes the content, and signature checking. |
 | 🔎 **Recognize text (OCR)** | Turn scanned pages into searchable PDFs, offline, in English and Bengali. |
-| 🔄 **Convert** | Export pages as images, extract text, and make PDFs from images. |
+| 🔄 **Convert** | Export pages as images, extract text, and make PDFs from images, text files and, with LibreOffice installed, office files. |
 
 Changing text that is already in a PDF and creating digital signatures are planned for after 1.0.
 
@@ -104,8 +104,8 @@ All 24 screens are described in [docs/design](docs/design/README.md).
 | Passwords, permissions and redaction | ✅ Done, in the next version |
 | Filling in forms | ✅ Done, in the next version |
 | Checking signatures, visual signatures | ✅ Done, in the next version |
-| Text recognition (OCR) | 🚧 Being tested |
-| Export | Planned |
+| Text recognition (OCR) | ✅ Done, in the next version |
+| Export and conversion | 🚧 Being tested |
 | First public release (Preview 0.1.0) | ✅ Done |
 
 The full plan is in the [roadmap](ROADMAP.md), and finished work is in the [changelog](CHANGELOG.md).

@@ -3,6 +3,7 @@
 
 pub mod app_info;
 pub mod attachments;
+pub mod conversion;
 pub mod documents;
 pub mod links;
 pub mod log_problem;

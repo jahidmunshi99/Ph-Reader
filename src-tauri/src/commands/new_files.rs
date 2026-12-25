@@ -5,7 +5,7 @@ use serde::Serialize;
 use tauri::{AppHandle, Runtime, State, Window};
 use tauri_plugin_dialog::DialogExt;
 
-use super::documents::choose;
+use super::documents::{PDF, choose};
 use super::marks::choose_target;
 use crate::documents::{Documents, NewFile, Opened, Source, SourcePages};
 use crate::errors::AppError;
@@ -29,7 +29,7 @@ pub fn pick_sources<R: Runtime>(
     documents: State<'_, Documents>,
     is_several: bool,
 ) -> Result<Opened, AppError> {
-    Ok(documents.open_sources(&choose(&app, &window, is_several)))
+    Ok(documents.open_sources(&choose(&app, &window, PDF, is_several)))
 }
 
 /// Asks where to save, writes a new file with the pages there and opens it. Gives nothing when the
