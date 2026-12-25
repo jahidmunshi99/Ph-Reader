@@ -17,6 +17,10 @@ The project follows Semantic Versioning.
     what was changed and when, and brings it back with Restore. Nothing is
     kept of files with a password or of marks for redaction, and it can be
     switched off in Settings.
+-   Updates from inside the app: it shows what is new, downloads it, checks
+    its signature, asks about unsaved changes and starts the new version.
+    Settings has automatic checks, once a day and off at first, beta
+    versions, and the versions that ran on this computer.
 -   A failed saving can be tried again or done somewhere else from its
     message, and a full disk is named with the space that is needed.
 

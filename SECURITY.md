@@ -115,7 +115,18 @@ today:
     and can only ask to show that file in its folder. No file is replaced by
     exported images.
 
-Updates are not built yet.
+Updates (ADR 0018):
+
+-   PhReader asks `api.github.com` for new versions only when the person
+    asks, or once a day after they agreed. It sends nothing about them or
+    their documents.
+-   A version is installed only with a signature of the project's private
+    key for this file and this version number. It is checked after the
+    download and again before installing; otherwise nothing is written to the
+    disk. An older version cannot be passed off as a new one.
+-   The list of releases and `update.json` are not signed. Someone who can
+    change them can hide an update, but not add a false one.
+-   The interface cannot reach the updater itself, only five commands.
 
 ## 3. Required Controls
 

@@ -24,6 +24,7 @@ performance, accessibility, and security.
 | Real app | `.github/workflows/ci.yml` | Starts on Windows and macOS and draws three documents; also with a damaged database; menu keys and the print window on Windows |
 | Properties | `src-tauri/tests/properties.rs`, with the real helper program; `src/services/pdf/packet.test.js`; `tests/e2e/properties.spec.js` | Fonts and their kinds; a description changed in both places, removed, and in protected files; the rest of the packet stays; the panel, its words, copying and saving |
 | Recovery | `src-tauri/tests/recovery.rs`; `src/services/recovery/work.test.js`; `tests/e2e/recovery.spec.js` | Work of a copy that is gone and of one that still runs; added pictures and pages; damaged and later work; a file that was changed since; protected files and the switch; what is left after saving, undoing and giving up; a failed saving and a full disk |
+| Updates | `src-tauri/tests/updates.rs` with a server on this computer; `scripts/make-update.test.js`; `tests/e2e/updates.spec.js` | A changed file, another key, another version number, files that do not belong together, no answer, a download that breaks off or is stopped; no check without agreement; every dialog; unsaved changes before the restart. On Windows and Macs CI lets a test build of version 0.0.1 update itself to the new build (`scripts/try-update.js`), with a key made for that run |
 | Compatibility | `tests/e2e/corpus.spec.js` | The kinds of PDF in `docs/modules/reader/overview.md` |
 
 ## 2. Test Layers
@@ -399,6 +400,22 @@ Not done yet.
 Done on 2026-12-25 on Linux with the real app, ended with `kill -9`: tests 1
 to 3 with one comment and Replace the original in place of a copy. Windows
 and a Mac are not tested.
+
+### Hand test of updates (Phase 9)
+
+Needs two published versions with an updater, so it is possible from the
+second one on.
+
+| No. | Do | Expected |
+|---|---|---|
+| 1 | Help > Check for updates in the older version, Download and install, Restart and install | The new version opens. Windows shows only the progress of the installer; a Mac shows no Gatekeeper warning |
+| 2 | Settings > Updates | Both versions are in the history |
+| 3 | Mac: start the older version from the disk image and update | It says that the app must be moved to Applications |
+| 4 | Do test 1 with an unsaved change in a document | The question about unsaved changes comes first; Cancel keeps all as it was |
+| 5 | Do test 1 with a second window of PhReader open | It asks to close the other window |
+| 6 | Switch off the network and check | It says that there is no answer, and Try again works |
+
+Done on 2026-12-25 on Linux with test builds, from 0.0.1 to 0.2.0: test 1.
 
 ### Hand test of a release draft
 

@@ -154,9 +154,10 @@ Items marked **(post-1.0)** are outside the proposed 1.0 scope (see
 -   [ ] English interface with all text in language files (Testing)
 -   [ ] Bengali interface **(post-1.0)**
 -   [ ] GitHub Releases (Testing; a workflow makes a draft)
--   [ ] Signed update artifacts
--   [ ] First-launch consent for automatic update checks
--   [ ] Update verification and failure recovery
+-   [ ] Signed update artifacts (Testing; needs the owner's key)
+-   [ ] First-launch consent for automatic update checks (the switch is in
+    Settings and off; the question comes with S02)
+-   [ ] Update verification and failure recovery (Testing)
 -   [ ] Dependency license inventory (Testing; checked for every pull
     request, full texts in the app)
 -   [ ] Automated CI and release tests (In Progress; CI works, release

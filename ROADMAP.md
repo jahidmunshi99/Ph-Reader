@@ -202,7 +202,7 @@ other parts have not been started.
 ## Phase 8 --- Productivity and Recovery
 
 Recovery of unsaved work was started on 2026-12-25, as the next of the
-remaining approved screens, and is in testing. The other parts have not
+remaining approved screens, and is merged. The other parts have not
 been started.
 
 -   Reading progress.
@@ -214,7 +214,9 @@ been started.
 
 The parts that the first Preview needs were built early, after Phase 2,
 at the owner's request: checksums, licence texts, and a workflow that
-makes a draft of a release (`BUILD_AND_RELEASE.md`).
+makes a draft of a release (`BUILD_AND_RELEASE.md`). Updates from inside
+the app (S21) were started on 2026-12-25 and are in testing; the question
+at the first start comes with S02.
 
 -   GitHub Actions build matrix (Windows 11 x64, macOS).
 -   Windows packaging (NSIS per-user installer). Unsigned Preview/Beta

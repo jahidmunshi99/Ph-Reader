@@ -108,7 +108,8 @@ All 24 screens are described in [docs/design](docs/design/README.md).
 | Export and conversion | ✅ Done, in the next version |
 | Document properties | ✅ Done, in the next version |
 | Printing with preview, printer and paper | ✅ Done, in a later version |
-| Unsaved work comes back after a crash | 🚧 Being tested |
+| Unsaved work comes back after a crash | ✅ Done, in a later version |
+| Updates from inside the app | 🚧 Being tested |
 | First public release (Preview 0.1.0) | ✅ Done |
 
 The full plan is in the [roadmap](ROADMAP.md), and finished work is in the [changelog](CHANGELOG.md).
