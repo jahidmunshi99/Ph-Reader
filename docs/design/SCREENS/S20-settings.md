@@ -22,6 +22,7 @@ A tab with eleven sections on the left and a search field on top.
 ## Built so far
 
 - Phase 1B: search, theme, Reduce motion, Privacy and network, the shortcut list, and the places of the settings and the log under Advanced. Sections without settings say "Not built yet".
+- 2026-12-25: Keep unsaved work, under Storage and history.
 - Language is hidden while the app has one language. Spacing and Area around pages come with the reader.
 
 ## Components

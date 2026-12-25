@@ -1,10 +1,11 @@
 /**
  * @file What is shown when drawing the window fails: what happened and a way to start again.
  */
-import { Component } from 'react';
+import { Component, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../../components/common/Button.jsx';
 import { logProblem } from '../../services/native/log.js';
+import { hasKeptWork, keepAllNow } from '../../stores/recovery-store.js';
 
 /** @typedef {{ children: import('react').ReactNode }} Props */
 /** @typedef {{ hasFailed: boolean }} State */
@@ -45,14 +46,22 @@ export class CrashBoundary extends Component {
  */
 function CrashScreen() {
   const { t } = useTranslation();
+  const [isKept, setIsKept] = useState(hasKeptWork);
+  // The window may be closed and not drawn again.
+  useEffect(() => void keepAllNow().then(() => setIsKept(hasKeptWork())), []);
+  const startAgain = async () => {
+    await keepAllNow();
+    window.location.reload();
+  };
   return (
     <main
       role="alert"
       className="grid h-screen place-content-center justify-items-center gap-2 p-8 text-center"
     >
       <h1 className="text-title-m font-bold">{t('crash.title')}</h1>
-      <p className="mb-3">{t('crash.text')}</p>
-      <Button look="primary" onPress={() => window.location.reload()}>
+      <p>{t('crash.text')}</p>
+      <p className="mb-3">{isKept && t('crash.kept')}</p>
+      <Button look="primary" onPress={startAgain}>
         {t('crash.reload')}
       </Button>
     </main>

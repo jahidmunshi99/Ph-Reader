@@ -49,6 +49,27 @@ export async function pretendNative(page, system, start = {}, recent = []) {
       files.set(nextId, { name, bytes });
       return { documents: [{ id: nextId++, name, size: bytes.length }], failures: [] };
     };
+    /**
+     * Unsaved work, by its number. It is still there when the page is loaded again, as after a crash.
+     *
+     * @type {Record<string, any>}
+     */
+    const work = JSON.parse(sessionStorage.getItem('work') ?? '{}');
+    /** The number of the work on each document. @type {Map<number, string>} */
+    const workOf = new Map();
+    const storeWork = () => sessionStorage.setItem('work', JSON.stringify(work));
+    const pack = (/** @type {Uint8Array} */ bytes) =>
+      btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(''));
+    const unpack = (/** @type {string} */ text) =>
+      Uint8Array.from(atob(text), (char) => char.charCodeAt(0));
+    const packFile = (/** @type {number} */ id) => {
+      const file = files.get(id);
+      return { name: file?.name ?? '', bytes: pack(file?.bytes ?? new Uint8Array()) };
+    };
+    const openPacked = (/** @type {{ name: string, bytes: string }} */ { name, bytes }) =>
+      /** @type {any} */ (openNew(name, unpack(bytes)).documents[0]);
+    /** What `add_picture` got. @type {{ document: number, id: string, bytes: Uint8Array }[]} */
+    const added = [];
     /** What `read_marks` finds in each file. */
     /** @type {Record<string, object>} */
     const readings = {};
@@ -77,6 +98,7 @@ export async function pretendNative(page, system, start = {}, recent = []) {
           rememberFiles: true,
           showPreviews: true,
           recentAsList: false,
+          keepUnsaved: true,
           commentName: '',
         },
         notice: null,
@@ -96,6 +118,57 @@ export async function pretendNative(page, system, start = {}, recent = []) {
       recent_documents: () => {
         const open = new Map([...files].map(([id, { name }]) => [name, id]));
         return listed.map((item) => ({ ...item, documentId: open.get(item.name) ?? null }));
+      },
+      add_picture: (bytes, { picture }) => {
+        added.push({ ...JSON.parse(picture), bytes });
+        return null;
+      },
+      read_picture: ({ document, picture }) =>
+        added.find((item) => item.document === document && item.id === picture)?.bytes.slice()
+          .buffer,
+      keep_work: ({ id, files: sources, edits, summary }) => {
+        const number = workOf.get(id) ?? String(Object.keys(work).length + 1);
+        workOf.set(id, number);
+        const pictures = added
+          .filter(({ document }) => document === id)
+          .map((item) => ({ ...item, bytes: pack(item.bytes) }));
+        const keptAt = new Date().toISOString();
+        const about = { ...packFile(id), sources: sources.map(packFile), pictures };
+        work[number] = { ...about, edits, summary, keptAt };
+        storeWork();
+        return null;
+      },
+      forget_work: ({ id }) => {
+        delete work[workOf.get(id) ?? ''];
+        workOf.delete(id);
+        storeWork();
+        return null;
+      },
+      list_work: () =>
+        Object.entries(work)
+          .map(([number, { name, keptAt, summary }]) => ({
+            number: Number(number),
+            name,
+            keptAt,
+            summary,
+          }))
+          .sort((a, b) => b.keptAt.localeCompare(a.keptAt)),
+      restore_work: ({ number }) => {
+        const { sources, pictures, edits, ...file } = work[number];
+        const other = [...files].find(([, { name }]) => name === file.name)?.[0] ?? null;
+        const document = openPacked(file);
+        const { id } = document;
+        workOf.set(id, String(number));
+        const about = pictures.map((/** @type {any} */ item) => {
+          added.push({ ...item, document: id, bytes: unpack(item.bytes) });
+          return item;
+        });
+        return { document, sources: sources.map(openPacked), pictures: about, edits, other };
+      },
+      discard_work: ({ numbers }) => {
+        for (const number of numbers) delete work[number];
+        storeWork();
+        return null;
       },
       star_recent: ({ id, isStarred }) => {
         listed = listed.map((item) => (item.id === id ? { ...item, isStarred } : item));

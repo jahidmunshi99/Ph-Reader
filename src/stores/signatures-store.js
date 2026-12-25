@@ -20,10 +20,11 @@ import { openPanel, openWorkspace, useWindowStore } from './window-store.js';
  * @typedef {object} SignaturesState
  * @property {boolean} isOpen Whether Protect shows the signatures in place of the marks.
  * @property {Record<number, Checked>} checked What is known of each document.
+ * @property {number[]} closedNotices Documents whose message about signatures was closed.
  */
 
 /** @type {SignaturesState} */
-export const INITIAL_SIGNATURES = { isOpen: false, checked: {} };
+export const INITIAL_SIGNATURES = { isOpen: false, checked: {}, closedNotices: [] };
 
 export const useSignaturesStore = create(() => INITIAL_SIGNATURES);
 
@@ -36,6 +37,15 @@ useDocumentsStore.subscribe(({ documents }, before) => {
   const left = Object.entries(checked).filter(([id]) => open.has(id));
   if (left.length < Object.keys(checked).length) set({ checked: Object.fromEntries(left) });
 });
+
+/**
+ * Hides the message that a document is signed.
+ *
+ * @param {number} id The document.
+ */
+export function closeSignedNotice(id) {
+  set(({ closedNotices }) => ({ closedNotices: [...closedNotices, id] }));
+}
 
 /** Opens the panel with the signatures in Protect, or closes it when it is shown. */
 export function toggleSignatures() {

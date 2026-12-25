@@ -55,6 +55,13 @@ today:
 -   While a document is open, its state at opening is kept in a file of
     the system's temporary folder. It is removed when the document is
     closed; after a crash it stays until the system cleans the folder.
+-   Unsaved work is kept in the app's local data folder, which belongs to the
+    person's account: the changes, the file as it was opened, and what was
+    added to it. It is not encrypted. It is removed when the work is saved,
+    undone, given up or discarded. Nothing is kept of a file that needs a
+    password or has pages of one, and marks for redaction are not kept. The
+    person can switch it off. The kept text is checked before it is used
+    (ADR 0017).
 -   A picture for a page is known by its first bytes, not by its name, and
     decoded only by the web view. Its copy is a temporary file that is
     removed when the document is closed.

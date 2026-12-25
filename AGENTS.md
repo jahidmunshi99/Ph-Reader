@@ -79,8 +79,10 @@ trade-offs and wait for approval before major changes.
     Document properties (S17), left from Phase 2, followed on 2026-12-25;
     they are built and merged. Phase 5 (printing) had a first part early
     in Phase 2; the full print dialog (S19) followed on 2026-12-25, as
-    the next of the remaining approved screens. It is built and in
-    testing. Phase 8 has not been started.
+    the next of the remaining approved screens. It is built and merged;
+    the hand test on paper is not done yet. Of Phase 8, recovery of
+    unsaved work and the messages about problems (S24) followed on the
+    same day in the same way; they are built and in testing.
 -   Documentation, desk research, architecture analysis, and
     non-functional visual mockups are allowed before that.
 -   Never proceed to the next phase without the owner's explicit

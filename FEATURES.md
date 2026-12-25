@@ -49,7 +49,8 @@ Items marked **(post-1.0)** are outside the proposed 1.0 scope (see
 -   [ ] Overlays that only cover, with a warning (Testing)
 -   [ ] Undo and redo (Testing; for marks, comments, new objects and pages)
 -   [ ] Save and Save As (Testing; for marks, comments and new objects)
--   [ ] Autosave and recovery
+-   [ ] Autosave and recovery (Testing; not for files with a password and
+    not for marks for redaction)
 -   [ ] Explicit warnings for unsupported edits
 
 ## Annotation

@@ -23,6 +23,7 @@ performance, accessibility, and security.
 | Printing | `src-tauri/tests/printing.rs` on Windows with "Microsoft Print to PDF"; `src-tauri/src/printing/`; `src/services/print/print.test.js`; `tests/e2e/print.spec.js` | A real job with upright and turned sheets on A4 and A5, one that is stopped; what the printer gets for every choice; no printer, one that fails; the paper of the macOS print window. CI sets `PH_PRINT_TESTS`, so that the real job cannot be left out there |
 | Real app | `.github/workflows/ci.yml` | Starts on Windows and macOS and draws three documents; also with a damaged database; menu keys and the print window on Windows |
 | Properties | `src-tauri/tests/properties.rs`, with the real helper program; `src/services/pdf/packet.test.js`; `tests/e2e/properties.spec.js` | Fonts and their kinds; a description changed in both places, removed, and in protected files; the rest of the packet stays; the panel, its words, copying and saving |
+| Recovery | `src-tauri/tests/recovery.rs`; `src/services/recovery/work.test.js`; `tests/e2e/recovery.spec.js` | Work of a copy that is gone and of one that still runs; added pictures and pages; damaged and later work; a file that was changed since; protected files and the switch; what is left after saving, undoing and giving up; a failed saving and a full disk |
 | Compatibility | `tests/e2e/corpus.spec.js` | The kinds of PDF in `docs/modules/reader/overview.md` |
 
 ## 2. Test Layers
@@ -383,6 +384,21 @@ attachments, and a Mac are not tested. A file of 6,093 bytes was shown as
 | 9 | Mac: Actual size, print or save as PDF, and measure | It has its real length |
 
 Not done yet.
+
+### Hand test of recovery (Phase 8)
+
+| No. | Do | Expected |
+|---|---|---|
+| 1 | Open a PDF, add a comment and a picture, delete a page, wait two seconds, and end PhReader in the Task Manager (Mac: Force Quit) | The PDF itself is unchanged |
+| 2 | Start PhReader | Home lists the file with what was changed and the time |
+| 3 | Press Restore, then Ctrl+Z (Cmd+Z), then save a copy | Everything is there, undo works, and the copy is right in another program |
+| 4 | Close and start PhReader again | Nothing is offered |
+| 5 | Do test 1 with a file that has a password | Nothing is offered |
+| 6 | Save a copy to a full USB stick | The message says how much space is free and needed |
+
+Done on 2026-12-25 on Linux with the real app, ended with `kill -9`: tests 1
+to 3 with one comment and Replace the original in place of a copy. Windows
+and a Mac are not tested.
 
 ### Hand test of a release draft
 

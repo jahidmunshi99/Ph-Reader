@@ -27,7 +27,7 @@
     "FILE_NOT_FOUND": "The file is not there any more. It may have been moved, renamed or deleted.",
     "PERMISSION_DENIED": "This computer does not let PhReader read the file. Check its permissions.",
     "FILE_UNREADABLE": "The file could not be read. Check that its disk is connected and that it was not changed, then open it again.",
-    "FILE_NOT_SAVED": "The file was not saved. Check that the disk is not full and that you may write to the folder, then try again.",
+    "FILE_NOT_SAVED": "The file was not saved. Check that the disk is not full, that no other program is using the file and that you may write to the folder, then try again.",
     "LINK_NOT_ALLOWED": "PhReader opens only web and mail addresses.",
     "NOT_A_PDF": "It is not a PDF, or it is too damaged to be read. The file was not changed.",
     "PDF_UNREADABLE": "It uses something that PhReader cannot read, or it is damaged. The file was not changed.",
@@ -37,7 +37,8 @@
     "OUTPUT_NOT_VALID": "The new file was not as it should be, so PhReader threw it away. Your file was not changed.",
     "OFFICE_NOT_FOUND": "LibreOffice is not on this computer any more, or it was moved. Choose “PDF from an office file…” again to find it.",
     "OFFICE_FAILED": "LibreOffice could not convert the file. Open the file in LibreOffice to see if it is damaged or needs a password.",
-    "PRINTER_FAILED": "The printer did not take the document. Check that it is switched on and connected, then try again."
+    "PRINTER_FAILED": "The printer did not take the document. Check that it is switched on and connected, then try again.",
+    "DISK_FULL": "There is not enough space on the disk. Make some space, or use another disk."
   },
   "window": {
     "goHome": "Go to Home",
@@ -1265,7 +1266,37 @@
     "closeTitle": "Save the changes to {{name}}?",
     "closeText": "They are lost if you do not save them.",
     "discard": "Don’t save",
-    "save": "Save"
+    "save": "Save",
+    "copyFailed": "The copy was not saved",
+    "again": "Try again",
+    "elsewhere": "Save somewhere else…",
+    "stillHere": "{{reason}} Your original file has not changed, and your edits are still open here.",
+    "disk": "The disk has {{free}} free and about {{needed}} is needed.",
+    "stillOpen": "{{reason}} Your edits are still open here.",
+    "helper": {
+      "title": "PhReader recovered from a problem",
+      "text": "A helper program stopped and was restarted. Your work is safe, but {{name}} was not saved.",
+      "again": "Save again"
+    },
+    "signature": {
+      "title": "What should happen to the signature?",
+      "keep": "Keep it",
+      "keepText": "PhReader drops your changes: {{changes}}. The signed file stays as it is. Redo brings them back while the file is open.",
+      "drop": "Drop my changes",
+      "save": "Save my changes",
+      "saveText": "A new file is made with your changes. Its signature is no longer valid; the signed original stays.",
+      "copy": "Save as new file…"
+    },
+    "signed": {
+      "title_one": "This file has {{count}} digital signature",
+      "title_other": "This file has {{count}} digital signatures",
+      "by": "Signed by {{names}} on {{day}}.",
+      "byNoDay": "Signed by {{names}}.",
+      "text_other": "Changing the file makes them invalid.",
+      "see_one": "See the signature",
+      "see_other": "See the signatures",
+      "text_one": "Changing the file makes the signature invalid."
+    }
   },
   "recognise": {
     "toolbar": "Process tools",
@@ -1596,6 +1627,10 @@
       "confirm": "Clear",
       "failed": "The list was not cleared. Check that the disk is not full, then try again."
     },
+    "keepUnsaved": {
+      "name": "Keep unsaved work",
+      "text": "After a crash, Home offers your changes again. They stay on this computer until you save or close the file, and are never kept for files with a password"
+    },
     "showPreviews": {
       "name": "Page previews",
       "text": "Pictures of the first pages on Home, never of protected files. Switching this off removes them"
@@ -1690,6 +1725,44 @@
   "crash": {
     "title": "PhReader stopped working",
     "text": "The problem was written to the error log on this computer.",
-    "reload": "Start again"
+    "reload": "Start again",
+    "kept": "Your unsaved changes were kept. Home offers them when PhReader starts again."
+  },
+  "recovery": {
+    "title": "Unsaved work was kept",
+    "text": "PhReader closed unexpectedly. These changes are still on this computer.",
+    "elsewhere": "PhReader closed unexpectedly. Home has your changes from before.",
+    "show": "Show on Home",
+    "list": "Files with unsaved work",
+    "restore": "Restore",
+    "restoreBoth": "Restore both",
+    "restoreAll": "Restore all",
+    "discard": "Discard…",
+    "discardAll": "Discard all…",
+    "busy": "PhReader is still working on it",
+    "keptAt": "kept at {{time}}",
+    "keptOn": "kept on {{day}}, {{time}}",
+    "failed": "{{names}} could not be restored. The changes are still kept, so you can try again.",
+    "discardTitle": "Discard the unsaved changes?",
+    "discardText": "The changes to {{names}} are removed from this computer and cannot be brought back. The files themselves stay as they are.",
+    "discardFailed": "They were not removed. Try again.",
+    "confirm": "Discard",
+    "notKept": "Your unsaved changes are not being kept",
+    "notKeptText": "PhReader cannot write its safety copy, perhaps because the disk is full. Your files are not affected. Save your work often until this is solved.",
+    "count": {
+      "comments_one": "{{count}} comment",
+      "comments_other": "{{count}} comments",
+      "textBoxes_one": "{{count}} text box",
+      "textBoxes_other": "{{count}} text boxes",
+      "objects_one": "{{count}} object",
+      "objects_other": "{{count}} objects",
+      "pages_one": "{{count}} change of the pages",
+      "pages_other": "{{count}} changes of the pages",
+      "fields_one": "{{count}} form field",
+      "fields_other": "{{count}} form fields",
+      "stamps_one": "{{count}} header, page number or watermark",
+      "stamps_other": "{{count}} headers, page numbers or watermarks",
+      "none": "unsaved changes"
+    }
   }
 }

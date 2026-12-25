@@ -13,11 +13,18 @@ The project follows Semantic Versioning.
     Windows also printer, copies and both sides, without a second window;
     the print dialog of Windows can still be used. On a Mac the print
     window of the system follows, with the chosen paper.
+-   Unsaved work is kept on this computer. After a crash, Home lists it with
+    what was changed and when, and brings it back with Restore. Nothing is
+    kept of files with a password or of marks for redaction, and it can be
+    switched off in Settings.
+-   A failed saving can be tried again or done somewhere else from its
+    message, and a full disk is named with the space that is needed.
 
 ### Changed
 
 -   Pages are printed on the chosen paper. Before, Windows was asked for
     paper of the size of each page.
+-   Saving a signed file asks whether to keep the signature or the changes.
 
 ## \[0.2.0\] --- 2026-12-25 (Preview)
 

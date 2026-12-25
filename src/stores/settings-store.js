@@ -26,6 +26,7 @@ export const INITIAL_SETTINGS = {
     rememberFiles: true,
     showPreviews: true,
     recentAsList: false,
+    keepUnsaved: true,
     commentName: '',
   },
   problem: null,

@@ -4,12 +4,19 @@
  */
 import { create } from 'zustand';
 import { closeDocument, showDocument, useDocumentsStore } from './documents-store.js';
-import { hasChanges, startEdits, useEditsStore, writeDocument } from './edits-store.js';
+import {
+  dropChanges,
+  hasChanges,
+  startEdits,
+  useEditsStore,
+  writeDocument,
+} from './edits-store.js';
+import { forgetAllWork, hasKeptWork } from './recovery-store.js';
 import { currentTab } from './tabs.js';
 import { closeSettings, showDialog } from './window-store.js';
 
 /**
- * @typedef {'save' | 'copy' | 'discard' | 'cancel'} Answer
+ * @typedef {'save' | 'copy' | 'drop' | 'discard' | 'cancel'} Answer
  *
  * @typedef {object} Question
  * @property {'save' | 'close'} kind How to save, or what to do with the changes before closing.
@@ -43,15 +50,19 @@ function ask(kind, id) {
 
 /**
  * Saves the changes of a document. The first time it asks whether to make a copy or to replace the
- * original.
+ * original. For a signed document it asks whether to give the changes up or to make a copy.
  *
  * @param {number} id The document.
- * @returns {Promise<boolean>} True when everything is on the disk.
+ * @returns {Promise<boolean>} True when nothing is left that is not on the disk.
  */
 export async function saveChanges(id) {
   if (!hasChanges(id)) return true;
   if (useEditsStore.getState()[id]?.mayReplace) return writeDocument(id, false);
   const answer = await ask('save', id);
+  if (answer === 'drop') {
+    dropChanges(id);
+    return true;
+  }
   return answer !== 'cancel' && writeDocument(id, answer === 'copy');
 }
 
@@ -96,16 +107,18 @@ export function closeCurrentTab() {
 }
 
 /**
- * Tells if any document has changes that are not saved.
+ * Tells if something has to be done before the window closes: asking about changes, or removing kept
+ * work, which would be offered as if the app had crashed.
  *
- * @returns {boolean} True when closing the window would lose something.
+ * @returns {boolean} True when the window must wait.
  */
-export function hasUnsaved() {
-  return useDocumentsStore.getState().documents.some(({ id }) => hasChanges(id));
+export function mustSettle() {
+  return hasKeptWork() || useDocumentsStore.getState().documents.some(({ id }) => hasChanges(id));
 }
 
 /**
- * Asks about the changes of every document, one after the other.
+ * Asks about the changes of every document, one after the other. When all are settled, nothing of them
+ * stays kept.
  *
  * @returns {Promise<boolean>} True when the window can be closed.
  */
@@ -115,5 +128,6 @@ export async function settleAll() {
   for (const { id } of useDocumentsStore.getState().documents) {
     if (!(await settle(id))) return false;
   }
+  await forgetAllWork();
   return true;
 }
