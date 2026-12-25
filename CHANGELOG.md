@@ -6,6 +6,10 @@ The project follows Semantic Versioning.
 
 ## \[Unreleased\]
 
+## \[0.2.0\] --- 2026-12-25 (Preview)
+
+Notes for users: `docs/releases/0.2.0.md`.
+
 ### Added
 
 -   Review workspace: highlight, underline and strike through words,
