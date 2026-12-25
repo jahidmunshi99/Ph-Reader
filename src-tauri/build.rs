@@ -24,6 +24,8 @@ fn main() {
         "inspect_protection",
         "protect_document",
         "redact_document",
+        "read_fonts",
+        "describe_document",
         "recognize_page",
         "save_recognized",
         "save_text",

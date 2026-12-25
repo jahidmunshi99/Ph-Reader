@@ -13,6 +13,14 @@ Right panel with sections: Description, File, Security, Fonts, In this file.
 - Ctrl+D opens it. Edit changes the description and saves a new file.
 - Missing title is explained, with a button to add it.
 
+## Built differently
+
+- Security, Fonts and In this file were drawn only while closed. The owner chose [plain rows](../changes/2026-12-25-properties/README.md) for them on 2026-12-25.
+- The page size is that of the page that is shown.
+- The new file is called "<name> (new details).pdf" until the person gives another name.
+- What was typed stays while another document or panel is shown.
+- A file that does not allow changes, and one with a digital signature, say so beside Edit or Save.
+
 ## Components
 
 Right panel, section header, text field, link. Rules: [COMPONENTS.md](../COMPONENTS.md).

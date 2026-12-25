@@ -446,7 +446,10 @@ export const MENUS = [
       [
         starCommand(),
         forDocument({ id: 'print', shortcut: 'Mod+P', run: () => showDialog('print') }),
-        { id: 'properties', shortcut: 'Mod+D', workspace: 'read' },
+        forDocument(
+          { id: 'properties', shortcut: 'Mod+D', run: () => togglePanel('properties') },
+          () => useWindowStore.getState().panel === 'properties',
+        ),
       ],
       [
         {

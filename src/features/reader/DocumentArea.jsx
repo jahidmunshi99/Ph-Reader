@@ -12,6 +12,7 @@ import { useSearchStore } from '../../stores/search-store.js';
 import { showDialog, useWindowStore } from '../../stores/window-store.js';
 import { CoverNotice, EditNotices } from '../edit/EditNotices.jsx';
 import { FieldsPanel, useIsFieldListShown } from '../forms/FieldsPanel.jsx';
+import { PropertiesPanel } from '../properties/PropertiesPanel.jsx';
 import { RedactPanel, useIsRedactListShown } from '../protect/RedactPanel.jsx';
 import { SignaturesPanel, useIsSignaturesShown } from '../protect/SignaturesPanel.jsx';
 import { RecognisedPanel, useIsRecognisedShown } from '../recognise/RecognisedPanel.jsx';
@@ -96,6 +97,7 @@ export default function DocumentArea({ document }) {
         {isRecognisedShown && <RecognisedPanel id={id} />}
         {isFieldListShown && <FieldsPanel document={document} />}
         {panel === 'search' && <SearchPanel />}
+        {panel === 'properties' && <PropertiesPanel document={document} />}
         {isPrinting && <PrintDialog document={document} onClose={() => showDialog(null)} />}
         {link && <LinkDialog url={link} onClose={() => setLink(null)} />}
       </div>

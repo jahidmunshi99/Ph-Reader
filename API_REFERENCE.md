@@ -142,6 +142,19 @@ Tests: `src-tauri/tests/protection.rs`, `src-tauri/tests/redaction.rs`,
 `tests/e2e/protect.spec.js`, `tests/e2e/redact.spec.js`,
 `tests/e2e/signatures.spec.js`.
 
+### Document properties
+
+JavaScript: `src/services/native/properties.js`. Rust:
+`src-tauri/src/commands/properties.rs`; the types are in
+`src-tauri/src/helper/properties.rs`.
+
+| Command | Input | Output | Notes |
+|---|---|---|---|
+| `read_fonts` | `{ id, password }` | `[{ name, kind, isEmbedded }]` | The fonts that the pages list, in the file as it was opened |
+| `describe_document` | `{ source, description, name }` | `Opened`, empty when cancelled | `description` is `{ title, author, subject, keywords, packet, at }`. A word that is missing stays, an empty one is removed. `packet` is the whole new XMP packet; without it the file has none. Shows the save dialog, writes a new file and opens it. Refused when the password does not allow changes |
+
+Tests: `src-tauri/tests/properties.rs`, `tests/e2e/properties.spec.js`.
+
 ### Text recognition
 
 JavaScript: `src/services/native/recognition.js`. Rust:
@@ -182,13 +195,14 @@ Tests: `src-tauri/tests/conversion.rs`, `tests/e2e/export.spec.js`.
 ### Helper program
 
 `ph-reader-helper` is started for one task. It gets one JSON request on
-its standard input, `{ version: 9, work }`. `work.type` is `read` (marks of
+its standard input, `{ version: 10, work }`. `work.type` is `read` (marks of
 a file), `write` (a changed version of a file), `collect` (new files from
 pages), `divide` (where to split by size), `inspect` (how a file is
-protected), `signatures` (checks them), `redact` (a new file without some content) `recognize` (a
+protected), `signatures` (checks them), `fonts` (lists them), `describe` (a
+new file that says something else about itself), `redact` (a new file without some content), `recognize` (a
 new file with unseen text on its pages), `create` (a new file from sizes of pages and
 what is on them) or `shrink` (a smaller copy). It answers with one JSON object: `read` with the marks,
-`written`, `divided` with the lengths, `protection`, `signatures`, `redacted` with what
+`written`, `divided` with the lengths, `protection`, `signatures`, `fonts`, `redacted` with what
 was removed, `needsPictures` with pages, or `failed` with `problem` and `detail`. See `src-tauri/src/helper/mod.rs`.
 
 ### Recent files

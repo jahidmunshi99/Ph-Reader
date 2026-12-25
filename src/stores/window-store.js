@@ -20,7 +20,7 @@ import { create } from 'zustand';
  *   Where Settings should go next; the page sets it back to null.
  * @property {WorkspaceId} workspace The workspace, also while Tools or Settings is shown.
  * @property {boolean} isForms Whether Read shows the tools for filling in a form.
- * @property {'jobs' | 'search' | null} panel The one right panel.
+ * @property {'jobs' | 'search' | 'properties' | null} panel The one right panel.
  * @property {boolean} isLeftSideOpen Whether the left side of a document is shown at all.
  * @property {LeftPanel} leftPanel What is open there.
  * @property {LeftPanel} organizePanel The same for Organize, which begins with its pages.

@@ -142,15 +142,28 @@ export function IconButton({
  * @param {object} props
  * @param {import('react').ReactNode} props.children The words.
  * @param {() => void} props.onPress What happens.
+ * @param {import('react').ReactNode} [props.about] Words for screen readers after the visible ones.
+ * @param {Icon} [props.icon] Icon before the words.
+ * @param {string} [props.unavailableReason] Turns the link off and tells why.
+ * @param {boolean} [props.autoFocus] Takes the focus when it appears.
  * @returns {import('react').JSX.Element} The link.
  */
-export function LinkButton({ children, onPress }) {
-  return (
+export function LinkButton({ children, onPress, about, icon: Icon, unavailableReason, autoFocus }) {
+  const link = (
     <AriaButton
-      onPress={onPress}
-      className="focus-ring inline-flex min-h-6 items-center rounded-key font-semibold text-accent-base underline-offset-4 data-hovered:underline"
+      {...availability(unavailableReason, onPress)}
+      autoFocus={autoFocus}
+      className={classNames(
+        'focus-ring inline-flex min-h-6 items-center gap-1.5 rounded-key font-semibold',
+        unavailableReason
+          ? 'text-tertiary'
+          : 'text-accent-base underline-offset-4 data-hovered:underline',
+      )}
     >
+      {Icon && <Icon size={16} aria-hidden="true" />}
       {children}
+      {about && <span className="sr-only"> {about}</span>}
     </AriaButton>
   );
+  return unavailableReason ? <Tooltip text={unavailableReason}>{link}</Tooltip> : link;
 }

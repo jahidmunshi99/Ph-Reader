@@ -14,6 +14,7 @@ use serde::Serialize;
 use tempfile::{NamedTempFile, TempPath};
 
 use crate::errors::AppError;
+use crate::helper::properties::Font;
 use crate::helper::signatures::Signatures;
 use crate::helper::{Changes, Helper, Picture, Reading};
 
@@ -244,6 +245,20 @@ impl Documents {
         password: Option<String>,
     ) -> Result<Signatures, AppError> {
         helper.signatures(&self.original(id)?, password)
+    }
+
+    /// Lists the fonts of a document as it was opened.
+    ///
+    /// # Errors
+    ///
+    /// As [`Helper::read`], and like [`Documents::read`] when the file cannot be copied.
+    pub fn fonts(
+        &self,
+        helper: &Helper,
+        id: u32,
+        password: Option<String>,
+    ) -> Result<Vec<Font>, AppError> {
+        helper.fonts(&self.original(id)?, password)
     }
 
     /// Opens a changed version of a document that is only for looking at. Its file is in the folder
