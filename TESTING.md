@@ -21,6 +21,7 @@ performance, accessibility, and security.
 | Text recognition | `src-tauri/tests/recognition.rs`, with the real programs | Shaded, skew and grainy scans in English and Bengali with at most 10 and 20 wrong signs; an empty page; a page that takes too long; unseen text on a page, also in a protected file; wrong wishes |
 | Export and conversion | `src-tauri/tests/conversion.rs`, with the real helper program and, where it is installed, the real LibreOffice; `src/services/export/exports.test.js`; `tests/e2e/export.spec.js` | New documents from images and words; smaller copies that look the same; names and folders; an office file whose link must not be loaded, one that is stopped and one that is broken. CI installs LibreOffice on Windows and Apple Silicon and sets `PH_OFFICE_TESTS`, so that these tests cannot be left out there |
 | Real app | `.github/workflows/ci.yml` | Starts on Windows and macOS and draws three documents; also with a damaged database; menu keys and the print window on Windows |
+| Properties | `src-tauri/tests/properties.rs`, with the real helper program; `src/services/pdf/packet.test.js`; `tests/e2e/properties.spec.js` | Fonts and their kinds; a description changed in both places, removed, and in protected files; the rest of the packet stays; the panel, its words, copying and saving |
 | Compatibility | `tests/e2e/corpus.spec.js` | The kinds of PDF in `docs/modules/reader/overview.md` |
 
 ## 2. Test Layers
@@ -347,6 +348,18 @@ Not done yet.
 | 8 | Without LibreOffice: Tools > PDF from an office file | It says that LibreOffice is missing; Get LibreOffice opens its page in the browser |
 | 9 | Install LibreOffice, press Check again, convert a Word file and an Excel file | A PDF opens; compare it with the file |
 | 10 | Tools > Make file smaller with a file of Word or a scanner | A smaller copy that looks the same, or the message that the file is small already |
+
+Not done yet.
+
+### Hand test of document properties
+
+| No. | Do | Expected |
+|---|---|---|
+| 1 | Open a PDF, press Ctrl+D (Cmd+D) | Properties open on the right; title, dates, page size and file size are right |
+| 2 | Edit, give another title and author, Save as new file | It asks where to save; the new file opens with them, the first file is unchanged |
+| 3 | Open the new file in Acrobat Reader, Edge or Preview and look at its properties | The new title and author |
+| 4 | Open Security, Fonts and In this file, with a protected file and one with attachments | They fit the file; Show opens the attachments |
+| 5 | Copy all properties, paste into a text editor | All rows as text |
 
 Not done yet.
 

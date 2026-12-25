@@ -160,6 +160,11 @@ Maintain a tested matrix:
                  become pictures  a page a       into           redaction.rs`,
                                   picture                       ADR 0010
 
+  Properties     PDF.js reads;    Title, author, An unreadable  Tested, see
+                 qpdf lists       subject and    XMP packet is  `tests/
+                 fonts and        keywords, in   left out       properties.rs`
+                 writes           both places
+
   Checking       qpdf, ring,      RSA, PSS and   No revocation; Tested, see
   signatures     rustls-webpki    ECDSA; time    roots of this  ADR 0013
                                   stamps         computer only
