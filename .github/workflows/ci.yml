@@ -28,6 +28,25 @@ jobs:
   interface:
     name: Interface
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: pnpm/action-setup@9bbca1e9dc2902adb87e8780fe5c98796985a62d # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+
+  browser:
+    name: Interface in ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Chromium, project: chromium }
+          - { name: WebKit, project: webkit }
+    runs-on: ubuntu-24.04
     # Has the browsers and their system libraries; the version must be that of @playwright/test.
     container: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
     timeout-minutes: 15
@@ -38,8 +57,10 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version-file: .nvmrc, cache: pnpm }
       - run: pnpm install --frozen-lockfile
-      - run: pnpm check
-      - run: pnpm e2e
+      - run: pnpm e2e --project ${{ matrix.project }} --grep-invert "stay quick"
+      # Measures times, so no other test runs beside it.
+      - run: pnpm e2e --project ${{ matrix.project }} --grep "stay quick"
+        if: ${{ !cancelled() }}
 
   native:
     name: Native rules and licences
