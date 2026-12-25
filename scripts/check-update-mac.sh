@@ -14,6 +14,7 @@ wait_for() { # what, file, text
     sleep 1
   done
   echo "Waited in vain for $1"
+  cat "$folder/server.log"; tail -12 "$log"
   screencapture -x "$picture"
   exit 1
 }

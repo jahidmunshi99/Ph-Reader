@@ -250,15 +250,17 @@ jobs:
           if [ "$RUNNER_OS" = Windows ]; then
             cp src-tauri/target/release/bundle/nsis/*-setup.exe "out/$name.exe"
           else
-            mkdir dmg
-            ditto "src-tauri/target/release/bundle/macos/PhReader.app" "dmg/PhReader.app"
-            ln -s /Applications dmg/Applications
-            hdiutil create -volname "PhReader ${VERSION:-TEST BUILD}" -srcfolder dmg -format UDZO "out/$name.dmg"
+            # Not in the project: Tailwind reads all its folders, and would follow the link.
+            dmg="$RUNNER_TEMP/dmg"
+            mkdir "$dmg"
+            ditto "src-tauri/target/release/bundle/macos/PhReader.app" "$dmg/PhReader.app"
+            ln -s /Applications "$dmg/Applications"
+            hdiutil create -volname "PhReader ${VERSION:-TEST BUILD}" -srcfolder "$dmg" -format UDZO "out/$name.dmg"
             # What the app downloads to update itself. The signature must live through the packing.
             COPYFILE_DISABLE=1 tar -czf "out/$name.app.tar.gz" -C src-tauri/target/release/bundle/macos PhReader.app
-            mkdir unpacked
-            tar -xzf "out/$name.app.tar.gz" -C unpacked
-            codesign --verify --deep --strict --verbose=2 unpacked/PhReader.app
+            mkdir "$RUNNER_TEMP/unpacked"
+            tar -xzf "out/$name.app.tar.gz" -C "$RUNNER_TEMP/unpacked"
+            codesign --verify --deep --strict --verbose=2 "$RUNNER_TEMP/unpacked/PhReader.app"
           fi
       # With a key that is made here and thrown away; the key of the releases is only in release.yml.
       - name: Let an old version update itself to this build

@@ -33,10 +33,11 @@ function Wait-For([string]$What, [int]$Seconds, [scriptblock]$Test) {
   throw "Waited in vain for $What"
 }
 
+# Parts of the window can come and go meanwhile; those have no name any more.
 function Find-Button([string]$Start) {
   $isButton = New-Object System.Windows.Automation.PropertyCondition ([System.Windows.Automation.AutomationElement]::ControlTypeProperty), ([System.Windows.Automation.ControlType]::Button)
   $found = [System.Windows.Automation.AutomationElement]::FromHandle($process.MainWindowHandle).FindAll('Descendants', $isButton)
-  $found | Where-Object { $_.Current.Name.StartsWith($Start) } | Select-Object -First 1
+  $found | Where-Object { "$($_.Current.Name)".StartsWith($Start) } | Select-Object -First 1
 }
 
 function Invoke-Button([string]$Start) {
@@ -65,6 +66,7 @@ try {
   Start-Sleep 5
   "Version $Version runs from $($new.Path)"
 } finally {
+  'The log:'; Get-Content $log -Tail 12
   $area = [System.Windows.Forms.SystemInformation]::VirtualScreen
   $bitmap = New-Object System.Drawing.Bitmap $area.Width, $area.Height
   [System.Drawing.Graphics]::FromImage($bitmap).CopyFromScreen($area.Location, [System.Drawing.Point]::Empty, $area.Size)
