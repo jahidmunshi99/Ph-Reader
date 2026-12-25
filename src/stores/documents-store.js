@@ -225,10 +225,10 @@ export function givePassword(id, password) {
  * Remembers that a document has another file now, because it was saved there.
  *
  * @param {number} id The document.
- * @param {string} name Name of the file.
+ * @param {{ name: string, size: number }} file The name of the file and its size in bytes.
  */
-export function renameDocument(id, name) {
-  patch(id, { name });
+export function renameDocument(id, { name, size }) {
+  patch(id, { name, size });
 }
 
 /**

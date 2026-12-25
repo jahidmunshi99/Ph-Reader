@@ -78,6 +78,9 @@ The project follows Semantic Versioning.
     saves nothing, PhReader says so and makes no file.
 -   The Jobs panel lists text recognition and exports, with their progress,
     Cancel or Stop, and for exported images Show in folder.
+-   Document properties (Ctrl+D): description, file, security, fonts and
+    what else is in a file. Title, author, subject and keywords can be
+    changed and saved as a new file, and everything can be copied as text.
 
 ### Changed
 

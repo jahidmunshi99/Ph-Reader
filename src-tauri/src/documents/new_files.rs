@@ -12,6 +12,7 @@ use super::{Documents, lasting, name_of, new_file};
 use crate::errors::AppError;
 use crate::helper::creating::NewPage;
 use crate::helper::marks::Mark;
+use crate::helper::properties::Description;
 use crate::helper::protection::{Protection, Wanted};
 use crate::helper::recognized::PageText;
 use crate::helper::redaction::{Redaction, Removed};
@@ -187,6 +188,28 @@ impl Documents {
         let part = self.part(source, &mut files)?;
         let new = beside(target.parent())?;
         helper.recognize(part, texts, &new)?;
+        put(new, target)
+    }
+
+    /// Writes a document with its changes as a new file that says something else about itself. A
+    /// protected document stays protected.
+    ///
+    /// # Errors
+    ///
+    /// As [`Helper::describe`], and `FILE_NOT_SAVED` when `target` is the file of an open document.
+    /// What was at `target` before is still there then.
+    pub fn describe(
+        &self,
+        helper: &Helper,
+        source: Source,
+        description: Description,
+        target: &Path,
+    ) -> Result<(), AppError> {
+        self.check_closed(target)?;
+        let mut files = Vec::new();
+        let part = self.part(source, &mut files)?;
+        let new = beside(target.parent())?;
+        helper.describe(part, description, &new)?;
         put(new, target)
     }
 

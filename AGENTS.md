@@ -75,8 +75,10 @@ trade-offs and wait for approval before major changes.
     signatures (S16) followed, also at the owner's request; they are
     built and merged. Of Phase 6, text recognition (S12) followed in the
     same way; it is built and merged. Export and conversion (S18), with
-    basic optimisation, followed at once; they are built and in testing. Phases 5 and 8 have not been started, except printing, which
-    was built early in Phase 2.
+    basic optimisation, followed at once; they are built and merged.
+    Document properties (S17), left from Phase 2, followed on 2026-12-25;
+    they are built and in testing. Phases 5 and 8 have not been started,
+    except printing, which was built early in Phase 2.
 -   Documentation, desk research, architecture analysis, and
     non-functional visual mockups are allowed before that.
 -   Never proceed to the next phase without the owner's explicit

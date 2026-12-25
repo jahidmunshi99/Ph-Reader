@@ -89,7 +89,8 @@ actions:
 
 | Job | What it does |
 |---|---|
-| Interface | `pnpm check`, and the browser tests in Chromium and WebKit |
+| Interface | `pnpm check` |
+| Interface in Chromium, Interface in WebKit | The browser tests; the one that measures times runs alone |
 | Native rules and licences | `cargo fmt`, `cargo deny` |
 | Build (Windows, Mac Apple Silicon, Mac Intel preview) | Rust checks and tests, the app and its installer, signature on macOS, the helper program, the program for text recognition, a start, a second start with a damaged database, on Windows also installing over version 0.1.0, the icon of PDF files and uninstalling, a test build to download |
 

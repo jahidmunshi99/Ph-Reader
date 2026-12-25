@@ -1,6 +1,6 @@
 # Export and Conversion
 
-Status: built, in testing. Design: `docs/design/SCREENS/S18-export.md`. Decision: ADR 0015.
+Status: built and merged. Design: `docs/design/SCREENS/S18-export.md`. Decision: ADR 0015.
 
 ## What it does
 

@@ -24,6 +24,8 @@ import { passwordStrength } from '../../utils/password-strength.js';
  * @typedef {import('../../services/native/protection.js').Protection} Protection
  * @typedef {import('../../services/native/protection.js').Permissions} Permissions
  * @typedef {'summary' | 'password' | 'permissions'} Part
+ * @typedef {{ found: Protection | null, problem: string | null }} ProtectionFound The protection, or the
+ *   code of the error; neither while it is read.
  */
 
 const PARTS = /** @type {const} */ (['summary', 'password', 'permissions']);
@@ -44,10 +46,9 @@ const codeOf = (/** @type {unknown} */ error) =>
  * Reads how a document is protected.
  *
  * @param {number} id The document.
- * @returns {{ found: Protection | null, problem: string | null }} The protection, or the code of the
- *   error; neither while it is read.
+ * @returns {ProtectionFound} What was found.
  */
-function useProtection(id) {
+export function useProtection(id) {
   const [found, setFound] = useState(/** @type {Protection | null} */ (null));
   const [problem, setProblem] = useState(/** @type {string | null} */ (null));
   useEffect(() => {

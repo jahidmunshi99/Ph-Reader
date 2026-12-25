@@ -124,7 +124,7 @@ src/
   components/
     common/           buttons, choices, fields, dialog, messages, progress
     layout/           title bar, menu bar, tab bar, tool list, palette, panel
-  features/           home, reader, review, edit, organize, settings, help, jobs, problems
+  features/           home, reader, review, edit, organize, properties, settings, help, jobs, problems
   services/native/    the only place that calls Rust; checks every answer
   services/pdf/       the only place that knows PDF.js
   stores/             window, settings, documents, search and recent files

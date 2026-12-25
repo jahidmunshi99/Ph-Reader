@@ -308,17 +308,19 @@ impl Document<'_> {
 
     /// Writes a time such as `2026-12-23T10:12:00Z`; another one is left out.
     fn set_time(&self, to: &QPdfDictionary, key: &str, at: &str) {
-        use time::format_description::well_known::Rfc3339;
-        const FORM: &[time::format_description::BorrowedFormatItem<'_>] =
-            time::macros::format_description!("D:[year][month][day][hour][minute][second]Z");
-        let utc = time::OffsetDateTime::parse(at, &Rfc3339)
-            .map(|time| time.to_offset(time::UtcOffset::UTC))
-            .ok()
-            .and_then(|time| time.format(FORM).ok());
-        if let Some(date) = utc {
+        if let Some(date) = pdf_date(at) {
             to.set(key, self.pdf.new_string(&date));
         }
     }
+}
+
+/// Writes a time in ISO 8601 as PDF does, for example `D:20261223101200Z`.
+pub(super) fn pdf_date(at: &str) -> Option<String> {
+    use time::format_description::well_known::Rfc3339;
+    const FORM: &[time::format_description::BorrowedFormatItem<'_>] =
+        time::macros::format_description!("D:[year][month][day][hour][minute][second]Z");
+    let time = time::OffsetDateTime::parse(at, &Rfc3339).ok()?;
+    time.to_offset(time::UtcOffset::UTC).format(FORM).ok()
 }
 
 /// Makes a drawing that a page or an annotation can show.

@@ -31,7 +31,8 @@ Items marked **(post-1.0)** are outside the proposed 1.0 scope (see
 -   [ ] Bookmarks and outline (Testing; the outline of the file only)
 -   [ ] Find text and navigate results (Testing)
 -   [ ] Links and attachment listing (Testing)
--   [ ] Metadata and document properties
+-   [ ] Metadata and document properties (Testing; title, author, subject
+    and keywords can be changed in a new file)
 -   [ ] Print and print preview (Testing; on a Mac saved as a PDF file,
     not tried on paper;
     the print window of the system shows the preview)
