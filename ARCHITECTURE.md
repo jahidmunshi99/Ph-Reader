@@ -192,10 +192,12 @@ src-tauri/
     lib.rs            start, window, list of commands
     bin/              the helper program
     commands/         app_info, settings, log_problem, documents, marks,
-                      new files, recent, links, attachments, recovery
+                      new files, recent, links, attachments, recovery,
+                      updates
     documents.rs      open files, known to the interface by a number;
                       saving and new files
     recovery.rs       the folder with unsaved work
+    updates.rs        finding, downloading and installing new versions
     helper/           what the helper does, and how the app starts it
     database/         opening, repair, settings, recent files
     errors/           stable error codes
@@ -223,7 +225,6 @@ src-tauri/src/
   filesystem/
   ocr/
   security/
-  updater/
   errors/
   utils/
 ```

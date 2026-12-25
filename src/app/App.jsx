@@ -26,6 +26,7 @@ import { RecogniseDialog } from '../features/recognise/RecogniseDialog.jsx';
 import { ProtectDialogs } from '../features/protect/ProtectDialogs.jsx';
 import { FailedFiles } from '../features/reader/FailedFiles.jsx';
 import { Reader } from '../features/reader/Reader.jsx';
+import { UpdateDialog } from '../features/updates/UpdateDialog.jsx';
 import { SettingsScreen } from '../features/settings/SettingsScreen.jsx';
 import { ToolsScreen } from '../features/tools/ToolsScreen.jsx';
 import { EmptyWorkspace } from '../features/workspaces/EmptyWorkspace.jsx';
@@ -129,6 +130,7 @@ export function App() {
       <ClearFormDialog />
       <RecogniseDialog />
       <ConvertDialogs />
+      <UpdateDialog />
       {dialog === 'licences' && <LicencesDialog />}
       {(dialog === 'sourceCode' || dialog === 'reportProblem') && (
         <LinkDialog

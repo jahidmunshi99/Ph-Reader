@@ -91,6 +91,9 @@ a licence is not on the approved list.
 | @fontsource/dancing-script | OFL-1.1 | Letters of typed visual signatures |
 | tailwindcss | MIT | Styles, build time only |
 
+The updater, `tauri-plugin-updater` with `reqwest` and `rustls`, is MIT or
+Apache-2.0 (ADR 0018).
+
 Tauri brings five small MPL-2.0 packages: `cssparser`,
 `cssparser-macros`, `dtoa-short`, `option-ext` and `selectors`. MPL-2.0
 covers only its own files. We use them unchanged, and the release notices

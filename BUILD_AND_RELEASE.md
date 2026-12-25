@@ -92,7 +92,7 @@ actions:
 | Interface | `pnpm check` |
 | Interface in Chromium, Interface in WebKit | The browser tests; the one that measures times runs alone |
 | Native rules and licences | `cargo fmt`, `cargo deny` |
-| Build (Windows, Mac Apple Silicon, Mac Intel preview) | Rust checks and tests, the app and its installer, signature on macOS, the helper program, the program for text recognition, a start, a second start with a damaged database, on Windows also installing over version 0.1.0, the icon of PDF files and uninstalling, a test build to download |
+| Build (Windows, Mac Apple Silicon, Mac Intel preview) | Rust checks and tests, the app and its installer, signature on macOS, the helper program, the program for text recognition, a start, a second start with a damaged database, on Windows also installing over version 0.1.0, the icon of PDF files and uninstalling, an old test build that updates itself to this one, a test build to download |
 
 GitHub often has no free Apple Silicon machine and then cancels that job
 after about 15 minutes. Run it again later.
@@ -104,15 +104,19 @@ after about 15 minutes. Run it again later.
     merge that to `main`.
 2.  Start **Release draft** by hand on `main` (Actions page, *Run
     workflow*). It repeats all checks of `ci.yml`, builds the three
-    installers and makes a **draft** with checksums, the licence texts and
-    the list of components. A draft is seen only by people who may write
+    installers, waits for the owner to allow the signing (*Review
+    deployments* on the page of the run), and makes a **draft** with
+    checksums, `update.json`, the licence texts and the list of components. A draft is seen only by people who may write
     to the repository, and makes no tag yet.
 3.  The owner reads the draft, tries the files and publishes it. Only
     this step makes the release public.
 4.  Merge the change that points the download buttons in `README.md` to
     the new files.
 
-Update signatures are not made yet, because the app has no updater yet.
+The lists "What is new" and "What is fixed" in the notes are what the app
+shows before an update, so keep these two headings and write each point on
+one line. A version with a suffix, such as `1.0.0-beta.1`, is offered only to
+people who switched beta versions on.
 
 After a change of the dependencies run `node scripts/make-licences.js`;
 CI stops when `src/assets/licences.json` is old.
@@ -176,12 +180,28 @@ configuration, workflow, or document may assume notarization.
 
 Tauri updater artifacts require signing (minisign), independently of OS
 code signing. Keep the private updater key outside GitHub source code,
-with an offline backup; losing it prevents all future automatic updates
-for existing installs. Store only required secrets in protected CI
+with an offline backup; losing it or its password prevents all future
+automatic updates for existing installs. Store only required secrets in protected CI
 environments with required reviewers. Verify signatures before
 installation and fail closed. Sign the version number together with the
 package and require it in the app (ADR 0006). Automatic update checks are enabled only
 if the user agrees on first launch (decision D12).
+
+The owner makes the key once, on their own computer:
+
+1.  `npx --yes @tauri-apps/cli@2.13.1 signer generate -w ~/phreader-update.key`,
+    with a strong password.
+2.  Keep the file and the password in two places, not beside each other, for
+    example a password manager and a USB stick.
+3.  On GitHub make the environment `release` (Settings, Environments) with the
+    owner as required reviewer and only the branch `main`. Add the secrets
+    `TAURI_SIGNING_PRIVATE_KEY` (content of the file) and
+    `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`.
+4.  Put the content of `phreader-update.key.pub` into `pubkey` in
+    `src-tauri/tauri.conf.json`. This part is public.
+
+To change the key while it still exists, release one version that is signed
+with the old key and contains the new public key.
 
 ## 7. GitHub Releases
 
@@ -205,7 +225,8 @@ backward-compatible functionality - PATCH: backward-compatible fixes
 -   [ ] macOS installer tested
 -   [ ] Windows signing verified (or unsigned status disclosed)
 -   [ ] macOS ad-hoc signature and Gatekeeper flow verified
--   [ ] Updater metadata verified (once there is an updater)
+-   [ ] The draft has `update.json`; an installed older version updates itself
+    after publishing
 -   [ ] Private vulnerability reporting is on (repository settings)
 -   [ ] Upgrade and recovery tested
 -   [ ] Changelog prepared

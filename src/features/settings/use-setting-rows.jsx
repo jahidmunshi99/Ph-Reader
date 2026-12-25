@@ -11,6 +11,7 @@ import { Shortcut } from '../../components/common/Shortcut.jsx';
 import { CommentName } from './CommentName.jsx';
 import { ClearHistory } from './ClearHistory.jsx';
 import { changeSettings, useSettingsStore } from '../../stores/settings-store.js';
+import { setAutomatic, setBeta } from '../../stores/updates-store.js';
 
 /**
  * @typedef {object} SettingRow
@@ -38,11 +39,12 @@ export function useSettingRows() {
   }));
 
   /**
-   * @param {'reduceMotion' | 'rememberFiles' | 'showPreviews' | 'keepUnsaved'} id The setting.
+   * @param {'reduceMotion' | 'rememberFiles' | 'showPreviews' | 'keepUnsaved' | 'checkUpdates' | 'betaUpdates'} id The setting.
    * @param {SettingRow['section']} section Where it is.
+   * @param {(isOn: boolean) => unknown} [onChange] What it does. Without it: saves the setting.
    * @returns {SettingRow} A row with a switch.
    */
-  const switchRow = (id, section) => ({
+  const switchRow = (id, section, onChange = (isOn) => changeSettings({ [id]: isOn })) => ({
     id,
     section,
     name: t(`settings.${id}.name`),
@@ -51,8 +53,8 @@ export function useSettingRows() {
       <Switch
         name={t(`settings.${id}.name`)}
         descriptionId={`${id}-text`}
-        isOn={settings[id]}
-        onChange={(isOn) => void changeSettings({ [id]: isOn })}
+        isOn={settings[id] === true}
+        onChange={(isOn) => void onChange(isOn)}
       />
     ),
   });
@@ -92,7 +94,11 @@ export function useSettingRows() {
       section: 'privacy',
       name: t('settings.network.name'),
       text: t('settings.network.text'),
-      control: <Value>{t('settings.network.value')}</Value>,
+      control: (
+        <Value>
+          {t(settings.checkUpdates ? 'settings.network.daily' : 'settings.network.asked')}
+        </Value>
+      ),
     },
     {
       id: 'log',
@@ -118,6 +124,8 @@ export function useSettingRows() {
     },
     switchRow('keepUnsaved', 'storage'),
     switchRow('showPreviews', 'storage'),
+    switchRow('checkUpdates', 'updates', setAutomatic),
+    switchRow('betaUpdates', 'updates', setBeta),
   ];
   for (const { id } of COMMANDS) {
     const { name, keys, reason } = view(id);

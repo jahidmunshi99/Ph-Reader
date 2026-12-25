@@ -8,6 +8,7 @@ All of it was made for this project; nothing comes from someone else's document.
 | `bengali.pdf` | Bengali and English with embedded fonts, compressed objects, linearized | A web page printed by Chromium with Noto Sans Bengali 5.3.1 (OFL 1.1), then pikepdf |
 | `form.pdf` | A filled form, a highlight, scripts, and a link that would start a program | pikepdf |
 | `japanese.pdf` | Text in the old encoding 90ms-RKSJ with a font that is not embedded | pikepdf |
+| `updates/` | A public key, a file and a small Mac app with good and wrong signatures for version 9.9.9. The private keys were thrown away | `tauri signer` |
 | `scan.pdf` | 3 pages without text: grey JPEG, CMYK JPEG, JPEG 2000 | Pillow and pikepdf |
 | `xfa.pdf` | A form that only says "Please wait" without XFA | pikepdf |
 | `password-is-open-sesame.pdf` | 2 pages, AES-256, password `open sesame` | `numberedPdf(2, 'secret')`, then pikepdf (qpdf) with `Encryption(user='open sesame', owner='the owner', R=6)` |

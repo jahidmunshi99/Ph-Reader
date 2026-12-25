@@ -99,6 +99,9 @@ export async function pretendNative(page, system, start = {}, recent = []) {
           showPreviews: true,
           recentAsList: false,
           keepUnsaved: true,
+          checkUpdates: null,
+          betaUpdates: false,
+          skippedUpdate: null,
           commentName: '',
         },
         notice: null,
@@ -107,6 +110,7 @@ export async function pretendNative(page, system, start = {}, recent = []) {
         accountName: 'Test Person',
         ...start,
       },
+      load_updates: { checkedAt: null, found: null, history: [] },
       start_documents: { documents: [], failures: [] },
       // No picture is chosen.
       pick_picture: new ArrayBuffer(0),

@@ -87,7 +87,7 @@ jobs:
           - { name: Mac Apple Silicon, os: macos-15, bundle: app, file: mac-apple-silicon }
           - { name: Mac Intel preview, os: macos-15-intel, bundle: app, file: mac-intel-preview }
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
+    timeout-minutes: 60 # The Intel machines need more than 40.
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
@@ -250,10 +250,34 @@ jobs:
           if [ "$RUNNER_OS" = Windows ]; then
             cp src-tauri/target/release/bundle/nsis/*-setup.exe "out/$name.exe"
           else
-            mkdir dmg
-            ditto "src-tauri/target/release/bundle/macos/PhReader.app" "dmg/PhReader.app"
-            ln -s /Applications dmg/Applications
-            hdiutil create -volname "PhReader ${VERSION:-TEST BUILD}" -srcfolder dmg -format UDZO "out/$name.dmg"
+            # Not in the project: Tailwind reads all its folders, and would follow the link.
+            dmg="$RUNNER_TEMP/dmg"
+            mkdir "$dmg"
+            ditto "src-tauri/target/release/bundle/macos/PhReader.app" "$dmg/PhReader.app"
+            ln -s /Applications "$dmg/Applications"
+            hdiutil create -volname "PhReader ${VERSION:-TEST BUILD}" -srcfolder "$dmg" -format UDZO "out/$name.dmg"
+            # What the app downloads to update itself. The signature must live through the packing.
+            COPYFILE_DISABLE=1 tar -czf "out/$name.app.tar.gz" -C src-tauri/target/release/bundle/macos PhReader.app
+            mkdir "$RUNNER_TEMP/unpacked"
+            tar -xzf "out/$name.app.tar.gz" -C "$RUNNER_TEMP/unpacked"
+            codesign --verify --deep --strict --verbose=2 "$RUNNER_TEMP/unpacked/PhReader.app"
+          fi
+      # With a key that is made here and thrown away; the key of the releases is only in release.yml.
+      - name: Let an old version update itself to this build
+        run: |
+          try="$RUNNER_TEMP/try"
+          node scripts/try-update.js prepare "$try"
+          version="$(node -p 'require("./package.json").version')"
+          if [ "$RUNNER_OS" = Windows ]; then
+            pnpm tauri build --debug --no-bundle --config "$try/old.json" -- --locked
+            cp out/*.exe "$try/"
+            pwsh -NoProfile -File scripts/check-update.ps1 -App src-tauri/target/debug/ph-reader.exe \
+              -Folder "$try" -Installer "$(ls "$try"/*.exe)" -Version "$version" -Picture out/update.png
+          else
+            pnpm tauri build --debug --bundles app --config "$try/old.json" -- --locked
+            cp out/*.app.tar.gz "$try/"
+            ditto src-tauri/target/debug/bundle/macos/PhReader.app "$try/PhReader.app"
+            scripts/check-update-mac.sh "$try/PhReader.app" "$try" "$(ls "$try"/*.tar.gz)" "$version" out/update.png
           fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

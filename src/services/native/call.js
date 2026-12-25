@@ -22,6 +22,11 @@ const NATIVE_CODES = /** @type {const} */ ([
   'OFFICE_NOT_FOUND',
   'OFFICE_FAILED',
   'PRINTER_FAILED',
+  'UPDATE_UNREACHABLE',
+  'UPDATE_NOT_VERIFIED',
+  'UPDATE_NOT_INSTALLED',
+  'APP_NOT_INSTALLED',
+  'OTHER_COPY_RUNNING',
 ]);
 
 const nativeErrorSchema = v.object({

@@ -37,6 +37,13 @@
       "freezePrototype": true
     }
   },
+  "plugins": {
+    "updater": {
+      "endpoints": ["https://api.github.com/repos/jahidmunshi99/Ph-Reader/releases?per_page=30"],
+      "pubkey": "",
+      "requireSignedVersion": true
+    }
+  },
   "bundle": {
     "active": true,
     "targets": ["nsis", "app"],

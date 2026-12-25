@@ -163,5 +163,11 @@
     "SelectAll": "Select All",
     "Minimize": "Minimize",
     "Maximize": "Zoom"
+  },
+  "news": {
+    "mark": "New",
+    "available": "Update to {{version}}…",
+    "downloading": "Downloading {{version}}…",
+    "ready": "Install {{version}}…"
   }
 }

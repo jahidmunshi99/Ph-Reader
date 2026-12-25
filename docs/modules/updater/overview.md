@@ -1,13 +1,18 @@
 # Updater Module
 
+Status: built, in testing. Design: `docs/design/SCREENS/S21-updates.md`.
+Decision: ADR 0018.
+
 ## Purpose
 
 Check for and install official PhReader releases.
 
 ## Distribution
 
-GitHub Releases is the planned public distribution channel. Use the
-Tauri updater where appropriate.
+GitHub Releases. `src-tauri/src/updates.rs` reads the list of releases and
+leaves download, check and installation to the Tauri updater.
+`scripts/make-update.js` writes `update.json` for a release, with the lists
+"What is new" and "What is fixed" of its notes.
 
 ## Platform notes
 
@@ -30,7 +35,7 @@ Tauri updater where appropriate.
 
 ## User Controls
 
--   First-launch prompt asking whether to enable automatic update
+-   Not built yet, comes with S02: first-launch prompt asking whether to enable automatic update
     checks, disclosing the network destination (GitHub Releases) and
     what is sent (decision D12).
 -   Manual update check (always available).
@@ -38,3 +43,4 @@ Tauri updater where appropriate.
 -   Stable channel by default.
 -   Optional beta channel only when explicitly enabled.
 -   Clear update history.
+-   Skip a version: it is not marked again; a newer one is.

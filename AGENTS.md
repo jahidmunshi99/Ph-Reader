@@ -82,7 +82,9 @@ trade-offs and wait for approval before major changes.
     the next of the remaining approved screens. It is built and merged;
     the hand test on paper is not done yet. Of Phase 8, recovery of
     unsaved work and the messages about problems (S24) followed on the
-    same day in the same way; they are built and in testing.
+    same day in the same way; they are built and merged. Of Phase 9,
+    updates from inside the app (S21) followed on the same day; they are
+    built and in testing.
 -   Documentation, desk research, architecture analysis, and
     non-functional visual mockups are allowed before that.
 -   Never proceed to the next phase without the owner's explicit
