@@ -29,6 +29,8 @@
     "allow-inspect-protection",
     "allow-protect-document",
     "allow-redact-document",
+    "allow-read-fonts",
+    "allow-describe-document",
     "allow-recognize-page",
     "allow-save-recognized",
     "allow-save-text",

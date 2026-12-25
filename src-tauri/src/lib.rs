@@ -125,6 +125,8 @@ fn with_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Builde
             commands::new_files::inspect_protection,
             commands::new_files::protect_document,
             commands::new_files::redact_document,
+            commands::properties::read_fonts,
+            commands::properties::describe_document,
             commands::recognition::recognize_page,
             commands::recognition::save_recognized,
             commands::recognition::save_text,
@@ -217,6 +219,7 @@ mod tests {
             "save_document",
             "parts_folder",
             "inspect_protection",
+            "read_fonts",
         ];
         for command in commands {
             let error = format!("{:?}", call(command));
@@ -228,6 +231,7 @@ mod tests {
             ("split_document", "source"),
             ("protect_document", "source"),
             ("redact_document", "source"),
+            ("describe_document", "source"),
             ("save_recognized", "source"),
             ("save_text", "id"),
             ("show_file", "file"),
