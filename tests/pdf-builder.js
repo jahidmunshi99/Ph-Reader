@@ -39,9 +39,11 @@ function textString(text) {
  * @param {PageSpec[]} spec.pages The pages.
  * @param {Heading[]} [spec.outline] The headings.
  * @param {{ name: string, text: string }[]} [spec.attachments] Attached files.
+ * @param {Record<string, string>} [spec.info] What the file says about itself, such as `Title`.
+ * @param {string} [spec.packet] The packet of XML that says the same, in ASCII.
  * @returns {Buffer} The file.
  */
-export function makePdf({ pages, outline = [], attachments = [] }) {
+export function makePdf({ pages, outline = [], attachments = [], info = {}, packet }) {
   /** @type {string[]} */
   const objects = [];
   const add = (/** @type {string} */ body = '') => objects.push(body);
@@ -128,6 +130,14 @@ export function makePdf({ pages, outline = [], attachments = [] }) {
     });
     extras += `/Names << /EmbeddedFiles << /Names [${names.join(' ')}] >> >> `;
   }
+  if (packet) {
+    const stream = add(
+      `<< /Type /Metadata /Subtype /XML /Length ${packet.length} >>\nstream\n${packet}\nendstream`,
+    );
+    extras += `/Metadata ${stream} 0 R `;
+  }
+  const entries = Object.entries(info).map(([key, value]) => `/${key} ${textString(value)}`);
+  const about = entries.length > 0 ? `/Info ${add(`<< ${entries.join(' ')} >>`)} 0 R ` : '';
   objects[catalog - 1] = `<< /Type /Catalog /Pages ${tree} 0 R ${outlines}${extras}>>`;
 
   let file = '%PDF-1.7\n';
@@ -139,7 +149,7 @@ export function makePdf({ pages, outline = [], attachments = [] }) {
   const start = file.length;
   file += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
   for (const offset of offsets) file += `${String(offset).padStart(10, '0')} 00000 n \n`;
-  file += `trailer\n<< /Size ${objects.length + 1} /Root ${catalog} 0 R >>\nstartxref\n${start}\n%%EOF\n`;
+  file += `trailer\n<< /Size ${objects.length + 1} /Root ${catalog} 0 R ${about}>>\nstartxref\n${start}\n%%EOF\n`;
   return Buffer.from(file, 'latin1');
 }
 
