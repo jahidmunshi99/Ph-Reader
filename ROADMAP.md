@@ -171,7 +171,7 @@ both platforms.
 
 Text recognition was started on 2026-12-24, after the owner asked to go on
 with the remaining work, and is merged. Conversion, export and making files
-smaller (from Phase 7) followed on the same day and are in testing.
+smaller (from Phase 7) followed on the same day and are merged.
 
 -   Tesseract helper integration.
 -   English and Bengali language data, English preselected.
