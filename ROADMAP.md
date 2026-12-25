@@ -161,7 +161,7 @@ watermarks. Not built: batch operations.
 
 -   A choice of pages, then the print window of the system, was built
     early, in Phase 2, at the owner's request. The full dialog followed on
-    2026-12-25 and is in testing.
+    2026-12-25 and is merged. Paper and real printers were not tried yet.
 -   Native print module for Windows; on macOS the print window of the
     system (ADR 0016).
 -   Print preview, scaling, page ranges, annotations on/off.
@@ -200,6 +200,10 @@ other parts have not been started.
 **Exit criteria:** security review and feature-specific tests pass.
 
 ## Phase 8 --- Productivity and Recovery
+
+Recovery of unsaved work was started on 2026-12-25, as the next of the
+remaining approved screens, and is in testing. The other parts have not
+been started.
 
 -   Reading progress.
 -   Crash recovery and autosave.

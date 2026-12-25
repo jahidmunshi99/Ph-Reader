@@ -28,6 +28,8 @@ import { closeSources } from './sources-store.js';
  * @typedef {object} Edits
  * @property {'reading' | 'ready' | 'failed'} state Whether the marks of the file are known.
  * @property {ErrorCode | null} problem Why they are not, or why the last saving failed.
+ * @property {{ isCopy: boolean, space: [free: number, needed: number] | null } | null} notSaved What
+ *   the last saving was that failed, with the bytes on the disk when it was full.
  * @property {boolean} isSigned Whether the file has a digital signature, which any change breaks.
  * @property {Mark[]} fileMarks The marks of the file as it was opened.
  * @property {Operation[]} operations All changes, also those that were undone.
@@ -54,6 +56,7 @@ import { closeSources } from './sources-store.js';
 const FIRST_EDITS = {
   state: 'reading',
   problem: null,
+  notSaved: null,
   isSigned: false,
   fileMarks: [],
   operations: [],
@@ -233,6 +236,29 @@ export async function keepPicture(id, file) {
   showPicture(image, read.look);
   patch(id, { pictures: [...pictures, image] });
   return { image, width: read.picture.width, height: read.picture.height };
+}
+
+/**
+ * Puts changes from before a crash into a document that was just opened again as it was then.
+ *
+ * @param {number} id The document. Its marks must be known.
+ * @param {Pick<Edits, 'operations' | 'cursor' | 'saved' | 'mayReplace' | 'added' | 'pictures' | 'files'>}
+ *   work The changes.
+ */
+export function restoreEdits(id, work) {
+  patch(id, work);
+  apply(id, work.operations, work.cursor);
+}
+
+/**
+ * Takes all changes back that are not in the file. They can still be done again.
+ *
+ * @param {number} id The document.
+ */
+export function dropChanges(id) {
+  const edits = get()[id];
+  if (!edits) return;
+  apply(id, edits.operations, edits.saved ? edits.operations.indexOf(edits.saved) + 1 : 0);
 }
 
 /** Changes of one mark that follow within this many milliseconds are one step for undo. */
@@ -428,16 +454,17 @@ export async function sourceOf(id) {
  * @param {number} id The document.
  * @param {boolean} isCopy Asks where to save. The tab shows the copy then, and the file it had before
  *   stays as it is.
+ * @param {boolean} [isAgain] Uses the place where the last saving failed, without asking.
  * @returns {Promise<boolean>} False when the person cancelled or it failed; the window says why.
  */
-export async function writeDocument(id, isCopy) {
+export async function writeDocument(id, isCopy, isAgain = false) {
   const edits = get()[id];
   if (!edits || edits.isSaving) return false;
   const last = edits.operations[edits.cursor - 1] ?? null;
-  patch(id, { isSaving: true, problem: null });
+  patch(id, { isSaving: true, problem: null, notSaved: null });
   try {
     const source = await sourceOf(id);
-    const document = await saveDocument(source, isCopy);
+    const document = await saveDocument(source, isCopy, isAgain);
     if (document) {
       renameDocument(id, document);
       patch(id, { saved: last, mayReplace: true });
@@ -446,7 +473,9 @@ export async function writeDocument(id, isCopy) {
     }
     return document !== null;
   } catch (error) {
-    patch(id, { problem: codeOf(error) });
+    const { space = null } =
+      /** @type {Partial<import('../services/native/call.js').NativeError>} */ (error);
+    patch(id, { problem: codeOf(error), notSaved: { isCopy, space } });
     await logProblem('save', error);
     return false;
   } finally {
@@ -460,5 +489,5 @@ export async function writeDocument(id, isCopy) {
  * @param {number} id The document.
  */
 export function closeSaveProblem(id) {
-  patch(id, { problem: null });
+  patch(id, { problem: null, notSaved: null });
 }

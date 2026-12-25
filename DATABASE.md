@@ -7,8 +7,8 @@ remains in user-selected filesystem locations by default. SQLite is
 accessed only from Rust, never directly from the webview.
 
 Annotation rule (decision D13): the saved PDF is the source of truth for
-saved annotations. The `annotations` table holds only unsaved drafts and
-search-index data, never the authoritative copy.
+saved annotations. Unsaved work is kept in files beside the database, never
+as the authoritative copy.
 
 ## Implemented
 
@@ -37,6 +37,10 @@ Two copies of the app can start together and share the file.
 
 A setting that is missing or not understood gets its default; the others
 are kept.
+
+Unsaved work is not in the database. It is in the folder `unsaved-work`
+of the app's local data folder (ADR 0017); only the setting `keepUnsaved` is
+here.
 
 ## 2. Core Tables
 
@@ -102,6 +106,8 @@ Built; see above.
 
 ### annotations
 
+Not built. Unsaved work is kept in files instead (ADR 0017).
+
 -   `id` TEXT PRIMARY KEY
 -   `document_id` TEXT NOT NULL
 -   `page_index` INTEGER NOT NULL
@@ -111,6 +117,8 @@ Built; see above.
 -   `updated_at` TEXT NOT NULL
 
 ### editing_sessions
+
+Not built, for the same reason.
 
 -   `id` TEXT PRIMARY KEY
 -   `document_id` TEXT NOT NULL

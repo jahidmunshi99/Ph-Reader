@@ -14,5 +14,6 @@ pub mod printing;
 pub mod properties;
 pub mod recent;
 pub mod recognition;
+pub mod recovery;
 pub mod settings;
 pub mod signatures;

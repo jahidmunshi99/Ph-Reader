@@ -1,7 +1,7 @@
 # 0016 — Pages are printed as pictures: by PhReader on Windows, by the print window on macOS
 
 - **Date:** 2026-12-25
-- **Status:** Proposed (owner review)
+- **Status:** Accepted (owner merged it, 2026-12-25)
 - **Builds on:** [0015](0015-export-and-conversion.md) (PDF.js draws pages)
 
 ## Context

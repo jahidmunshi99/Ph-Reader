@@ -33,16 +33,20 @@ const TONES = {
  * @param {string} props.text Whether files are safe and what to do now.
  * @param {import('react').ReactNode} [props.actions] Buttons for the next step.
  * @param {() => void} [props.onClose] Shows a close button.
- * @returns {import('react').JSX.Element} The banner.
+ * @param {import('lucide-react').LucideIcon} [props.icon] Another sign than that of the tone.
+ * @returns {import('react').JSX.Element} The banner, which F6 can reach.
  */
-export function Banner({ tone, title, text, actions, onClose }) {
+export function Banner({ tone, title, text, actions, onClose, icon }) {
   const { t } = useTranslation();
-  const { icon: Icon, box, sign } = TONES[tone];
+  const { icon: ToneIcon, box, sign } = TONES[tone];
+  const Icon = icon ?? ToneIcon;
   return (
     <div
       role={tone === 'danger' ? 'alert' : 'status'}
+      data-region
+      tabIndex={-1}
       className={classNames(
-        'flex flex-wrap items-center gap-3 border-b border-l-4 px-4 py-2.5',
+        'flex shrink-0 flex-wrap items-center gap-3 border-b border-l-4 px-4 py-2.5',
         box,
       )}
     >

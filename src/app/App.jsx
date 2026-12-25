@@ -19,6 +19,7 @@ import { ExportNote } from '../features/convert/ExportNote.jsx';
 import { ClearFormDialog } from '../features/forms/ClearFormDialog.jsx';
 import { Home } from '../features/home/Home.jsx';
 import { JobsPanel } from '../features/jobs/JobsPanel.jsx';
+import { RecoveredWork } from '../features/problems/RecoveredWork.jsx';
 import { SettingsProblem } from '../features/problems/SettingsProblem.jsx';
 import { OrganizeDialogs } from '../features/organize/OrganizeDialogs.jsx';
 import { RecogniseDialog } from '../features/recognise/RecogniseDialog.jsx';
@@ -33,7 +34,7 @@ import { useReducedMotion, useTheme } from '../hooks/use-theme.js';
 import { setWindowTitle, watchClosing } from '../services/native/window.js';
 import { watchDroppedDocuments } from '../services/native/documents.js';
 import { activeDocument, addDocuments, useDocumentsStore } from '../stores/documents-store.js';
-import { hasUnsaved, settleAll } from '../stores/saving.js';
+import { mustSettle, settleAll } from '../stores/saving.js';
 import { useSettingsStore } from '../stores/settings-store.js';
 import { showDialog, useWindowStore } from '../stores/window-store.js';
 import { useCommandView } from './commands/use-command.js';
@@ -73,7 +74,7 @@ export function App() {
   useRegionKeys();
   useEffect(() => void setWindowTitle(title), [title]);
   useEffect(() => watchDroppedDocuments(addDocuments), []);
-  useEffect(() => watchClosing(hasUnsaved, settleAll), []);
+  useEffect(() => watchClosing(mustSettle, settleAll), []);
 
   return (
     <I18nProvider locale={i18n.language}>
@@ -97,6 +98,7 @@ export function App() {
         <SettingsProblem />
         <FailedFiles />
         <ExportNote />
+        <RecoveredWork isHome={tab === 'workspace' && workspace === 'home'} />
         <div className="flex min-h-0 flex-1">
           {/* A workspace has parts of its own for F6. */}
           <main

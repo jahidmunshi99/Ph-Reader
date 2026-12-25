@@ -357,6 +357,7 @@ test.describe('on macOS', () => {
 test('starts with the saved settings and says that the old ones were damaged', async ({ page }) => {
   await pretendNative(page, windows, {
     settings: {
+      keepUnsaved: true,
       commentName: '',
       theme: 'dark',
       reduceMotion: false,

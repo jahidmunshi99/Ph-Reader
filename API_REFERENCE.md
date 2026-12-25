@@ -28,8 +28,8 @@ answer against a schema. A command must also be listed in
 -   **Input:** none.
 -   **Output:** `{ settings, notice, dataFolder, logFile, accountName }`.
     `settings` is `{ theme: "system" | "light" | "dark", reduceMotion,
-    rememberFiles, showPreviews, recentAsList, commentName }`; the last is
-    a text, the others `boolean`. `accountName` is the name of the person's
+    rememberFiles, showPreviews, recentAsList, keepUnsaved, commentName }`;
+    the last is a text, the others `boolean`. `accountName` is the name of the person's
     account on this computer, used when `commentName` is empty.
     `notice` is `null`, `DATABASE_REPLACED`, `DATABASE_NEWER` or
     `DATABASE_UNAVAILABLE` (see `DATABASE.md`).
@@ -94,7 +94,7 @@ place, or whether a button is on. The types `Mark` (also used for objects) and
 |---|---|---|---|
 | `read_marks` | `{ id, password }` | `{ marks, stamps, wider, labels, isSigned }` | `labels` has the names of fields that only the group above them has; `stamps` has the settings and the layer of what PhReader added; `wider` has the whole space of cropped pages |
 | `preview_document` | `{ id, password, changes }` | `{ id, name, size }` | A changed copy to print; closed like a document |
-| `save_document` | `{ id, password, changes, isCopy }` | The document, or `null` when cancelled | With `isCopy` the save dialog is shown and the document becomes the copy; otherwise its file is replaced |
+| `save_document` | `{ id, password, changes, isCopy, isAgain }` | The document, or `null` when cancelled | With `isCopy` the save dialog is shown and the document becomes the copy; otherwise its file is replaced. With `isAgain` a copy goes where the last one failed, without the dialog |
 | `pick_picture` | none | Raw bytes, empty when cancelled | Shows the file dialog for pictures; at most 100 MB |
 | `add_picture` | Raw bytes: the data, then the alpha channel; the header `picture` holds `{ document, id, width, height, isJpeg, isGray, alpha }` as JSON | `null` | Keeps the picture as temporary files until the document is closed; `alpha` is the number of bytes at the end |
 
@@ -105,6 +105,25 @@ compressed with Deflate, made in `src/services/marks/pictures.js`.
 Tests: `src-tauri/tests/marks.rs`, `tests/e2e/review.spec.js`,
 `tests/e2e/edit.spec.js`; for fields `src-tauri/tests/forms.rs`,
 `tests/e2e/forms.spec.js`.
+
+### Unsaved work
+
+JavaScript: `src/services/native/recovery.js`. Rust:
+`src-tauri/src/commands/recovery.rs`. `edits` and `summary` are texts that
+only the interface understands (`src/services/recovery/work.js`).
+
+| Command | Input | Output | Notes |
+|---|---|---|---|
+| `keep_work` | `{ id, files, edits, summary }` | `null` | Writes down the work on a document, in place of what was kept before; `files` are the open documents that its added pages come from |
+| `forget_work` | `{ id }` | `null` | Removes what is kept of a document |
+| `list_work` | none | `[{ number, name, keptAt, summary }]` | The newest first. Only for the start: it closes all documents |
+| `restore_work` | `{ number }` | `{ document, sources, pictures, edits, other }` | Opens the document as it was opened then. The work stays kept. `other` is another open document with the same file |
+| `discard_work` | `{ numbers }` | `null` | Removes work that is not wanted |
+| `read_picture` | `{ document, picture }` | Raw bytes: the data, then the alpha channel | A picture that was added to an open document |
+
+Errors: `FILE_NOT_SAVED` when something cannot be written or removed; for
+`restore_work` also those of reading a file. Tests:
+`src-tauri/tests/recovery.rs`, `tests/e2e/recovery.spec.js`.
 
 ### New files from pages
 
@@ -275,6 +294,7 @@ not contain document text or personal paths.
 | `PERMISSION_DENIED` | Native side | The system does not let the app read the file |
 | `FILE_UNREADABLE` | Native side | The file cannot be read for another reason |
 | `FILE_NOT_SAVED` | Native side | A new file could not be written |
+| `DISK_FULL` | Native side | The disk has too little space; `space` has the free and the needed bytes |
 | `FILE_CHANGED` | Native side | Another program changed the file since it was opened |
 | `PDF_NOT_EDITABLE` | Native side | The engine cannot read this file |
 | `ENGINE_FAILED` | Native side | The helper program is missing, crashed or took too long |

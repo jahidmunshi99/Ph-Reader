@@ -10,6 +10,7 @@ pub mod logging;
 pub mod office;
 pub mod printing;
 pub mod recognition;
+pub mod recovery;
 
 use tauri::Manager;
 use tauri::webview::NewWindowResponse;
@@ -105,6 +106,7 @@ fn with_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Builde
         .manage(commands::settings::Store::default())
         .manage(documents::Documents::default())
         .manage(helper::Helper::default())
+        .manage(recovery::Recovery::default())
         .manage(office::Office::default())
         .manage(commands::conversion::Made::default())
         .manage(printing::Press::default())
@@ -142,6 +144,12 @@ fn with_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Builde
             commands::conversion::stop_office,
             commands::pictures::pick_picture,
             commands::pictures::add_picture,
+            commands::recovery::keep_work,
+            commands::recovery::forget_work,
+            commands::recovery::list_work,
+            commands::recovery::restore_work,
+            commands::recovery::discard_work,
+            commands::recovery::read_picture,
             commands::links::open_link,
             commands::printing::list_printers,
             commands::printing::describe_printer,
@@ -229,6 +237,8 @@ mod tests {
             "parts_folder",
             "inspect_protection",
             "read_fonts",
+            "keep_work",
+            "forget_work",
         ];
         for command in commands {
             let error = format!("{:?}", call(command));
@@ -252,6 +262,9 @@ mod tests {
             ("describe_printer", "printer"),
             ("start_printing", "ticket"),
             ("end_printing", "job"),
+            ("restore_work", "number"),
+            ("discard_work", "numbers"),
+            ("read_picture", "document"),
         ] {
             let error = format!("{:?}", call(command));
             let expected = format!("missing required key {key}");

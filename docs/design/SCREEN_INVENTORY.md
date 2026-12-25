@@ -50,7 +50,7 @@ What each screen must cover, the 18 workflows and what is left for after 1.0 are
 | S20 | Search, Appearance, name on comments, Privacy with recent files, Keyboard shortcuts, Advanced | The other sections |
 | S22 | About, shortcut list (in Settings) | Licences, help |
 | S23 | Empty Jobs panel | Jobs |
-| S24 | Banners for settings, native problems and XFA forms, files that cannot be opened, crash screen, questions before saving and closing, failed saving | Recovery |
+| S24 | Banners for settings, native problems and XFA forms, files that cannot be opened, crash screen, questions before saving and closing, failed saving, unsaved work on Home, signed files | |
 
 The other screens are not built.
 

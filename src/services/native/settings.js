@@ -11,6 +11,7 @@ const settingsSchema = v.object({
   rememberFiles: v.boolean(),
   showPreviews: v.boolean(),
   recentAsList: v.boolean(),
+  keepUnsaved: v.boolean(),
   commentName: v.string(),
 });
 

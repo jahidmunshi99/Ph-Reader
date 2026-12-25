@@ -229,8 +229,22 @@ test('a signed file can only be saved as a copy', async ({ page }) => {
   await expect(cards(page)).toHaveCount(1);
   await page.keyboard.press('Escape');
   await page.keyboard.press('Control+s');
-  const dialog = page.getByRole('dialog', { name: 'This file is signed' });
-  await expect(dialog.getByRole('button')).toHaveText(['', 'Cancel', 'Save a copy…']);
+  const dialog = page.getByRole('dialog', { name: 'What should happen to the signature?' });
+  await expect(dialog.getByRole('button')).toHaveText([
+    '',
+    'Drop my changes',
+    'Save as new file…',
+    'Cancel',
+  ]);
+  await expect(dialog).toContainText('PhReader drops your changes: 1 comment.');
+  await fadedIn(dialog);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await dialog.getByRole('button', { name: 'Drop my changes' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(cards(page)).toHaveCount(0);
+  // Nothing is left to ask about, but it is not lost.
+  await page.keyboard.press('Control+y');
+  await expect(cards(page)).toHaveCount(1);
 });
 
 test('says when saving failed and keeps the changes', async ({ page }) => {

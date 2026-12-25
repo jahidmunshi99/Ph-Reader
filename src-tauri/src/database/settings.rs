@@ -35,6 +35,8 @@ pub struct Settings {
     pub show_previews: bool,
     /// Shows the recent files as a list instead of cards.
     pub recent_as_list: bool,
+    /// Keeps unsaved work on the disk, so that it is there after a crash.
+    pub keep_unsaved: bool,
     /// The name that is written into comments; empty for that of the account.
     pub comment_name: String,
 }
@@ -47,6 +49,7 @@ impl Default for Settings {
             remember_files: true,
             show_previews: true,
             recent_as_list: false,
+            keep_unsaved: true,
             comment_name: String::new(),
         }
     }
@@ -65,6 +68,7 @@ pub fn load(connection: &Connection) -> rusqlite::Result<Settings> {
         remember_files: read(connection, "rememberFiles", default.remember_files)?,
         show_previews: read(connection, "showPreviews", default.show_previews)?,
         recent_as_list: read(connection, "recentAsList", default.recent_as_list)?,
+        keep_unsaved: read(connection, "keepUnsaved", default.keep_unsaved)?,
         comment_name: read(connection, "commentName", default.comment_name)?,
     })
 }
@@ -81,6 +85,7 @@ pub fn save(connection: &mut Connection, settings: &Settings) -> rusqlite::Resul
     write(&transaction, "rememberFiles", &settings.remember_files)?;
     write(&transaction, "showPreviews", &settings.show_previews)?;
     write(&transaction, "recentAsList", &settings.recent_as_list)?;
+    write(&transaction, "keepUnsaved", &settings.keep_unsaved)?;
     write(&transaction, "commentName", &settings.comment_name)?;
     transaction.commit()
 }
@@ -158,6 +163,7 @@ mod tests {
             remember_files: false,
             show_previews: false,
             recent_as_list: true,
+            keep_unsaved: false,
             comment_name: "Ana".into(),
         };
         save(&mut database.connection, &changed).unwrap();
@@ -202,6 +208,7 @@ mod tests {
             remember_files: false,
             show_previews: false,
             recent_as_list: true,
+            keep_unsaved: false,
             comment_name: "Ana".into(),
         };
         save(&mut database.connection, &changed).unwrap_err();

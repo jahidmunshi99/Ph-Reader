@@ -79,6 +79,13 @@ Preserve the original and report the operation and output comparison.
 -   Do not delete the source or temporary recovery file until the issue
     is understood.
 
+## PhReader Closed Unexpectedly
+
+Start it again. Home lists the unsaved work with Restore. The list is empty
+when nothing was changed, when the file needs a password, or when
+Settings > Storage and history > Keep unsaved work is off. When the file was
+changed by another program since, save the restored work as a copy.
+
 ## Update Failed
 
 -   Verify network access.

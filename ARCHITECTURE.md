@@ -101,6 +101,12 @@ What is filled in on a form is in the list too. PDF.js reads the fields
 goes (`src/services/forms/fields.js`), and the helper writes the values
 and draws the words there (`src-tauri/src/helper/forms.rs`, ADR 0012).
 
+Because everything is in this list, unsaved work can be kept: the list, the
+file as it was opened, and the added pictures and files are written to a
+folder of the app (`src-tauri/src/recovery.rs`). After a crash the list is
+read back and applied to the kept file (`src/stores/recovery-store.js`,
+ADR 0017).
+
 ## 5. Architecture Rules
 
 -   React components must not directly manipulate arbitrary local files.
@@ -186,9 +192,10 @@ src-tauri/
     lib.rs            start, window, list of commands
     bin/              the helper program
     commands/         app_info, settings, log_problem, documents, marks,
-                      new files, recent, links, attachments
+                      new files, recent, links, attachments, recovery
     documents.rs      open files, known to the interface by a number;
                       saving and new files
+    recovery.rs       the folder with unsaved work
     helper/           what the helper does, and how the app starts it
     database/         opening, repair, settings, recent files
     errors/           stable error codes
@@ -253,7 +260,8 @@ src-tauri/src/
 -   Keep document state, transient UI state, and persisted preferences
     distinct. Avoid placing large binary PDF data in global UI state.
 -   The saved PDF is the source of truth for saved annotations. SQLite
-    holds only unsaved drafts, search indexes, and metadata.
+    holds only search indexes and metadata; unsaved work is kept in files
+    beside it (ADR 0017).
 
 ## 11. Platform Targets
 

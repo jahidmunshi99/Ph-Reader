@@ -72,6 +72,9 @@ const watermarkSchema = v.object({
   isBehind: v.boolean(),
 });
 
+/** Settings of any kind, for changes that were kept on this computer. */
+export const stampSchema = v.variant('kind', [headerSchema, numbersSchema, watermarkSchema]);
+
 const SCHEMAS = { header: headerSchema, numbers: numbersSchema, watermark: watermarkSchema };
 
 /**

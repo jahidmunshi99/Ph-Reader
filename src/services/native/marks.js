@@ -27,7 +27,7 @@ const KINDS = /** @type {const} */ ([
 
 const count = v.pipe(v.number(), v.integer(), v.minValue(0));
 const numbers = v.array(v.number());
-const replySchema = v.object({
+export const replySchema = v.object({
   id: v.string(),
   author: v.string(),
   created: v.string(),
@@ -37,7 +37,7 @@ const replySchema = v.object({
 const colorSchema = v.pipe(v.string(), v.regex(/^#[\da-f]{6}$/));
 
 /** In step with `Mark` in `src-tauri/src/helper/marks.rs`, where every field is explained. */
-const markSchema = v.object({
+export const markSchema = v.object({
   id: v.string(),
   object: v.nullable(v.string()),
   page: count,
@@ -185,11 +185,13 @@ export function previewDocument(source) {
  *
  * @param {Source} source The document and its changes.
  * @param {boolean} isCopy Asks where to save. Otherwise the file of the document is replaced.
+ * @param {boolean} isAgain Uses the place where the last saving failed, when it did.
  * @returns {Promise<v.InferOutput<typeof documentSchema> | null>} The document, which has the name
  *   of the new file now, or null when the person cancels.
  * @throws {import('./call.js').NativeError} `PDF_NOT_EDITABLE`, `ENGINE_FAILED`,
- *   `OUTPUT_NOT_VALID`, `FILE_NOT_SAVED` or `FILE_CHANGED`. The old file is still there then.
+ *   `OUTPUT_NOT_VALID`, `FILE_NOT_SAVED`, `DISK_FULL` or `FILE_CHANGED`. The old file is still there then.
  */
-export function saveDocument(source, isCopy) {
-  return callNative('save_document', { ...source, isCopy }, v.nullable(documentSchema));
+export function saveDocument(source, isCopy, isAgain) {
+  const args = { ...source, isCopy, isAgain };
+  return callNative('save_document', args, v.nullable(documentSchema));
 }

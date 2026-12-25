@@ -38,7 +38,7 @@ export function useSettingRows() {
   }));
 
   /**
-   * @param {'reduceMotion' | 'rememberFiles' | 'showPreviews'} id The setting.
+   * @param {'reduceMotion' | 'rememberFiles' | 'showPreviews' | 'keepUnsaved'} id The setting.
    * @param {SettingRow['section']} section Where it is.
    * @returns {SettingRow} A row with a switch.
    */
@@ -116,6 +116,7 @@ export function useSettingRows() {
       text: t('settings.history.text'),
       control: <ClearHistory />,
     },
+    switchRow('keepUnsaved', 'storage'),
     switchRow('showPreviews', 'storage'),
   ];
   for (const { id } of COMMANDS) {

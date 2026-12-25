@@ -1,6 +1,6 @@
 # Printing
 
-Status: built, in testing. Design: `docs/design/SCREENS/S19-print.md`.
+Status: built and merged; not tried on paper. Design: `docs/design/SCREENS/S19-print.md`.
 Decision: ADR 0016.
 
 ## What it does

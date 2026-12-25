@@ -10,6 +10,7 @@ import { CrashBoundary } from './features/problems/CrashScreen.jsx';
 import { startLocalization } from './locales/index.js';
 import { logProblem } from './services/native/log.js';
 import { openStartFiles } from './stores/documents-store.js';
+import { findWork } from './stores/recovery-store.js';
 import { startSettings } from './stores/settings-store.js';
 import './styles/index.css';
 
@@ -29,6 +30,8 @@ for (const type of /** @type {const} */ (['dragover', 'drop'])) {
 }
 
 const [platform] = await Promise.all([detectPlatform(), startLocalization(), startSettings()]);
+// Before any document is opened, because it closes those of a window that was drawn before.
+if (platform.info) await findWork();
 createRoot(root).render(
   <StrictMode>
     <CrashBoundary>
