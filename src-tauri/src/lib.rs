@@ -32,7 +32,7 @@ pub fn run() -> tauri::Result<()> {
             }
             let resources = app.path().resource_dir()?;
             app.manage(recognition::Recognizer::new(&resources));
-            log::info!("Started version {}", env!("CARGO_PKG_VERSION"));
+            log::info!("Started version {}", app.package_info().version);
             open_window(app.handle())?;
             Ok(())
         })

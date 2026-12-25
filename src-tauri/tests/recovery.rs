@@ -5,6 +5,7 @@
 
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
 use ph_reader_lib::documents::Documents;
@@ -15,16 +16,22 @@ use tempfile::TempDir;
 const HELPER: &str = env!("CARGO_BIN_EXE_ph-reader-helper");
 const FORM: &str = "../tests/fixtures/form.pdf";
 
+/// One test at a time. While one starts the helper, the new process shares the open files of all others
+/// for a moment, and with them the locks that a crash should have taken away.
+static ALONE: Mutex<()> = Mutex::new(());
+
 /// The files of a person, and one running copy of the app. Dropping only `documents` and `recovery` is
 /// what a crash does.
 struct Desk {
     folder: TempDir,
     documents: Documents,
     recovery: Recovery,
+    alone: MutexGuard<'static, ()>,
 }
 
 impl Desk {
     fn new() -> Self {
+        let alone = ALONE.lock().unwrap_or_else(PoisonError::into_inner);
         let folder = tempfile::tempdir().unwrap();
         fs::copy(FORM, folder.path().join("a.pdf")).unwrap();
         fs::copy(FORM, folder.path().join("b.pdf")).unwrap();
@@ -32,6 +39,7 @@ impl Desk {
             folder,
             documents: Documents::default(),
             recovery: Recovery::default(),
+            alone,
         }
     }
 
@@ -64,6 +72,7 @@ impl Desk {
             folder: self.folder,
             documents: Documents::default(),
             recovery: Recovery::default(),
+            alone: self.alone,
         }
     }
 
@@ -256,4 +265,15 @@ fn damaged_work_costs_nothing_else() {
         .restore(&desk.kept(), &desk.documents, number)
         .unwrap_err();
     assert_eq!(failed.code(), "FILE_NOT_FOUND");
+}
+
+#[test]
+fn another_running_copy_is_noticed() {
+    let desk = Desk::new();
+    assert!(!desk.recovery.has_company(&desk.kept()).unwrap());
+    let other = Recovery::default();
+    assert!(other.has_company(&desk.kept()).unwrap());
+    assert!(desk.recovery.has_company(&desk.kept()).unwrap());
+    drop(other);
+    assert!(!desk.recovery.has_company(&desk.kept()).unwrap());
 }
