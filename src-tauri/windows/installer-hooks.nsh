@@ -28,9 +28,12 @@
       !insertmacro CheckIfAppIsRunning "$R9\${MAINBINARYNAME}.exe" "${OLD_NAME}"
       ; "_?=" lets it run where it is, so that it can be waited for. It cannot delete itself then.
       ExecWait '"$R9\uninstall.exe" /S _?=$R9'
-      ; Windows, or a virus scanner, can hold the program for a moment after its end.
+      ; Windows, or a virus scanner, can hold a file for a moment. The uninstaller tries only once, so
+      ; what it had to leave is deleted here.
       ${For} $R8 1 20
         Delete "$R9\uninstall.exe"
+        Delete "$R9\${MAINBINARYNAME}.exe"
+        Delete "$R9\pdf-file.ico"
         RMDir "$R9"
         ${IfNot} ${FileExists} "$R9\*.*"
           ${ExitFor}
