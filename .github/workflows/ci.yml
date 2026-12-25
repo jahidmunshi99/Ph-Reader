@@ -48,7 +48,10 @@ jobs:
           - { name: WebKit, project: webkit }
     runs-on: ubuntu-24.04
     # Has the browsers and their system libraries; the version must be that of @playwright/test.
-    container: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
+      # Clears away ended processes; Vite takes an ended server of the first run for a running one.
+      options: --init
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
