@@ -159,9 +159,11 @@ watermarks. Not built: batch operations.
 
 ## Phase 5 --- Printing
 
--   Built early, in Phase 2, at the owner's request: a choice of pages,
-    then the print window of the system.
--   Native print module for Windows and macOS.
+-   A choice of pages, then the print window of the system, was built
+    early, in Phase 2, at the owner's request. The full dialog followed on
+    2026-12-25 and is in testing.
+-   Native print module for Windows; on macOS the print window of the
+    system (ADR 0016).
 -   Print preview, scaling, page ranges, annotations on/off.
 
 **Exit criteria:** print output verified on physical and PDF printers on

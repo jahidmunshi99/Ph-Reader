@@ -80,16 +80,20 @@ async function withoutComments(pdf, page) {
 }
 
 /**
- * Draws a page into a file.
+ * Draws a page as it is meant for paper.
  *
  * @param {Pdf} pdf The document with its changes.
  * @param {number} position The page, from 1.
- * @param {Look} look How.
+ * @param {number} dpi Pixels for each inch of the page. A very large page gets fewer.
+ * @param {object} options
+ * @param {boolean} options.hasComments Whether comments and highlights are on it.
+ * @param {boolean} [options.isRead] Whether its pixels are read afterwards, which is then faster.
  * @param {AbortSignal} signal Stops it.
- * @returns {Promise<Uint8Array<ArrayBuffer>>} The PNG or JPEG file.
+ * @returns {Promise<{ canvas: HTMLCanvasElement, context: CanvasRenderingContext2D, dpi: number }>} The
+ *   picture and how many pixels it has for each inch. Set its width to 0 when it is not needed any more.
  * @throws {Error} When the page cannot be drawn, or the signal stopped it.
  */
-export async function drawPageFile(pdf, position, { format, isGray, dpi, hasComments }, signal) {
+export async function drawPage(pdf, position, dpi, { hasComments, isRead = false }, signal) {
   signal.throwIfAborted();
   const page = await pdf.getPage(position);
   const size = sizeOf(page.getViewport({ scale: 1 }), dpi);
@@ -100,7 +104,7 @@ export async function drawPageFile(pdf, position, { format, isGray, dpi, hasComm
   signal.throwIfAborted();
   const canvas = document.createElement('canvas');
   Object.assign(canvas, { width: size.width, height: size.height });
-  const context = canvas.getContext('2d', { alpha: false, willReadFrequently: isGray });
+  const context = canvas.getContext('2d', { alpha: false, willReadFrequently: isRead });
   if (!context) throw new Error('There is no space for the picture of the page');
   const task = page.render({
     canvas,
@@ -115,18 +119,40 @@ export async function drawPageFile(pdf, position, { format, isGray, dpi, hasComm
   signal.addEventListener('abort', stop);
   try {
     await task.promise;
-    if (isGray) removeColors(context);
+    return { canvas, context, dpi: size.dpi };
+  } catch (error) {
+    canvas.width = 0;
+    throw error;
+  } finally {
+    signal.removeEventListener('abort', stop);
+  }
+}
+
+/**
+ * Draws a page into a file.
+ *
+ * @param {Pdf} pdf The document with its changes.
+ * @param {number} position The page, from 1.
+ * @param {Look} look How.
+ * @param {AbortSignal} signal Stops it.
+ * @returns {Promise<Uint8Array<ArrayBuffer>>} The PNG or JPEG file.
+ * @throws {Error} When the page cannot be drawn, or the signal stopped it.
+ */
+export async function drawPageFile(pdf, position, { format, isGray, dpi, hasComments }, signal) {
+  const options = { hasComments, isRead: isGray };
+  const drawn = await drawPage(pdf, position, dpi, options, signal);
+  try {
+    if (isGray) removeColors(drawn.context);
     /** @type {Blob | null} */
     const blob = await new Promise((resolve) => {
-      canvas.toBlob(resolve, `image/${format}`, QUALITY);
+      drawn.canvas.toBlob(resolve, `image/${format}`, QUALITY);
     });
     signal.throwIfAborted();
     if (!blob) throw new Error(`page ${position} has no picture`);
-    return withDensity(new Uint8Array(await blob.arrayBuffer()), size.dpi);
+    return withDensity(new Uint8Array(await blob.arrayBuffer()), drawn.dpi);
   } finally {
-    signal.removeEventListener('abort', stop);
     // Frees its memory now and not some time later.
-    canvas.width = 0;
+    drawn.canvas.width = 0;
   }
 }
 
@@ -138,7 +164,7 @@ const ROWS = 256;
  *
  * @param {CanvasRenderingContext2D} context The picture.
  */
-function removeColors(context) {
+export function removeColors(context) {
   const { width, height } = context.canvas;
   for (let top = 0; top < height; top += ROWS) {
     const part = context.getImageData(0, top, width, Math.min(ROWS, height - top));

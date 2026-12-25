@@ -62,7 +62,7 @@ export default function SourceDialog({ document }) {
               look="primary"
               autoFocus
               onPress={() => void takeSourcePages(pages)}
-              unavailableReason={pages.length > 0 ? undefined : t('reader.print.noPages')}
+              unavailableReason={pages.length > 0 ? undefined : t('organize.pagesOf.noPages')}
             >
               {t(`organize.source.${use}Button`, { count: pages.length })}
             </Button>
@@ -127,23 +127,23 @@ export default function SourceDialog({ document }) {
                   })}
             </p>
             <RadioGroup
-              name={t('reader.print.pages')}
+              name={t('organize.pagesOf.pages')}
               value={choice}
               onChange={setChoice}
               options={[
-                { value: 'all', label: t('reader.print.all', { count: pageCount }) },
-                { value: 'range', label: t('reader.print.range') },
+                { value: 'all', label: t('organize.pagesOf.all', { count: pageCount }) },
+                { value: 'range', label: t('organize.pagesOf.range') },
               ]}
             />
             {choice === 'range' && (
               <TextField
-                label={t('reader.print.rangeLabel')}
+                label={t('organize.pagesOf.rangeLabel')}
                 value={range}
                 onChange={setRange}
-                help={t('reader.print.rangeHelp')}
+                help={t('organize.pagesOf.rangeHelp')}
                 error={
                   range && pages.length === 0
-                    ? t('reader.print.rangeWrong', { count: pageCount })
+                    ? t('organize.pagesOf.rangeWrong', { count: pageCount })
                     : undefined
                 }
               />

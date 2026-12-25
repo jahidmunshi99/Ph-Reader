@@ -41,6 +41,9 @@ pub enum AppError {
     /// LibreOffice did not make a PDF.
     #[error("LibreOffice failed: {0}")]
     OfficeFailed(String),
+    /// The printer is gone, or it or its driver does not do what it should.
+    #[error("the printer failed: {0}")]
+    PrinterFailed(String),
     /// The address of a link is of a kind that is never opened.
     #[error("this kind of link is not opened")]
     LinkNotAllowed,
@@ -64,6 +67,7 @@ impl AppError {
             Self::OutputNotValid(_) => "OUTPUT_NOT_VALID",
             Self::OfficeNotFound => "OFFICE_NOT_FOUND",
             Self::OfficeFailed(_) => "OFFICE_FAILED",
+            Self::PrinterFailed(_) => "PRINTER_FAILED",
             Self::LinkNotAllowed => "LINK_NOT_ALLOWED",
             Self::Storage(_) => "STORAGE",
         }

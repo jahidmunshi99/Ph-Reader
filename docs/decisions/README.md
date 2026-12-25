@@ -20,3 +20,4 @@ Each major decision is recorded as `NNNN-title.md` with context, decision, alter
 | [0013](0013-signatures.md) | Signatures are checked on this computer, with five separate answers | Accepted |
 | [0014](0014-text-recognition.md) | Text is recognized by Tesseract, built from its source | Accepted |
 | [0015](0015-export-and-conversion.md) | Pictures come from PDF.js, new files from qpdf, and office files from an installed LibreOffice | Accepted |
+| [0016](0016-printing.md) | Pages are printed as pictures: by PhReader on Windows, by the print window on macOS | Proposed (owner review) |

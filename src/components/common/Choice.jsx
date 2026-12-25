@@ -180,9 +180,10 @@ export function RadioGroup({
  * @param {Value} props.value The chosen one.
  * @param {(value: Value) => void} props.onChange Called with the new choice.
  * @param {boolean} [props.isPlain] Without an edge around the group, for toolbars.
+ * @param {boolean} [props.isWide] Fills the line, with choices of the same width.
  * @returns {import('react').JSX.Element} The group.
  */
-export function SegmentedChoice({ name, options, value, onChange, isPlain }) {
+export function SegmentedChoice({ name, options, value, onChange, isPlain, isWide }) {
   return (
     <ToggleButtonGroup
       aria-label={name}
@@ -194,7 +195,8 @@ export function SegmentedChoice({ name, options, value, onChange, isPlain }) {
         if (option) onChange(option.value);
       }}
       className={classNames(
-        'inline-flex shrink-0',
+        'shrink-0',
+        isWide ? 'flex' : 'inline-flex',
         isPlain
           ? 'gap-1'
           : 'gap-0.5 rounded-control border border-line-control bg-surface-raised p-0.5',
@@ -209,6 +211,7 @@ export function SegmentedChoice({ name, options, value, onChange, isPlain }) {
             className={classNames(
               'focus-ring min-h-6.5 rounded-key border border-transparent text-primary data-focus-visible:z-10 data-hovered:bg-surface-hover data-selected:border-accent-base data-selected:bg-accent-soft data-selected:font-semibold data-selected:text-accent-base',
               isPlain ? 'size-8 grid place-content-center' : Icon ? 'px-2.5' : 'px-3',
+              isWide && 'flex-1',
             )}
           >
             {Icon ? <Icon size={16} aria-hidden="true" /> : label}

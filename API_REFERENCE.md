@@ -226,6 +226,26 @@ ids.
 | `open_link` | `{ url }` | `null` | Only `https`, `http` and `mailto`; the interface asks first |
 | `save_attachment` | Raw bytes, name in the header `file-name` | `false` when cancelled | Shows the save dialog; refuses an open document |
 
+### Printing
+
+JavaScript: `src/services/native/printing.js`. Rust:
+`src-tauri/src/commands/printing.rs`; the types `Printer`, `Abilities` and
+`Ticket` are in `src-tauri/src/printing/mod.rs`. Sizes are in points of
+1/72 inch and for upright paper. Only Windows prints this way.
+
+| Command | Input | Output | Notes |
+|---|---|---|---|
+| `list_printers` | none | `[{ name, isDefault, state }]` | `state` is `ready`, `offline`, `paused` or `needsHelp`. `PRINTER_FAILED` on other systems |
+| `describe_printer` | `{ printer, paper }` | `{ papers, paper, margins, hasBothSides, sides, mostCopies }` | `paper` is a number from `papers`, or `null` for the usual one. Can take some seconds in a network |
+| `start_printing` | `{ ticket: { printer, paper, copies, sides, isGray, title } }` | Number of the job, or `null` when the person cancels a question of the printer | Throws away a job that has not ended |
+| `print_sheet` | Raw bytes, four for each pixel; the header `sheet` holds `{ job, width, height, isTurned }` as JSON | `null` | One side of paper from edge to edge; at most 100 million pixels |
+| `end_printing` | `{ job, isStopped }` | `null` | Gives the job to the printer, or throws it away |
+| `open_printer_settings` | none | `null` | Opens the printers in Windows Settings |
+| `window_paper` | `{ paper: { width, height } \| null }` | `{ width, height } \| null` | macOS only, else `null`: chooses the paper that the print window begins with, and tells which it has |
+
+Tests: `src-tauri/tests/printing.rs`, `tests/e2e/print.spec.js`,
+`src/services/print/print.test.js`.
+
 ### Window and menu
 
 The interface also uses these commands of Tauri itself. The Rust tests
@@ -235,8 +255,8 @@ check that others, such as `set_size`, are refused.
     title, and move the window by its title bar. **JavaScript:**
     `controlWindow()` and `setWindowTitle()` in
     `src/services/native/window.js`.
--   `core:webview`: open the print window; only macOS needs it, where
-    Tauri answers `window.print()` with it.
+-   `core:webview`: open the print window of the system; only macOS needs
+    it, where Tauri answers `window.print()` with it.
 -   `core:menu`: create a menu and make it the app menu, used only on
     macOS. **JavaScript:** `setSystemMenu()` in
     `src/services/native/menu.js`.
@@ -259,6 +279,7 @@ not contain document text or personal paths.
 | `PDF_NOT_EDITABLE` | Native side | The engine cannot read this file |
 | `ENGINE_FAILED` | Native side | The helper program is missing, crashed or took too long |
 | `OUTPUT_NOT_VALID` | Native side | The new file was not right, so it was thrown away |
+| `PRINTER_FAILED` | Native side | The printer is gone, or it or its driver did not do what it should |
 | `LINK_NOT_ALLOWED` | Native side | This kind of link is never opened |
 | `NATIVE_UNAVAILABLE` | Interface | The native side is not there |
 | `INVALID_RESPONSE` | Interface | The answer did not match its schema |

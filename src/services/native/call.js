@@ -20,6 +20,7 @@ const NATIVE_CODES = /** @type {const} */ ([
   'OUTPUT_NOT_VALID',
   'OFFICE_NOT_FOUND',
   'OFFICE_FAILED',
+  'PRINTER_FAILED',
 ]);
 
 const nativeErrorSchema = v.object({ code: v.picklist(NATIVE_CODES), message: v.string() });

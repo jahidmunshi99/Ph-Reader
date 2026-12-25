@@ -23,7 +23,7 @@ import { useIsStreamShown } from '../review/ReviewToolbar.jsx';
 import { LeftSide } from './LeftSide.jsx';
 import { LinkDialog } from './LinkDialog.jsx';
 import { PageArea } from './PageArea.jsx';
-import { PrintDialog } from './PrintDialog.jsx';
+import { PrintDialog } from '../print/PrintDialog.jsx';
 import { ProgressLine } from './ProgressLine.jsx';
 import { QuickJump } from './QuickJump.jsx';
 import { withViewer } from './reader-actions.js';

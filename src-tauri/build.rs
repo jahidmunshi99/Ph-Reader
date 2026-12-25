@@ -46,6 +46,13 @@ fn main() {
         "locate_recent",
         "clear_recent",
         "open_link",
+        "list_printers",
+        "describe_printer",
+        "start_printing",
+        "print_sheet",
+        "end_printing",
+        "open_printer_settings",
+        "window_paper",
     ]);
     if let Err(error) =
         tauri_build::try_build(tauri_build::Attributes::new().app_manifest(commands))

@@ -51,18 +51,7 @@ breaks and marks it on the page.
 
 ## Printing
 
-The owner asked for printing on 2026-12-23, before its own phase. Ph
-Reader asks only for the pages. It draws them at 200 dots per inch
-(`src/services/pdf/print.js`) and opens the print window of the system for
-printer, copies and paper. The rest of the approved dialog (S19) follows
-in Phase 5.
-
--   Windows: each page gets paper of its own size and direction.
--   macOS: every page is fitted to the chosen paper, upright, a little
-    smaller than A4. Wide pages are turned.
-    Tried on a Mac by saving 12 pages as a PDF file, not on paper.
--   A file whose author has switched printing off is not printed.
--   Text is printed as a picture.
+See `docs/modules/printing/overview.md`.
 
 ## Limits
 

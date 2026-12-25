@@ -6,6 +6,19 @@ The project follows Semantic Versioning.
 
 ## \[Unreleased\]
 
+### Added
+
+-   A full print dialog with a preview: paper, orientation, size, several
+    pages on a sheet, with or without comments, and black and white. On
+    Windows also printer, copies and both sides, without a second window;
+    the print dialog of Windows can still be used. On a Mac the print
+    window of the system follows, with the chosen paper.
+
+### Changed
+
+-   Pages are printed on the chosen paper. Before, Windows was asked for
+    paper of the size of each page.
+
 ## \[0.2.0\] --- 2026-12-25 (Preview)
 
 Notes for users: `docs/releases/0.2.0.md`.

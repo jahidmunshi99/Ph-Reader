@@ -61,7 +61,7 @@ trade-offs and wait for approval before major changes.
     in `TESTING.md`, section 7. Application
     code is allowed for the scope of Phases 1B to 4 in `ROADMAP.md`,
     for passwords, permissions, redaction, filling in forms and checking
-    signatures of Phase 7, and for Phase 6.
+    signatures of Phase 7, and for Phases 5 and 6.
 -   Phase 3 (safe editing) was started by the owner on 2026-12-23. The
     Review and Edit workspaces are built and merged.
 -   Phase 4 (page operations) was started by the owner on 2026-12-24. The
@@ -77,8 +77,10 @@ trade-offs and wait for approval before major changes.
     same way; it is built and merged. Export and conversion (S18), with
     basic optimisation, followed at once; they are built and merged.
     Document properties (S17), left from Phase 2, followed on 2026-12-25;
-    they are built and merged. Phases 5 and 8 have not been started,
-    except printing, which was built early in Phase 2.
+    they are built and merged. Phase 5 (printing) had a first part early
+    in Phase 2; the full print dialog (S19) followed on 2026-12-25, as
+    the next of the remaining approved screens. It is built and in
+    testing. Phase 8 has not been started.
 -   Documentation, desk research, architecture analysis, and
     non-functional visual mockups are allowed before that.
 -   Never proceed to the next phase without the owner's explicit

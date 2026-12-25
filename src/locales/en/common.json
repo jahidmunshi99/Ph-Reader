@@ -36,7 +36,8 @@
     "ENGINE_FAILED": "The part of PhReader that changes PDFs did not answer. The file was not changed. Try again.",
     "OUTPUT_NOT_VALID": "The new file was not as it should be, so PhReader threw it away. Your file was not changed.",
     "OFFICE_NOT_FOUND": "LibreOffice is not on this computer any more, or it was moved. Choose “PDF from an office file…” again to find it.",
-    "OFFICE_FAILED": "LibreOffice could not convert the file. Open the file in LibreOffice to see if it is damaged or needs a password."
+    "OFFICE_FAILED": "LibreOffice could not convert the file. Open the file in LibreOffice to see if it is damaged or needs a password.",
+    "PRINTER_FAILED": "The printer did not take the document. Check that it is switched on and connected, then try again."
   },
   "window": {
     "goHome": "Go to Home",
@@ -210,27 +211,6 @@
       "recognise_one": "Recognise text on 1 page…",
       "recognise_other": "Recognise text on {{count}} pages…"
     },
-    "print": {
-      "title": "Print",
-      "pages": "Pages",
-      "all_one": "The only page",
-      "all_other": "All {{count}} pages",
-      "current": "Current page ({{page}})",
-      "range": "Some pages",
-      "rangeLabel": "Which pages",
-      "rangeHelp": "For example 1-5, 8",
-      "rangeWrong": "Type pages from 1 to {{count}}, for example 1-5, 8",
-      "noPages": "Choose the pages first",
-      "next": "You choose the printer, copies and paper in the next window.",
-      "print_zero": "Print",
-      "print_one": "Print 1 page",
-      "print_other": "Print {{count}} pages",
-      "drawing": "Preparing page {{drawn}} of {{count}}",
-      "forbidden": "This file does not allow printing",
-      "forbiddenText": "Its author has switched printing off.",
-      "failed": "The pages were not printed",
-      "failedText": "Try fewer pages, or start PhReader again."
-    },
     "xfa": {
       "title": "This form was made with XFA, which PhReader cannot show",
       "text": "Only the plain pages in the file are shown. Ask for a version of the form without XFA."
@@ -249,6 +229,92 @@
       "notKept": "PhReader forgets this password when you close the file.",
       "open": "Open"
     }
+  },
+  "print": {
+    "title": "Print",
+    "printer": "Printer",
+    "state": {
+      "ready": "Ready",
+      "offline": "Offline",
+      "paused": "Paused",
+      "needsHelp": "Needs attention"
+    },
+    "looking": "Looking for printers",
+    "asking": "The printer is asked what it can do",
+    "noPrinter": "No printer found",
+    "noPrinterTitle": "Windows has no printer set up",
+    "noPrinterText": "Add one in Windows Settings, then check again.",
+    "settings": "Open Windows Settings",
+    "settingsFailed": "Windows Settings did not open. Open it from the Start menu.",
+    "again": "Check again",
+    "printerFailed": "The printer does not answer",
+    "setUpFirst": "Set up a printer first",
+    "pages": "Pages",
+    "all": "All {{count}}",
+    "current": "Current ({{page}})",
+    "range": "Range",
+    "rangeLabel": "Which pages",
+    "rangeExample": "1-5, 8",
+    "rangeWrong": "Use 1 to {{count}}",
+    "noPages": "Choose the pages first",
+    "copies": "Copies",
+    "oneLess": "One copy less",
+    "oneMore": "One copy more",
+    "sides": "Sides",
+    "sidesOf": {
+      "one": "One side",
+      "longEdge": "Both sides, long edge",
+      "shortEdge": "Both sides, short edge"
+    },
+    "oneSideOnly": "One side (all it can do)",
+    "paper": "Paper",
+    "otherPaper": "Paper of this computer",
+    "direction": "Orientation",
+    "directionOf": {
+      "auto": "Automatic",
+      "portrait": "Portrait",
+      "landscape": "Landscape"
+    },
+    "size": "Size",
+    "sizeOf": {
+      "fit": "Fit to paper",
+      "actual": "Actual size",
+      "custom": "Custom %"
+    },
+    "percent": "Percent of the actual size",
+    "sizeFitted": "Several pages on a sheet are always fitted.",
+    "content": "Print",
+    "contentOf": {
+      "comments": "Document + comments",
+      "document": "Document only"
+    },
+    "perSheet": "Pages per sheet",
+    "gray": "Print in black and white",
+    "preview_one": "Preview of page {{pages}} on paper",
+    "preview_other": "Preview of pages {{pages}} on paper",
+    "noPreview": "This page cannot be shown",
+    "pageOf": "Page {{number}} / {{count}}",
+    "sheetOf": "Sheet {{number}} / {{count}}",
+    "previous": "Previous",
+    "next": "Next",
+    "isFirst": "This is the first one",
+    "isLast": "This is the last one",
+    "useWindows": "Use the Windows print dialog…",
+    "nextWindow": "Next: the print window of the system",
+    "nextWindowText": "Choose the printer, copies and sides there. Keep the paper that you choose here.",
+    "print_zero": "Print",
+    "print_one": "Print 1 page",
+    "print_other": "Print {{count}} pages",
+    "continue_zero": "Print…",
+    "continue_one": "Print 1 page…",
+    "continue_other": "Print {{count}} pages…",
+    "opening": "The document is opened",
+    "drawing": "Preparing {{drawn}} of {{count}}",
+    "sending": "Sending {{drawn}} of {{count}} to the printer",
+    "forbidden": "This file does not allow printing",
+    "forbiddenText": "Its author has switched printing off.",
+    "failed": "The pages were not printed",
+    "failedText": "Try fewer pages, or start PhReader again."
   },
   "review": {
     "toolbar": "Review tools",
@@ -576,6 +642,16 @@
       "header": "Remove header & footer",
       "numbers": "Remove page numbers",
       "watermark": "Remove watermark"
+    },
+    "pagesOf": {
+      "pages": "Pages",
+      "all_one": "The only page",
+      "all_other": "All {{count}} pages",
+      "range": "Some pages",
+      "rangeLabel": "Which pages",
+      "rangeHelp": "For example 1-5, 8",
+      "rangeWrong": "Type pages from 1 to {{count}}, for example 1-5, 8",
+      "noPages": "Choose the pages first"
     }
   },
   "combine": {
