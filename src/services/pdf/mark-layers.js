@@ -32,6 +32,9 @@ import { baseOf, pageAt, positionOf } from './arranged.js';
  */
 const hiddenMarks = new WeakMap();
 
+/** What PDF.js says of a page that it has not begun to draw (`RenderingStates.INITIAL`). */
+const NOT_STARTED = 0;
+
 /** Free space beside a part of a wide page that is gone to, in pixels of the screen. */
 const SPACE_LEFT = 24;
 
@@ -153,10 +156,11 @@ export function createMarkLayers({ container, eventBus, viewer, pdf, onLayers })
    * @param {Set<number>} pages Their lasting numbers.
    */
   function redraw(pages) {
-    // Only pages that were drawn; the others learn it when their time comes.
+    // Also a page that is being drawn at this moment. The others learn it when their time comes.
     for (const page of pages) {
       const position = positionOf(pdf, page);
-      if (position && layers.has(position)) viewer.getPageView(position - 1).update({});
+      const view = position && viewer.getPageView(position - 1);
+      if (view && view.renderingState !== NOT_STARTED) view.update({});
     }
     if (pages.size > 0) viewer.update();
   }

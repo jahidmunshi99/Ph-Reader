@@ -766,10 +766,12 @@ fn what_was_added_to_pages_is_found_changed_and_taken_out() {
     for words in ["one", "two", "three", "DRAFT"] {
         assert_eq!(all.matches(&hex(words)).count(), 1, "{words}");
     }
-    // The watermark is below the page, the number above it.
+    // Both are after the page, so that the picture of a scan does not hide the watermark.
     let second = content(&first, 2);
-    let place = |words: &str| second.find(words).unwrap();
-    assert!(place("Do") < place("(a 2)") && place("(a 2)") < second.rfind("Do").unwrap());
+    assert_eq!(second.matches(" Do").count(), 2);
+    assert!(second.find("(a 2)").unwrap() < second.find(" Do").unwrap());
+    // Only the watermark is mixed with the page, as if it was below it.
+    assert_eq!(all.matches("/BM /Multiply").count(), 1);
 
     // Open what was saved.
     let id = desk.open("again.pdf", &fs::read(desk.path("after.pdf")).unwrap());

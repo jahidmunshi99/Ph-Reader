@@ -4,6 +4,7 @@
  */
 import { AnnotationMode, PermissionFlag } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { getPrintLayers } from './extras.js';
+import { showUndrawnValues } from './forms.js';
 
 /** @typedef {import('./engine.js').Pdf} Pdf */
 
@@ -62,6 +63,7 @@ export async function preparePrint(pdf, numbers, { signal, onDrawn }) {
 
   const layers = getPrintLayers(pdf);
   try {
+    await showUndrawnValues(pdf);
     /** @type {Set<string>} */
     const sizes = new Set();
     for (const [index, number] of numbers.entries()) {
@@ -131,7 +133,7 @@ async function drawPage(pdf, number, layers, signal) {
     viewport,
     background: 'white',
     intent: 'print',
-    annotationMode: AnnotationMode.ENABLE,
+    annotationMode: AnnotationMode.ENABLE_STORAGE,
     optionalContentConfigPromise: layers,
   });
   const stop = () => task.cancel();

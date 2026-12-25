@@ -130,7 +130,9 @@ function Slot({ name, stamp, place, style, words }) {
       >
         {!words && <Sign />}
       </Button>
+      {/* Leaves the rest of the window alone, so that one press on "Add" is enough. */}
       <Popover
+        isNonModal
         offset={8}
         className="rounded-notification border border-line-divider bg-surface-raised p-3 shadow-popover"
       >

@@ -100,6 +100,9 @@ The project follows Semantic Versioning.
 -   Windows: PDF files get their red icon also when the app was made the
     default by picking `ph-reader.exe` by hand. A double-click on a PDF
     still works then after the app was renamed.
+-   The page, prints and exported images show the words and choices of form
+    fields that a file holds without a picture of them, as the Forms
+    workspace does.
 
 ## \[0.1.0\] --- 2026-12-23 (Preview)
 

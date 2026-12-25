@@ -3,6 +3,7 @@
  */
 import { AnnotationMode } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { getPrintLayers } from '../pdf/extras.js';
+import { showUndrawnValues } from '../pdf/forms.js';
 import { withDensity } from './density.js';
 
 /**
@@ -93,6 +94,7 @@ export async function drawPageFile(pdf, position, { format, isGray, dpi, hasComm
   const page = await pdf.getPage(position);
   const size = sizeOf(page.getViewport({ scale: 1 }), dpi);
   const viewport = page.getViewport({ scale: size.dpi / 72 });
+  await showUndrawnValues(pdf);
   const storage = hasComments ? null : await withoutComments(pdf, page);
   const layers = getPrintLayers(pdf);
   signal.throwIfAborted();
@@ -105,7 +107,7 @@ export async function drawPageFile(pdf, position, { format, isGray, dpi, hasComm
     viewport,
     background: 'white',
     intent: 'print',
-    annotationMode: storage ? AnnotationMode.ENABLE_STORAGE : AnnotationMode.ENABLE,
+    annotationMode: AnnotationMode.ENABLE_STORAGE,
     printAnnotationStorage: storage ?? undefined,
     optionalContentConfigPromise: layers,
   });

@@ -233,6 +233,26 @@ test('writes a header and footer, changes it and removes it', async ({ page }) =
   await expect(page.getByRole('menu').getByRole('menuitem')).toHaveCount(3);
 });
 
+test('adds a header with one press while its words are still open', async ({ page }) => {
+  await add(page, 'Header and footer…');
+  const header = bar(page, 'Header & footer');
+  const place = page.getByRole('dialog', { name: 'Header, left' });
+  await page.getByRole('button', { name: 'Header, left' }).click();
+  await place.getByRole('textbox').fill('Water office');
+  // A press on another place closes the words of this one.
+  await fadedIn(place);
+  await header.getByText('Not on page 1').click();
+  await expect(place).toHaveCount(0);
+  await expect(header.getByRole('checkbox', { name: 'Not on page 1' })).toBeChecked();
+  await page.getByRole('button', { name: 'Header, left' }).click();
+  await fadedIn(place);
+  await header.getByRole('button', { name: 'Add' }).click();
+  await expect(header).toHaveCount(0);
+  await expect(place).toHaveCount(0);
+  const { stamps } = await savedChanges(page);
+  expect(stamps[0].parts).toHaveLength(4);
+});
+
 test('numbers the pages, also after they move', async ({ page }) => {
   await add(page, 'Page numbers…');
   const numbers = bar(page, 'Page numbers');
