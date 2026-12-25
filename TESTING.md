@@ -415,7 +415,9 @@ second one on.
 | 5 | Do test 1 with a second window of PhReader open | It asks to close the other window |
 | 6 | Switch off the network and check | It says that there is no answer, and Try again works |
 
-Done on 2026-12-25 on Linux with test builds, from 0.0.1 to 0.2.0: test 1.
+Done on 2026-12-25 with test builds, from 0.0.1 to 0.2.0, by a program and not
+by hand: test 1 on Linux, on Windows Server and on an Intel Mac of GitHub.
+GitHub's Macs do not show Gatekeeper problems, so a real Mac is still needed.
 
 ### Hand test of a release draft
 

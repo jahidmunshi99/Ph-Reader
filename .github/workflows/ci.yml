@@ -87,7 +87,7 @@ jobs:
           - { name: Mac Apple Silicon, os: macos-15, bundle: app, file: mac-apple-silicon }
           - { name: Mac Intel preview, os: macos-15-intel, bundle: app, file: mac-intel-preview }
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
+    timeout-minutes: 60 # The Intel machines need more than 40.
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
