@@ -32,7 +32,7 @@ export function TextDialog({ document: { id, name, ...document } }) {
   const { t } = useTranslation();
   const { pages, choice } = usePagesChoice({ id, name, ...document });
   const { pdf, problem: notOpened } = useChanged(id);
-  const [hasTitles, setHasTitles] = useState(true);
+  const [hasTitles, setHasTitles] = useState(false);
   const [read, setRead] = useState(/** @type {number | null} */ (null));
   const [problem, setProblem] = useState(/** @type {string | null} */ (null));
   const [saved, setSaved] = useState(/** @type {{ without: number } | null} */ (null));

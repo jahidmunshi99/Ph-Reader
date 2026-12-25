@@ -1268,14 +1268,6 @@
       "title": "PDF from a text file",
       "choose": "Choose a text file…",
       "about": "Files with nothing but words, such as .txt, .md, .log or .csv",
-      "font": "Font",
-      "fontOf": {
-        "sans": "Sans",
-        "serif": "Serif",
-        "mono": "Typewriter"
-      },
-      "size": "Text size",
-      "unit": "pt",
       "preview": "Preview of the first page",
       "needsFile": "Choose a file first",
       "empty": "The file is empty",

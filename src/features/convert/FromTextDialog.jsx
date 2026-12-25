@@ -2,12 +2,11 @@
  * @file Makes a PDF from a file with nothing but words (S18).
  */
 import { FileType, FolderOpen } from 'lucide-react';
-import { useDeferredValue, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../../components/common/Button.jsx';
 import { SegmentedChoice } from '../../components/common/Choice.jsx';
 import { Dialog } from '../../components/common/Dialog.jsx';
-import { NumberField } from '../../components/common/Field.jsx';
 import { Notice } from '../../components/common/Message.jsx';
 import { stemOf } from '../../services/export/names.js';
 import { placeWords, readWords } from '../../services/export/new-pages.js';
@@ -30,7 +29,8 @@ import { readWhole, useMaterials } from './use-materials.js';
 const LARGEST = 2_000_000;
 /** In step with `MOST_PAGES` in `src-tauri/src/helper/creating.rs`. */
 const MOST_PAGES = 10_000;
-const FONTS = /** @type {const} */ (['sans', 'serif', 'mono']);
+/** As text editors show such files: equally wide letters keep columns, and 80 of them fit in a line. */
+const LOOK = /** @type {const} */ ({ font: 'mono', size: 10 });
 
 /**
  * Draws the dialog.
@@ -43,22 +43,18 @@ export function FromTextDialog() {
   const [file, setFile] = useState(
     /** @type {(import('./use-materials.js').Material & { text: string }) | null} */ (null),
   );
-  const [font, setFont] = useState(/** @type {(typeof FONTS)[number]} */ ('sans'));
-  const [size, setSize] = useState(11);
   const [paper, setPaper] = useState(/** @type {'a4' | 'letter'} */ ('a4'));
   const [isTooLarge, setIsTooLarge] = useState(false);
   const [isMaking, setIsMaking] = useState(false);
   const [problem, setProblem] = useState(/** @type {string | null} */ (null));
 
   const foreign = useMemo(() => file && foreignSign(file.text.replaceAll('\f', '')), [file]);
-  // Long texts take a moment, and the choices must answer at once.
-  const look = useDeferredValue(useMemo(() => ({ font, size, paper }), [font, size, paper]));
   const pages = useMemo(
     () =>
       file && !foreign
-        ? placeWords(file.text, look, (words) => measure(words, look.size, { font: look.font }))
+        ? placeWords(file.text, { ...LOOK, paper }, (words) => measure(words, LOOK.size, LOOK))
         : [],
-    [file, foreign, look],
+    [file, foreign, paper],
   );
   const isEmpty = file !== null && file.text.trim() === '';
 
@@ -162,30 +158,6 @@ export function FromTextDialog() {
           </div>
           <div>
             <p aria-hidden="true" className="mb-1.5 font-semibold">
-              {t('convert.fromText.font')}
-            </p>
-            <SegmentedChoice
-              name={t('convert.fromText.font')}
-              value={font}
-              onChange={setFont}
-              options={FONTS.map((value) => ({
-                value,
-                label: t(`convert.fromText.fontOf.${value}`),
-              }))}
-            />
-          </div>
-          <div className="flex w-32">
-            <NumberField
-              label={t('convert.fromText.size')}
-              unit={t('convert.fromText.unit')}
-              value={size}
-              least={6}
-              most={36}
-              onChange={setSize}
-            />
-          </div>
-          <div>
-            <p aria-hidden="true" className="mb-1.5 font-semibold">
               {t('convert.paper')}
             </p>
             <SegmentedChoice
@@ -237,7 +209,7 @@ export function FromTextDialog() {
  */
 function FirstPage({ page: { page, object } }) {
   const { t } = useTranslation();
-  const { rect, lines = [], fontSize = 11, font } = object;
+  const { rect, lines = [], fontSize = LOOK.size, font } = object;
   const { width, height } = page;
   return (
     <svg

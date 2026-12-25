@@ -287,6 +287,9 @@ test('extracts the images that are inside a document', async ({ page }) => {
 test('exports the text', async ({ page }) => {
   await openDialog(page, 'File', 'Export text…');
   const own = dialog(page, 'Export text');
+  // Nothing is added to the words unless the person wants it.
+  await expect(own.locator('pre')).toHaveText('First line\nSecond line\n');
+  await own.getByText('Mark where each page begins').click();
   await expect(own.locator('pre')).toHaveText('— Page 1 —\n\nFirst line\nSecond line\n');
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await press(page, 'Save text…');
@@ -357,20 +360,25 @@ test('makes a PDF from a text file, but only with letters it can write', async (
   await expect(own.getByRole('alert')).toContainText('cannot be written here');
   await expect(own.getByRole('button', { name: 'Make PDF' })).toBeDisabled();
 
-  const text = Array.from({ length: 100 }, (_, index) => `Line ${index + 1}`).join('\r\n');
+  const wide = 'm'.repeat(80);
+  const lines = Array.from({ length: 98 }, (_, index) => `Line ${index + 1}`);
+  const text = [...lines, 'Name    Sum', wide].join('\r\n');
   await setMaterial(page, { name: 'notes.txt', content: text });
   await press(page, 'Choose another file…');
   await expect(own).toContainText('2 pages');
   await expect(own.getByRole('img', { name: 'Preview of the first page' })).toBeVisible();
-  await pickOne(page, 'Typewriter');
+  // The words go in as they are, so there is nothing to choose about them.
+  await expect(own.getByRole('radio')).toHaveCount(2);
+  await expect(own.getByRole('textbox')).toHaveCount(0);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await press(page, 'Make PDF');
   await expect(page.getByRole('button', { name: /^notes\.pdf/ })).toBeVisible();
   const [made] = await argsOf(page, 'create_document');
   expect(made.pages).toHaveLength(2);
-  expect(made.objects[0]).toMatchObject({ kind: 'textBox', font: 'mono', fontSize: 11 });
+  expect(made.objects[0]).toMatchObject({ kind: 'textBox', font: 'mono', fontSize: 10 });
   expect(made.objects[0].lines[0]).toBe('Line 1');
-  expect(made.objects[1].lines.at(-1)).toBe('Line 100');
+  expect(made.objects[1].lines).toContain('Name    Sum');
+  expect(made.objects[1].lines.at(-1)).toBe(wide);
 });
 
 test('needs LibreOffice for office files', async ({ page }) => {

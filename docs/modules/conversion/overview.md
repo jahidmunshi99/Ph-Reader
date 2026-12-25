@@ -32,6 +32,9 @@ Documents never change. Everything happens on this computer.
     the file holds a JPEG. Masks with one colour and drawings are left out.
 -   Plain text follows the order in the file. Tables and columns can be
     mixed up, and scans have no text before it was recognized.
+-   A PDF from a text file has the lines, columns and indents of the file, in
+    typewriter letters of 10 points. There is no choice of font or size
+    (decided by the owner). Lines with more than 80 letters are broken on A4.
 -   Text files can have up to 2 MB and Western letters only. Images can
     have up to 100 MB each.
 -   A smaller copy keeps its photos as they are, so scans hardly shrink.

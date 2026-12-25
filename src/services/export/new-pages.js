@@ -20,8 +20,8 @@ export const PAPERS = {
 const POINTS_PER_PIXEL = 0.75;
 /** The longest side of a page in the shape of its picture, which is that of A4. */
 const LONGEST_SIDE = 842;
-/** Free space around words, and around pictures with a margin: 2 and 1 cm. */
-const TEXT_MARGIN = 56.7;
+/** Free space around words, so that 80 typed letters fit on A4, and around pictures with a margin: 1 cm. */
+const TEXT_MARGIN = 54;
 const PICTURE_MARGIN = 28.35;
 /** Letters that a tabulator goes to. */
 const TAB = 4;

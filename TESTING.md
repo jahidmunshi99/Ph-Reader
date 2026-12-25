@@ -341,9 +341,9 @@ Not done yet.
 | 2 | The same without "Include comments and highlights", in shades of grey | No comment and no colours; filled in fields of a form are still there |
 | 3 | Export a long file with Fine 600, press Continue in background, go on reading | The window can be used all the time; at the end a message comes at the top |
 | 4 | Press Stop in Jobs during an export | The images that are finished stay |
-| 5 | File > Export text, and Extract images | A text file that opens in a text editor with the right letters; the photos of the file as PNG |
+| 5 | File > Export text, and Extract images | A text file that opens in a text editor with the right letters and nothing added; the photos of the file as PNG |
 | 6 | Tools > PDF from images: add three photos of a phone, change their order, A4 with 1 cm | Three upright pages in this order |
-| 7 | Tools > PDF from a text file | The pages look like the preview |
+| 7 | Tools > PDF from a text file, one with columns or indents | The pages look like the preview, with the lines, columns and indents of the file |
 | 8 | Without LibreOffice: Tools > PDF from an office file | It says that LibreOffice is missing; Get LibreOffice opens its page in the browser |
 | 9 | Install LibreOffice, press Check again, convert a Word file and an Excel file | A PDF opens; compare it with the file |
 | 10 | Tools > Make file smaller with a file of Word or a scanner | A smaller copy that looks the same, or the message that the file is small already |
