@@ -32,7 +32,9 @@ function wordsIn(area) {
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       if (!(node instanceof Text)) continue;
       for (const { segment, index, isWordLike } of segmenter.segment(node.data)) {
-        if (isWordLike) words.push({ node, from: index, to: index + segment.length });
+        // To WebKit, numbers are no words.
+        if (isWordLike || /\p{N}/u.test(segment))
+          words.push({ node, from: index, to: index + segment.length });
       }
     }
   }

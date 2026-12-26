@@ -328,6 +328,8 @@ test('shows marks of a file and lets others only be answered', async ({ page }) 
 test('chooses and marks words with the keyboard alone', async ({ page }) => {
   const chosen = () => page.evaluate(() => String(window.getSelection()));
   const pages = page.getByRole('region', { name: 'Pages of Report.pdf' });
+  // The words are written again when the comments open.
+  await settledBox(line(page, 1));
   await pages.focus();
   await page.keyboard.press('Enter');
   expect(await chosen()).toBe('Line');

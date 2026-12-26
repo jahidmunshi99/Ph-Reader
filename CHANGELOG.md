@@ -41,6 +41,11 @@ The project follows Semantic Versioning.
     paper of the size of each page.
 -   Saving a signed file asks whether to keep the signature or the changes.
 
+### Fixed
+
+-   Pages that are dragged quickly to another place land there. Before, a
+    slow computer could leave them where they were.
+
 ## \[0.2.0\] --- 2026-12-25 (Preview)
 
 Notes for users: `docs/releases/0.2.0.md`.
