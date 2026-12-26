@@ -394,7 +394,7 @@ export function Select({
               key={option.value}
               id={option.value}
               textValue={option.label}
-              className="flex min-h-7.5 items-center gap-2 rounded-control px-2 text-primary outline-none data-focused:bg-accent-soft"
+              className="flex row-7.5 items-center gap-2 rounded-control px-2 text-primary outline-none data-focused:bg-accent-soft"
             >
               <span className="grid size-4 place-content-center">
                 {option.value === value && <Check size={14} aria-hidden="true" />}

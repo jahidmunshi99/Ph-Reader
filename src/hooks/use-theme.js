@@ -31,6 +31,17 @@ export function useTheme(choice) {
 }
 
 /**
+ * Gives rows in lists and menus less room when the person chose that.
+ *
+ * @param {'comfortable' | 'compact'} spacing The person's choice.
+ */
+export function useSpacing(spacing) {
+  useEffect(() => {
+    document.documentElement.dataset.spacing = spacing;
+  }, [spacing]);
+}
+
+/**
  * Turns sliding and fading off when the person chose that. When the system asks for it, the style
  * sheet already does.
  *

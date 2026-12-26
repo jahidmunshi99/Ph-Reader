@@ -284,7 +284,7 @@ function Row({ file }) {
       <About file={file} />
     </>
   );
-  const look = 'flex min-h-9.5 min-w-0 flex-1 items-center gap-3 px-3.5 text-left';
+  const look = 'flex row-9.5 min-w-0 flex-1 items-center gap-3 px-3.5 text-left';
   return (
     <li className="flex items-center border-b border-line-divider pr-2 last:border-b-0">
       {isMissing ? (

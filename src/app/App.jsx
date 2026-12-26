@@ -18,6 +18,7 @@ import { ConvertDialogs } from '../features/convert/ConvertDialogs.jsx';
 import { ExportNote } from '../features/convert/ExportNote.jsx';
 import { ClearFormDialog } from '../features/forms/ClearFormDialog.jsx';
 import { Home } from '../features/home/Home.jsx';
+import { useIsFirstRun, WelcomeCard } from '../features/home/WelcomeCard.jsx';
 import { JobsPanel } from '../features/jobs/JobsPanel.jsx';
 import { RecoveredWork } from '../features/problems/RecoveredWork.jsx';
 import { SettingsProblem } from '../features/problems/SettingsProblem.jsx';
@@ -31,7 +32,7 @@ import { SettingsScreen } from '../features/settings/SettingsScreen.jsx';
 import { ToolsScreen } from '../features/tools/ToolsScreen.jsx';
 import { EmptyWorkspace } from '../features/workspaces/EmptyWorkspace.jsx';
 import { useRegionKeys } from '../hooks/use-region-keys.js';
-import { useReducedMotion, useTheme } from '../hooks/use-theme.js';
+import { useReducedMotion, useSpacing, useTheme } from '../hooks/use-theme.js';
 import { setWindowTitle, watchClosing } from '../services/native/window.js';
 import { watchDroppedDocuments, watchHandedDocuments } from '../services/native/documents.js';
 import { activeDocument, addDocuments, useDocumentsStore } from '../stores/documents-store.js';
@@ -67,9 +68,11 @@ export function App() {
   const title = t('app.title', { view: name, app: t('app.name') });
 
   const settings = useSettingsStore((state) => state.settings);
+  const isFirstRun = useIsFirstRun();
 
   useTheme(settings.theme);
   useReducedMotion(settings.reduceMotion);
+  useSpacing(settings.spacing);
   useShortcuts();
   useSystemMenu();
   useRegionKeys();
@@ -111,7 +114,9 @@ export function App() {
           >
             {tab === 'settings' && <SettingsScreen />}
             {tab === 'tools' && <ToolsScreen />}
-            {tab === 'workspace' && workspace === 'home' && <Home />}
+            {tab === 'workspace' &&
+              workspace === 'home' &&
+              (isFirstRun ? <WelcomeCard /> : <Home />)}
             {tab === 'workspace' && workspace !== 'home' && !document && (
               <EmptyWorkspace workspace={workspace} />
             )}

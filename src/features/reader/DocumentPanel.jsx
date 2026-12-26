@@ -184,7 +184,7 @@ function Layers({ config, layers }) {
                     setTurns((turns) => turns + 1);
                     withViewer((viewer) => void viewer.updateLayers());
                   }}
-                  className="flex min-h-7 w-full items-center gap-2.5 rounded-control px-1 text-left outline-2 outline-transparent hover:bg-surface-hover focus-visible:outline-accent-base"
+                  className="flex row-7 w-full items-center gap-2.5 rounded-control px-1 text-left outline-2 outline-transparent hover:bg-surface-hover focus-visible:outline-accent-base"
                 >
                   <Sign
                     size={16}

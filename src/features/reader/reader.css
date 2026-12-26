@@ -443,6 +443,22 @@
     cursor: inherit;
   }
 
+  /* The person can choose the colour around the pages. A contrast theme always keeps its own. */
+  @media (forced-colors: none) {
+    :root:not([data-theme='high-contrast']) [data-page-area='light'] {
+      --surface-canvas: var(--around-light);
+    }
+    :root:not([data-theme='high-contrast']) [data-page-area='dark'] {
+      --surface-canvas: var(--around-dark);
+    }
+  }
+
+  /* Links are marked when the person chose that. The colours are for paper, in every theme. */
+  .show-links .linkAnnotation > a {
+    background-color: color-mix(in srgb, var(--accent-on-page), transparent 88%);
+    outline: 1px solid var(--accent-on-page);
+  }
+
   /* The focus column: the pages on a light strip, everything beside it darker. */
   .focus-column {
     background-color: color-mix(in srgb, var(--surface-canvas), black 30%);

@@ -1,7 +1,7 @@
 # 0018 — Updates come from GitHub Releases, signed with the project's own key, and only after agreement
 
 - **Date:** 2026-12-25
-- **Status:** Proposed (owner review)
+- **Status:** Accepted (merged 2026-12-26)
 - **Builds on:** [0001](0001-macos-signing-and-distribution.md) (no Apple signing), [0006](0006-phase-1a-results-and-platforms.md) (the version number is signed too)
 
 ## Context

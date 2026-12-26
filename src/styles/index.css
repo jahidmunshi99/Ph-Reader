@@ -123,6 +123,11 @@
   }
 }
 
+/* The height of a row in a list or menu. Compact spacing takes 4 px off it, never below 24 px. */
+@utility row-* {
+  min-height: calc(var(--spacing) * --value(number) - var(--row-trim, 0px));
+}
+
 /* The ring sits outside the control, so it never hides the label. */
 @utility focus-ring {
   outline: 2px solid transparent;
@@ -170,6 +175,10 @@
   /* Only parts of the window scroll. Hidden parts of controls must not move the window itself. */
   html {
     overflow: clip;
+  }
+
+  [data-spacing='compact'] {
+    --row-trim: 4px;
   }
 
   [data-reduce-motion] *,

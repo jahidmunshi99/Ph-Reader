@@ -164,7 +164,7 @@ export function ToolMenu({ name, icon: Icon, words, isOn, reason, options, onCho
                 id={id}
                 textValue={label}
                 isDisabled={Boolean(why)}
-                className="flex min-h-7.5 items-center gap-2.5 rounded-control px-3 text-primary outline-none data-disabled:text-tertiary data-focused:bg-accent-soft"
+                className="flex row-7.5 items-center gap-2.5 rounded-control px-3 text-primary outline-none data-disabled:text-tertiary data-focused:bg-accent-soft"
               >
                 {Sign && <Sign size={16} aria-hidden="true" />}
                 {label}

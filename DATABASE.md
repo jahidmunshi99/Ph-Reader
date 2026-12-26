@@ -17,7 +17,8 @@ the plan. `recent_files` (migration 0002) has other columns than the plan:
 `id`, `file_path`, `file_name`, `page_count`, `is_protected`,
 `previews_json` (small pictures of the first pages; none for a file with
 a password, or when previews are off), `opened_at` and
-`is_starred` (migration 0003). It keeps the last 24 files and every file
+`is_starred` (migration 0003) and `last_page` (migration 0004; the page
+where the file was left, empty when that is switched off). It keeps the last 24 files and every file
 with a star. Clearing the history also removes the old data from the file. The
 file is `ph-reader.db` in the app's data folder. The version of the tables
 is `PRAGMA user_version`, and the changes are in `src-tauri/migrations/`.
@@ -74,6 +75,8 @@ Built; see above.
 -   `sort_order` INTEGER NOT NULL
 
 ### reading_progress
+
+Not built as a table. The page is `last_page` in `recent_files`.
 
 -   `document_id` TEXT PRIMARY KEY
 -   `page_index` INTEGER NOT NULL

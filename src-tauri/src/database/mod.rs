@@ -23,6 +23,7 @@ const MIGRATIONS: &[M<'static>] = &[
     M::up(include_str!("../../migrations/0001_app_settings.sql")),
     M::up(include_str!("../../migrations/0002_recent_files.sql")),
     M::up(include_str!("../../migrations/0003_starred_files.sql")),
+    M::up(include_str!("../../migrations/0004_last_page.sql")),
 ];
 
 /// Something the user should know about the database when the app starts.

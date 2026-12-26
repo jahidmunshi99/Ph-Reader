@@ -5,6 +5,9 @@ import * as v from 'valibot';
 import { callNative } from './call.js';
 import { savedSchema, writtenSchema } from './conversion.js';
 
+/** The languages that the app brings along. */
+export const LANGUAGES = /** @type {const} */ (['english', 'bengali']);
+
 const pointSchema = v.tuple([v.number(), v.number()]);
 
 const linesSchema = v.array(
@@ -24,7 +27,7 @@ const linesSchema = v.array(
  *   `start` to `end`, and `from` and `to` of a word are parts of that, from 0 to 1. `isFirst` tells
  *   that a paragraph begins with it, and `confidence` how sure a word is, from 0 to 100.
  *
- * @typedef {'english' | 'bengali'} Language A language that the app brings along.
+ * @typedef {(typeof LANGUAGES)[number]} Language A language that the app brings along.
  * @typedef {'fast' | 'best'} Data The small language data, or the most exact one.
  *
  * @typedef {object} PagePicture A page as shades of grey.

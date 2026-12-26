@@ -156,7 +156,7 @@ function PaletteContent() {
                   <ListBoxItem
                     id={command.id}
                     textValue={command.reason ? `${command.name}, ${command.reason}` : command.name}
-                    className="flex min-h-8 items-center gap-3 rounded-control px-2.5 outline-none data-focused:bg-accent-soft data-hovered:bg-surface-hover"
+                    className="flex row-8 items-center gap-3 rounded-control px-2.5 outline-none data-focused:bg-accent-soft data-hovered:bg-surface-hover"
                   >
                     <span className={command.reason ? 'text-tertiary' : 'text-primary'}>
                       {command.name}

@@ -98,6 +98,28 @@
     "noPreview": "No preview",
     "locate": "Locate…"
   },
+  "welcome": {
+    "intro": "These choices are ready to use. Change any of them, or just start.",
+    "staysHere": "Your documents stay on this computer. PhReader has no account and no tracking.",
+    "updates": "Check for updates automatically",
+    "updatesText": "At most once a day. Nothing is installed without asking you.",
+    "whatIsSent": "What is sent?",
+    "contacts": {
+      "name": "Contacts",
+      "text": "github.com, where PhReader is published"
+    },
+    "sends": {
+      "name": "Sends",
+      "text": "Only the name of the app. GitHub also sees your internet address, as every website does, and which file you download."
+    },
+    "neverSends": {
+      "name": "Never sends",
+      "text": "Your documents, file names or anything you type"
+    },
+    "later": "You can change all of this later in Settings.",
+    "start": "Start",
+    "drop": "Or drop a PDF here to open it straight away"
+  },
   "tool": {
     "comment": "Comment",
     "edit": "Edit",
@@ -1584,7 +1606,6 @@
     "savesItself": "Changes save by themselves",
     "found_one": "1 setting matches “{{query}}”",
     "found_other": "{{count}} settings match “{{query}}”",
-    "notBuilt": "Not built yet",
     "unknown": "Unknown",
     "section": {
       "general": "General",
@@ -1598,6 +1619,14 @@
       "shortcuts": "Keyboard shortcuts",
       "advanced": "Advanced"
     },
+    "defaultApp": {
+      "name": "Default PDF app",
+      "windows": "Windows lets only you choose it. Look for .pdf there and pick PhReader",
+      "macos": "In Finder, choose a PDF and press ⌘I. Pick PhReader under “Open with”, then press “Change All…”",
+      "linux": "Choose it in the settings of your system",
+      "open": "Open Windows Settings",
+      "failed": "Windows Settings did not open. Open it from the Start menu."
+    },
     "theme": {
       "name": "Theme",
       "text": "A contrast theme of the system is always used",
@@ -1609,6 +1638,40 @@
       "name": "Reduce motion",
       "text": "Turns off sliding and fading"
     },
+    "spacing": {
+      "name": "Spacing",
+      "text": "How close together the rows of lists and menus are",
+      "comfortable": "Comfortable",
+      "compact": "Compact"
+    },
+    "pageArea": {
+      "name": "Area around pages",
+      "text": "The page itself always stays white. A contrast theme keeps its own colour",
+      "theme": "Match theme"
+    },
+    "firstZoom": {
+      "name": "Open documents at",
+      "text": "Zoom of a file that you open",
+      "auto": "Automatic"
+    },
+    "firstLayout": {
+      "name": "Page view",
+      "text": "How the pages of a file that you open are placed"
+    },
+    "continueReading": {
+      "name": "Continue where I stopped",
+      "text": "Remembers the last page of each recent file, on this computer. Switching this off forgets them",
+      "needsFiles": "Works only for recent files, and “Remember recent files” is off"
+    },
+    "showLinks": {
+      "name": "Highlight links",
+      "text": "Marks every link on the pages. The file does not change"
+    },
+    "ocr": {
+      "english": "Also good for numbers and signs",
+      "bengali": "With its digits",
+      "included": "Included"
+    },
     "commentName": {
       "name": "Your name in comments",
       "text": "It is written into the PDF with every comment you make, so everyone who gets the file can read it. Empty uses {{name}}, the name of your account on this computer",
@@ -1617,24 +1680,21 @@
     "staysHere": "Your documents stay on this computer",
     "staysHereText": "PhReader sends nothing about you or your files.",
     "network": {
-      "name": "Looking for updates",
-      "text": "The only feature that uses the network. It asks github.com which versions there are, and downloads one when you want it. As with every website, GitHub sees the internet address of your computer",
-      "daily": "Once a day",
-      "asked": "Only when you ask"
+      "name": "Check for updates",
+      "text": "The only feature that uses the network. Once a day, or only when you ask, it asks github.com which versions there are and downloads one when you want it. As with every website, GitHub sees the internet address of your computer"
+    },
+    "askLinks": {
+      "name": "Ask before opening web links",
+      "text": "PhReader shows the address of a link in a document first. Links open in your browser"
     },
     "log": {
       "name": "Error log",
       "text": "Keeps times, versions and error messages, no document text",
       "value": "Never sent"
     },
-    "links": {
-      "name": "Web links in documents",
-      "text": "PhReader shows the address and asks before your browser opens it",
-      "value": "Always asks"
-    },
     "rememberFiles": {
       "name": "Remember recent files",
-      "text": "Names and locations only, on this computer"
+      "text": "Names, locations and the page where you stopped, only on this computer"
     },
     "history": {
       "name": "History and previews",

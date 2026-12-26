@@ -23,6 +23,13 @@ export const INITIAL_SETTINGS = {
   settings: {
     theme: 'system',
     reduceMotion: false,
+    spacing: 'comfortable',
+    pageArea: 'theme',
+    firstZoom: 'auto',
+    firstLayout: 'continuous',
+    continueReading: true,
+    showLinks: false,
+    askLinks: true,
     rememberFiles: true,
     showPreviews: true,
     recentAsList: false,
