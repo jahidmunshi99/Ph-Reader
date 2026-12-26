@@ -35,9 +35,10 @@ leaves download, check and installation to the Tauri updater.
 
 ## User Controls
 
--   Not built yet, comes with S02: first-launch prompt asking whether to enable automatic update
-    checks, disclosing the network destination (GitHub Releases) and
-    what is sent (decision D12).
+-   The welcome card of the first start asks whether to enable automatic
+    update checks and tells the network destination and what is sent
+    (decision D12). It stays on Home until it is answered (`checkUpdates` is
+    `null`), and nothing is checked before that.
 -   Manual update check (always available).
 -   Automatic check toggle.
 -   Stable channel by default.

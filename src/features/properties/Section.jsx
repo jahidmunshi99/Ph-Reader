@@ -22,7 +22,7 @@ export function Section({ title, isOpen, onToggle, aside, children }) {
   const Arrow = isOpen ? ChevronDown : ChevronRight;
   return (
     <section className="border-b border-line-divider py-2 first:pt-0">
-      <div className="flex min-h-7 items-center justify-between gap-2">
+      <div className="flex row-7 items-center justify-between gap-2">
         <h3>
           <AriaButton
             aria-expanded={isOpen}

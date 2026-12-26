@@ -176,6 +176,7 @@ export function RadioGroup({
  * @template {string} Value
  * @param {object} props
  * @param {string} props.name Spoken name of the group.
+ * @param {string} [props.descriptionId] Element that explains it.
  * @param {Option<Value>[]} props.options Two to four choices.
  * @param {Value} props.value The chosen one.
  * @param {(value: Value) => void} props.onChange Called with the new choice.
@@ -183,10 +184,19 @@ export function RadioGroup({
  * @param {boolean} [props.isWide] Fills the line, with choices of the same width.
  * @returns {import('react').JSX.Element} The group.
  */
-export function SegmentedChoice({ name, options, value, onChange, isPlain, isWide }) {
+export function SegmentedChoice({
+  name,
+  descriptionId,
+  options,
+  value,
+  onChange,
+  isPlain,
+  isWide,
+}) {
   return (
     <ToggleButtonGroup
       aria-label={name}
+      aria-describedby={descriptionId}
       selectionMode="single"
       disallowEmptySelection
       selectedKeys={[value]}

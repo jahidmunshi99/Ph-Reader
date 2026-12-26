@@ -158,6 +158,48 @@ pub fn relocate(
     transaction.commit()
 }
 
+/// Finds the page where a file was left.
+///
+/// # Errors
+///
+/// Returns the SQLite error when the table cannot be read.
+pub fn last_page(connection: &Connection, path: &Path) -> rusqlite::Result<Option<u32>> {
+    let page = connection
+        .query_row(
+            "SELECT last_page FROM recent_files WHERE file_path = ?1",
+            [path.to_str()],
+            |row| row.get(0),
+        )
+        .optional()?;
+    Ok(page.flatten())
+}
+
+/// Writes down where a file was left. Does nothing for a file that is not on the list.
+///
+/// # Errors
+///
+/// Returns the SQLite error when it cannot be written.
+pub fn leave_at(connection: &Connection, path: &Path, page: u32) -> rusqlite::Result<()> {
+    connection.execute(
+        "UPDATE recent_files SET last_page = ?2 WHERE file_path = ?1",
+        params![path.to_str(), page],
+    )?;
+    Ok(())
+}
+
+/// Forgets where all files were left.
+///
+/// # Errors
+///
+/// Returns the SQLite error when it cannot be written.
+pub fn clear_pages(connection: &Connection) -> rusqlite::Result<()> {
+    connection.execute(
+        "UPDATE recent_files SET last_page = NULL WHERE last_page IS NOT NULL",
+        [],
+    )?;
+    Ok(())
+}
+
 /// Takes all files off the list and frees their space, so that nothing of them stays in the file.
 ///
 /// # Errors
@@ -260,6 +302,23 @@ mod tests {
         relocate(&mut connection, third, &new, "new.pdf").unwrap();
         let files = list(&connection).unwrap();
         assert_eq!((files.len(), files[0].is_starred), (1, true));
+    }
+
+    #[test]
+    fn a_file_knows_where_it_was_left() {
+        let folder = tempfile::tempdir().unwrap();
+        let mut connection = open(folder.path()).unwrap().connection;
+        let path = Path::new("/files").join("long.pdf");
+        leave_at(&connection, &path, 5).unwrap();
+        assert_eq!(last_page(&connection, &path).unwrap(), None);
+        add(&mut connection, "long.pdf", &[]);
+        assert_eq!(last_page(&connection, &path).unwrap(), None);
+        leave_at(&connection, &path, 7).unwrap();
+        // Opening it again keeps the page.
+        add(&mut connection, "long.pdf", &[]);
+        assert_eq!(last_page(&connection, &path).unwrap(), Some(7));
+        clear_pages(&connection).unwrap();
+        assert_eq!(last_page(&connection, &path).unwrap(), None);
     }
 
     #[test]

@@ -316,7 +316,7 @@ function HeadingRow({ row, isTabStop, isCurrent, onGo, onToggle }) {
       onClick={onGo}
       style={{ paddingLeft: 4 + (level - 1) * 16 }}
       className={classNames(
-        'flex min-h-7 items-center gap-1 rounded-control border-l-3 pr-2.5 outline-2 -outline-offset-2 outline-transparent focus-visible:outline-accent-base',
+        'flex row-7 items-center gap-1 rounded-control border-l-3 pr-2.5 outline-2 -outline-offset-2 outline-transparent focus-visible:outline-accent-base',
         isCurrent
           ? 'border-accent-base bg-accent-soft'
           : 'border-transparent hover:bg-surface-hover',

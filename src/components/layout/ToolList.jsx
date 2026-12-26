@@ -85,8 +85,8 @@ function Entry({ id, icon: Icon, isSlim }) {
         aria-label={name}
         aria-current={isCurrent ? 'page' : undefined}
         className={classNames(
-          'focus-ring flex h-10 shrink-0 items-center gap-3.5 rounded-control border px-2.25 text-left -outline-offset-2',
-          !isSlim && 'compact:h-11 compact:px-3',
+          'focus-ring flex row-10 shrink-0 items-center gap-3.5 rounded-control border px-2.25 text-left -outline-offset-2',
+          !isSlim && 'compact:row-11 compact:px-3',
           isCurrent ? 'border-accent-base bg-accent-soft text-accent-base' : 'border-transparent',
           reason ? 'text-tertiary' : !isCurrent && 'state-overlay',
         )}

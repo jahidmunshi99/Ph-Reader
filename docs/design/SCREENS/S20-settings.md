@@ -24,7 +24,10 @@ A tab with eleven sections on the left and a search field on top.
 - Phase 1B: search, theme, Reduce motion, Privacy and network, the shortcut list, and the places of the settings and the log under Advanced. Sections without settings say "Not built yet".
 - 2026-12-25: Keep unsaved work, under Storage and history.
 - 2026-12-25: Updates: state with what is new, automatic checks, beta versions and history. Privacy and network names the check.
-- Language is hidden while the app has one language. Spacing and Area around pages come with the reader.
+- 2026-12-26: the rest. General has the default PDF app. Appearance has Spacing (4 px less for rows of menus, lists and Settings) and Area around pages. Reading has zoom and page view of files that are opened, Continue where I stopped, and Highlight links. OCR languages lists the two that are included. Privacy has the switches for updates and for asking before web links.
+- Language is hidden while the app has one language.
+- "Open documents at" begins with Automatic (the width of the window, up to 125 %), as the reader did before, and not with Fit width as drawn.
+- Left out: Space for previews and the stored size. The previews are two small pictures for each recent file, a few megabytes at most, so a limit would do nothing. OCR language downloads: both languages come with the app.
 
 ## Components
 

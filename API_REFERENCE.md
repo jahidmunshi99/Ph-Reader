@@ -28,6 +28,10 @@ answer against a schema. A command must also be listed in
 -   **Input:** none.
 -   **Output:** `{ settings, notice, dataFolder, logFile, accountName }`.
     `settings` is `{ theme: "system" | "light" | "dark", reduceMotion,
+    spacing: "comfortable" | "compact", pageArea: "theme" | "light" | "dark",
+    firstZoom: "auto" | "page-width" | "page-fit" | "actual",
+    firstLayout: "single" | "continuous" | "two", continueReading,
+    showLinks, askLinks,
     rememberFiles, showPreviews, recentAsList, keepUnsaved, commentName }`;
     the last is a text, the others `boolean`. `accountName` is the name of the person's
     account on this computer, used when `commentName` is empty.
@@ -46,6 +50,15 @@ answer against a schema. A command must also be listed in
     settings stay.
 -   **Permission:** `allow-save-settings`. **JavaScript:**
     `saveSettings()` in `src/services/native/settings.js`.
+
+### `open_default_apps`
+
+-   **Purpose:** opens the page of Windows Settings where the person chooses
+    the app for PDF files.
+-   **Input:** none. **Output:** `null`. **Errors:** `INTERNAL`, always on
+    other systems.
+-   **Permission:** `allow-open-default-apps`. **JavaScript:**
+    `openDefaultApps()` in `src/services/native/settings.js`.
 
 ### `log_problem`
 
@@ -258,6 +271,8 @@ ids.
 | `star_recent` | `{ id, isStarred }` | `null` | Files with a star are never pushed off the list |
 | `locate_recent` | `{ id }` | `Opened` | Asks where a moved file is |
 | `clear_recent` | none | `null` | Forgets all files |
+| `last_page` | `{ id }` of an open document | number or `null` | The page where it was left; `null` when that is switched off |
+| `leave_page` | `{ id, page }` | `null` | Writes the page down, only for a file on the list |
 
 ### Links and attachments
 

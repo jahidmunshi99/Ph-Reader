@@ -37,6 +37,7 @@ What each screen must cover, the 18 workflows and what is left for after 1.0 are
 |---|---|---|
 | S01, S06 | Title bar, menus, rail, document tabs, command palette | Toolbars of the other workspaces, tools |
 | S03 | Page, tools, recent files as cards or list, opening | Badge for scanned files |
+| S02 | The whole card without the language, because 1.0 has only one | |
 | S04 | Pages, toolbar, focus column, progress line, go to page | Pencil button, full screen reading |
 | S05 | Navigator, attachments, layers | Sizes of attachments, own bookmarks |
 | S07 | Tools, marks, floating toolbar, comments with answers, filters and order, read-only annotations | Exporting comments |
@@ -47,7 +48,7 @@ What each screen must cover, the 18 workflows and what is left for after 1.0 are
 | S14 | Asking for the password of a file, security properties, setting, changing and removing a password, permissions | Remove hidden info |
 | S17 | Description with editing, file, security, fonts, what is in the file, copying all properties | |
 | S19 | The whole dialog; on macOS printer, copies and sides are in the print window of the system | |
-| S20 | Search, Appearance, name on comments, Privacy with recent files, Updates, Keyboard shortcuts, Advanced | The other sections |
+| S20 | All sections but Language, because 1.0 has only one | Space for previews |
 | S21 | All dialogs, the mark on Settings, the row in the Help menu | |
 | S22 | About, shortcut list (in Settings) | Licences, help |
 | S23 | Empty Jobs panel | Jobs |

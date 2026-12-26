@@ -107,7 +107,7 @@ export function UpdateHistory() {
         {history.map(({ version, since }) => (
           <li
             key={since}
-            className="flex min-h-10 items-center gap-4 border-b border-line-divider py-1.5"
+            className="flex row-10 items-center gap-4 border-b border-line-divider py-1.5"
           >
             <span className="w-32 font-semibold">{version}</span>
             <span className="w-36 text-secondary">

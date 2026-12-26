@@ -8,6 +8,7 @@ import { getPdf } from '../../services/pdf/engine.js';
 import { createViewer } from '../../services/pdf/viewer.js';
 import { changeView, useDocumentsStore } from '../../stores/documents-store.js';
 import { useOrganizeStore } from '../../stores/organize-store.js';
+import { useSettingsStore } from '../../stores/settings-store.js';
 import { FormLayers } from '../forms/FormLayers.jsx';
 import { hintOf, PageNote } from '../organize/PageNote.jsx';
 import { StampLayers } from '../organize/StampLayers.jsx';
@@ -42,6 +43,7 @@ export function PageArea({ document, isFocusColumn, onLink }) {
   const hasTools = organizeTool !== null || hasOwnTools;
   const hasHint = organizeTool !== null && hintOf(organizeTool) !== null;
   const isOrganize = useWindowStore((state) => state.workspace === 'organize');
+  const { pageArea, showLinks } = useSettingsStore((state) => state.settings);
   const isFirst = useRef(true);
   const [layers, setLayers] = useState(
     /** @type {import('../../services/pdf/mark-layers.js').MarkLayer[]} */ ([]),
@@ -82,12 +84,14 @@ export function PageArea({ document, isFocusColumn, onLink }) {
         role="region"
         tabIndex={0}
         aria-label={t('reader.pages', { name: document.name })}
+        data-page-area={pageArea}
         {...drag}
         className={classNames(
           'peer isolate absolute inset-x-0 top-0 overflow-auto bg-surface-canvas outline-none',
           hasHint ? 'bottom-14' : 'bottom-0',
           isFocusColumn && 'focus-column',
           hasTools && 'review',
+          showLinks && 'show-links',
           tool === 'hand' && 'hand-tool cursor-grab active:cursor-grabbing',
         )}
       >

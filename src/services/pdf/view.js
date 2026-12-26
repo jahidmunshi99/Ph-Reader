@@ -18,15 +18,22 @@
  * @property {Place | null} place Where on the page, or null for its beginning.
  */
 
-/** @type {View} */
-export const FIRST_VIEW = {
-  layout: 'continuous',
-  zoom: 'auto',
-  scale: 1,
-  rotation: 0,
-  page: 1,
-  place: null,
-};
+/**
+ * Gives the view of a document that was just opened.
+ *
+ * @param {import('../native/settings.js').Settings} settings What the person chose for new documents.
+ * @returns {View} The view, at the first page.
+ */
+export function firstView({ firstZoom, firstLayout }) {
+  return {
+    layout: firstLayout,
+    zoom: firstZoom === 'actual' ? 1 : firstZoom,
+    scale: 1,
+    rotation: 0,
+    page: 1,
+    place: null,
+  };
+}
 
 export const SMALLEST_SCALE = 0.1;
 export const LARGEST_SCALE = 10;
