@@ -158,11 +158,9 @@ showed it. It is not a part of the settings that the interface gets.
 
 ### update_history
 
--   `id` TEXT PRIMARY KEY
--   `from_version` TEXT
--   `to_version` TEXT
--   `status` TEXT NOT NULL
--   `installed_at` TEXT
+Not built as a table. The row `updates` in the settings holds, as JSON, when
+GitHub was asked, what was found, and the last 20 versions that ran on this
+computer with the time of their first start.
 
 ## 3. SQL Example
 

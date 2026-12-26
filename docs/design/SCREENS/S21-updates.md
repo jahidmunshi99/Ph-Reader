@@ -18,6 +18,15 @@ Dialogs from Help: update found, downloading, up to date, not installed.
 
 - The quiet notice is new.
 
+## As built (2026-12-25)
+
+Built and in testing ([ADR 0018](../../decisions/0018-updates.md)).
+
+- A finished download waits at step 3 for **Restart and install**; Later keeps it until the app is closed.
+- The download can be hidden. The Help menu then shows it, and later the ready version.
+- New messages: no answer from GitHub, a second window is open, and on a Mac the app must be moved to Applications first.
+- Until the question at the first start exists (S02), automatic checks are off.
+
 ## Components
 
 Dialog, step progress, menu, rail mark, notice. Rules: [COMPONENTS.md](../COMPONENTS.md).

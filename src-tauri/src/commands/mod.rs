@@ -17,3 +17,4 @@ pub mod recognition;
 pub mod recovery;
 pub mod settings;
 pub mod signatures;
+pub mod updates;

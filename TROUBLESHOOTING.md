@@ -88,12 +88,16 @@ changed by another program since, save the restored work as a copy.
 
 ## Update Failed
 
--   Verify network access.
--   Check release availability.
--   Confirm the artifact is intended for the current platform and
-    architecture.
--   Check signature verification result.
--   Do not bypass signature verification.
+The installed version stays and keeps working.
+
+-   **No answer from github.com:** check the internet connection. In a
+    company network github.com or api.github.com can be blocked. Many
+    checks from one shared address are refused for up to an hour.
+-   **The signature was not correct:** download it again. If it fails again,
+    do not install the file by hand; report it as a security problem
+    (`SECURITY.md`).
+-   **Another window is open:** close the other PhReader window first.
+-   The reason is in the log; its place is under Settings > Advanced.
 
 ## macOS Installation Warning
 
@@ -112,7 +116,7 @@ Do not disable Gatekeeper or System Integrity Protection globally. If
 your Mac is managed by an organisation, its policy may prevent
 installation.
 
-## macOS Update Fails with "Read-only file system"
+## macOS Update Asks to Move the App First
 
 macOS can run a newly downloaded app from a temporary read-only copy.
 Quit PhReader, move it to the Applications folder with Finder, open it

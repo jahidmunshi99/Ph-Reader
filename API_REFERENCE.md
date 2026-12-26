@@ -125,6 +125,27 @@ Errors: `FILE_NOT_SAVED` when something cannot be written or removed; for
 `restore_work` also those of reading a file. Tests:
 `src-tauri/tests/recovery.rs`, `tests/e2e/recovery.spec.js`.
 
+### Updates
+
+JavaScript: `src/services/native/updates.js`. Rust:
+`src-tauri/src/commands/updates.rs`. The settings `checkUpdates` (`null`
+until the person was asked), `betaUpdates` and `skippedUpdate` are saved
+with the others.
+
+| Command | Input | Output | Notes |
+|---|---|---|---|
+| `load_updates` | none | `{ checkedAt, found, history }` | What is known already. Uses no network. Notes the running version in the history |
+| `check_update` | `{ isAutomatic }` | `{ wasAsked, checkedAt, news }` | Asks GitHub. An automatic check is left out (`wasAsked` is false) without agreement or within a day of the last one. `news` is `{ version, size, publishedAt, changes }` or `null` |
+| `download_update` | `{ onProgress }`, a channel for the number of bytes | `true`, or `false` when it was stopped | Downloads what was found and checks the signature |
+| `stop_update` | none | `null` | Stops the download |
+| `install_update` | none | `null` | Checks the signature again, installs and restarts. The interface asks about unsaved changes first |
+
+Errors: `UPDATE_UNREACHABLE` without a useful answer, `UPDATE_NOT_VERIFIED`
+for a wrong signature or files that contradict each other,
+`UPDATE_NOT_INSTALLED`, `APP_NOT_INSTALLED` when a Mac runs the app from a
+place that cannot be changed, `OTHER_COPY_RUNNING`. Tests:
+`src-tauri/tests/updates.rs`, `tests/e2e/updates.spec.js`.
+
 ### New files from pages
 
 JavaScript: `src/services/native/new-files.js`. Rust:
@@ -355,13 +376,6 @@ not contain document text or personal paths.
 
 -   A PDFium helper will use the same kind of protocol as the one above.
 
-### Updates
-
--   Read and change automatic update-check consent
--   Check for updates
--   Retrieve release information
--   Install verified update
-
 ## 4. Command Documentation Template
 
 For every implemented command document:
@@ -384,7 +398,7 @@ For every implemented command document:
 Use stable categories such as: - `INVALID_INPUT` - `PERMISSION_DENIED` -
 `FILE_NOT_FOUND` - `UNSUPPORTED_PDF_FEATURE` - `PASSWORD_REQUIRED` -
 `ENGINE_ERROR` - `OUTPUT_VALIDATION_FAILED` - `DISK_FULL` -
-`CANCELLED` - `UPDATE_SIGNATURE_INVALID`
+`CANCELLED` - `UPDATE_NOT_VERIFIED`
 
 Do not expose stack traces or sensitive paths in user-facing messages.
 Keep detailed diagnostics in privacy-safe local logs.

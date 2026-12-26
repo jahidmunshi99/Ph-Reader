@@ -110,7 +110,11 @@ export function TabBar() {
             </span>
           )}
         </span>
-        <CommandButton id="settings" icon={Settings} />
+        <CommandButton
+          id="settings"
+          icon={Settings}
+          news={view('checkUpdates').note && view('checkUpdates').name.replace('…', '')}
+        />
       </Toolbar>
     </nav>
   );

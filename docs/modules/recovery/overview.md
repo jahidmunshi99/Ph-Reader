@@ -1,6 +1,6 @@
 # Problems and Recovery
 
-Status: built, in testing. Design: `docs/design/SCREENS/S24-problems.md`.
+Status: built and merged; the hand test on Windows and a Mac is not done yet. Design: `docs/design/SCREENS/S24-problems.md`.
 Decision: ADR 0017.
 
 ## What it does

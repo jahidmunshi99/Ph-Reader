@@ -38,7 +38,12 @@
     "OFFICE_NOT_FOUND": "LibreOffice is not on this computer any more, or it was moved. Choose “PDF from an office file…” again to find it.",
     "OFFICE_FAILED": "LibreOffice could not convert the file. Open the file in LibreOffice to see if it is damaged or needs a password.",
     "PRINTER_FAILED": "The printer did not take the document. Check that it is switched on and connected, then try again.",
-    "DISK_FULL": "There is not enough space on the disk. Make some space, or use another disk."
+    "DISK_FULL": "There is not enough space on the disk. Make some space, or use another disk.",
+    "UPDATE_UNREACHABLE": "PhReader got no answer from github.com. Check the internet connection, then try again. Everything else works without it.",
+    "UPDATE_NOT_VERIFIED": "The downloaded file does not carry PhReader's signature for this version, so it was deleted. Nothing was installed.",
+    "UPDATE_NOT_INSTALLED": "The new version could not be put in place. Check that the disk is not full, then try again.",
+    "APP_NOT_INSTALLED": "macOS runs PhReader from a place that cannot be changed. Quit PhReader, move it to the Applications folder in Finder, open it from there and look for updates again.",
+    "OTHER_COPY_RUNNING": "Another PhReader window is open, and the update would close it. Close that window, then try again."
   },
   "window": {
     "goHome": "Go to Home",
@@ -1596,12 +1601,13 @@
       "text": "It is written into the PDF with every comment you make, so everyone who gets the file can read it. Empty uses {{name}}, the name of your account on this computer",
       "textNobody": "It is written into the PDF with every comment you make, so everyone who gets the file can read it"
     },
-    "staysHere": "Everything stays on this computer",
-    "staysHereText": "This test build does not use the network.",
+    "staysHere": "Your documents stay on this computer",
+    "staysHereText": "PhReader sends nothing about you or your files.",
     "network": {
-      "name": "Features that use the network",
-      "text": "Each one will be listed here with its own switch",
-      "value": "None"
+      "name": "Looking for updates",
+      "text": "The only feature that uses the network. It asks github.com which versions there are, and downloads one when you want it. As with every website, GitHub sees the internet address of your computer",
+      "daily": "Once a day",
+      "asked": "Only when you ask"
     },
     "log": {
       "name": "Error log",
@@ -1634,6 +1640,14 @@
     "showPreviews": {
       "name": "Page previews",
       "text": "Pictures of the first pages on Home, never of protected files. Switching this off removes them"
+    },
+    "checkUpdates": {
+      "name": "Check automatically",
+      "text": "Contacts github.com at most once a day. A new version is only marked on Settings and in the Help menu"
+    },
+    "betaUpdates": {
+      "name": "Include beta versions",
+      "text": "Newer, but less tested"
     },
     "dataFolder": "Folder of the settings",
     "logFile": "Error log file"
@@ -1764,5 +1778,73 @@
       "stamps_other": "{{count}} headers, page numbers or watermarks",
       "none": "unsaved changes"
     }
+  },
+  "updates": {
+    "title": {
+      "checking": "Check for updates",
+      "upToDate": "Check for updates",
+      "available": "Update available",
+      "downloading": "Downloading PhReader {{version}}",
+      "ready": "PhReader {{version}} is ready",
+      "installing": "Installing PhReader {{version}}",
+      "failedCheck": "Could not check for updates",
+      "failed": "The update was not installed"
+    },
+    "looking": "Asking github.com for a new version…",
+    "newest": "PhReader is up to date",
+    "newestText": "Version {{version}} is the newest. Checked just now.",
+    "automatic": "Check automatically, at most once a day",
+    "automaticText": "Contacts github.com. A new version is only marked on Settings and in the Help menu.",
+    "name": "PhReader {{version}}",
+    "about": "You have {{current}} · {{size}} · released {{date}}",
+    "aboutNoDate": "You have {{current}} · {{size}}",
+    "new": "New",
+    "fixed": "Fixed",
+    "noChanges": "What changed is on the page of this version.",
+    "changes": "What changed in version {{version}}",
+    "signature": "PhReader checks the signature before installing anything.",
+    "mac": "Like the version you have, it is not notarized by Apple. macOS may ask you to approve it in System Settings, under Privacy & Security.",
+    "skip": "Skip this version",
+    "later": "Later",
+    "download": "Download and install",
+    "step": {
+      "download": "Download",
+      "verify": "Check signature",
+      "install": "Install",
+      "done": "done",
+      "failed": "failed"
+    },
+    "steps": "Steps of the update",
+    "progress": "{{received}} of {{size}}",
+    "keepReading": "You can keep reading. PhReader asks before it restarts.",
+    "verifying": "Checking the signature…",
+    "hide": "Hide",
+    "readyText": "It is downloaded, and its signature is correct. PhReader closes, installs it and opens again. It asks about unsaved changes first.",
+    "restart": "Restart and install",
+    "busy": "PhReader is still making files. Wait until they are finished",
+    "installing": "PhReader opens again by itself.",
+    "stillWorks": "Version {{version}} still works.",
+    "again": "If a download was damaged, trying again helps. If it happens again, report it.",
+    "report": "Report a problem…",
+    "tryAgain": "Try again",
+    "downloadAgain": "Download again",
+    "status": {
+      "on": "PhReader checks once a day",
+      "off": "Automatic checks are off",
+      "available": "PhReader {{version}} is available",
+      "downloading": "PhReader {{version}} is being downloaded",
+      "ready": "PhReader {{version}} is ready to install"
+    },
+    "have": "You have {{version}}. {{checked}}",
+    "checkedAt": "Last check: {{time}}.",
+    "neverChecked": "Not checked yet.",
+    "checkNow": "Check now",
+    "show": "Show",
+    "seeNew": "See what is new",
+    "history": "Update history",
+    "installed": "Installed",
+    "whatChanged": "What changed",
+    "whatChangedIn": "in version {{version}}",
+    "pageText": "This page on GitHub says what changed in version {{version}}. Your browser opens it."
   }
 }

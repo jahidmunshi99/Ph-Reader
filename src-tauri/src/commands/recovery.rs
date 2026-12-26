@@ -10,7 +10,7 @@ use crate::errors::AppError;
 use crate::recovery::{Offer, Recovery, Restored};
 
 /// The folder is local to this computer; Windows can copy the other one to a server.
-fn folder<R: Runtime>(app: &AppHandle<R>) -> Result<PathBuf, AppError> {
+pub(super) fn folder<R: Runtime>(app: &AppHandle<R>) -> Result<PathBuf, AppError> {
     let data = app.path().app_local_data_dir();
     let data = data.map_err(|error| AppError::Internal(error.to_string()))?;
     Ok(data.join("unsaved-work"))

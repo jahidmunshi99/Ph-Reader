@@ -1,7 +1,7 @@
 # 0017 — Unsaved work is kept as files beside the database, and only offered
 
 - **Date:** 2026-12-25
-- **Status:** Proposed (owner review)
+- **Status:** Accepted (merged 2026-12-25)
 - **Builds on:** [0008](0008-marks-with-qpdf.md) (changes are a list that is applied to the file as it was opened)
 
 ## Context
