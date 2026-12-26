@@ -204,8 +204,7 @@ export async function pretendNative(page, system, start = {}, recent = []) {
         const file = files.get(sources[0].source.id);
         if (!file) throw { code: 'INTERNAL', message: 'not open' };
         files.set(nextId, { ...file, name });
-        const document = { id: nextId++, name, size: file.bytes.length };
-        return { documents: [document], failures: [], file: document.id };
+        return { documents: [{ id: nextId++, name, size: file.bytes.length }], failures: [] };
       },
       divide_document: () => [2, 1],
       parts_folder: ({ isChoosing }) => (isChoosing ? 'Reports' : 'Documents'),
@@ -268,7 +267,8 @@ export async function pretendNative(page, system, start = {}, recent = []) {
         const file = files.get(source.id);
         if (!file) throw { code: 'INTERNAL', message: 'not open' };
         files.set(nextId, { ...file, name });
-        return { documents: [{ id: nextId++, name, size: file.bytes.length }], failures: [] };
+        const document = { id: nextId++, name, size: file.bytes.length };
+        return { documents: [document], failures: [], file: document.id };
       },
       save_text: ({ name }) => ({ name, file: 1 }),
       save_picture: (content, { about }) => {
