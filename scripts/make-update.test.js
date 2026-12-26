@@ -72,3 +72,10 @@ it('names the file and the signature for each system', () => {
   expect(Object.keys(platforms)).toEqual(['windows-x86_64', 'darwin-aarch64', 'darwin-x86_64']);
   expect(() => makeUpdate(folder, '9.9.9', 'Nothing.', KEY)).toThrow('no list');
 });
+
+it('has the public key of the project', () => {
+  const { pubkey } = JSON.parse(readFileSync('src-tauri/tauri.conf.json', 'utf8')).plugins.updater;
+  expect(() => checkSignature(PACKAGE, text('package.sig'), pubkey, '9.9.9')).toThrow(
+    'another key',
+  );
+});
