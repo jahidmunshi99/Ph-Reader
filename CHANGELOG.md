@@ -46,6 +46,8 @@ The project follows Semantic Versioning.
 -   Jobs offers Open and Show in folder for recognised text and converted
     office files, also when the tab was closed.
 -   The size of attached files is shown, and Help has the item Privacy.
+-   Help (F1) explains in ten topics what to do, step by step, and can be
+    searched. It opens with the topic of the current work.
 
 ### Changed
 

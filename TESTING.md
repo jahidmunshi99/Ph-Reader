@@ -147,7 +147,7 @@ happened instead.
 |---|---|---|
 | 1 | Install and open the app | The Home page appears; the first-launch warning is the documented one |
 | 2 | Move, resize, maximize, minimize and restore the window | It behaves like other apps; nothing is cut off at the smallest size |
-| 3 | Open every menu with the mouse, then with the keyboard only | Every item can be reached; "Not built yet" items do nothing |
+| 3 | Open every menu with the mouse, then with the keyboard only | Every item can be reached; items that cannot be used now say why and do nothing |
 | 4 | Press Ctrl+K (Cmd+K), type `settings`, press Enter | Settings opens |
 | 5 | Choose Dark, close the app, open it again | It is still dark |
 | 6 | Choose the system's theme and change the theme of the system | The app follows at once |

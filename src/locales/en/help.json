@@ -1,0 +1,280 @@
+{
+  "title": "PhReader help",
+  "search": "Search help",
+  "topics": "Topics",
+  "nothing": "Nothing found",
+  "nothingText": "Try another word, or a shorter one.",
+  "topic": {
+    "reading": {
+      "title": "Open and read",
+      "parts": {
+        "open": {
+          "title": "Open a PDF",
+          "text": "Choose {menu:open}, press {keys:open}, or drop files anywhere in the window. Every file gets its own tab.",
+          "also": "load file tab"
+        },
+        "pages": {
+          "title": "Go to a page",
+          "text": "Press {keys:goToPage} and type a page number or words of a heading. {menu:navigator} lists the headings and pages beside the document.",
+          "also": "jump thumbnails bookmarks contents"
+        },
+        "zoom": {
+          "title": "Make the pages larger or smaller",
+          "text": "Press {keys:zoomIn} or {keys:zoomOut}. {menu:fitWidth} uses the whole width of the window.",
+          "also": "zoom size"
+        },
+        "layout": {
+          "title": "See two pages, or turn the view",
+          "text": "Choose {menu:twoPages} or {menu:rotateView}. This changes only what you see, not the file.",
+          "also": "rotate spread layout"
+        },
+        "attachments": {
+          "title": "Save attached files",
+          "text": "Choose {menu:documentPanel}. It lists files inside the PDF, and layers that can be hidden.",
+          "also": "attachment layer"
+        }
+      }
+    },
+    "search": {
+      "title": "Search",
+      "parts": {
+        "words": {
+          "title": "Find words in a document",
+          "steps": [
+            "Press {keys:find} and type the words.",
+            "Press {keys:findNext} for the next match and {keys:findPrevious} for the one before.",
+            "Switch on {ui:reader.search.wholeWord} or {ui:reader.search.commentsToo} when you need it."
+          ],
+          "also": "find comments"
+        },
+        "everywhere": {
+          "title": "Search all open files",
+          "text": "Open the files, press {keys:find} and switch on the search in all open documents. The results are listed for every file.",
+          "also": "several documents"
+        },
+        "nothing": {
+          "title": "No match, although you see the word",
+          "text": "The page is probably a scan, which is only a picture. Choose {menu:recogniseText} first.",
+          "also": "ocr image cannot find"
+        }
+      }
+    },
+    "comments": {
+      "title": "Comments and marks",
+      "note": "Marks are written into the PDF when you save it.",
+      "parts": {
+        "highlight": {
+          "title": "Highlight words",
+          "steps": [
+            "Open {name:workspace.review} in the list of tools, or press {keys:workspace.review}.",
+            "Drag over the words. On the keyboard: {key:Enter}, then the arrow keys, with {key:Shift} for more.",
+            "Choose {ui:review.highlight}, or press {keys:highlight}."
+          ],
+          "also": "underline strike marker select"
+        },
+        "note": {
+          "title": "Add a note or a drawing",
+          "text": "Choose a tool in the Comment menu, such as {name:stickyNote}, {name:drawing} or {name:stamp}, and click or drag on the page.",
+          "also": "shape arrow rectangle text box"
+        },
+        "answer": {
+          "title": "Answer a comment",
+          "text": "Choose the comment beside the page, write your answer and press {key:Mod+Enter}. {ui:review.resolve} marks it as done.",
+          "also": "reply resolve"
+        },
+        "list": {
+          "title": "Save all comments as a list",
+          "text": "Choose {menu:exportComments}.",
+          "also": "summary text file"
+        }
+      }
+    },
+    "adding": {
+      "title": "Add text and images",
+      "note": "Text and images that are already in the PDF cannot be changed.",
+      "parts": {
+        "text": {
+          "title": "Write on a page",
+          "steps": [
+            "Choose {menu:editText}.",
+            "Click on the page and type.",
+            "Click beside the text when you are done. You can still move it and change its look."
+          ],
+          "also": "type font edit"
+        },
+        "image": {
+          "title": "Put an image on a page",
+          "text": "Choose {menu:editImages}. Drag the image to its place and its corners to change its size.",
+          "also": "picture photo logo"
+        },
+        "cover": {
+          "title": "Cover something",
+          "text": "{menu:cover} only covers. What is below stays in the file. To remove it for good, see “Passwords and redaction”.",
+          "also": "hide white"
+        },
+        "undo": {
+          "title": "Undo a change",
+          "text": "Press {keys:undo}, or {keys:redo} to do it again.",
+          "also": "redo mistake"
+        }
+      }
+    },
+    "pages": {
+      "title": "Move and split pages",
+      "parts": {
+        "move": {
+          "title": "Move, turn or delete pages",
+          "steps": [
+            "Open {name:workspace.organize} in the list of tools, or press {keys:workspace.organize}.",
+            "Click a page in the list at the left. {key:Shift} and a click choose all pages up to there.",
+            "Drag the pages to their new place, or use {menu:rotateRight} and {menu:deletePages}."
+          ],
+          "also": "rotate remove order reorder select"
+        },
+        "insert": {
+          "title": "Add pages",
+          "text": "Choose {menu:insertPages} for pages of another PDF, or {menu:insertBlank}.",
+          "also": "insert empty"
+        },
+        "combine": {
+          "title": "Make one PDF from several",
+          "text": "Choose {menu:combineFiles}, add the files and put them in order.",
+          "also": "merge join combine"
+        },
+        "split": {
+          "title": "Split a PDF",
+          "text": "Choose {menu:splitFile} to make several files by page ranges, bookmarks or size. {menu:extractPages} saves only the chosen pages.",
+          "also": "divide separate extract"
+        },
+        "stamps": {
+          "title": "Page numbers, headers and watermarks",
+          "text": "Choose {menu:pageNumbers}, {menu:headerFooter} or {menu:watermark}.",
+          "also": "footer number stamp"
+        },
+        "crop": {
+          "title": "Cut off the edges",
+          "text": "Choose {menu:cropPages}. The edges are hidden, not removed from the file.",
+          "also": "crop trim margins"
+        }
+      }
+    },
+    "forms": {
+      "title": "Fill in forms",
+      "parts": {
+        "fill": {
+          "title": "Fill in a form",
+          "steps": [
+            "Choose {menu:fillForms}. The fields are marked on the page and listed beside it.",
+            "Click a field and type. {key:Tab} goes to the next one.",
+            "Choose {menu:saveFilled}."
+          ],
+          "also": "field type"
+        },
+        "noFields": {
+          "title": "The form has no fields",
+          "text": "Then it is only a drawing of a form. Write on the page with {menu:editText}.",
+          "also": "flat scan cannot type"
+        },
+        "clear": {
+          "title": "Start again",
+          "text": "{menu:clearForm} sets every field back to how the author made it.",
+          "also": "reset empty"
+        }
+      }
+    },
+    "protecting": {
+      "title": "Passwords and redaction",
+      "parts": {
+        "password": {
+          "title": "Protect a file with a password",
+          "text": "Choose {menu:setPassword}. PhReader saves a protected copy; the original stays as it is. A forgotten password cannot be recovered.",
+          "also": "encrypt lock security permissions"
+        },
+        "redact": {
+          "title": "Remove words for good",
+          "steps": [
+            "Choose {menu:redact} and drag over the words, or {menu:redactArea} for a part of the page.",
+            "Look at every mark. Nothing is removed yet.",
+            "Choose {menu:redactApply}. PhReader writes a new file and checks it."
+          ],
+          "also": "black censor delete secret"
+        },
+        "signature": {
+          "title": "Put your signature on a page",
+          "text": "Choose {menu:visualSignature} and type, draw or choose it. It is a picture, not a digital signature.",
+          "also": "sign"
+        },
+        "verify": {
+          "title": "Check the digital signatures of a file",
+          "text": "Choose {menu:verifySignatures}. It tells who signed and whether the file was changed afterwards.",
+          "also": "valid certificate trust"
+        }
+      }
+    },
+    "scans": {
+      "title": "Recognise text in scans",
+      "parts": {
+        "recognise": {
+          "title": "Make a scan searchable",
+          "steps": [
+            "Choose {menu:recogniseText}.",
+            "Choose the languages of the pages: English, Bengali or both.",
+            "Choose {ui:recognise.start}. You can go on working meanwhile.",
+            "Save the result as a new PDF. The scan itself stays as it is."
+          ],
+          "also": "ocr recognize"
+        },
+        "better": {
+          "title": "Many words are wrong",
+          "text": "Turn pages that lie on their side in {name:workspace.organize} first, and choose the quality {ui:recognise.qualityOf.best}.",
+          "also": "ocr quality mistakes"
+        }
+      }
+    },
+    "converting": {
+      "title": "Export and convert",
+      "note": "Everything runs on this computer. Nothing is uploaded.",
+      "parts": {
+        "export": {
+          "title": "Images or text from a PDF",
+          "text": "Choose {menu:exportImages}, {menu:exportPictures} or {menu:exportText}.",
+          "also": "png jpeg jpg extract save"
+        },
+        "make": {
+          "title": "A PDF from other files",
+          "text": "Choose {menu:imagesToPdf}, {menu:textToPdf} or {menu:officeToPdf}. Office files need LibreOffice on this computer.",
+          "also": "word docx excel powerpoint photo create"
+        },
+        "smaller": {
+          "title": "Make a file smaller",
+          "text": "Choose {menu:makeSmaller}. It saves a smaller copy.",
+          "also": "compress reduce size email"
+        },
+        "jobs": {
+          "title": "Find a finished file again",
+          "text": "Choose {menu:jobs}. It lists long tasks, and opens their files or shows them in their folder.",
+          "also": "where progress"
+        }
+      }
+    },
+    "printing": {
+      "title": "Print",
+      "parts": {
+        "print": {
+          "title": "Print a document",
+          "steps": [
+            "Press {keys:print}.",
+            "Choose the pages, the paper and the size. The preview shows every sheet.",
+            "Choose whether comments are printed too, then print."
+          ],
+          "also": "printer paper copies"
+        },
+        "saving": {
+          "title": "Print several pages on a sheet",
+          "text": "Choose a number at {ui:print.perSheet}.",
+          "also": "booklet save paper"
+        }
+      }
+    }
+  }
+}

@@ -11,7 +11,8 @@ Never upload confidential documents to a public issue.
 
 ## Test Builds
 
-Commands that are not built say "Not built yet".
+A grey command says why it cannot be used now. Help (F1) explains what to
+do, step by step.
 
 If the window takes a few seconds to appear on Windows, an earlier copy
 may still be closing. The app tries again by itself.

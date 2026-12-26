@@ -185,14 +185,12 @@ export function useSettingRows() {
     switchRow('betaUpdates', 'updates', setBeta),
   ];
   for (const { id } of COMMANDS) {
-    const { name, keys, reason } = view(id);
-    const isBuilt = Boolean(COMMANDS.find((command) => command.id === id)?.run);
+    const { name, keys } = view(id);
     if (keys) {
       rows.push({
         id: `shortcut-${id}`,
         section: 'shortcuts',
         name,
-        text: isBuilt ? undefined : reason,
         control: <Shortcut keys={keys} />,
       });
     }

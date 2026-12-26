@@ -100,15 +100,15 @@ test.describe('on Windows', () => {
     await expect(page.getByRole('menu', { name: 'Edit' })).toBeVisible();
   });
 
-  test('a command that is not built can be reached in the menu and does nothing', async ({
+  test('a command that cannot be used can be reached in the menu and does nothing', async ({
     page,
   }) => {
-    await page.getByRole('menuitem', { name: 'Help' }).click();
+    await page.getByRole('menuitem', { name: 'Edit' }).click();
     const item = page.getByRole('menu').getByRole('menuitem').first();
     await page.keyboard.press('Home');
     await expect(item).toBeFocused();
     await expect(item).toHaveAttribute('aria-disabled', 'true');
-    await expect(item).toContainText('Not built yet');
+    await expect(item).toContainText('Nothing to undo');
     await page.keyboard.press('Enter');
     await expect(page.getByRole('menu')).toBeVisible();
     await page.keyboard.press('Escape');
