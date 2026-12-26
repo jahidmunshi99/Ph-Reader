@@ -200,6 +200,10 @@ The owner makes the key once, on their own computer:
 4.  Put the content of `phreader-update.key.pub` into `pubkey` in
     `src-tauri/tauri.conf.json`. This part is public.
 
+After the secrets were stored or changed, start **Check the update key** by
+hand on `main` (Actions page, *Run workflow*) and allow it. It signs a text
+file and compares it with the public key in the app.
+
 To change the key while it still exists, release one version that is signed
 with the old key and contains the new public key.
 

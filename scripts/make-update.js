@@ -3,6 +3,7 @@
  * release.yml after the files of a release were signed:
  *
  *     node scripts/make-update.js <folder> <version>
+ *     node scripts/make-update.js --check <file> <version>   # only checks the signature of one file
  *
  * The folder has the files of the release, each with its signature in a `.sig` file. The script stops
  * when a signature does not belong to the public key in `src-tauri/tauri.conf.json`, because the
@@ -117,10 +118,17 @@ export function makeUpdate(folder, version, notes, publicKey) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const [folder = '', version = ''] = process.argv.slice(2);
+  const words = process.argv.slice(2);
   const read = (/** @type {string} */ name) => readFileSync(path.join(ROOT, name), 'utf8');
   const { pubkey } = JSON.parse(read('src-tauri/tauri.conf.json')).plugins.updater;
-  const update = makeUpdate(folder, version, read(`docs/releases/${version}.md`), pubkey);
-  writeFileSync(path.join(folder, 'update.json'), `${JSON.stringify(update, null, 2)}\n`);
-  console.log(`update.json was written; the signatures belong to version ${version}.`);
+  if (words[0] === '--check') {
+    const [, file = '', version = ''] = words;
+    checkSignature(readFileSync(file), readFileSync(`${file}.sig`, 'utf8'), pubkey, version);
+    console.log('The signature belongs to the public key in the app.');
+  } else {
+    const [folder = '', version = ''] = words;
+    const update = makeUpdate(folder, version, read(`docs/releases/${version}.md`), pubkey);
+    writeFileSync(path.join(folder, 'update.json'), `${JSON.stringify(update, null, 2)}\n`);
+    console.log(`update.json was written; the signatures belong to version ${version}.`);
+  }
 }
