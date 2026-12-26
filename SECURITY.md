@@ -87,7 +87,11 @@ today:
     the same content can be on other pages or in earlier copies.
 -   An overlay only covers. The app says so when the tool is taken and
     whenever an overlay is chosen.
--   The user can switch off recent files and previews, and clear them.
+-   The user can switch off recent files, previews and the last page of
+    each file, and clear them.
+-   A web link in a document opens only after a question that shows its
+    address, unless the user switched that off. Only web and mail addresses
+    are opened in either case.
 
 -   Signatures are checked in the helper program without the internet, with
     the roots that the computer trusts. Damaged messages are refused, and a

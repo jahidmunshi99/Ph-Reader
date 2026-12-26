@@ -35,7 +35,7 @@ export function CommandItem({ command, onRun }) {
           />
         );
       }}
-      className="flex min-h-7.5 items-center gap-2.5 rounded-control px-2 text-primary outline-none data-focused:bg-accent-soft"
+      className="flex row-7.5 items-center gap-2.5 rounded-control px-2 text-primary outline-none data-focused:bg-accent-soft"
     >
       <span className="grid size-4 shrink-0 place-content-center">
         {isCurrent && <Check size={16} aria-hidden="true" />}

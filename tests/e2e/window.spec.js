@@ -205,7 +205,8 @@ test.describe('on Windows', () => {
 
   test('Settings changes the theme at once, saves it and can be searched', async ({ page }) => {
     await page.keyboard.press('Control+,');
-    await page.getByText('Dark', { exact: true }).click();
+    const themes = page.getByRole('radiogroup', { name: 'Theme' });
+    await themes.getByText('Dark', { exact: true }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await page.keyboard.press('Control+f');
     const field = page.getByRole('searchbox', { name: 'Search all settings' });
@@ -357,8 +358,15 @@ test.describe('on macOS', () => {
 test('starts with the saved settings and says that the old ones were damaged', async ({ page }) => {
   await pretendNative(page, windows, {
     settings: {
+      spacing: 'comfortable',
+      pageArea: 'theme',
+      firstZoom: 'auto',
+      firstLayout: 'continuous',
+      continueReading: true,
+      showLinks: false,
+      askLinks: true,
       keepUnsaved: true,
-      checkUpdates: null,
+      checkUpdates: false,
       betaUpdates: false,
       skippedUpdate: null,
       commentName: '',

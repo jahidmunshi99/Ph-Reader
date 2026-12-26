@@ -255,7 +255,12 @@ jobs:
             mkdir "$dmg"
             ditto "src-tauri/target/release/bundle/macos/PhReader.app" "$dmg/PhReader.app"
             ln -s /Applications "$dmg/Applications"
-            hdiutil create -volname "PhReader ${VERSION:-TEST BUILD}" -srcfolder "$dmg" -format UDZO "out/$name.dmg"
+            # Another program of the Mac can hold the new volume for a moment ("Resource busy"), so try again.
+            for attempt in 1 2 3 4 5; do
+              hdiutil create -ov -volname "PhReader ${VERSION:-TEST BUILD}" -srcfolder "$dmg" -format UDZO "out/$name.dmg" && break
+              if [ "$attempt" = 5 ]; then exit 1; fi
+              sleep $((attempt * 5))
+            done
             # What the app downloads to update itself. The signature must live through the packing.
             COPYFILE_DISABLE=1 tar -czf "out/$name.app.tar.gz" -C src-tauri/target/release/bundle/macos PhReader.app
             mkdir "$RUNNER_TEMP/unpacked"

@@ -148,15 +148,16 @@ Items marked **(post-1.0)** are outside the proposed 1.0 scope (see
 -   [ ] Main window with menus, tabs, workspaces and command palette
     (Testing)
 -   [ ] Keyboard shortcuts (Testing; list in Settings)
--   [ ] Settings page and local error log (Testing; most sections wait for
-    their features)
+-   [ ] Settings page and local error log (Testing; every section has
+    its settings)
 -   [ ] Light, dark, and system theme (Testing)
 -   [ ] English interface with all text in language files (Testing)
 -   [ ] Bengali interface **(post-1.0)**
 -   [ ] GitHub Releases (Testing; a workflow makes a draft)
--   [ ] Signed update artifacts (Testing; needs the owner's key)
--   [ ] First-launch consent for automatic update checks (the switch is in
-    Settings and off; the question comes with S02)
+-   [ ] Signed update artifacts (Testing; not used in a release yet)
+-   [ ] First-launch consent for automatic update checks (Testing; on the
+    welcome card, never ticked in advance)
+-   [ ] Continue a recent file at the page where it was left (Testing)
 -   [ ] Update verification and failure recovery (Testing)
 -   [ ] Dependency license inventory (Testing; checked for every pull
     request, full texts in the app)

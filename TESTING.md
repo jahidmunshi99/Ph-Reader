@@ -401,6 +401,16 @@ Done on 2026-12-25 on Linux with the real app, ended with `kill -9`: tests 1
 to 3 with one comment and Replace the original in place of a copy. Windows
 and a Mac are not tested.
 
+### Hand test of the first start and settings
+
+| No. | Do | Expected |
+|---|---|---|
+| 1 | Start the app with an empty data folder | The welcome card, with the update box not ticked |
+| 2 | Windows: press Open Windows Settings | The page Default apps opens |
+| 3 | Mac: follow the words about Finder | PDF files open in PhReader |
+| 4 | Open a PDF, go to a later page, wait two seconds, close the app, open the PDF again | It opens at that page |
+| 5 | Settings: Compact spacing, Area around pages Dark | Both change at once |
+
 ### Hand test of updates (Phase 9)
 
 Needs two published versions with an updater, so it is possible from the

@@ -51,6 +51,29 @@ export function rememberRecent(id, about) {
 }
 
 /**
+ * Tells at which page an open document was left the last time.
+ *
+ * @param {number} id The open document.
+ * @returns {Promise<number | null>} The page, from 1, or null when it is not known or not wanted.
+ * @throws {import('./call.js').NativeError} `STORAGE` when it cannot be read.
+ */
+export function lastPageOf(id) {
+  return callNative('last_page', { id }, v.nullable(count));
+}
+
+/**
+ * Writes down at which page an open document is, when it is on the list and the settings allow it.
+ *
+ * @param {number} id The open document.
+ * @param {number} page The page, from 1.
+ * @returns {Promise<null>} Resolves when it is saved.
+ * @throws {import('./call.js').NativeError} `STORAGE` when it cannot be written.
+ */
+export function leaveAtPage(id, page) {
+  return callNative('leave_page', { id, page }, v.null());
+}
+
+/**
  * Opens a file of the list.
  *
  * @param {number} id Its number on the list.

@@ -22,4 +22,4 @@ Each major decision is recorded as `NNNN-title.md` with context, decision, alter
 | [0015](0015-export-and-conversion.md) | Pictures come from PDF.js, new files from qpdf, and office files from an installed LibreOffice | Accepted |
 | [0016](0016-printing.md) | Pages are printed as pictures: by PhReader on Windows, by the print window on macOS | Accepted |
 | [0017](0017-unsaved-work.md) | Unsaved work is kept as files beside the database, and only offered | Accepted |
-| [0018](0018-updates.md) | Updates come from GitHub Releases, signed with the project's own key, and only after agreement | Proposed (owner review) |
+| [0018](0018-updates.md) | Updates come from GitHub Releases, signed with the project's own key, and only after agreement | Accepted |

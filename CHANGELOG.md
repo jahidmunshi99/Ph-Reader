@@ -21,6 +21,14 @@ The project follows Semantic Versioning.
     its signature, asks about unsaved changes and starts the new version.
     Settings has automatic checks, once a day and off at first, beta
     versions, and the versions that ran on this computer.
+-   A welcome card at the first start: the theme, whether to look for
+    updates once a day (never ticked in advance, with what is sent), and the
+    way to become the default app for PDF files. Files open without it.
+-   A recent file opens at the page where it was left. Settings can switch
+    that off, which also forgets the pages.
+-   More settings: spacing of rows, the colour around the pages, zoom and
+    page view of files that are opened, marking links, and opening web
+    links without a question.
 -   A failed saving can be tried again or done somewhere else from its
     message, and a full disk is named with the space that is needed.
 

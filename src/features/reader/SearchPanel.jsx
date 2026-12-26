@@ -276,7 +276,7 @@ const Results = memo(
                     aria-current={index === current || undefined}
                     onClick={() => showMatch({ id, index })}
                     className={classNames(
-                      'block min-h-9 w-full scroll-my-2 rounded-control border-2 px-2 py-1.5 text-left break-words outline-2 outline-offset-1 outline-transparent focus-visible:outline-accent-base',
+                      'block row-9 w-full scroll-my-2 rounded-control border-2 px-2 py-1.5 text-left break-words outline-2 outline-offset-1 outline-transparent focus-visible:outline-accent-base',
                       index === current
                         ? 'border-accent-base bg-accent-soft'
                         : 'border-transparent hover:bg-surface-hover',

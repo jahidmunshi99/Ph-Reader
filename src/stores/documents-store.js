@@ -5,9 +5,10 @@
 import { create } from 'zustand';
 import { pickDocuments, startDocuments } from '../services/native/documents.js';
 import { logProblem } from '../services/native/log.js';
-import { FIRST_VIEW } from '../services/pdf/view.js';
+import { firstView } from '../services/pdf/view.js';
 import { answerPassword, freeFile, loadEngine, loadFile, NOT_LOADED } from './loading.js';
-import { rememberDocument } from './recent-store.js';
+import { findLastPage, leaveDocument, rememberDocument } from './recent-store.js';
+import { useSettingsStore } from './settings-store.js';
 import { INITIAL_WINDOW, openForms, openWorkspace, useWindowStore } from './window-store.js';
 
 /**
@@ -42,6 +43,9 @@ export const INITIAL_DOCUMENTS = {
   isFocusColumn: false,
   isQuickJumpOpen: false,
 };
+
+/** Milliseconds on a page before it is written down. */
+const STAYED = 1000;
 
 export const useDocumentsStore = create(() => INITIAL_DOCUMENTS);
 
@@ -88,11 +92,44 @@ function patch(id, change) {
  * @param {Partial<View>} change What is different.
  */
 export function changeView(id, change) {
+  const before = get().documents.find((item) => item.id === id);
   set((state) => ({
     documents: state.documents.map((item) =>
       item.id === id ? { ...item, view: { ...item.view, ...change } } : item,
     ),
   }));
+  if (before?.state === 'ready' && change.page && change.page !== before.view.page) {
+    waitToLeave(id);
+  }
+}
+
+/** What waits to write down the page of a document. @type {Map<number, ReturnType<typeof setTimeout>>} */
+const leaving = new Map();
+
+/**
+ * Writes down the page of a document when the person stays there, so that it is known also after a
+ * crash.
+ *
+ * @param {number} id The document.
+ */
+function waitToLeave(id) {
+  clearTimeout(leaving.get(id));
+  leaving.set(
+    id,
+    setTimeout(() => void leave(id), STAYED),
+  );
+}
+
+/**
+ * Writes down the page of a document.
+ *
+ * @param {number} id The document.
+ */
+async function leave(id) {
+  clearTimeout(leaving.get(id));
+  leaving.delete(id);
+  const document = get().documents.find((item) => item.id === id);
+  if (document?.state === 'ready') await leaveDocument(id, document.view.page);
 }
 
 /** Lets the person choose files and opens them. */
@@ -127,6 +164,7 @@ export function addDocuments({ documents, failures }) {
   });
   if (failures.length > 0) set({ failures });
   if (!last) return;
+  const view = firstView(useSettingsStore.getState().settings);
   set((state) => ({
     documents: [
       ...state.documents,
@@ -134,7 +172,7 @@ export function addDocuments({ documents, failures }) {
         ...NOT_LOADED,
         ...file,
         revision: 0,
-        view: FIRST_VIEW,
+        view,
       })),
     ],
   }));
@@ -150,9 +188,16 @@ export function addDocuments({ documents, failures }) {
 async function load(file) {
   const { id } = file;
   const find = () => get().documents.find((item) => item.id === id);
+  const lastPage = await findLastPage(id);
   await loadFile(
     file,
-    (change) => patch(id, change),
+    (change) => {
+      // The file can have fewer pages than the last time.
+      if (change.state === 'ready' && lastPage) {
+        changeView(id, { page: Math.min(lastPage, change.pageCount ?? 1) });
+      }
+      patch(id, change);
+    },
     () => find() !== undefined,
   );
   const document = find();
@@ -252,13 +297,15 @@ export function closeDocument(id) {
   const { documents, activeId } = get();
   const index = documents.findIndex((item) => item.id === id);
   if (index === -1) return;
+  const written = leave(id);
   const left = documents.filter((item) => item.id !== id);
   const neighbour = left[index] ?? left[index - 1] ?? null;
   set({ documents: left, activeId: activeId === id ? (neighbour?.id ?? null) : activeId });
   if (left.length === 0 && useWindowStore.getState().tab === 'workspace') {
     openWorkspace(INITIAL_WINDOW.workspace);
   }
-  freeFile(id);
+  // The native side finds the page by the open file.
+  void written.then(() => freeFile(id));
 }
 
 /** Hides the message about files that could not be opened. */

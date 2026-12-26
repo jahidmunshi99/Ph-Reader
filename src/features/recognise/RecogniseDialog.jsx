@@ -10,6 +10,7 @@ import { Dialog } from '../../components/common/Dialog.jsx';
 import { TextField } from '../../components/common/Field.jsx';
 import { Notice } from '../../components/common/Message.jsx';
 import { logProblem } from '../../services/native/log.js';
+import { LANGUAGES } from '../../services/native/recognition.js';
 import { readPageRanges, writePageRanges } from '../../services/pdf/page-ranges.js';
 import { useDocumentsStore } from '../../stores/documents-store.js';
 import { startEdits, useEditsStore } from '../../stores/edits-store.js';
@@ -19,7 +20,6 @@ import { shownDocument } from '../reader/reader-actions.js';
 
 /** @typedef {import('../../services/native/recognition.js').Language} Language */
 
-const LANGUAGES = /** @type {const} */ (['english', 'bengali']);
 const QUALITIES = /** @type {const} */ (['fast', 'balanced', 'best']);
 
 /**
