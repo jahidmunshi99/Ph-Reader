@@ -21,6 +21,10 @@ const callsOf = async (/** @type {Page} */ page, /** @type {string} */ name) =>
 const background = (/** @type {import('@playwright/test').Locator} */ part) =>
   part.evaluate((element) => getComputedStyle(element).backgroundColor);
 
+// The part of a switch that is seen and clicked; the control inside it is only spoken.
+const switchOf = (/** @type {Page} */ page, /** @type {string} */ name) =>
+  page.locator('label').filter({ has: page.getByRole('switch', { name }) });
+
 async function openSettings(/** @type {Page} */ page) {
   await page.keyboard.press('Control+,');
   await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
@@ -104,7 +108,7 @@ test('a file that has fewer pages now opens at its last one', async ({ page }) =
 
 test('nothing is remembered when that is switched off', async ({ page }) => {
   await openSettings(page);
-  await page.getByRole('switch', { name: 'Continue where I stopped' }).click({ force: true });
+  await switchOf(page, 'Continue where I stopped').click();
   await openFiles(page, report);
   await expect(page.getByText('Page 1 of the report')).toBeVisible();
   await page.keyboard.press('End');
@@ -113,6 +117,14 @@ test('nothing is remembered when that is switched off', async ({ page }) => {
   await expect.poll(async () => (await callsOf(page, 'close_document')).length).toBe(1);
   expect(await callsOf(page, 'last_page')).toEqual([]);
   expect(await callsOf(page, 'leave_page')).toEqual([]);
+});
+
+test('a switch further down comes into view when the keyboard reaches it', async ({ page }) => {
+  await openSettings(page);
+  const name = 'Ask before opening web links';
+  await expect(switchOf(page, name)).not.toBeInViewport();
+  await page.getByRole('switch', { name }).focus();
+  await expect(switchOf(page, name)).toBeInViewport();
 });
 
 test('links are marked, and open without a question when the person wants that', async ({
@@ -129,8 +141,8 @@ test('links are marked, and open without a question when the person wants that',
   expect(await callsOf(page, 'open_link')).toEqual([]);
 
   await openSettings(page);
-  await page.getByRole('switch', { name: 'Highlight links' }).click({ force: true });
-  await page.getByRole('switch', { name: 'Ask before opening web links' }).click({ force: true });
+  await switchOf(page, 'Highlight links').click();
+  await switchOf(page, 'Ask before opening web links').click();
   await page.keyboard.press('Control+Tab');
   await expect(link).toBeVisible();
   expect(await background(link)).not.toBe('rgba(0, 0, 0, 0)');
