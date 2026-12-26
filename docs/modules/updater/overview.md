@@ -1,6 +1,6 @@
 # Updater Module
 
-Status: built, in testing. Design: `docs/design/SCREENS/S21-updates.md`.
+Status: built and merged; a real update between two releases is not tried yet. Design: `docs/design/SCREENS/S21-updates.md`.
 Decision: ADR 0018.
 
 ## Purpose

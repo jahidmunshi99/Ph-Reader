@@ -216,7 +216,7 @@ page of recent files) and the rest of Settings (S20) followed on
 The parts that the first Preview needs were built early, after Phase 2,
 at the owner's request: checksums, licence texts, and a workflow that
 makes a draft of a release (`BUILD_AND_RELEASE.md`). Updates from inside
-the app (S21) were started on 2026-12-25 and are in testing; the question
+the app (S21) were started on 2026-12-25 and are merged; the question
 at the first start (S02) followed on 2026-12-26 and is in testing.
 
 -   GitHub Actions build matrix (Windows 11 x64, macOS).

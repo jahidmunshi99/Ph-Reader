@@ -84,7 +84,7 @@ trade-offs and wait for approval before major changes.
     unsaved work and the messages about problems (S24) followed on the
     same day in the same way; they are built and merged. Of Phase 9,
     updates from inside the app (S21) followed on the same day; they are
-    built and in testing. The welcome card of the first start (S02) and the
+    built and merged. The welcome card of the first start (S02) and the
     rest of Settings (S20) followed on 2026-12-26, the last of the approved
     screens; they are built and in testing.
 -   Documentation, desk research, architecture analysis, and

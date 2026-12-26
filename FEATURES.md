@@ -154,7 +154,7 @@ Items marked **(post-1.0)** are outside the proposed 1.0 scope (see
 -   [ ] English interface with all text in language files (Testing)
 -   [ ] Bengali interface **(post-1.0)**
 -   [ ] GitHub Releases (Testing; a workflow makes a draft)
--   [ ] Signed update artifacts (Testing; needs the owner's key)
+-   [ ] Signed update artifacts (Testing; not used in a release yet)
 -   [ ] First-launch consent for automatic update checks (Testing; on the
     welcome card, never ticked in advance)
 -   [ ] Continue a recent file at the page where it was left (Testing)
