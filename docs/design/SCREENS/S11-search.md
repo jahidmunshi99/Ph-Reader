@@ -21,7 +21,7 @@ Right panel: search field, Search all open documents icon, match options, result
 
 ## Notes from building (2026-12-23)
 
-- The choice to search in comments comes with the comments.
+- 2026-12-26: the choice **Comments** also searches comments and their answers. It is off at first. A match in a comment has a sign in the list and a frame around its mark on the page; it cannot be marked for redaction.
 
 ## Components
 

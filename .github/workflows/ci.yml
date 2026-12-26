@@ -181,6 +181,20 @@ jobs:
           test "$(drawn)" = 3
           sleep 5
           kill -0 "$pid"
+          echo "Open one more, like a double-click in the file manager while the app runs."
+          if [ "$RUNNER_OS" = Windows ]; then
+            timeout 30 "$app" tests/fixtures/form.pdf # Hands the file over and ends.
+            test "$(tasklist //FI "IMAGENAME eq ph-reader.exe" //NH | grep -c ph-reader.exe)" = 1
+          else
+            open -a "$PWD/src-tauri/target/release/bundle/macos/PhReader.app" tests/fixtures/form.pdf
+          fi
+          opened() { grep -c "A document was opened: " "$log"; }
+          for _ in {1..15}; do
+            sleep 2
+            if [ "$(opened)" = 4 ]; then break; fi
+          done
+          test "$(opened)" = 4
+          kill -0 "$pid"
           mkdir -p out
           if [ "$RUNNER_OS" = Windows ]; then
             pwsh -NoProfile -Command '

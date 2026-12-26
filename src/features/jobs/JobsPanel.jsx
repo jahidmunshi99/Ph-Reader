@@ -8,7 +8,9 @@ import { useTranslation } from 'react-i18next';
 import { LinkButton } from '../../components/common/Button.jsx';
 import { Progress } from '../../components/common/Progress.jsx';
 import { SidePanel } from '../../components/layout/SidePanel.jsx';
-import { showDocument, useDocumentsStore } from '../../stores/documents-store.js';
+import { openFile } from '../../services/native/conversion.js';
+import { logProblem } from '../../services/native/log.js';
+import { addDocuments, showDocument, useDocumentsStore } from '../../stores/documents-store.js';
 import { clearExports, isRunning, stopExport, useExportStore } from '../../stores/export-store.js';
 import {
   cancelJob,
@@ -150,9 +152,8 @@ function Current({ job }) {
  * @param {Job} props.job The job.
  * @returns {import('react').JSX.Element} The row.
  */
-function Finished({ job: { name, state, made, finishedAt } }) {
+function Finished({ job: { name, state, made, file, finishedAt } }) {
   const { t, i18n } = useTranslation();
-  const isOpen = useDocumentsStore((store) => store.documents.some(({ id }) => id === made?.id));
   const format = new Intl.DateTimeFormat(i18n.language, { hour: '2-digit', minute: '2-digit' });
   const time = format.format(finishedAt ?? 0);
   const [Icon, look, title, when] =
@@ -171,11 +172,9 @@ function Finished({ job: { name, state, made, finishedAt } }) {
       <Icon size={18} aria-hidden="true" className={`mt-0.5 shrink-0 ${look}`} />
       <div className="min-w-0 flex-1">
         <p className="font-semibold">{t(title)}</p>
-        <p className="break-words">{made?.id ? made.name : name}</p>
+        <p className="break-words">{made?.name ?? name}</p>
         <p className="text-small text-secondary">{t(`jobs.${when}`, { time })}</p>
-        {isOpen && made?.id && (
-          <LinkButton onPress={() => made.id && showDocument(made.id)}>{t('jobs.open')}</LinkButton>
-        )}
+        <Results id={made?.id ?? null} file={file} />
       </div>
     </li>
   );
@@ -220,9 +219,7 @@ function CurrentExport({ job }) {
  */
 function FinishedExport({ job }) {
   const { t, i18n } = useTranslation();
-  const [problem, setProblem] = useState(/** @type {string | null} */ (null));
   const { state, opened, file, finishedAt, name } = job;
-  const isOpen = useDocumentsStore((store) => store.documents.some(({ id }) => id === opened?.id));
   const format = new Intl.DateTimeFormat(i18n.language, { hour: '2-digit', minute: '2-digit' });
   const time = format.format(finishedAt ?? 0);
   const { title, text } = writeResult(t, job);
@@ -238,19 +235,50 @@ function FinishedExport({ job }) {
       <div className="min-w-0 flex-1">
         <p className="font-semibold">{title}</p>
         <p className="break-words">{name}</p>
-        <p className="text-small break-words text-secondary">
-          {problem ? t(`error.${problem}`) : text}
-        </p>
+        <p className="text-small break-words text-secondary">{text}</p>
         <p className="text-small text-secondary">{t(`jobs.${when}`, { time })}</p>
-        {file !== null && (
-          <LinkButton onPress={() => void showInFolder(job).then(setProblem)}>
-            {t('convert.result.show')}
-          </LinkButton>
-        )}
-        {isOpen && opened && (
-          <LinkButton onPress={() => showDocument(opened.id)}>{t('jobs.open')}</LinkButton>
-        )}
+        <Results id={opened?.id ?? null} file={file} />
       </div>
     </li>
+  );
+}
+
+/**
+ * What can be done with a new file.
+ *
+ * @param {object} props
+ * @param {number | null} props.id Its number as a document, or null when it is none.
+ * @param {number | null} props.file Its number as a new file, or null without one.
+ * @returns {import('react').JSX.Element | null} The buttons.
+ */
+function Results({ id, file }) {
+  const { t } = useTranslation();
+  const [problem, setProblem] = useState(/** @type {string | null} */ (null));
+  if (file === null) return null;
+  const open = async () => {
+    if (useDocumentsStore.getState().documents.some((document) => document.id === id)) {
+      if (id !== null) showDocument(id);
+      return;
+    }
+    // Its tab was closed. A file that is gone is named in the message at the top.
+    try {
+      addDocuments(await openFile(file));
+    } catch (error) {
+      setProblem(/** @type {{ code?: string }} */ (error).code ?? 'INTERNAL');
+      void logProblem('open', error);
+    }
+  };
+  return (
+    <>
+      <span className="flex flex-wrap gap-x-4">
+        {id !== null && <LinkButton onPress={() => void open()}>{t('jobs.open')}</LinkButton>}
+        <LinkButton onPress={() => void showInFolder({ file }).then(setProblem)}>
+          {t('convert.result.show')}
+        </LinkButton>
+      </span>
+      <span role="status" className="block text-small text-danger-base">
+        {problem && t(`error.${problem}`)}
+      </span>
+    </>
   );
 }

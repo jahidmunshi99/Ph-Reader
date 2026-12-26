@@ -2321,6 +2321,16 @@
    "id": "tauri-plugin-opener"
   },
   {
+   "name": "tauri-plugin-single-instance",
+   "version": "2.5.5",
+   "licence": "Apache-2.0 OR MIT",
+   "source": "https://crates.io/crates/tauri-plugin-single-instance/2.5.5",
+   "texts": [
+    132
+   ],
+   "id": "tauri-plugin-single-instance"
+  },
+  {
    "name": "tauri-runtime",
    "version": "2.13.1",
    "licence": "Apache-2.0 OR MIT",
@@ -2356,7 +2366,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/tempfile/3.27.0",
    "texts": [
-    132
+    133
    ],
    "id": "tempfile"
   },
@@ -2366,7 +2376,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/tendril/0.5.1",
    "texts": [
-    133
+    134
    ],
    "id": "tendril"
   },
@@ -2416,7 +2426,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/time/0.3.55",
    "texts": [
-    134
+    135
    ],
    "id": "time"
   },
@@ -2426,7 +2436,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/time-core/0.1.9",
    "texts": [
-    134
+    135
    ],
    "id": "time-core"
   },
@@ -2436,7 +2446,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/time-macros/0.2.32",
    "texts": [
-    134
+    135
    ],
    "id": "time-macros"
   },
@@ -2456,7 +2466,7 @@
    "licence": "MIT",
    "source": "https://crates.io/crates/tokio/1.55.0",
    "texts": [
-    135
+    136
    ],
    "id": "tokio"
   },
@@ -2501,6 +2511,36 @@
    "id": "toml_writer"
   },
   {
+   "name": "tracing",
+   "version": "0.1.45",
+   "licence": "MIT",
+   "source": "https://crates.io/crates/tracing/0.1.45",
+   "texts": [
+    137
+   ],
+   "id": "tracing"
+  },
+  {
+   "name": "tracing-attributes",
+   "version": "0.1.32",
+   "licence": "MIT",
+   "source": "https://crates.io/crates/tracing-attributes/0.1.32",
+   "texts": [
+    137
+   ],
+   "id": "tracing-attributes"
+  },
+  {
+   "name": "tracing-core",
+   "version": "0.1.37",
+   "licence": "MIT",
+   "source": "https://crates.io/crates/tracing-core/0.1.37",
+   "texts": [
+    137
+   ],
+   "id": "tracing-core"
+  },
+  {
    "name": "tray-icon",
    "version": "0.27.0",
    "licence": "MIT OR Apache-2.0",
@@ -2516,8 +2556,8 @@
    "licence": "0BSD",
    "source": "https://www.npmjs.com/package/tslib",
    "texts": [
-    136,
-    137
+    138,
+    139
    ],
    "id": "tslib"
   },
@@ -2537,7 +2577,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/typenum/1.20.1",
    "texts": [
-    138
+    140
    ],
    "id": "typenum"
   },
@@ -2547,9 +2587,9 @@
    "licence": "(MIT OR Apache-2.0) AND Unicode-3.0",
    "source": "https://crates.io/crates/unicode-ident/1.0.27",
    "texts": [
-    139,
+    141,
     4,
-    140
+    142
    ],
    "id": "unicode-ident"
   },
@@ -2569,7 +2609,7 @@
    "licence": "ISC",
    "source": "https://crates.io/crates/untrusted/0.9.0",
    "texts": [
-    141
+    143
    ],
    "id": "untrusted"
   },
@@ -2589,7 +2629,7 @@
    "licence": "MIT",
    "source": "https://crates.io/crates/urlpattern/0.6.0",
    "texts": [
-    142
+    144
    ],
    "id": "urlpattern"
   },
@@ -2609,7 +2649,7 @@
    "licence": "Apache-2.0 OR MIT",
    "source": "https://crates.io/crates/utf_types/1.0.0",
    "texts": [
-    143
+    145
    ],
    "id": "utf_types"
   },
@@ -2619,7 +2659,7 @@
    "licence": "Apache-2.0 OR MIT",
    "source": "https://crates.io/crates/utf8_iter/1.1.0",
    "texts": [
-    143
+    145
    ],
    "id": "utf8_iter"
   },
@@ -2629,7 +2669,7 @@
    "licence": "Apache-2.0 OR MIT",
    "source": "https://crates.io/crates/uuid/1.29.3",
    "texts": [
-    144
+    146
    ],
    "id": "uuid"
   },
@@ -2639,7 +2679,7 @@
    "licence": "MIT",
    "source": "https://www.npmjs.com/package/valibot",
    "texts": [
-    145
+    147
    ],
    "id": "valibot"
   },
@@ -2669,7 +2709,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/web-time/1.1.0",
    "texts": [
-    146
+    148
    ],
    "id": "web-time"
   },
@@ -2679,7 +2719,7 @@
    "licence": "MIT",
    "source": "https://crates.io/crates/webview2-com/0.39.1",
    "texts": [
-    147
+    149
    ],
    "id": "webview2-com"
   },
@@ -2689,7 +2729,7 @@
    "licence": "MIT",
    "source": "https://crates.io/crates/webview2-com-macros/0.8.1",
    "texts": [
-    147
+    149
    ],
    "id": "webview2-com-macros"
   },
@@ -2699,9 +2739,9 @@
    "licence": "MIT",
    "source": "https://crates.io/crates/webview2-com-sys/0.39.1",
    "texts": [
-    147,
-    148,
-    149
+    149,
+    150,
+    151
    ],
    "id": "webview2-com-sys"
   },
@@ -2721,7 +2761,7 @@
    "licence": "Apache-2.0 OR MIT",
    "source": "https://crates.io/crates/window-vibrancy/0.8.1",
    "texts": [
-    150
+    152
    ],
    "id": "window-vibrancy"
   },
@@ -2731,7 +2771,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/windows/0.62.2",
    "texts": [
-    151
+    153
    ],
    "id": "windows"
   },
@@ -2741,7 +2781,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/windows-collections/0.3.2",
    "texts": [
-    151
+    153
    ],
    "id": "windows-collections"
   },
@@ -2751,7 +2791,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/windows-core/0.62.2",
    "texts": [
-    151
+    153
    ],
    "id": "windows-core"
   },
@@ -2761,7 +2801,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/windows-future/0.3.2",
    "texts": [
-    151
+    153
    ],
    "id": "windows-future"
   },
@@ -2771,7 +2811,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/windows-implement/0.60.2",
    "texts": [
-    151
+    153
    ],
    "id": "windows-implement"
   },
@@ -2781,7 +2821,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/windows-interface/0.59.3",
    "texts": [
-    151
+    153
    ],
    "id": "windows-interface"
   },
@@ -2791,7 +2831,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/windows-link/0.101.0",
    "texts": [
-    151
+    153
    ],
    "id": "windows-link"
   },
@@ -2801,7 +2841,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/windows-link/0.2.1",
    "texts": [
-    151
+    153
    ],
    "id": "windows-link"
   },
@@ -2811,7 +2851,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/windows-numerics/0.3.1",
    "texts": [
-    151
+    153
    ],
    "id": "windows-numerics"
   },
@@ -2821,7 +2861,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/windows-result/0.4.1",
    "texts": [
-    151
+    153
    ],
    "id": "windows-result"
   },
@@ -2831,7 +2871,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/windows-strings/0.5.1",
    "texts": [
-    151
+    153
    ],
    "id": "windows-strings"
   },
@@ -2841,7 +2881,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/windows-sys/0.101.0",
    "texts": [
-    151
+    153
    ],
    "id": "windows-sys"
   },
@@ -2851,7 +2891,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/windows-sys/0.61.2",
    "texts": [
-    151
+    153
    ],
    "id": "windows-sys"
   },
@@ -2861,7 +2901,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/windows-threading/0.2.1",
    "texts": [
-    151
+    153
    ],
    "id": "windows-threading"
   },
@@ -2871,7 +2911,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/windows-version/0.1.7",
    "texts": [
-    151
+    153
    ],
    "id": "windows-version"
   },
@@ -2881,7 +2921,7 @@
    "licence": "MIT",
    "source": "https://crates.io/crates/winnow/1.0.5",
    "texts": [
-    152
+    154
    ],
    "id": "winnow"
   },
@@ -2901,7 +2941,7 @@
    "licence": "Apache-2.0 OR MIT",
    "source": "https://crates.io/crates/wry/0.58.2",
    "texts": [
-    153
+    155
    ],
    "id": "wry"
   },
@@ -2951,7 +2991,7 @@
    "licence": "Apache-2.0 OR MIT",
    "source": "https://crates.io/crates/zeroize/1.9.2",
    "texts": [
-    154
+    156
    ],
    "id": "zeroize"
   },
@@ -2991,7 +3031,7 @@
    "licence": "Zlib",
    "source": "https://zlib.net",
    "texts": [
-    155
+    157
    ],
    "id": "zlib"
   },
@@ -3001,7 +3041,7 @@
    "licence": "Zlib",
    "source": "https://crates.io/crates/zlib-rs/0.6.10",
    "texts": [
-    156
+    158
    ],
    "id": "zlib-rs"
   },
@@ -3021,7 +3061,7 @@
    "licence": "MIT",
    "source": "https://www.npmjs.com/package/zustand",
    "texts": [
-    157
+    159
    ],
    "id": "zustand"
   }
@@ -3159,10 +3199,12 @@
   "Copyright (c) 2023 The swift-rs Developers\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.",
   "Copyright 2016 Nika Layzell\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.",
   "MIT License\n\nCopyright (c) Tailwind Labs, Inc.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.",
+  "MIT License\n\nCopyright (c) 2017 - Present The Tauri Programme in the Commons Conservancy\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.",
   "Copyright (c) 2015 Steven Allen\n\nPermission is hereby granted, free of charge, to any\nperson obtaining a copy of this software and associated\ndocumentation files (the \"Software\"), to deal in the\nSoftware without restriction, including without\nlimitation the rights to use, copy, modify, merge,\npublish, distribute, sublicense, and/or sell copies of\nthe Software, and to permit persons to whom the Software\nis furnished to do so, subject to the following\nconditions:\n\nThe above copyright notice and this permission notice\nshall be included in all copies or substantial portions\nof the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF\nANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED\nTO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A\nPARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT\nSHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY\nCLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\nOF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR\nIN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER\nDEALINGS IN THE SOFTWARE.",
   "Copyright (c) 2015 Keegan McAllister\n\nPermission is hereby granted, free of charge, to any\nperson obtaining a copy of this software and associated\ndocumentation files (the \"Software\"), to deal in the\nSoftware without restriction, including without\nlimitation the rights to use, copy, modify, merge,\npublish, distribute, sublicense, and/or sell copies of\nthe Software, and to permit persons to whom the Software\nis furnished to do so, subject to the following\nconditions:\n\nThe above copyright notice and this permission notice\nshall be included in all copies or substantial portions\nof the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF\nANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED\nTO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A\nPARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT\nSHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY\nCLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\nOF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR\nIN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER\nDEALINGS IN THE SOFTWARE.",
   "Copyright (c) Jacob Pratt et al.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.",
   "MIT License\n\nCopyright (c) Tokio Contributors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.",
+  "Copyright (c) 2019 Tokio Contributors\n\nPermission is hereby granted, free of charge, to any\nperson obtaining a copy of this software and associated\ndocumentation files (the \"Software\"), to deal in the\nSoftware without restriction, including without\nlimitation the rights to use, copy, modify, merge,\npublish, distribute, sublicense, and/or sell copies of\nthe Software, and to permit persons to whom the Software\nis furnished to do so, subject to the following\nconditions:\n\nThe above copyright notice and this permission notice\nshall be included in all copies or substantial portions\nof the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF\nANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED\nTO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A\nPARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT\nSHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY\nCLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\nOF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR\nIN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER\nDEALINGS IN THE SOFTWARE.",
   "/******************************************************************************\nCopyright (c) Microsoft Corporation.\n\nPermission to use, copy, modify, and/or distribute this software for any\npurpose with or without fee is hereby granted.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH\nREGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY\nAND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,\nINDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM\nLOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR\nOTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR\nPERFORMANCE OF THIS SOFTWARE.\n***************************************************************************** */",
   "Copyright (c) Microsoft Corporation.\n\nPermission to use, copy, modify, and/or distribute this software for any\npurpose with or without fee is hereby granted.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH\nREGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY\nAND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,\nINDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM\nLOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR\nOTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR\nPERFORMANCE OF THIS SOFTWARE.",
   "The MIT License (MIT)\n\nCopyright (c) 2014 Paho Lurie-Gregg\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.",

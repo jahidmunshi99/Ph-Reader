@@ -32,7 +32,7 @@ import { EmptyWorkspace } from '../features/workspaces/EmptyWorkspace.jsx';
 import { useRegionKeys } from '../hooks/use-region-keys.js';
 import { useReducedMotion, useTheme } from '../hooks/use-theme.js';
 import { setWindowTitle, watchClosing } from '../services/native/window.js';
-import { watchDroppedDocuments } from '../services/native/documents.js';
+import { watchDroppedDocuments, watchHandedDocuments } from '../services/native/documents.js';
 import { activeDocument, addDocuments, useDocumentsStore } from '../stores/documents-store.js';
 import { mustSettle, settleAll } from '../stores/saving.js';
 import { useSettingsStore } from '../stores/settings-store.js';
@@ -74,6 +74,7 @@ export function App() {
   useRegionKeys();
   useEffect(() => void setWindowTitle(title), [title]);
   useEffect(() => watchDroppedDocuments(addDocuments), []);
+  useEffect(() => watchHandedDocuments(addDocuments), []);
   useEffect(() => watchClosing(mustSettle, settleAll), []);
 
   return (

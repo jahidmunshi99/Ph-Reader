@@ -5,8 +5,9 @@ use tauri::ipc::{InvokeBody, Request};
 use tauri::{Runtime, State, Window};
 
 use super::attachments::write;
+use super::conversion::{Made, Saved, Written};
 use super::marks::{choose_file, choose_target};
-use crate::documents::{Documents, Opened, Source};
+use crate::documents::{Documents, Source};
 use crate::errors::AppError;
 use crate::helper::Helper;
 use crate::helper::recognized::PageText;
@@ -65,22 +66,23 @@ pub fn save_recognized<R: Runtime>(
     window: Window<R>,
     documents: State<'_, Documents>,
     helper: State<'_, Helper>,
+    made: State<'_, Made>,
     source: Source,
     texts: Vec<PageText>,
     name: String,
-) -> Result<Opened, AppError> {
+) -> Result<Written, AppError> {
     let (path, _) = documents.file_of(source.id)?;
     let Some(target) = choose_target(&window, path.parent(), &name) else {
-        return Ok(Opened::default());
+        return Ok(Written::default());
     };
     documents
         .recognize(&helper, source, texts, &target)
         .inspect_err(|error| log::error!("A searchable file was not made: {error}"))?;
-    Ok(documents.open(&[target]))
+    Ok(Written::open(target, &documents, &made))
 }
 
-/// Asks where to save and writes a text there, beginning in the folder of a document. Gives false when
-/// the person cancels.
+/// Asks where to save and writes a text there, beginning in the folder of a document. Gives nothing
+/// when the person cancels.
 ///
 /// # Errors
 ///
@@ -89,13 +91,14 @@ pub fn save_recognized<R: Runtime>(
 pub fn save_text<R: Runtime>(
     window: Window<R>,
     documents: State<'_, Documents>,
+    made: State<'_, Made>,
     id: u32,
     name: String,
     text: String,
-) -> Result<bool, AppError> {
+) -> Result<Option<Saved>, AppError> {
     let (path, _) = documents.file_of(id)?;
     let Some(target) = choose_file(&window, path.parent(), &name, ("Text", "txt")) else {
-        return Ok(false);
+        return Ok(None);
     };
     if documents.is_open(&target) {
         return Err(AppError::FileNotSaved("a document is open there".into()));
@@ -103,5 +106,5 @@ pub fn save_text<R: Runtime>(
     write(&target, text.as_bytes())
         .map_err(|error| AppError::FileNotSaved(error.kind().to_string()))
         .inspect_err(|error| log::error!("A text was not saved: {error}"))?;
-    Ok(true)
+    Ok(Some(Saved::new(target, &made)))
 }

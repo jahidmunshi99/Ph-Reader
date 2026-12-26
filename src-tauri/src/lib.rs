@@ -8,6 +8,8 @@ pub mod errors;
 pub mod helper;
 pub mod logging;
 pub mod office;
+#[cfg(windows)]
+pub mod one_window;
 pub mod printing;
 pub mod recognition;
 pub mod recovery;
@@ -21,7 +23,10 @@ use tauri::webview::NewWindowResponse;
 ///
 /// Returns the Tauri error when the window or the web view cannot be created.
 pub fn run() -> tauri::Result<()> {
-    with_commands(tauri::Builder::default())
+    let builder = tauri::Builder::default();
+    #[cfg(windows)]
+    let builder = one_window::use_one_window(builder);
+    let app = with_commands(builder)
         .setup(|app| {
             // Without a log the app still works, so a problem here must not stop the start.
             if let Err(error) =
@@ -36,12 +41,17 @@ pub fn run() -> tauri::Result<()> {
             Ok(())
         })
         .on_window_event(commands::documents::open_dropped)
-        .build(context())?
-        .run(|app, event| {
-            if matches!(event, tauri::RunEvent::Exit) {
-                app.state::<documents::Documents>().close_all();
-            }
-        });
+        .build(context())?;
+    app.run(|app, event| match event {
+        tauri::RunEvent::Exit => app.state::<documents::Documents>().close_all(),
+        // Files that were opened in Finder or dropped on the icon, also those the app is started with.
+        #[cfg(target_os = "macos")]
+        tauri::RunEvent::Opened { urls } => {
+            let files = urls.iter().filter_map(|url| url.to_file_path().ok());
+            commands::documents::hand_over(app, files.collect());
+        }
+        _ => {}
+    });
     Ok(())
 }
 
@@ -105,6 +115,7 @@ fn with_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Builde
         .plugin(tauri_plugin_dialog::init())
         .manage(commands::settings::Store::default())
         .manage(documents::Documents::default())
+        .manage(commands::documents::Handed::default())
         .manage(helper::Helper::default())
         .manage(recovery::Recovery::default())
         .manage(office::Office::default())
@@ -114,6 +125,7 @@ fn with_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Builde
             commands::app_info::app_info,
             commands::documents::pick_documents,
             commands::documents::start_documents,
+            commands::documents::handed_documents,
             commands::documents::read_document,
             commands::documents::close_document,
             commands::attachments::save_attachment,
@@ -136,6 +148,7 @@ fn with_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Builde
             commands::recognition::save_text,
             commands::conversion::save_picture,
             commands::conversion::show_file,
+            commands::conversion::open_file,
             commands::conversion::pick_material,
             commands::conversion::create_document,
             commands::conversion::shrink_document,
@@ -227,6 +240,7 @@ mod tests {
     #[test]
     fn the_window_can_close_and_read_documents() {
         call("start_documents").unwrap();
+        call("handed_documents").unwrap();
         let commands = [
             "read_document",
             "close_document",

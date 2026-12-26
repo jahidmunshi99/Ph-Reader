@@ -39,6 +39,7 @@ time = { version = "0.3", features = ["formatting", "macros"] }
 
 # Printing. Both are parts of Tauri already.
 [target.'cfg(windows)'.dependencies]
+tauri-plugin-single-instance = "2.5.5"
 windows-sys = { version = "0.61", features = [
   "Win32_Foundation",
   "Win32_Graphics_Gdi",

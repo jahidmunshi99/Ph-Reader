@@ -25,7 +25,7 @@ import { showDialog, useWindowStore } from './window-store.js';
  * @property {number} unread How many of them could not be read.
  * @property {number} count The new files so far.
  * @property {string} folder Where they are, as the person knows it.
- * @property {number | null} file Number of the last one for `showFile`.
+ * @property {number | null} file Number of the last one for `showFile`, or of the new document.
  * @property {{ id: number, name: string } | null} opened The new document of an office file.
  * @property {'running' | 'saved' | 'empty' | 'failed' | 'cancelled'} state How far it is. `empty` is a
  *   document without images, and `failed` stopped before its end.
@@ -266,7 +266,8 @@ export async function exportOffice() {
     const document = opened.documents[0];
     if (document) {
       // It can be finished in the moment when the person stops it; the file is there then.
-      patch(id, { state: 'saved', opened: { id: document.id, name: document.name } });
+      const { id: number, name } = document;
+      patch(id, { state: 'saved', opened: { id: number, name }, file: opened.file });
       setOfficeFile(null);
       if (get().shownId === id) {
         closeExport();

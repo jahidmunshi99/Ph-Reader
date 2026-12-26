@@ -16,6 +16,13 @@ Commands that are not built say "Not built yet".
 If the window takes a few seconds to appear on Windows, an earlier copy
 may still be closing. The app tries again by itself.
 
+## A Second Window on Windows
+
+A PDF that is opened while PhReader runs opens in the window that is there.
+When that one does not answer for five seconds, a window of its own starts,
+so that the file can still be read. Close the window that hangs in the Task
+Manager.
+
 ## PDF Does Not Open
 
 Possible causes: - File is not a valid PDF. - File is incomplete or

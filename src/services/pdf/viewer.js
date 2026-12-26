@@ -241,9 +241,26 @@ export function createViewer({ container, pdf, view, onChange, onLink, onLayers 
   });
 
   const highlight = createHighlights({ container, eventBus, showPage });
-  const showMatches = (/** @type {Parameters<typeof highlight>} */ ...found) => {
-    if (isReady) highlight(...found);
-    else whenReady = () => highlight(...found);
+  // Goes to a mark, unless it can be seen already.
+  const showMark = (
+    /** @type {Pick<import('../native/marks.js').Mark, 'page' | 'rect'>} */ { page, rect },
+  ) => {
+    if (!layers.isVisible(page, rect)) layers.scrollTo(page, rect);
+  };
+  /**
+   * Marks what a search found, and goes to the current match.
+   *
+   * @param {import('./text-search.js').Match[]} matches The matches in the text.
+   * @param {import('./text-search.js').Match | null} current The current one, when it is there.
+   * @param {Parameters<typeof showMark>[0] | null} mark The mark to go to, when it is in a comment.
+   */
+  const showMatches = (matches, current, mark) => {
+    const show = () => {
+      highlight(matches, current);
+      if (mark) showMark(mark);
+    };
+    if (isReady) show();
+    else whenReady = show;
   };
 
   const setLayout = (/** @type {Layout} */ next) => {
@@ -280,12 +297,7 @@ export function createViewer({ container, pdf, view, onChange, onLink, onLayers 
     updateLayers,
     replaceMarks: layers.replace,
     redrawPages: layers.redraw,
-    // Goes to a mark, unless it can be seen already.
-    showMark: (
-      /** @type {Pick<import('../native/marks.js').Mark, 'page' | 'rect'>} */ { page, rect },
-    ) => {
-      if (!layers.isVisible(page, rect)) layers.scrollTo(page, rect);
-    },
+    showMark,
     showMatches,
     nextPage: () => void viewer.nextPage(),
     previousPage: () => void viewer.previousPage(),

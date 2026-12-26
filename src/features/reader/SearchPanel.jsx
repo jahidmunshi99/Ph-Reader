@@ -1,7 +1,7 @@
 /**
  * @file The search panel (S11): the field, how to compare, and what was found by page.
  */
-import { Files, ScanText, TextSelect } from 'lucide-react';
+import { Files, MessageSquare, ScanText, TextSelect } from 'lucide-react';
 import { memo, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCommandView } from '../../app/commands/use-command.js';
@@ -11,6 +11,7 @@ import { SearchField } from '../../components/common/Field.jsx';
 import { Notice } from '../../components/common/Message.jsx';
 import { SidePanel } from '../../components/layout/SidePanel.jsx';
 import { writePageRanges } from '../../services/pdf/page-ranges.js';
+import { isOnPage } from '../../services/pdf/text-search.js';
 import { useDocumentsStore } from '../../stores/documents-store.js';
 import {
   changeSearch,
@@ -40,8 +41,17 @@ export function SearchPanel() {
   const { t } = useTranslation();
   const view = useCommandView();
   const field = useRef(/** @type {HTMLInputElement | null} */ (null));
-  const { query, isExact, isWholeWord, isEverywhere, found, isSearching, current, asked } =
-    useSearchStore();
+  const {
+    query,
+    isExact,
+    isWholeWord,
+    isInComments,
+    isEverywhere,
+    found,
+    isSearching,
+    current,
+    asked,
+  } = useSearchStore();
   const documents = useDocumentsStore((state) => state.documents);
   const activeId = useDocumentsStore((state) => state.activeId);
   const ready = documents.filter(({ state }) => state === 'ready').length;
@@ -79,7 +89,8 @@ export function SearchPanel() {
   // In Protect the matches of the document on the screen can be marked for redaction.
   const isProtect = useWindowStore((state) => state.workspace === 'protect');
   const active = documents.find(({ id }) => id === activeId);
-  const own = (isProtect && activeId !== null && found[activeId]?.matches.length) || 0;
+  const own =
+    (isProtect && activeId !== null && found[activeId]?.matches.filter(isOnPage).length) || 0;
   const marking = isDone && own > 0 && active?.mayEdit && (
     <Button icon={TextSelect} onPress={() => void markMatches()}>
       {t('redact.markFound', { count: own })}
@@ -135,6 +146,12 @@ export function SearchPanel() {
               label={t('reader.search.wholeWord')}
               isOn={isWholeWord}
               onChange={(isWholeWord) => changeSearch({ isWholeWord })}
+            />
+            <FilterChip
+              label={t('reader.search.comments')}
+              name={t('reader.search.commentsToo')}
+              isOn={isInComments}
+              onChange={(isInComments) => changeSearch({ isInComments })}
             />
           </div>
           <div className="flex min-h-5 justify-between gap-3">
@@ -282,6 +299,16 @@ const Results = memo(
                         : 'border-transparent hover:bg-surface-hover',
                     )}
                   >
+                    {match.mark && (
+                      <>
+                        <MessageSquare
+                          size={14}
+                          aria-hidden="true"
+                          className="mr-1.5 inline align-text-bottom text-secondary"
+                        />
+                        <span className="sr-only">{t('reader.search.inComment')} </span>
+                      </>
+                    )}
                     {match.before}
                     <mark className="rounded-key bg-page-highlight px-0.5 font-semibold text-on-highlight">
                       {match.words}

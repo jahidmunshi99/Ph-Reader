@@ -20,6 +20,21 @@ The project follows Semantic Versioning.
 -   A failed saving can be tried again or done somewhere else from its
     message, and a full disk is named with the space that is needed.
 
+-   On Windows a PDF that is opened in Explorer while PhReader runs opens in
+    a new tab of the same window. Before, a second window started.
+-   On a Mac, PDFs can be opened with PhReader from Finder: with "Open
+    With", by dropping them on the icon, or with a double-click when it is
+    chosen for all PDFs.
+-   Search can also look into comments and their answers.
+-   All comments can be saved as a text file, page by page, with Comment >
+    Export comments.
+-   Words can be chosen with the keyboard alone: Enter on the pages, then
+    the arrow keys, with Shift for more words. Everything for chosen words
+    works with them, such as highlighting and copying.
+-   Jobs offers Open and Show in folder for recognised text and converted
+    office files, also when the tab was closed.
+-   The size of attached files is shown, and Help has the item Privacy.
+
 ### Changed
 
 -   Pages are printed on the chosen paper. Before, Windows was asked for

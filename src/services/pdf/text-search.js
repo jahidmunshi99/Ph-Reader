@@ -20,6 +20,8 @@
  * @property {string} before Words before it.
  * @property {string} words What was found.
  * @property {string} after Words after it.
+ * @property {string} [mark] The mark whose comment or answer holds the words. `from` and `to` are places
+ *   in that text then.
  */
 
 /** Characters around a match that are shown with it. */
@@ -146,6 +148,37 @@ export function findOnPage({ text, starts }, page, pattern, isExact) {
     });
   }
   return matches;
+}
+
+/**
+ * Finds all matches in comments and their answers.
+ *
+ * @param {readonly Pick<import('../native/marks.js').Mark, 'id' | 'text' | 'replies'>[]} marks The marks
+ *   of a page.
+ * @param {number} page The page, from 1.
+ * @param {RegExp} pattern From `toPattern`.
+ * @param {boolean} isExact The same as for the pattern.
+ * @returns {Match[]} The matches in the order of the marks.
+ */
+export function findInComments(marks, page, pattern, isExact) {
+  return marks.flatMap(({ id, text, replies }) =>
+    [text, ...replies.map((reply) => reply.text)].flatMap((words) =>
+      findOnPage({ text: words, starts: [0] }, page, pattern, isExact).map((match) => ({
+        ...match,
+        mark: id,
+      })),
+    ),
+  );
+}
+
+/**
+ * Tells if a match is in the text of the page itself.
+ *
+ * @param {Match} match The match.
+ * @returns {boolean} False when it is in a comment.
+ */
+export function isOnPage({ mark }) {
+  return mark === undefined;
 }
 
 /**

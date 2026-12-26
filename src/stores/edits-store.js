@@ -155,6 +155,17 @@ async function read(id) {
 }
 
 /**
+ * Finds a mark as it is now.
+ *
+ * @param {number} id The document.
+ * @param {string} markId The mark.
+ * @returns {Mark | null} The mark, or null when it is gone.
+ */
+export function markOf(id, markId) {
+  return get()[id]?.now.marks.find((mark) => mark.id === markId) ?? null;
+}
+
+/**
  * Finds the code of an error.
  *
  * @param {unknown} error What was thrown.

@@ -603,7 +603,18 @@ export const MENUS = [
         markCommand({ id: 'arrow' }, 'arrow'),
         markCommand({ id: 'stamp' }, 'stamp'),
       ],
-      [{ id: 'exportComments', workspace: 'review' }],
+      [
+        {
+          id: 'exportComments',
+          workspace: 'review',
+          run: () => showDialog('exportComments'),
+          unavailable: () => {
+            const document = shownDocument();
+            if (!document) return 'noDocument';
+            return document.mayExtract ? null : 'exportForbidden';
+          },
+        },
+      ],
     ],
   },
   {
@@ -783,6 +794,7 @@ export const MENUS = [
       [{ id: 'checkUpdates' }, { id: 'reportProblem', run: () => showDialog('reportProblem') }],
       [
         { id: 'licences', run: () => showDialog('licences') },
+        { id: 'privacy', run: () => openSettings('privacy') },
         { id: 'about', run: () => showDialog('about') },
       ],
     ],

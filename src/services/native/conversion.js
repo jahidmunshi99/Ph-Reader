@@ -7,13 +7,17 @@ import { callNative } from './call.js';
 import { openedSchema } from './documents.js';
 
 const count = v.pipe(v.number(), v.integer(), v.minValue(0));
-const savedSchema = v.object({ name: v.string(), file: count });
+export const savedSchema = v.object({ name: v.string(), file: count });
+/** A new document that is open now, with its number for {@link showFile}. */
+export const writtenSchema = v.object({ ...openedSchema.entries, file: v.nullable(count) });
 const shrunkSchema = v.object({ opened: openedSchema, before: count, after: count });
 
 /**
  * @typedef {import('./documents.js').Opened} Opened
  * @typedef {v.InferOutput<typeof savedSchema>} Saved A new file: its name, and its number for
  *   {@link showFile}.
+ * @typedef {v.InferOutput<typeof writtenSchema>} Written A new document; no file when the person
+ *   cancels.
  * @typedef {v.InferOutput<typeof shrunkSchema>} Shrunk The smaller copy, and how many bytes the
  *   document and the copy have. There is no file when the person cancels or it is not smaller.
  * @typedef {'pictures' | 'text' | 'office'} Material What a new document can be made from.
@@ -49,7 +53,18 @@ export function savePicture(document, name, content) {
 }
 
 /**
- * Shows a file of {@link savePicture} in the file manager of the system.
+ * Opens a document that was made since the app was started, also when it was closed since.
+ *
+ * @param {number} file Its number.
+ * @returns {Promise<Opened>} The document, or why it cannot be opened.
+ * @throws {import('./call.js').NativeError} When the native side cannot answer.
+ */
+export function openFile(file) {
+  return callNative('open_file', { file }, openedSchema);
+}
+
+/**
+ * Shows a file that was made since the app was started in the file manager of the system.
  *
  * @param {number} file Its number.
  * @returns {Promise<null>} Resolves when it is shown.
@@ -123,13 +138,13 @@ export function findOffice(isChoosing) {
  *
  * @param {number} id The file.
  * @param {string} name Suggested name.
- * @returns {Promise<Opened>} The new file; empty when the person cancels or {@link stopOffice} was
+ * @returns {Promise<Written>} The new file; empty when the person cancels or {@link stopOffice} was
  *   called.
  * @throws {import('./call.js').NativeError} `OFFICE_NOT_FOUND`, `OFFICE_FAILED`,
  *   `OUTPUT_NOT_VALID` or `FILE_NOT_SAVED`. There is no new file then.
  */
 export function convertOffice(id, name) {
-  return callNative('convert_office', { id, name }, openedSchema);
+  return callNative('convert_office', { id, name }, writtenSchema);
 }
 
 /**

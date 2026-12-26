@@ -37,7 +37,8 @@ today:
 -   PhReader asks before it replaces an original. A signed file is only
     saved as a copy.
 -   Files are opened only by the system's dialog, by dropping them, at the
-    start of the app, or from the recent files. The interface gets a
+    start of the app, from the file manager while it runs, from Jobs when
+    the app made them, or from the recent files. The interface gets a
     number, never a path. It can only read, and ask to save a document in
     its place or where the person chooses.
 -   PDF.js runs in a worker without scripts and without `eval`. The policy

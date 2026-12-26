@@ -36,6 +36,8 @@ On macOS ⌘ replaces Ctrl and ⌥ replaces Alt, unless the system already uses 
 | F11 | Full screen | Alt or F10 | Menu bar |
 | F4 | Left side | Shift+F4 | List of tools |
 
-In Review, a chosen mark moves with the arrow keys (Shift: 10 points), changes its size with Ctrl and the arrow keys, and goes away with Delete. Enter on the pages places the chosen tool in the middle of the view. Words cannot be chosen without a mouse yet, so highlighting is not possible with the keyboard alone.
+In Review, a chosen mark moves with the arrow keys (Shift: 10 points), changes its size with Ctrl and the arrow keys, and goes away with Delete. Enter on the pages places the chosen tool in the middle of the view.
+
+Words are chosen like this in every workspace, with the focus on the pages: Enter chooses the first word on the screen, Left and Right go to another word, Up and Down to another line, with Shift they choose more, and Esc lets go. The chosen words are an ordinary selection: Ctrl+C copies them, Ctrl+Shift+H highlights them, Ctrl+. goes to the toolbar beside them, and Enter marks them when a tool for words is in use. The page area tells screen readers about these keys. Only words of pages that are drawn can be reached; going on brings the next ones.
 
 Conflicts with the systems, for example ⌘, and ⌘H on macOS, are checked in the hand test on a real Mac.

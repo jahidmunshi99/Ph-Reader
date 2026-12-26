@@ -7,7 +7,9 @@ import { useTranslation } from 'react-i18next';
 import { Banner } from '../../components/common/Message.jsx';
 import { hasXfaForm } from '../../services/pdf/extras.js';
 import { flatten, readHeadings, toSections } from '../../services/pdf/outline.js';
+import { isOnPage } from '../../services/pdf/text-search.js';
 import { useDocumentsStore } from '../../stores/documents-store.js';
+import { markOf } from '../../stores/edits-store.js';
 import { useSearchStore } from '../../stores/search-store.js';
 import { showDialog, useWindowStore } from '../../stores/window-store.js';
 import { CoverNotice, EditNotices } from '../edit/EditNotices.jsx';
@@ -59,10 +61,12 @@ export default function DocumentArea({ document }) {
     state.current?.id === id ? matches?.[state.current.index] : undefined,
   );
   // The pages below have made their viewer by now, because their effects run first.
-  useEffect(
-    () => withViewer((viewer) => viewer.showMatches(matches ?? [], match ?? null)),
-    [matches, match],
-  );
+  useEffect(() => {
+    const mark = match?.mark && markOf(id, match.mark);
+    const inText = match && !match.mark ? match : null;
+    const all = matches?.filter(isOnPage) ?? [];
+    withViewer((viewer) => viewer.showMatches(all, inText, mark || null));
+  }, [id, matches, match]);
   const isStreamShown = useIsStreamShown();
   const isRedactListShown = useIsRedactListShown();
   const isSignaturesShown = useIsSignaturesShown();
