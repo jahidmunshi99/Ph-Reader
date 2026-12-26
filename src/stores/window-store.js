@@ -25,7 +25,7 @@ import { create } from 'zustand';
  * @property {LeftPanel} leftPanel What is open there.
  * @property {LeftPanel} organizePanel The same for Organize, which begins with its pages.
  * @property {boolean} isRightSideOpen Whether the list of tools beside a document is shown.
- * @property {'palette' | 'about' | 'print' | 'licences' | 'sourceCode' | 'reportProblem' | 'question' | 'sourcePages' | 'combine' | 'split' | 'setPassword' | 'security' | 'redact' | 'redactReport' | 'clearForm' | 'visualSignature' | 'recognise' | ConvertDialog | null} dialog
+ * @property {'palette' | 'about' | 'print' | 'licences' | 'sourceCode' | 'reportProblem' | 'question' | 'sourcePages' | 'combine' | 'split' | 'setPassword' | 'security' | 'redact' | 'redactReport' | 'clearForm' | 'visualSignature' | 'recognise' | 'updates' | ConvertDialog | null} dialog
  *   The one open dialog. For the question see `saving.js`.
  */
 

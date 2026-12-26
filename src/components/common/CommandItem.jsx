@@ -14,7 +14,7 @@ import { classNames } from '../../utils/class-names.js';
  * @returns {import('react').JSX.Element} The item.
  */
 export function CommandItem({ command, onRun }) {
-  const { name, keys, reason, isCurrent } = command;
+  const { name, keys, note, reason, isCurrent } = command;
   return (
     <MenuItem
       id={command.id}
@@ -41,7 +41,7 @@ export function CommandItem({ command, onRun }) {
         {isCurrent && <Check size={16} aria-hidden="true" />}
       </span>
       <span className={classNames('flex-1', reason && 'text-tertiary')}>{name}</span>
-      <span className="text-small text-secondary">{reason ?? keys}</span>
+      <span className="text-small text-secondary">{reason ?? note ?? keys}</span>
     </MenuItem>
   );
 }

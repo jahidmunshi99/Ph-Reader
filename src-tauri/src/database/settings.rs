@@ -7,6 +7,8 @@ use rusqlite::{Connection, OptionalExtension, params};
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 
+use crate::updates::Record;
+
 /// Which colours the app uses.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -37,6 +39,12 @@ pub struct Settings {
     pub recent_as_list: bool,
     /// Keeps unsaved work on the disk, so that it is there after a crash.
     pub keep_unsaved: bool,
+    /// Whether to look for updates once a day; nothing until the person has answered that question.
+    pub check_updates: Option<bool>,
+    /// Offers beta versions too.
+    pub beta_updates: bool,
+    /// The version that the person does not want to be told about.
+    pub skipped_update: Option<String>,
     /// The name that is written into comments; empty for that of the account.
     pub comment_name: String,
 }
@@ -50,6 +58,9 @@ impl Default for Settings {
             show_previews: true,
             recent_as_list: false,
             keep_unsaved: true,
+            check_updates: None,
+            beta_updates: false,
+            skipped_update: None,
             comment_name: String::new(),
         }
     }
@@ -69,6 +80,9 @@ pub fn load(connection: &Connection) -> rusqlite::Result<Settings> {
         show_previews: read(connection, "showPreviews", default.show_previews)?,
         recent_as_list: read(connection, "recentAsList", default.recent_as_list)?,
         keep_unsaved: read(connection, "keepUnsaved", default.keep_unsaved)?,
+        check_updates: read(connection, "checkUpdates", default.check_updates)?,
+        beta_updates: read(connection, "betaUpdates", default.beta_updates)?,
+        skipped_update: read(connection, "skippedUpdate", default.skipped_update)?,
         comment_name: read(connection, "commentName", default.comment_name)?,
     })
 }
@@ -86,6 +100,9 @@ pub fn save(connection: &mut Connection, settings: &Settings) -> rusqlite::Resul
     write(&transaction, "showPreviews", &settings.show_previews)?;
     write(&transaction, "recentAsList", &settings.recent_as_list)?;
     write(&transaction, "keepUnsaved", &settings.keep_unsaved)?;
+    write(&transaction, "checkUpdates", &settings.check_updates)?;
+    write(&transaction, "betaUpdates", &settings.beta_updates)?;
+    write(&transaction, "skippedUpdate", &settings.skipped_update)?;
     write(&transaction, "commentName", &settings.comment_name)?;
     transaction.commit()
 }
@@ -110,6 +127,27 @@ pub fn load_office(connection: &Connection) -> rusqlite::Result<Option<PathBuf>>
 /// Returns the SQLite error, for example when the disk is full.
 pub fn save_office(connection: &Connection, program: &Path) -> rusqlite::Result<()> {
     write(connection, OFFICE, &program)
+}
+
+/// Name of the row that [`save_updates`] writes.
+const UPDATES: &str = "updates";
+
+/// Reads what is known about updates.
+///
+/// # Errors
+///
+/// Returns the SQLite error when the table cannot be read.
+pub fn load_updates(connection: &Connection) -> rusqlite::Result<Record> {
+    read(connection, UPDATES, Record::default())
+}
+
+/// Remembers what is known about updates.
+///
+/// # Errors
+///
+/// Returns the SQLite error, for example when the disk is full.
+pub fn save_updates(connection: &Connection, record: &Record) -> rusqlite::Result<()> {
+    write(connection, UPDATES, record)
 }
 
 fn read<T: DeserializeOwned>(
@@ -164,6 +202,9 @@ mod tests {
             show_previews: false,
             recent_as_list: true,
             keep_unsaved: false,
+            check_updates: Some(true),
+            beta_updates: true,
+            skipped_update: Some("1.2.0".into()),
             comment_name: "Ana".into(),
         };
         save(&mut database.connection, &changed).unwrap();
@@ -209,6 +250,9 @@ mod tests {
             show_previews: false,
             recent_as_list: true,
             keep_unsaved: false,
+            check_updates: Some(true),
+            beta_updates: true,
+            skipped_update: Some("1.2.0".into()),
             comment_name: "Ana".into(),
         };
         save(&mut database.connection, &changed).unwrap_err();

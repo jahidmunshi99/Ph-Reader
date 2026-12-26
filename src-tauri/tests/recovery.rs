@@ -266,3 +266,14 @@ fn damaged_work_costs_nothing_else() {
         .unwrap_err();
     assert_eq!(failed.code(), "FILE_NOT_FOUND");
 }
+
+#[test]
+fn another_running_copy_is_noticed() {
+    let desk = Desk::new();
+    assert!(!desk.recovery.has_company(&desk.kept()).unwrap());
+    let other = Recovery::default();
+    assert!(other.has_company(&desk.kept()).unwrap());
+    assert!(desk.recovery.has_company(&desk.kept()).unwrap());
+    drop(other);
+    assert!(!desk.recovery.has_company(&desk.kept()).unwrap());
+}

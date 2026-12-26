@@ -247,6 +247,29 @@ impl Recovery {
         })
     }
 
+    /// Tells if another copy of the app is running, which could have unsaved work.
+    ///
+    /// # Errors
+    ///
+    /// `FILE_NOT_SAVED` when the folder cannot be used.
+    pub fn has_company(&self, folder: &Path) -> Result<bool, AppError> {
+        self.with(folder, |session| {
+            for entry in fs::read_dir(folder).map_err(not_kept)? {
+                let other = entry.map_err(not_kept)?.path();
+                if other == session.folder || !other.is_dir() {
+                    continue;
+                }
+                // A copy that has ended just now took its folder's lock with it.
+                let is_held = File::open(other.join(LOCK))
+                    .is_ok_and(|lock| matches!(lock.try_lock(), Err(TryLockError::WouldBlock)));
+                if is_held {
+                    return Ok(true);
+                }
+            }
+            Ok(false)
+        })
+    }
+
     /// Runs `work` with the folder of this copy, which is made in `folder` the first time.
     fn with<T>(
         &self,

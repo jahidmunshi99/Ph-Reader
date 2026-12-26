@@ -52,7 +52,8 @@ What each screen must cover, the 18 workflows and what is left for after 1.0 are
 | S17 | Description with editing, file, security, fonts, what is in the file, copying all properties | |
 | S18 | Export of images and text, PDF from images, text and office files, smaller copies | |
 | S19 | The whole dialog; on macOS printer, copies and sides are in the print window of the system | |
-| S20 | Search, Appearance, name on comments, Privacy with recent files, Keyboard shortcuts, Advanced | The other sections |
+| S20 | Search, Appearance, name on comments, Privacy with recent files, Updates, Keyboard shortcuts, Advanced | The other sections |
+| S21 | All dialogs, the mark on Settings, the row in the Help menu | |
 | S22 | About, licences, shortcut list and privacy (in Settings) | Help (F1), which was never drawn |
 | S23 | Running and finished jobs, with Open and Show in folder | More than one job of a kind at a time |
 | S24 | Banners for settings, native problems and XFA forms, files that cannot be opened, crash screen, questions before saving and closing, failed saving, unsaved work on Home, signed files | |
