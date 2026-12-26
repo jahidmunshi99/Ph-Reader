@@ -190,7 +190,8 @@ if the user agrees on first launch (decision D12).
 The owner makes the key once, on their own computer:
 
 1.  `npx --yes @tauri-apps/cli@2.13.1 signer generate -w ~/phreader-update.key`,
-    with a strong password.
+    with a strong password. Save the password in a password manager before
+    typing it, and paste it from there; nobody can bring it back.
 2.  Keep the file and the password in two places, not beside each other, for
     example a password manager and a USB stick.
 3.  On GitHub make the environment `release` (Settings, Environments) with the
