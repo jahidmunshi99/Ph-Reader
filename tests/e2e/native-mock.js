@@ -45,8 +45,11 @@ export async function pretendNative(page, system, start = {}, recent = []) {
     let material = { documents: /** @type {object[]} */ ([]), failures: [] };
     /** The file that new documents show. */
     let newFile = /** @type {Uint8Array} */ (new Uint8Array());
+    /** Every file that was made, as `openNew` made it. @type {Map<number, { name: string, bytes: Uint8Array }>} */
+    const made = new Map();
     const openNew = (/** @type {string} */ name, bytes = newFile) => {
       files.set(nextId, { name, bytes });
+      made.set(nextId, { name, bytes });
       return { documents: [{ id: nextId++, name, size: bytes.length }], failures: [] };
     };
     /**
@@ -120,6 +123,7 @@ export async function pretendNative(page, system, start = {}, recent = []) {
       },
       load_updates: { checkedAt: null, found: null, history: [] },
       start_documents: { documents: [], failures: [] },
+      handed_documents: { documents: [], failures: [] },
       // No picture is chosen.
       pick_picture: new ArrayBuffer(0),
       'plugin:menu|new': [1, 'menu'],
@@ -275,9 +279,10 @@ export async function pretendNative(page, system, start = {}, recent = []) {
         const file = files.get(source.id);
         if (!file) throw { code: 'INTERNAL', message: 'not open' };
         files.set(nextId, { ...file, name });
-        return { documents: [{ id: nextId++, name, size: file.bytes.length }], failures: [] };
+        const document = { id: nextId++, name, size: file.bytes.length };
+        return { documents: [document], failures: [], file: document.id };
       },
-      save_text: () => true,
+      save_text: ({ name }) => ({ name, file: 1 }),
       save_picture: (content, { about }) => {
         const { name } = JSON.parse(about);
         pictures.push({ name, content });
@@ -285,6 +290,11 @@ export async function pretendNative(page, system, start = {}, recent = []) {
         return { name: `${name}.${ending}`, file: pictures.length };
       },
       show_file: () => null,
+      // The numbers of new documents and of new files are the same here.
+      open_file: ({ file }) => {
+        const { name, bytes } = made.get(file) ?? {};
+        return openNew(name ?? '', bytes);
+      },
       list_printers: () => [
         { name: 'Office Laser 2F', isDefault: true, state: 'ready' },
         { name: 'Old Inkjet', isDefault: false, state: 'offline' },
@@ -326,7 +336,10 @@ export async function pretendNative(page, system, start = {}, recent = []) {
         after: 2_100_000,
       }),
       find_office: () => true,
-      convert_office: ({ name }) => openNew(name),
+      convert_office: ({ name }) => {
+        const opened = openNew(name);
+        return { ...opened, file: opened.documents[0]?.id ?? null };
+      },
       stop_office: () => null,
       read_marks: ({ id }) => ({
         marks: [],

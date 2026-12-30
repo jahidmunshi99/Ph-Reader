@@ -426,7 +426,18 @@ test('needs LibreOffice for office files', async ({ page }) => {
   const note = page.getByRole('status').filter({ hasText: 'The PDF is ready' });
   await expect(note).toContainText('Letter.pdf');
   await note.getByRole('button', { name: 'Open' }).click();
-  await expect(page.getByRole('region', { name: 'Pages of Letter.pdf' })).toBeVisible();
+  const pages = page.getByRole('region', { name: 'Pages of Letter.pdf' });
+  await expect(pages).toBeVisible();
+
+  // Jobs finds the new file, also when its tab was closed.
+  await page.keyboard.press('Control+w');
+  await expect(pages).toBeHidden();
+  await page.getByRole('button', { name: 'Jobs', exact: true }).click();
+  const jobs = page.getByRole('complementary', { name: 'Jobs' });
+  await jobs.getByRole('button', { name: 'Show in folder' }).click();
+  expect(await argsOf(page, 'show_file')).toHaveLength(1);
+  await jobs.getByRole('button', { name: 'Open' }).click();
+  await expect(pages).toBeVisible();
 });
 
 test('comes back to the office file when no place was chosen, and says why it failed', async ({
@@ -439,6 +450,7 @@ test('comes back to the office file when no place was chosen, and says why it fa
     /** @type {any} */ (window).nativeCommands.convert_office = () => ({
       documents: [],
       failures: [],
+      file: null,
     });
   });
   const own = dialog(page, 'PDF from an office file');

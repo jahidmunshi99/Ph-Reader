@@ -2601,6 +2601,16 @@
    "id": "tauri-plugin-opener"
   },
   {
+   "name": "tauri-plugin-single-instance",
+   "version": "2.5.5",
+   "licence": "Apache-2.0 OR MIT",
+   "source": "https://crates.io/crates/tauri-plugin-single-instance/2.5.5",
+   "texts": [
+    146
+   ],
+   "id": "tauri-plugin-single-instance"
+  },
+  {
    "name": "tauri-plugin-updater",
    "version": "2.14.1",
    "licence": "Apache-2.0 OR MIT",
@@ -2646,7 +2656,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/tempfile/3.27.0",
    "texts": [
-    146
+    147
    ],
    "id": "tempfile"
   },
@@ -2656,7 +2666,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/tendril/0.5.1",
    "texts": [
-    147
+    148
    ],
    "id": "tendril"
   },
@@ -2706,7 +2716,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/time/0.3.55",
    "texts": [
-    148
+    149
    ],
    "id": "time"
   },
@@ -2716,7 +2726,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/time-core/0.1.9",
    "texts": [
-    148
+    149
    ],
    "id": "time-core"
   },
@@ -2726,7 +2736,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/time-macros/0.2.32",
    "texts": [
-    148
+    149
    ],
    "id": "time-macros"
   },
@@ -2746,7 +2756,7 @@
    "licence": "MIT",
    "source": "https://crates.io/crates/tokio/1.55.0",
    "texts": [
-    149
+    150
    ],
    "id": "tokio"
   },
@@ -2756,7 +2766,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/tokio-rustls/0.26.6",
    "texts": [
-    150
+    151
    ],
    "id": "tokio-rustls"
   },
@@ -2766,7 +2776,7 @@
    "licence": "MIT",
    "source": "https://crates.io/crates/tokio-util/0.7.20",
    "texts": [
-    149
+    150
    ],
    "id": "tokio-util"
   },
@@ -2816,7 +2826,7 @@
    "licence": "MIT",
    "source": "https://crates.io/crates/tower/0.5.3",
    "texts": [
-    151
+    152
    ],
    "id": "tower"
   },
@@ -2826,7 +2836,7 @@
    "licence": "MIT",
    "source": "https://crates.io/crates/tower-http/0.6.11",
    "texts": [
-    152
+    153
    ],
    "id": "tower-http"
   },
@@ -2836,7 +2846,7 @@
    "licence": "MIT",
    "source": "https://crates.io/crates/tower-layer/0.3.3",
    "texts": [
-    151
+    152
    ],
    "id": "tower-layer"
   },
@@ -2846,7 +2856,7 @@
    "licence": "MIT",
    "source": "https://crates.io/crates/tower-service/0.3.3",
    "texts": [
-    151
+    152
    ],
    "id": "tower-service"
   },
@@ -2856,7 +2866,7 @@
    "licence": "MIT",
    "source": "https://crates.io/crates/tracing/0.1.45",
    "texts": [
-    153
+    154
    ],
    "id": "tracing"
   },
@@ -2866,7 +2876,7 @@
    "licence": "MIT",
    "source": "https://crates.io/crates/tracing-attributes/0.1.32",
    "texts": [
-    153
+    154
    ],
    "id": "tracing-attributes"
   },
@@ -2876,7 +2886,7 @@
    "licence": "MIT",
    "source": "https://crates.io/crates/tracing-core/0.1.37",
    "texts": [
-    153
+    154
    ],
    "id": "tracing-core"
   },
@@ -2896,7 +2906,7 @@
    "licence": "MIT",
    "source": "https://crates.io/crates/try-lock/0.2.5",
    "texts": [
-    154
+    155
    ],
    "id": "try-lock"
   },
@@ -2906,8 +2916,8 @@
    "licence": "0BSD",
    "source": "https://www.npmjs.com/package/tslib",
    "texts": [
-    155,
-    156
+    156,
+    157
    ],
    "id": "tslib"
   },
@@ -2927,7 +2937,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/typenum/1.20.1",
    "texts": [
-    157
+    158
    ],
    "id": "typenum"
   },
@@ -2937,9 +2947,9 @@
    "licence": "(MIT OR Apache-2.0) AND Unicode-3.0",
    "source": "https://crates.io/crates/unicode-ident/1.0.27",
    "texts": [
-    158,
+    159,
     4,
-    159
+    160
    ],
    "id": "unicode-ident"
   },
@@ -2959,7 +2969,7 @@
    "licence": "ISC",
    "source": "https://crates.io/crates/untrusted/0.9.0",
    "texts": [
-    160
+    161
    ],
    "id": "untrusted"
   },
@@ -2979,7 +2989,7 @@
    "licence": "MIT",
    "source": "https://crates.io/crates/urlpattern/0.6.0",
    "texts": [
-    161
+    162
    ],
    "id": "urlpattern"
   },
@@ -2999,7 +3009,7 @@
    "licence": "Apache-2.0 OR MIT",
    "source": "https://crates.io/crates/utf_types/1.0.0",
    "texts": [
-    162
+    163
    ],
    "id": "utf_types"
   },
@@ -3009,7 +3019,7 @@
    "licence": "Apache-2.0 OR MIT",
    "source": "https://crates.io/crates/utf8_iter/1.1.0",
    "texts": [
-    162
+    163
    ],
    "id": "utf8_iter"
   },
@@ -3019,7 +3029,7 @@
    "licence": "Apache-2.0 OR MIT",
    "source": "https://crates.io/crates/uuid/1.29.3",
    "texts": [
-    163
+    164
    ],
    "id": "uuid"
   },
@@ -3029,7 +3039,7 @@
    "licence": "MIT",
    "source": "https://www.npmjs.com/package/valibot",
    "texts": [
-    164
+    165
    ],
    "id": "valibot"
   },
@@ -3049,7 +3059,7 @@
    "licence": "MIT",
    "source": "https://crates.io/crates/want/0.3.2",
    "texts": [
-    165
+    166
    ],
    "id": "want"
   },
@@ -3069,7 +3079,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/web-time/1.1.0",
    "texts": [
-    166
+    167
    ],
    "id": "web-time"
   },
@@ -3079,7 +3089,7 @@
    "licence": "MIT",
    "source": "https://crates.io/crates/webview2-com/0.39.1",
    "texts": [
-    167
+    168
    ],
    "id": "webview2-com"
   },
@@ -3089,7 +3099,7 @@
    "licence": "MIT",
    "source": "https://crates.io/crates/webview2-com-macros/0.8.1",
    "texts": [
-    167
+    168
    ],
    "id": "webview2-com-macros"
   },
@@ -3099,9 +3109,9 @@
    "licence": "MIT",
    "source": "https://crates.io/crates/webview2-com-sys/0.39.1",
    "texts": [
-    167,
     168,
-    169
+    169,
+    170
    ],
    "id": "webview2-com-sys"
   },
@@ -3121,7 +3131,7 @@
    "licence": "Apache-2.0 OR MIT",
    "source": "https://crates.io/crates/window-vibrancy/0.8.1",
    "texts": [
-    170
+    171
    ],
    "id": "window-vibrancy"
   },
@@ -3131,7 +3141,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/windows/0.62.2",
    "texts": [
-    171
+    172
    ],
    "id": "windows"
   },
@@ -3141,7 +3151,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/windows-collections/0.3.2",
    "texts": [
-    171
+    172
    ],
    "id": "windows-collections"
   },
@@ -3151,7 +3161,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/windows-core/0.62.2",
    "texts": [
-    171
+    172
    ],
    "id": "windows-core"
   },
@@ -3161,7 +3171,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/windows-future/0.3.2",
    "texts": [
-    171
+    172
    ],
    "id": "windows-future"
   },
@@ -3171,7 +3181,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/windows-implement/0.60.2",
    "texts": [
-    171
+    172
    ],
    "id": "windows-implement"
   },
@@ -3181,7 +3191,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/windows-interface/0.59.3",
    "texts": [
-    171
+    172
    ],
    "id": "windows-interface"
   },
@@ -3191,7 +3201,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/windows-link/0.101.0",
    "texts": [
-    171
+    172
    ],
    "id": "windows-link"
   },
@@ -3201,7 +3211,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/windows-link/0.2.1",
    "texts": [
-    171
+    172
    ],
    "id": "windows-link"
   },
@@ -3211,7 +3221,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/windows-numerics/0.3.1",
    "texts": [
-    171
+    172
    ],
    "id": "windows-numerics"
   },
@@ -3221,7 +3231,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/windows-registry/0.101.0",
    "texts": [
-    171
+    172
    ],
    "id": "windows-registry"
   },
@@ -3231,7 +3241,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/windows-result/0.101.0",
    "texts": [
-    171
+    172
    ],
    "id": "windows-result"
   },
@@ -3241,7 +3251,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/windows-result/0.4.1",
    "texts": [
-    171
+    172
    ],
    "id": "windows-result"
   },
@@ -3251,7 +3261,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/windows-strings/0.101.0",
    "texts": [
-    171
+    172
    ],
    "id": "windows-strings"
   },
@@ -3261,7 +3271,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/windows-strings/0.5.1",
    "texts": [
-    171
+    172
    ],
    "id": "windows-strings"
   },
@@ -3271,7 +3281,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/windows-sys/0.101.0",
    "texts": [
-    171
+    172
    ],
    "id": "windows-sys"
   },
@@ -3281,7 +3291,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/windows-sys/0.61.2",
    "texts": [
-    171
+    172
    ],
    "id": "windows-sys"
   },
@@ -3291,7 +3301,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/windows-threading/0.2.1",
    "texts": [
-    171
+    172
    ],
    "id": "windows-threading"
   },
@@ -3301,7 +3311,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/windows-version/0.1.7",
    "texts": [
-    171
+    172
    ],
    "id": "windows-version"
   },
@@ -3311,7 +3321,7 @@
    "licence": "MIT",
    "source": "https://crates.io/crates/winnow/1.0.5",
    "texts": [
-    172
+    173
    ],
    "id": "winnow"
   },
@@ -3331,7 +3341,7 @@
    "licence": "Apache-2.0 OR MIT",
    "source": "https://crates.io/crates/wry/0.58.2",
    "texts": [
-    173
+    174
    ],
    "id": "wry"
   },
@@ -3341,7 +3351,7 @@
    "licence": "MIT OR Apache-2.0",
    "source": "https://crates.io/crates/xattr/1.7.0",
    "texts": [
-    146
+    147
    ],
    "id": "xattr"
   },
@@ -3391,7 +3401,7 @@
    "licence": "Apache-2.0 OR MIT",
    "source": "https://crates.io/crates/zeroize/1.9.2",
    "texts": [
-    174
+    175
    ],
    "id": "zeroize"
   },
@@ -3431,7 +3441,7 @@
    "licence": "Zlib",
    "source": "https://zlib.net",
    "texts": [
-    175
+    176
    ],
    "id": "zlib"
   },
@@ -3441,7 +3451,7 @@
    "licence": "Zlib",
    "source": "https://crates.io/crates/zlib-rs/0.6.10",
    "texts": [
-    176
+    177
    ],
    "id": "zlib-rs"
   },
@@ -3461,7 +3471,7 @@
    "licence": "MIT",
    "source": "https://www.npmjs.com/package/zustand",
    "texts": [
-    177
+    178
    ],
    "id": "zustand"
   }
@@ -3613,6 +3623,7 @@
   "Copyright (c) 2024 Mullvad VPN AB\n\nPermission is hereby granted, free of charge, to any\nperson obtaining a copy of this software and associated\ndocumentation files (the \"Software\"), to deal in the\nSoftware without restriction, including without\nlimitation the rights to use, copy, modify, merge,\npublish, distribute, sublicense, and/or sell copies of\nthe Software, and to permit persons to whom the Software\nis furnished to do so, subject to the following\nconditions:\n\nThe above copyright notice and this permission notice\nshall be included in all copies or substantial portions\nof the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF\nANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED\nTO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A\nPARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT\nSHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY\nCLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\nOF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR\nIN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER\nDEALINGS IN THE SOFTWARE.",
   "MIT License\n\nCopyright (c) Tailwind Labs, Inc.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.",
   "Copyright (c) The tar-rs Project Contributors\n\nPermission is hereby granted, free of charge, to any\nperson obtaining a copy of this software and associated\ndocumentation files (the \"Software\"), to deal in the\nSoftware without restriction, including without\nlimitation the rights to use, copy, modify, merge,\npublish, distribute, sublicense, and/or sell copies of\nthe Software, and to permit persons to whom the Software\nis furnished to do so, subject to the following\nconditions:\n\nThe above copyright notice and this permission notice\nshall be included in all copies or substantial portions\nof the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF\nANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED\nTO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A\nPARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT\nSHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY\nCLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\nOF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR\nIN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER\nDEALINGS IN THE SOFTWARE.",
+  "MIT License\n\nCopyright (c) 2017 - Present The Tauri Programme in the Commons Conservancy\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.",
   "Copyright (c) 2015 Steven Allen\n\nPermission is hereby granted, free of charge, to any\nperson obtaining a copy of this software and associated\ndocumentation files (the \"Software\"), to deal in the\nSoftware without restriction, including without\nlimitation the rights to use, copy, modify, merge,\npublish, distribute, sublicense, and/or sell copies of\nthe Software, and to permit persons to whom the Software\nis furnished to do so, subject to the following\nconditions:\n\nThe above copyright notice and this permission notice\nshall be included in all copies or substantial portions\nof the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF\nANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED\nTO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A\nPARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT\nSHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY\nCLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\nOF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR\nIN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER\nDEALINGS IN THE SOFTWARE.",
   "Copyright (c) 2015 Keegan McAllister\n\nPermission is hereby granted, free of charge, to any\nperson obtaining a copy of this software and associated\ndocumentation files (the \"Software\"), to deal in the\nSoftware without restriction, including without\nlimitation the rights to use, copy, modify, merge,\npublish, distribute, sublicense, and/or sell copies of\nthe Software, and to permit persons to whom the Software\nis furnished to do so, subject to the following\nconditions:\n\nThe above copyright notice and this permission notice\nshall be included in all copies or substantial portions\nof the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF\nANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED\nTO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A\nPARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT\nSHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY\nCLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\nOF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR\nIN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER\nDEALINGS IN THE SOFTWARE.",
   "Copyright (c) Jacob Pratt et al.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.",

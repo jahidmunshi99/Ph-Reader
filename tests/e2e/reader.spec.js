@@ -274,6 +274,19 @@ test('opens files that are dropped on the window', async ({ page }) => {
   await expect(page.getByText('Page 1 of the letter')).toBeVisible();
 });
 
+test('opens files that come from the file manager while it runs, each once', async ({ page }) => {
+  const opened = await chooseFiles(page, [letter]);
+  await page.evaluate((opened) => {
+    const { nativeCommands, sendNativeEvent } = /** @type {any} */ (window);
+    const answers = [opened];
+    nativeCommands.handed_documents = () => answers.pop() ?? { documents: [], failures: [] };
+    sendNativeEvent('documents-handed');
+    sendNativeEvent('documents-handed');
+  }, opened);
+  await expect(page.getByText('Page 1 of the letter')).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Close .*letter/i })).toHaveCount(1);
+});
+
 test('shows pages of different sizes and directions', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 1000 });
   const bytes = makePdf({

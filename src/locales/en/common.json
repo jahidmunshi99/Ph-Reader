@@ -154,6 +154,7 @@
   },
   "reader": {
     "pages": "Pages of {{name}}",
+    "wordKeys": "Enter chooses the first word on the screen. The arrow keys go to another word or line, with Shift they choose more, Escape ends.",
     "toolbar": "Document tools",
     "more": "More tools",
     "opening": "Opening {{name}}…",
@@ -223,6 +224,9 @@
       "exactSign": "Aa",
       "exact": "Match capital letters and accents",
       "wholeWord": "Whole word",
+      "comments": "Comments",
+      "commentsToo": "Search comments too",
+      "inComment": "In a comment:",
       "running": "Searching…",
       "nothing": "No matches",
       "matches_one": "1 match",
@@ -1486,6 +1490,15 @@
       "failed": "The text was not exported",
       "without_one": "1 page had no text.",
       "without_other": "{{count}} pages had no text."
+    },
+    "comments": {
+      "title": "Export comments",
+      "about": "Saves all comments and answers as a plain text file, page by page. Sorting and filters beside the pages do not matter.",
+      "reply": "Reply by",
+      "file": "{{name}} comments",
+      "preview": "Preview of the list",
+      "saved": "The comments are saved",
+      "failed": "The comments were not exported"
     },
     "fromPictures": {
       "title": "PDF from images",

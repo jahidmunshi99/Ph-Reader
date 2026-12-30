@@ -80,10 +80,13 @@ a file that is already open keeps its `id`.
 |---|---|---|---|
 | `pick_documents` | none | `Opened` | Shows the system's file dialog |
 | `start_documents` | none | `Opened` | Files the app was started with |
+| `handed_documents` | none | `Opened` | Files the person opened in the file manager while the app runs. Each is given once |
 | `read_document` | `{ id, begin, end }` | Raw bytes | A part of the file |
 | `close_document` | `{ id }` | `null` | Lets go of the file |
 
-Dropped files arrive as an event with an `Opened`.
+Dropped files arrive as the event `documents-dropped` with an `Opened`. The
+event `documents-handed` has no content; it says that `handed_documents` has
+files.
 
 ### Marks and saving
 
@@ -220,8 +223,8 @@ away the answer for those that are being read.
 | Command | Input | Output | Notes |
 |---|---|---|---|
 | `recognize_page` | Raw bytes: one for each pixel; the header `page` holds `{ width, height, dpi, languages, data }` as JSON | `[{ start, end, height, isFirst, words: [{ text, from, to, confidence }] }]` | `languages` has `english` and `bengali`; `data` is `fast` or `best`. Places are pixels from the upper left corner; `from` and `to` are parts of the line. Fails with `ENGINE_FAILED` after three minutes |
-| `save_recognized` | `{ source, texts: [{ page, lines }], name }` | `Opened`, empty when cancelled | Lines in the units of the page, without `isFirst` and `confidence`. Shows the save dialog, writes a new file and opens it |
-| `save_text` | `{ id, name, text }` | `false` when cancelled | Shows the save dialog in the folder of the document; refuses an open document |
+| `save_recognized` | `{ source, texts: [{ page, lines }], name }` | `Opened` and `file`, its number for `show_file`; empty and `null` when cancelled | Lines in the units of the page, without `isFirst` and `confidence`. Shows the save dialog, writes a new file and opens it |
+| `save_text` | `{ id, name, text }` | `{ name, file }`, or `null` when cancelled | Shows the save dialog in the folder of the document; refuses an open document |
 
 Tests: `src-tauri/tests/recognition.rs`, `tests/e2e/recognise.spec.js`.
 
@@ -236,11 +239,12 @@ text in the interface; text is saved with `save_text`.
 |---|---|---|---|
 | `save_picture` | Raw bytes: a PNG or JPEG file; the header `about` holds `{ document, name }` as JSON with everything but ASCII escaped | `{ name, file }` | Writes into the folder of `parts_folder`. Never replaces a file; the name can become another one. `file` is a number for `show_file` |
 | `show_file` | `{ file }` | `null` | Shows the file in the file manager. `FILE_NOT_FOUND` when it is gone |
+| `open_file` | `{ file }` | `Opened` | Opens a document that was made since the start, also when it was closed since |
 | `pick_material` | `{ material }` | `Opened` | `pictures`, `text` or `office`. The files are closed like documents |
 | `create_document` | `{ id, pages, objects, name }` | `Opened`, empty when cancelled | `pages` are `{ width, height }` in points, `objects` are marks of the kinds `image` (from `add_picture`) and `textBox`. `id` is a file that it is made from. Shows the save dialog, writes a new file and opens it |
 | `shrink_document` | `{ source, name }` | `{ opened, before, after }` | Asks where to save only when the copy is smaller; sizes are in bytes |
 | `find_office` | `{ isChoosing }` | `true` when LibreOffice is there | Can let the person show it first; that place is remembered |
-| `convert_office` | `{ id, name }` | `Opened`, empty when cancelled or stopped | Shows the save dialog first. `OFFICE_NOT_FOUND`, or `OFFICE_FAILED`, also after ten minutes |
+| `convert_office` | `{ id, name }` | `Opened` and `file`, as `save_recognized` | Shows the save dialog first. `OFFICE_NOT_FOUND`, or `OFFICE_FAILED`, also after ten minutes |
 | `stop_office` | none | `null` | Ends LibreOffice; `convert_office` answers then |
 
 Tests: `src-tauri/tests/conversion.rs`, `tests/e2e/export.spec.js`.

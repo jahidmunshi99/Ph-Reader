@@ -16,6 +16,11 @@ Help menu with separate windows for shortcuts, licences and about.
 - About shows the [logo](../LOGO.md) beside the first lines (2026-12-22; the pictures show an earlier version).
 - On macOS, About says ad-hoc signed, not notarized by Apple.
 
+## Notes from building (2026-12-26)
+
+- Privacy opens that section of Settings.
+- What the help itself (F1) shows was never drawn, so it is not built. Its menu item says so.
+
 ## Components
 
 Menu, dialog, search field, list row, shortcut key. Rules: [COMPONENTS.md](../COMPONENTS.md).

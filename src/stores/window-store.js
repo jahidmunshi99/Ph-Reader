@@ -9,7 +9,7 @@ import { create } from 'zustand';
  *
  * @typedef {'navigator' | 'document' | null} LeftPanel
  *
- * @typedef {'exportImages' | 'exportText' | 'exportPictures' | 'imagesToPdf' | 'textToPdf' | 'officeToPdf' | 'makeSmaller' | 'exportProgress'} ConvertDialog
+ * @typedef {'exportImages' | 'exportText' | 'exportPictures' | 'exportComments' | 'imagesToPdf' | 'textToPdf' | 'officeToPdf' | 'makeSmaller' | 'exportProgress'} ConvertDialog
  *   A dialog of `features/convert`.
  *
  * @typedef {object} WindowState

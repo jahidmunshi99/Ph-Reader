@@ -3,6 +3,7 @@
  * them need PDF.js.
  */
 import { useState } from 'react';
+import { CommentsDialog } from './CommentsDialog.jsx';
 import { FromPicturesDialog } from './FromPicturesDialog.jsx';
 import { FromTextDialog } from './FromTextDialog.jsx';
 import { ImagesDialog } from './ImagesDialog.jsx';
@@ -31,6 +32,7 @@ export default function OpenDialog({ dialog, document: shown }) {
   if (!document) return null;
   if (dialog === 'exportImages') return <ImagesDialog document={document} />;
   if (dialog === 'exportPictures') return <PicturesDialog document={document} />;
+  if (dialog === 'exportComments') return <CommentsDialog document={document} />;
   if (dialog === 'exportText') return <TextDialog document={document} />;
   return <ShrinkDialog document={document} />;
 }

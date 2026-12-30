@@ -46,6 +46,24 @@
     outline-offset: 1px;
   }
 
+  /* A comment is not on the page, so only its mark gets a frame. */
+  .pdfViewer .comment-matches {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .pdfViewer .comment-matches span {
+    position: absolute;
+    border-radius: 2px;
+    outline: 2px dashed var(--accent-on-page);
+    outline-offset: 2px;
+  }
+
+  .pdfViewer .comment-matches .current {
+    outline: 3px solid var(--accent-on-page);
+  }
+
   /* Marks over the pages. Only what can be used takes the pointer. */
   .pdfViewer .mark-layer {
     position: absolute;

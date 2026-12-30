@@ -31,30 +31,33 @@
 
 What each screen must cover, the 18 workflows and what is left for after 1.0 are in the [Phase 0.5 inventory](../phase-0.5/SCREEN_INVENTORY.md). All alternatives that were shown stay in [`docs/phase-0.5/mockups/`](../phase-0.5/mockups/).
 
-## Built so far (2026-12-24)
+## Built so far (2026-12-26)
 
 | ID | Built | Not yet |
 |---|---|---|
-| S01, S06 | Title bar, menus, rail, document tabs, command palette | Toolbars of the other workspaces, tools |
+| S01, S06 | Title bar, menus, rail, document tabs, command palette | |
 | S03 | Page, tools, recent files as cards or list, opening | Badge for scanned files |
 | S02 | The whole card without the language, because 1.0 has only one | |
-| S04 | Pages, toolbar, focus column, progress line, go to page | Pencil button, full screen reading |
-| S05 | Navigator, attachments, layers | Sizes of attachments, own bookmarks |
-| S07 | Tools, marks, floating toolbar, comments with answers, filters and order, read-only annotations | Exporting comments |
+| S04 | Pages, toolbar, focus column, progress line, go to page | Full screen reading |
+| S05 | Navigator, attachments, layers | Own bookmarks |
+| S07 | Tools, marks, floating toolbar, comments with answers, filters and order, read-only annotations | |
 | S08 | New text, images, shapes and overlays, look, place and order in the toolbar | Images that a file already has |
 | S09 | Thumbnail pane, moving, turning, deleting, inserting, replacing, extracting, duplicate, crop, header and footer, page numbers, watermark | |
 | S10 | Combine and split dialogs | |
-| S11 | Search in one or all open documents | Search in comments |
-| S14 | Asking for the password of a file, security properties, setting, changing and removing a password, permissions | Remove hidden info |
+| S11 | Search in one or all open documents and in comments | |
+| S12 | Recognizing text on scans, languages, quality, results by page | |
+| S13 | Filling in, list of fields, clearing, saving | |
+| S14 | Asking for the password of a file, security properties, setting, changing and removing a password, permissions | |
+| S15 | Marking words, areas and search results, the new file, its report, removing comments, properties and hidden content | |
+| S16 | Checking signatures, a signature as a picture | |
 | S17 | Description with editing, file, security, fonts, what is in the file, copying all properties | |
+| S18 | Export of images and text, PDF from images, text and office files, smaller copies | |
 | S19 | The whole dialog; on macOS printer, copies and sides are in the print window of the system | |
 | S20 | All sections but Language, because 1.0 has only one | Space for previews |
 | S21 | All dialogs, the mark on Settings, the row in the Help menu | |
-| S22 | About, shortcut list (in Settings) | Licences, help |
-| S23 | Empty Jobs panel | Jobs |
+| S22 | About, licences, shortcut list and privacy (in Settings) | Help (F1), which was never drawn |
+| S23 | Running and finished jobs, with Open and Show in folder | More than one job of a kind at a time |
 | S24 | Banners for settings, native problems and XFA forms, files that cannot be opened, crash screen, questions before saving and closing, failed saving, unsaved work on Home, signed files | |
-
-The other screens are not built.
 
 ## Still to draw before the parts are built
 

@@ -3,7 +3,7 @@
  */
 import { baseOf, pageAt } from './arranged.js';
 import { getPdf } from './engine.js';
-import { findOnPage, joinItems, toPattern } from './text-search.js';
+import { findInComments, findOnPage, joinItems, toPattern } from './text-search.js';
 
 /**
  * @typedef {import('./engine.js').Pdf} Pdf
@@ -54,12 +54,14 @@ export async function readText(pdf, number) {
  * @param {import('./text-search.js').Options} options How to compare.
  * @param {(found: Found) => void} onFound Called now and then, and at the end.
  * @param {AbortSignal} signal Ends the search.
+ * @param {readonly import('../native/marks.js').Mark[]} [marks] Marks whose comments are searched too.
  * @returns {Promise<void>} Resolves at the end, also when it was ended or the document was closed.
  */
-export async function searchDocument(id, query, options, onFound, signal) {
+export async function searchDocument(id, query, options, onFound, signal, marks = []) {
   const pdf = getPdf(id);
   const pattern = toPattern(query, options);
   if (!pdf || !pattern) return;
+  const marksByPage = Map.groupBy(marks, ({ page }) => page);
   /** @type {Match[]} */
   const matches = [];
   /** @type {number[]} */
@@ -70,6 +72,8 @@ export async function searchDocument(id, query, options, onFound, signal) {
     if (signal.aborted || getPdf(id) !== pdf) return;
     if (text.text.trim() === '') withoutText.push(page);
     else matches.push(...findOnPage(text, page, pattern, options.isExact));
+    const own = marksByPage.get(pageAt(pdf, page).page) ?? [];
+    matches.push(...findInComments(own, page, pattern, options.isExact));
     const isLast = page === pdf.numPages;
     if (!isLast && performance.now() - last < SLICE) continue;
     onFound({ matches: [...matches], withoutText: [...withoutText], searched: page });

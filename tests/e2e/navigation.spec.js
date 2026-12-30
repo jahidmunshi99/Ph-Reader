@@ -202,6 +202,7 @@ test('attachments are only saved, and layers can be hidden', async ({ page }) =>
   await page.getByRole('button', { name: 'Attachments and layers' }).click();
   const panel = page.getByRole('complementary', { name: 'Document' });
   await expect(panel.getByText('Attachments never open automatically')).toBeVisible();
+  await expect(panel.getByText('0.1 kB')).toBeVisible();
   await panel.getByRole('button', { name: 'Save zone-results.csv…' }).click();
   await expect(panel.getByText('zone-results.csv was saved')).toBeVisible();
   const saved = (await nativeCalls(page)).find((c) => c.command === 'save_attachment');

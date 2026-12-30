@@ -146,3 +146,50 @@ test('the system does not suggest or correct words in the field', async ({ page 
   await expect(field(page)).toHaveAttribute('autocorrect', 'off');
   await expect(field(page)).toHaveAttribute('spellcheck', 'false');
 });
+
+test('finds comments and their answers when that is wished', async ({ page }) => {
+  await page.evaluate(() => {
+    const mark = {
+      id: 'note',
+      object: null,
+      page: 4,
+      turns: 0,
+      kind: 'note',
+      rect: [300, 300, 320, 320],
+      quads: [],
+      strokes: [],
+      line: null,
+      color: '#ffe36e',
+      width: 0,
+      fill: null,
+      font: 'sans',
+      isBold: false,
+      isItalic: false,
+      image: null,
+      fontSize: 0,
+      lines: [],
+      textWidth: 0,
+      text: 'Is this limit for arsenic still valid?',
+      author: 'Mira',
+      created: '',
+      replies: [{ id: 'reply', author: 'Omar', created: '', text: 'The arsenic limit is new.' }],
+      isResolved: false,
+      isLocked: false,
+    };
+    /** @type {any} */ (window).nativeReadings['Water.pdf'] = { marks: [mark] };
+  });
+  await page.keyboard.type('arsenic limit');
+  await expect(panel(page).getByText('1 match on 1 page')).toBeVisible();
+  await panel(page).getByRole('button', { name: 'Search comments too' }).click();
+  await expect(panel(page).getByText('2 matches on 1 page')).toBeVisible();
+  await panel(page)
+    .getByRole('button', { name: /^In a comment: The arsenic limit is new/ })
+    .click();
+  await expect(pageField(page)).toHaveValue('4');
+  await expect(page.locator('.comment-matches .current')).toBeInViewport();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
+  // Only words on the pages can be marked for redaction.
+  await page.keyboard.press('Control+6');
+  await expect(panel(page).getByRole('button', { name: 'Mark 1 result' })).toBeVisible();
+});

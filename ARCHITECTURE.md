@@ -190,6 +190,7 @@ src-tauri/
   capabilities/       what the window may call
   src/
     lib.rs            start, window, list of commands
+    one_window.rs     a second start on Windows
     bin/              the helper program
     commands/         app_info, settings, log_problem, documents, marks,
                       new files, recent, links, attachments, recovery,
@@ -206,8 +207,12 @@ src-tauri/
 
 The window is opened by `open_window()` and not by Tauri itself. On
 Windows a copy of the app that hangs keeps the folder of its web view
-locked, so after a few tries the app uses a spare folder. Two copies can
-run at the same time and share the database.
+locked, so after a few tries the app uses a spare folder.
+
+The app keeps to one window (ADR 0019). On Windows `one_window.rs` gives the
+files of a second start to the running copy; on macOS the system sends them.
+Both end in `hand_over()` in `commands/documents.rs`. Two copies can still
+run when one hangs, and share the database.
 
 Planned:
 

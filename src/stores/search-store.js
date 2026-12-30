@@ -3,7 +3,9 @@
  */
 import { create } from 'zustand';
 import { logProblem } from '../services/native/log.js';
+import { isObject } from '../services/marks/geometry.js';
 import { activeDocument, showDocument, useDocumentsStore } from './documents-store.js';
+import { startEdits, useEditsStore } from './edits-store.js';
 
 /**
  * @typedef {import('../services/pdf/search.js').Found} Found
@@ -13,6 +15,7 @@ import { activeDocument, showDocument, useDocumentsStore } from './documents-sto
  * @property {string} query What is typed.
  * @property {boolean} isExact Whether capital letters and accents matter.
  * @property {boolean} isWholeWord Whether only whole words count.
+ * @property {boolean} isInComments Whether comments and their answers are searched too.
  * @property {boolean} isEverywhere Whether all open documents are searched.
  * @property {Record<number, Found>} found What was found in each document.
  * @property {boolean} isSearching Whether more can come.
@@ -25,6 +28,7 @@ export const INITIAL_SEARCH = {
   query: '',
   isExact: false,
   isWholeWord: false,
+  isInComments: false,
   isEverywhere: false,
   found: {},
   isSearching: false,
@@ -46,13 +50,47 @@ useDocumentsStore.subscribe(({ documents }, before) => {
   if (documents === before.documents) return;
   for (const { id, revision } of documents) {
     const known = before.documents.find((document) => document.id === id);
-    if (!known || known.revision === revision || !get().found[id]) continue;
-    set(({ found, current }) => ({
-      found: Object.fromEntries(Object.entries(found).filter(([key]) => Number(key) !== id)),
-      current: current?.id === id ? null : current,
-    }));
+    if (known && known.revision !== revision) forget(id);
   }
 });
+
+// The same when somebody writes, changes or removes a comment.
+useEditsStore.subscribe((edits, before) => {
+  if (!get().isInComments) return;
+  const changed = Object.keys(get().found)
+    .map(Number)
+    .filter((id) => {
+      const [now, then] = [edits[id]?.now.marks, before[id]?.now.marks];
+      return now && then && now !== then && wordsOf(now) !== wordsOf(then);
+    });
+  changed.forEach(forget);
+  if (changed.length > 0) void search();
+});
+
+/**
+ * Forgets what was found in a document.
+ *
+ * @param {number} id The document.
+ */
+function forget(id) {
+  if (!get().found[id]) return;
+  set(({ found, current }) => ({
+    found: Object.fromEntries(Object.entries(found).filter(([key]) => Number(key) !== id)),
+    current: current?.id === id ? null : current,
+  }));
+}
+
+/**
+ * Writes everything of marks that a search can find, to compare it.
+ *
+ * @param {readonly import('../services/native/marks.js').Mark[]} marks The marks.
+ * @returns {string} The same for the same words.
+ */
+function wordsOf(marks) {
+  return JSON.stringify(
+    marks.map(({ id, page, text, replies }) => [id, page, text, replies.map((one) => one.text)]),
+  );
+}
 
 /** Counts a wish for the search field, which then takes the focus. */
 export function askForSearch() {
@@ -62,7 +100,7 @@ export function askForSearch() {
 /**
  * Changes what is looked for. The search starts again.
  *
- * @param {Partial<Pick<SearchState, 'query' | 'isExact' | 'isWholeWord' | 'isEverywhere'>>} change
+ * @param {Partial<Pick<SearchState, 'query' | 'isExact' | 'isWholeWord' | 'isInComments' | 'isEverywhere'>>} change
  *   What is different.
  */
 export function changeSearch(change) {
@@ -93,7 +131,7 @@ export async function search() {
   running.abort();
   running = new AbortController();
   const { signal } = running;
-  const { query, isExact, isWholeWord } = get();
+  const { query, isExact, isWholeWord, isInComments } = get();
   const pageCounts = new Map(
     useDocumentsStore.getState().documents.map(({ id, pageCount }) => [id, pageCount]),
   );
@@ -114,7 +152,13 @@ export async function search() {
         // Going backwards needs all matches, so that waits for the end.
         if (waitingStep === 1) moveToMatch(1);
       };
-      await searchDocument(id, query, { isExact, isWholeWord }, keep, signal);
+      // When they cannot be read the text is searched all the same; Review says why.
+      if (isInComments) await startEdits(id);
+      if (signal.aborted) return;
+      const marks = isInComments ? (useEditsStore.getState()[id]?.now.marks ?? []) : [];
+      const options = { isExact, isWholeWord };
+      const comments = marks.filter((mark) => !isObject(mark));
+      await searchDocument(id, query, options, keep, signal, comments);
     }
   } catch (error) {
     await logProblem('search', error);

@@ -215,6 +215,16 @@ Numbers 8 and 10 are not tested on the owner's Windows PC yet; CI checks
 that the print window opens and that the installer sets the icon. Numbers 6 and 9 were not reported
 separately.
 
+### Hand test of opening from the file manager
+
+| # | Step | Expected |
+|---|---|---|
+| 1 | Windows: with PhReader open and minimized, double-click a PDF in Explorer | It opens in a new tab of the same window, which comes to the front |
+| 2 | Windows: choose three PDFs in Explorer and press Enter, with PhReader closed | One window with three tabs |
+| 3 | Mac: with PhReader closed, right-click a PDF in Finder, Open With > PhReader | The app starts with the PDF |
+| 4 | Mac: the same with PhReader open, then drop another PDF on its icon in the Dock | Each opens in a new tab; Preview is still the default app |
+| 5 | Mac: Get Info of a PDF, Open with PhReader, Change All, then double-click it | It opens in PhReader |
+
 ### Hand test of the Review workspace (Phase 3)
 
 | No. | Do | Expected |

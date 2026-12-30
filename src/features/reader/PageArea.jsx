@@ -16,8 +16,10 @@ import { RedactLayers } from '../protect/RedactLayers.jsx';
 import { SignatureLayers } from '../protect/SignatureLayers.jsx';
 import { FloatingToolbar } from '../review/FloatingToolbar.jsx';
 import { MarkLayers } from '../review/MarkLayers.jsx';
+import { useWordKeys } from '../review/use-word-keys.js';
 import { useWindowStore } from '../../stores/window-store.js';
 import { classNames } from '../../utils/class-names.js';
+import { CommentMatches } from './CommentMatches.jsx';
 import { registerViewer } from './reader-actions.js';
 import './reader.css';
 
@@ -75,6 +77,7 @@ export function PageArea({ document, isFocusColumn, onLink }) {
     };
   }, [id, onLink, revision]);
 
+  useWordKeys(container);
   const drag = useHandTool(tool === 'hand');
   return (
     <>
@@ -84,6 +87,7 @@ export function PageArea({ document, isFocusColumn, onLink }) {
         role="region"
         tabIndex={0}
         aria-label={t('reader.pages', { name: document.name })}
+        aria-description={t('reader.wordKeys')}
         data-page-area={pageArea}
         {...drag}
         className={classNames(
@@ -102,6 +106,7 @@ export function PageArea({ document, isFocusColumn, onLink }) {
       <SignatureLayers document={document} layers={layers} />
       <StampLayers document={document} layers={layers} />
       <FormLayers document={document} layers={layers} />
+      <CommentMatches id={id} layers={layers} />
       <FloatingToolbar area={container} />
       {isOrganize && <PageNote id={id} />}
       {/* Above the pages, which would cover an outline of the area itself. */}

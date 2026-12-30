@@ -145,6 +145,30 @@ test('moves pages with the mouse', async ({ page }) => {
   await expectPages(page, 'Report 3', 'Report 1', 'Report 2', 'Report 4', 'Report 5');
 });
 
+test('drops pages where the mouse is, also when nothing was drawn in between', async ({ page }) => {
+  await option(page, 1).click();
+  const from = await settledBox(option(page, 1));
+  const to = await settledBox(option(page, 3));
+  await pane(page).evaluate(
+    (list, { x, start, end }) => {
+      // Only a real pointer can be captured.
+      list.setPointerCapture = () => {};
+      const first = list.querySelector('[data-position="1"]');
+      for (const [type, y] of /** @type {[string, number][]} */ ([
+        ['pointerdown', start],
+        ['pointermove', start + 10],
+        ['pointermove', end],
+        ['pointerup', end],
+      ])) {
+        const place = { clientX: x, clientY: y, button: 0, pointerType: 'mouse' };
+        first?.dispatchEvent(new PointerEvent(type, { ...place, bubbles: true }));
+      }
+    },
+    { x: from.x + 40, start: from.y + 60, end: to.y + to.height - 20 },
+  );
+  await expectPages(page, 'Report 2', 'Report 3', 'Report 1', 'Report 4', 'Report 5');
+});
+
 test('turns pages', async ({ page }) => {
   await option(page, 2).click();
   await tool(page, 'Rotate pages right').click();

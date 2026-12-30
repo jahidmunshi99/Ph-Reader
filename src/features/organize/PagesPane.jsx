@@ -345,14 +345,18 @@ function useDragging({ list, isOff, onStart, onDrop, onClick }) {
   const pointer = useRef(0);
   const [target, setTarget] = useState(/** @type {number | null} */ (null));
 
-  /** Finds the place that is nearest to the pointer. */
+  /**
+   * Finds the place that is nearest to the pointer.
+   *
+   * @returns {number} The place, from 0.
+   */
   const aim = () => {
     const options = [...(list.current?.querySelectorAll('[data-position]') ?? [])];
     const index = options.findIndex((option) => {
       const { top, height } = option.getBoundingClientRect();
       return pointer.current < top + height / 2;
     });
-    setTarget(index === -1 ? options.length : index);
+    return index === -1 ? options.length : index;
   };
   const isDragging = target !== null;
   useEffect(() => {
@@ -400,15 +404,17 @@ function useDragging({ list, isOff, onStart, onDrop, onClick }) {
         event.currentTarget.setPointerCapture(event.pointerId);
         onStart(start.position);
       }
-      aim();
+      setTarget(aim());
     },
     onPointerUp: (event) => {
       const start = from.current;
       from.current = null;
       setTarget(null);
       if (!start) return;
-      if (!start.isMoving) onClick(start.position, event);
-      else if (target !== null) onDrop(target);
+      if (!start.isMoving) return onClick(start.position, event);
+      // The drawn target can still be the one before the last move.
+      pointer.current = event.clientY;
+      onDrop(aim());
     },
     onPointerCancel: () => {
       from.current = null;

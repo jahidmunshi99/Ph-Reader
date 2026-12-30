@@ -324,3 +324,76 @@ test('shows marks of a file and lets others only be answered', async ({ page }) 
   await expect(cards(page).getByRole('button', { name: 'Edit the comment' })).toHaveCount(0);
   await expect(cards(page).getByRole('button', { name: /^Move with/ })).toHaveCount(0);
 });
+
+test('chooses and marks words with the keyboard alone', async ({ page }) => {
+  const chosen = () => page.evaluate(() => String(window.getSelection()));
+  const pages = page.getByRole('region', { name: 'Pages of Report.pdf' });
+  // The words are written again when the comments open.
+  await settledBox(line(page, 1));
+  await pages.focus();
+  await page.keyboard.press('Enter');
+  expect(await chosen()).toBe('Line');
+  await page.keyboard.press('ArrowRight');
+  expect(await chosen()).toBe('1');
+  await page.keyboard.press('ArrowDown');
+  expect(await chosen()).toBe('2');
+  await page.keyboard.press('Shift+ArrowRight');
+  await page.keyboard.press('Shift+ArrowRight');
+  expect(await chosen()).toBe('2 of the');
+  // Backwards the word where it began stays chosen.
+  for (let step = 0; step < 3; step++) await page.keyboard.press('Shift+ArrowLeft');
+  expect(await chosen()).toBe('Line 2');
+  await expect(page.getByRole('toolbar', { name: 'Tools for the chosen words' })).toBeVisible();
+  await page.keyboard.press('Control+Shift+h');
+  await expect(cards(page)).toHaveCount(1);
+  await expect(cards(page)).toContainText('Highlight');
+
+  // With a tool in the hand Enter marks. Esc first lets go of the words.
+  await tools(page).getByRole('button', { name: 'Underline' }).click();
+  await pages.focus();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Escape');
+  expect(await chosen()).toBe('');
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Shift+ArrowDown');
+  await page.keyboard.press('Enter');
+  await expect(cards(page)).toHaveCount(2);
+  await page.keyboard.press('Control+Shift+S');
+  await expect.poll(() => lastSaving(page)).toMatchObject({ isCopy: true });
+  const { operations } = (await lastSaving(page)).changes;
+  expect(operations.map((/** @type {any} */ { mark }) => [mark.kind, mark.quads.length])).toEqual([
+    ['highlight', 1],
+    ['underline', 2],
+  ]);
+});
+
+test('saves the comments as a text file', async ({ page }) => {
+  await page.keyboard.press('Control+k');
+  await page.keyboard.type('Export comments');
+  await page.keyboard.press('Enter');
+  const own = page.getByRole('dialog', { name: 'Export comments' });
+  await expect(own).toContainText('No comments yet');
+  await expect(own.getByRole('button', { name: 'Save text…' })).toBeDisabled();
+  await own.getByRole('button', { name: 'Cancel' }).click();
+
+  await chooseLine(page, 3);
+  const bar = page.getByRole('toolbar', { name: 'Tools for the chosen words' });
+  await bar.getByRole('button', { name: 'Comment' }).click();
+  await page.keyboard.type('Check this.');
+  await page.keyboard.press('Control+Enter');
+  await page.getByRole('textbox', { name: 'Reply to Test Person' }).fill('Done');
+  await page.keyboard.press('Control+Enter');
+  await page.keyboard.press('Control+k');
+  await page.keyboard.type('Export comments');
+  await page.keyboard.press('Enter');
+  await expect(own.locator('pre')).toContainText('Check this.');
+  await fadedIn(own);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await own.getByRole('button', { name: 'Save text…' }).click();
+  await expect(page.getByRole('dialog', { name: 'The comments are saved' })).toBeVisible();
+  const { args } = (await nativeCalls(page)).find(({ command }) => command === 'save_text') ?? {};
+  expect(args.name).toBe('Report comments.txt');
+  expect(args.text).toMatch(
+    /^— Page 1 —\n\nHighlight · Test Person · .+ · Open\nCheck this\.\n {4}Reply by Test Person · .+\n {4}Done\n$/,
+  );
+});
