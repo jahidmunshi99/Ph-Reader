@@ -44,7 +44,8 @@ function Invoke-Control([string]$Start) {
 
 $process = Start-Process $App -ArgumentList "`"$Document`"" -PassThru
 try {
-  for ($i = 0; $i -lt 60 -and -not $process.MainWindowTitle; $i++) { Start-Sleep -Milliseconds 500; $process.Refresh() }
+  # One without that name can come first: it takes files from a second copy of the app.
+  for ($i = 0; $i -lt 60 -and $process.MainWindowTitle -notmatch 'PhReader$'; $i++) { Start-Sleep -Milliseconds 500; $process.Refresh() }
   $null = [Native.Window]::SetForegroundWindow($process.MainWindowHandle)
   Wait-Control '^Button: Print'
   [System.Windows.Forms.SendKeys]::SendWait('^p')

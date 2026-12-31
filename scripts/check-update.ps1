@@ -66,7 +66,8 @@ $server = Start-Process node -ArgumentList 'scripts/try-update.js', 'serve', $Fo
 # In a window of its own the console would be taken for the window of the app.
 $process = Start-Process $App -NoNewWindow -PassThru
 try {
-  $null = Wait-For 'the window' 60 { $process.Refresh(); $process.MainWindowTitle }
+  # One without that name can come first: it takes files from a second copy of the app.
+  $null = Wait-For 'the window' 60 { $process.Refresh(); $process.MainWindowTitle -match 'PhReader$' }
   $null = Wait-For 'the interface' 60 { Find-Button 'Search commands' }
   $null = [Native.Window]::SetForegroundWindow($process.MainWindowHandle)
   [System.Windows.Forms.SendKeys]::SendWait('^k')
