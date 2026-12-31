@@ -205,6 +205,10 @@ After the secrets were stored or changed, start **Check the update key** by
 hand on `main` (Actions page, *Run workflow*) and allow it. It signs a text
 file and compares it with the public key in the app.
 
+"failed to fill whole buffer" means that `TAURI_SIGNING_PRIVATE_KEY` holds the
+`.pub` file or only a part of the key; "Wrong password for that key" means the
+password. Neither secret may end with a new line.
+
 To change the key while it still exists, release one version that is signed
 with the old key and contains the new public key.
 

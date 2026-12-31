@@ -40,7 +40,7 @@
   "plugins": {
     "updater": {
       "endpoints": ["https://api.github.com/repos/jahidmunshi99/Ph-Reader/releases?per_page=30"],
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDlBMUNBNDA5Njc4NTJDRDgKUldUWUxJVm5DYVFjbXJ6MTY1QTg2MUxtNDBSenp0enNsZEU1dnRHa21uelZ3K3RPN0dhRUZ2a2QK",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDdFNUM1M0RFODM5ODJDQUIKUldTckxKaUQzbE5jZmk0SkNnR0FIdTIzNlArZmxXZmFpUVJ1SlMzYXk0SGtJY3JCcTA4R2dZL3IK",
       "requireSignedVersion": true
     }
   },
