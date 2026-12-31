@@ -25,6 +25,7 @@ Thumbnail pane on the left, page actions in the toolbar, large page in the middl
 - Duplicate puts a copy after each chosen page and chooses the copies. The thumbnail says of which page it is a copy.
 - Crop, header and footer, page numbers and watermark work on the page itself, with their settings in the bar ([choice](../changes/2026-12-24-organize-tools/README.md)). Cancel or Esc puts the tool away.
 - Header and footer, page numbers and watermark can be changed and removed later, but only when PhReader added them.
+- 2026-12-31, asked for by the owner: the right mouse button, or the menu key, opens a menu on a page in the pane with Insert, Duplicate, Rotate and Delete. On a page that is not chosen it chooses that page first. Insert asks whether the pages of the file come before or after the page.
 - Comments on inserted pages are in the comment list after the file is saved and opened again.
 
 ## Components

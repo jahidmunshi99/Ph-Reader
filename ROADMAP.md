@@ -246,7 +246,8 @@ at the first start (S02) followed on 2026-12-26 and is merged.
 
 In 1.0: reader (tabs, view modes, thumbnails, outline, search, links,
 attachment list, properties, print), annotations, page management,
-merge/split, add text/images/shapes, form filling, password open and
+merge/split, add text/images/shapes, change words of a page (taken in on
+2026-12-31, ADR 0020), form filling, password open and
 encrypt/decrypt, OCR (English and Bengali) with searchable output,
 image/text export, scoped redaction, signature verification and visual
 signature annotations, light/dark themes, English UI,
@@ -254,13 +255,13 @@ installers and signed updates.
 
 ## Post-1.0
 
-Not in 1.0 unless separately approved: existing-text editing, digital
-signature creation, XFA, and Office round-tripping.
+Not in 1.0 unless separately approved: digital signature creation, XFA, and Office round-tripping.
 
 -   Bengali interface and Bengali digits (ADR 0007).
 -   Inserting Bengali text, shaped with HarfRust (ADR 0007).
 -   Correct search and copy of Bengali text in browser-made PDFs.
--   Editing existing text objects (decision D8).
+-   Moving the text after changed words along, and changing pictures that a
+    file already has.
 -   Digital signature creation (decision D8).
 -   Form field designer.
 -   Office conversion improvements; bundled converter only if approved.

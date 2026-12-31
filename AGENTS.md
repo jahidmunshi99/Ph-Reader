@@ -165,8 +165,9 @@ unresolved critical failures.
 
 -   The 1.0 scope in `ROADMAP.md` is the planning baseline, subject to
     technical validation.
--   Existing-text editing, digital signature creation, XFA, and Office
-    round-tripping are outside 1.0 unless separately approved. 1.0 may
+-   Digital signature creation, XFA, and Office round-tripping are outside
+    1.0 unless separately approved. Changing words of a page was taken in
+    by the owner on 2026-12-31 (ADR 0020). 1.0 may
     verify signatures and add visual signature annotations labelled as
     not being digital signatures.
 -   Automatic update checks are enabled only if the user agrees on

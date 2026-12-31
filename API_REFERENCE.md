@@ -32,9 +32,15 @@ answer against a schema. A command must also be listed in
     firstZoom: "auto" | "page-width" | "page-fit" | "actual",
     firstLayout: "single" | "continuous" | "two", continueReading,
     showLinks, askLinks,
-    rememberFiles, showPreviews, recentAsList, keepUnsaved, commentName }`;
-    the last is a text, the others `boolean`. `accountName` is the name of the person's
+    rememberFiles, showPreviews, recentAsList, keepUnsaved, print,
+    commentName }`; the last is a text, `print` is described below, the
+    others are `boolean`. `accountName` is the name of the person's
     account on this computer, used when `commentName` is empty.
+    `print` is what the print dialog starts with: `{ printer, copies, sides:
+    "printer" | "one" | "longEdge" | "shortEdge", paper: "printer" | "A4" |
+    "A3" | "A5" | "B5" | "Letter" | "Legal" | "Tabloid", direction: "auto" |
+    "portrait" | "landscape", size: "fit" | "actual", content: "comments" |
+    "document", perSheet, isGray }`; `printer` is `null` for the usual one.
     `notice` is `null`, `DATABASE_REPLACED`, `DATABASE_NEWER` or
     `DATABASE_UNAVAILABLE` (see `DATABASE.md`).
 -   **Errors:** `STORAGE`, `INTERNAL`.
@@ -109,6 +115,7 @@ place, or whether a button is on. The types `Mark` (also used for objects) and
 | Command | Input | Output | Notes |
 |---|---|---|---|
 | `read_marks` | `{ id, password }` | `{ marks, stamps, wider, labels, isSigned }` | `labels` has the names of fields that only the group above them has; `stamps` has the settings and the layer of what PhReader added; `wider` has the whole space of cropped pages |
+| `find_words` | `{ source, page, area }` | `"seen"`, `"unseen"` or `"none"` | Whether the letters in this part of a page can be replaced: they are drawn, they are only for searching (a scan), or they cannot be taken out safely |
 | `preview_document` | `{ id, password, changes }` | `{ id, name, size }` | A changed copy to print; closed like a document |
 | `save_document` | `{ id, password, changes, isCopy, isAgain }` | The document, or `null` when cancelled | With `isCopy` the save dialog is shown and the document becomes the copy; otherwise its file is replaced. With `isAgain` a copy goes where the last one failed, without the dialog |
 | `pick_picture` | none | Raw bytes, empty when cancelled | Shows the file dialog for pictures; at most 100 MB |
@@ -118,8 +125,13 @@ The two commands for pictures are in `src/services/native/pictures.js` and
 `src-tauri/src/commands/pictures.rs`. The data is a JPEG file or the pixels
 compressed with Deflate, made in `src/services/marks/pictures.js`.
 
-Tests: `src-tauri/tests/marks.rs`, `tests/e2e/review.spec.js`,
-`tests/e2e/edit.spec.js`; for fields `src-tauri/tests/forms.rs`,
+An object that stands for words of the page has `replaces`, the area whose
+letters are taken out, and `own` when it is written with the font of the
+file: the codes of its letters for each line.
+
+Tests: `src-tauri/tests/marks.rs`, `src-tauri/tests/words.rs`,
+`tests/e2e/review.spec.js`, `tests/e2e/edit.spec.js`,
+`tests/e2e/edit-words.spec.js`; for fields `src-tauri/tests/forms.rs`,
 `tests/e2e/forms.spec.js`.
 
 ### Unsaved work

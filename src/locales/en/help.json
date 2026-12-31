@@ -90,9 +90,18 @@
       }
     },
     "adding": {
-      "title": "Add text and images",
-      "note": "Text and images that are already in the PDF cannot be changed.",
+      "title": "Change and add text and images",
+      "note": "Images that are already in the PDF cannot be changed.",
       "parts": {
+        "words": {
+          "title": "Change words of a page",
+          "steps": [
+            "Open {name:workspace.edit} in the list of tools, or press {keys:workspace.edit}.",
+            "Click a line on the page. Lines that can be changed have a faint outline.",
+            "Type the new words and click beside them. The text after them stays where it is."
+          ],
+          "also": "edit existing text correct replace typo"
+        },
         "text": {
           "title": "Write on a page",
           "steps": [
@@ -100,7 +109,7 @@
             "Click on the page and type.",
             "Click beside the text when you are done. You can still move it and change its look."
           ],
-          "also": "type font edit"
+          "also": "type font"
         },
         "image": {
           "title": "Put an image on a page",
@@ -133,7 +142,7 @@
         },
         "insert": {
           "title": "Add pages",
-          "text": "Choose {menu:insertPages} for pages of another PDF, or {menu:insertBlank}.",
+          "text": "Choose {menu:insertPages} for pages of another PDF, or {menu:insertBlank}. The right mouse button on a page in the list has both.",
           "also": "insert empty"
         },
         "combine": {
@@ -264,7 +273,7 @@
           "title": "Print a document",
           "steps": [
             "Press {keys:print}.",
-            "Choose the pages, the paper and the size. The preview shows every sheet.",
+            "Choose the pages, the paper and the size. The preview shows every sheet. {name:settings} has a section for what is chosen at first.",
             "Choose whether comments are printed too, then print."
           ],
           "also": "printer paper copies"

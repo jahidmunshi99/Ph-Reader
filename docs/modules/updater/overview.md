@@ -44,4 +44,6 @@ leaves download, check and installation to the Tauri updater.
 -   Stable channel by default.
 -   Optional beta channel only when explicitly enabled.
 -   Clear update history.
+-   A banner in the window tells of a version that an automatic check
+    found. Closed, it comes back at the next start of the app.
 -   Skip a version: it is not marked again; a newer one is.
