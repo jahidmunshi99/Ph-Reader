@@ -11,6 +11,7 @@ import { QuestionDialog } from '../components/layout/QuestionDialog.jsx';
 import { TabBar } from '../components/layout/TabBar.jsx';
 import { CommandSearch, TitleBar } from '../components/layout/TitleBar.jsx';
 import { AboutDialog } from '../features/help/AboutDialog.jsx';
+import { HelpDialog } from '../features/help/HelpDialog.jsx';
 import { LicencesDialog } from '../features/help/LicencesDialog.jsx';
 import { PROJECT_LINKS } from '../features/help/links.js';
 import { LinkDialog } from '../features/reader/LinkDialog.jsx';
@@ -137,6 +138,7 @@ export function App() {
       <RecogniseDialog />
       <ConvertDialogs />
       <UpdateDialog />
+      {dialog === 'help' && <HelpDialog />}
       {dialog === 'licences' && <LicencesDialog />}
       {(dialog === 'sourceCode' || dialog === 'reportProblem') && (
         <LinkDialog

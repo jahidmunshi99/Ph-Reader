@@ -1,7 +1,7 @@
 # 0019 — Files that are opened outside come into the window that is there
 
 - **Date:** 2026-12-26
-- **Status:** Proposed (owner review)
+- **Status:** Accepted
 
 ## Context
 

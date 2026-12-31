@@ -23,4 +23,4 @@ Each major decision is recorded as `NNNN-title.md` with context, decision, alter
 | [0016](0016-printing.md) | Pages are printed as pictures: by PhReader on Windows, by the print window on macOS | Accepted |
 | [0017](0017-unsaved-work.md) | Unsaved work is kept as files beside the database, and only offered | Accepted |
 | [0018](0018-updates.md) | Updates come from GitHub Releases, signed with the project's own key, and only after agreement | Accepted |
-| [0019](0019-one-window.md) | Files that are opened outside come into the window that is there | Proposed (owner review) |
+| [0019](0019-one-window.md) | Files that are opened outside come into the window that is there | Accepted |

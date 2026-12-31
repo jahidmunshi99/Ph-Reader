@@ -72,7 +72,7 @@ import { WORKSPACES } from '../workspaces.js';
  * @property {string} [shortcut] Keys, for example `Mod+K`.
  * @property {string} [macShortcut] Keys on macOS when they differ.
  * @property {WorkspaceId} [workspace] The workspace it belongs to; none for the whole app.
- * @property {() => unknown} [run] What it does. Missing while it is not built.
+ * @property {() => unknown} run What it does.
  * @property {() => string | null} [unavailable] Key of the reason in `commands:reason`, or null.
  * @property {() => { key: string, version: string } | null} [news] Another name while there is news,
  *   as a key of `commands:news`. It is marked in the menu.
@@ -791,7 +791,7 @@ export const MENUS = [
     id: 'help',
     groups: [
       [
-        { id: 'help', shortcut: 'F1' },
+        { id: 'help', shortcut: 'F1', run: () => showDialog('help') },
         { id: 'shortcuts', shortcut: 'Mod+/', run: () => openSettings('shortcuts') },
       ],
       [
@@ -852,7 +852,6 @@ export function shortcutOf(command, os) {
  * @returns {string | null} Key of the reason in `commands:reason`, or null when it can be used.
  */
 export function unavailableReason(command) {
-  if (!command.run) return 'notBuilt';
   return command.unavailable?.() ?? null;
 }
 
@@ -864,7 +863,7 @@ export function unavailableReason(command) {
  */
 export function runCommand(id) {
   const command = getCommand(id);
-  if (!command.run || unavailableReason(command)) return false;
+  if (unavailableReason(command)) return false;
   command.run();
   return true;
 }

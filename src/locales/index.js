@@ -6,6 +6,7 @@ import i18next from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import commands from './en/commands.json';
 import common from './en/common.json';
+import help from './en/help.json';
 
 /**
  * Loads the texts. Call it once, before anything is drawn.
@@ -17,7 +18,7 @@ export async function startLocalization() {
     lng: 'en',
     fallbackLng: 'en',
     defaultNS: 'common',
-    resources: { en: { common, commands } },
+    resources: { en: { common, commands, help } },
     // React already escapes the text it draws.
     interpolation: { escapeValue: false },
   });

@@ -64,3 +64,6 @@ try {
   $bitmap.Save([IO.Path]::GetFullPath($Picture, $PWD.Path))
   taskkill /F /T /PID $process.Id | Out-Null
 }
+# A helper of Windows that is ending already cannot be stopped, which is no fault. PhReader must be gone.
+if (-not $process.WaitForExit(10000)) { throw 'PhReader did not end' }
+$global:LASTEXITCODE = 0
