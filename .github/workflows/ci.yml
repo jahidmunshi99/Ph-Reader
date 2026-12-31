@@ -114,7 +114,12 @@ jobs:
         if: matrix.file != 'mac-intel-preview'
         run: |
           if [ "$RUNNER_OS" = Windows ]; then
-            choco install libreoffice-fresh --yes --no-progress
+            # The download can hang. It takes a minute or two, but Chocolatey waits for 45.
+            for attempt in 1 2 3; do
+              choco install libreoffice-fresh --yes --no-progress --execution-timeout 480 && break
+              if [ "$attempt" = 3 ]; then exit 1; fi
+              choco uninstall libreoffice-fresh --yes --skip-powershell || true
+            done
           else
             brew install --cask libreoffice
           fi
@@ -304,3 +309,11 @@ jobs:
           path: out/
           retention-days: 14
           if-no-files-found: error
+      # Pictures of the screen, to see why a check failed.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ failure() }}
+        with:
+          name: failed-${{ matrix.file }}
+          path: out/*.png
+          retention-days: 14
+          if-no-files-found: ignore
