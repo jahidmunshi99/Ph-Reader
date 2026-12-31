@@ -282,6 +282,8 @@ test('has a menu for the right mouse button on a page', async ({ page }) => {
   const { violations } = await new AxeBuilder({ page }).include('[role="menu"]').analyze();
   expect(violations).toEqual([]);
   await page.keyboard.press('Escape');
+  await expect(page.getByRole('menu')).toHaveCount(1);
+  await expect(item('Insert')).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('menu')).toHaveCount(0);
 });
