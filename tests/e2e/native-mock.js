@@ -544,4 +544,6 @@ export async function openSettings(page, name) {
     .getByRole('navigation', { name: 'Sections of Settings' })
     .getByRole('button', { name })
     .click();
+  // The heading takes the focus a moment later, and a key that comes before it would go there.
+  await expect(page.getByRole('heading', { name, exact: true })).toBeFocused();
 }
