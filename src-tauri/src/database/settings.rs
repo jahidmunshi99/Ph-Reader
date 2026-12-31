@@ -74,6 +74,132 @@ pub enum FirstLayout {
     Two,
 }
 
+/// Which sides of the paper the print dialog starts with.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum PrintSides {
+    /// What is usual for the printer.
+    #[default]
+    Printer,
+    /// One side.
+    One,
+    /// Both, turned over the long edge.
+    LongEdge,
+    /// Both, turned over the short edge.
+    ShortEdge,
+}
+
+/// Which paper the print dialog starts with.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum PrintPaper {
+    /// What is usual for the printer.
+    #[default]
+    #[serde(rename = "printer")]
+    Printer,
+    /// 210 × 297 mm.
+    A4,
+    /// 297 × 420 mm.
+    A3,
+    /// 148 × 210 mm.
+    A5,
+    /// 176 × 250 mm.
+    B5,
+    /// 8.5 × 11 inches.
+    Letter,
+    /// 8.5 × 14 inches.
+    Legal,
+    /// 11 × 17 inches.
+    Tabloid,
+}
+
+/// How the paper lies.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum PrintDirection {
+    /// As the pages are.
+    #[default]
+    Auto,
+    /// Upright.
+    Portrait,
+    /// On its side.
+    Landscape,
+}
+
+/// How large the pages are on paper.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum PrintSize {
+    /// As large as the paper allows.
+    #[default]
+    Fit,
+    /// 100 %.
+    Actual,
+}
+
+/// What is printed.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum PrintContent {
+    /// The document with its comments.
+    #[default]
+    Comments,
+    /// Only the document.
+    Document,
+}
+
+/// What the print dialog starts with.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default, deny_unknown_fields)]
+pub struct PrintSettings {
+    /// Name of the printer; nothing for the usual one of the system.
+    pub printer: Option<String>,
+    /// How many copies.
+    pub copies: u16,
+    /// Which sides of the paper.
+    pub sides: PrintSides,
+    /// Which paper.
+    pub paper: PrintPaper,
+    /// How it lies.
+    pub direction: PrintDirection,
+    /// How large the pages are.
+    pub size: PrintSize,
+    /// Whether comments are printed.
+    pub content: PrintContent,
+    /// Pages on each side of paper.
+    pub per_sheet: u8,
+    /// Uses only black.
+    pub is_gray: bool,
+}
+
+impl Default for PrintSettings {
+    fn default() -> Self {
+        Self {
+            printer: None,
+            copies: 1,
+            sides: PrintSides::Printer,
+            paper: PrintPaper::Printer,
+            direction: PrintDirection::Auto,
+            size: PrintSize::Fit,
+            content: PrintContent::Comments,
+            per_sheet: 1,
+            is_gray: false,
+        }
+    }
+}
+
+impl PrintSettings {
+    /// Gives numbers that the interface cannot use their defaults.
+    fn checked(mut self) -> Self {
+        if !(1..=999).contains(&self.copies) {
+            self.copies = 1;
+        }
+        if ![1, 2, 4, 6, 9, 16].contains(&self.per_sheet) {
+            self.per_sheet = 1;
+        }
+        self
+    }
+}
+
 /// Everything the person can set. In step with `settingsSchema` in
 /// `src/services/native/settings.js`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -113,6 +239,8 @@ pub struct Settings {
     pub skipped_update: Option<String>,
     /// The name that is written into comments; empty for that of the account.
     pub comment_name: String,
+    /// What the print dialog starts with.
+    pub print: PrintSettings,
 }
 
 impl Default for Settings {
@@ -135,6 +263,7 @@ impl Default for Settings {
             beta_updates: false,
             skipped_update: None,
             comment_name: String::new(),
+            print: PrintSettings::default(),
         }
     }
 }
@@ -164,6 +293,7 @@ pub fn load(connection: &Connection) -> rusqlite::Result<Settings> {
         beta_updates: read(connection, "betaUpdates", default.beta_updates)?,
         skipped_update: read(connection, "skippedUpdate", default.skipped_update)?,
         comment_name: read(connection, "commentName", default.comment_name)?,
+        print: read(connection, "print", default.print)?.checked(),
     })
 }
 
@@ -191,6 +321,7 @@ pub fn save(connection: &mut Connection, settings: &Settings) -> rusqlite::Resul
     write(&transaction, "betaUpdates", &settings.beta_updates)?;
     write(&transaction, "skippedUpdate", &settings.skipped_update)?;
     write(&transaction, "commentName", &settings.comment_name)?;
+    write(&transaction, "print", &settings.print)?;
     transaction.commit()
 }
 
@@ -300,6 +431,17 @@ mod tests {
             beta_updates: true,
             skipped_update: Some("1.2.0".into()),
             comment_name: "Ana".into(),
+            print: PrintSettings {
+                printer: Some("Office".into()),
+                copies: 2,
+                sides: PrintSides::ShortEdge,
+                paper: PrintPaper::Letter,
+                direction: PrintDirection::Landscape,
+                size: PrintSize::Actual,
+                content: PrintContent::Document,
+                per_sheet: 4,
+                is_gray: true,
+            },
         };
         save(&mut database.connection, &changed).unwrap();
         assert_eq!(load_office(&database.connection).unwrap(), None);
@@ -324,6 +466,25 @@ mod tests {
         let settings = load(&database.connection).unwrap();
         assert_eq!(settings.theme, Theme::System);
         assert!(settings.reduce_motion);
+    }
+
+    #[test]
+    fn print_settings_can_be_older_or_damaged() {
+        let folder = tempfile::tempdir().unwrap();
+        let database = open(folder.path()).unwrap();
+        let load_with = |json: &str| {
+            write(
+                &database.connection,
+                "print",
+                &serde_json::from_str::<serde_json::Value>(json).unwrap(),
+            )
+            .unwrap();
+            load(&database.connection).unwrap().print
+        };
+        let print = load_with(r#"{"sides":"longEdge","copies":0,"perSheet":3}"#);
+        assert_eq!(print.sides, PrintSides::LongEdge);
+        assert_eq!((print.copies, print.per_sheet), (1, 1));
+        assert_eq!(load_with(r#"{"sides":"three"}"#), PrintSettings::default());
     }
 
     #[test]
@@ -355,6 +516,17 @@ mod tests {
             beta_updates: true,
             skipped_update: Some("1.2.0".into()),
             comment_name: "Ana".into(),
+            print: PrintSettings {
+                printer: Some("Office".into()),
+                copies: 2,
+                sides: PrintSides::ShortEdge,
+                paper: PrintPaper::Letter,
+                direction: PrintDirection::Landscape,
+                size: PrintSize::Actual,
+                content: PrintContent::Document,
+                per_sheet: 4,
+                is_gray: true,
+            },
         };
         save(&mut database.connection, &changed).unwrap_err();
         assert_eq!(load(&database.connection).unwrap(), Settings::default());

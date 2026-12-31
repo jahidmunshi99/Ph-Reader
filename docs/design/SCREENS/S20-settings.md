@@ -6,7 +6,7 @@ Chosen by the owner: **2, page with search** ([alternatives](../../phase-0.5/moc
 
 ## Layout
 
-A tab with eleven sections on the left and a search field on top.
+A tab with twelve sections on the left and a search field on top.
 
 ## Behaviour
 
@@ -25,6 +25,7 @@ A tab with eleven sections on the left and a search field on top.
 - 2026-12-25: Keep unsaved work, under Storage and history.
 - 2026-12-25: Updates: state with what is new, automatic checks, beta versions and history. Privacy and network names the check.
 - 2026-12-26: the rest. General has the default PDF app. Appearance has Spacing (4 px less for rows of menus, lists and Settings) and Area around pages. Reading has zoom and page view of files that are opened, Continue where I stopped, and Highlight links. OCR languages lists the two that are included. Privacy has the switches for updates and for asking before web links.
+- 2026-12-31, asked for by the owner: only the chosen section is shown, not all in one long page; a search still shows the settings of all sections. A new section Print holds what the print dialog starts with.
 - Language is hidden while the app has one language.
 - "Open documents at" begins with Automatic (the width of the window, up to 125 %), as the reader did before, and not with Fit width as drawn.
 - Left out: Space for previews and the stored size. The previews are two small pictures for each recent file, a few megabytes at most, so a limit would do nothing. OCR language downloads: both languages come with the app.

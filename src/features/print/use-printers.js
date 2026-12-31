@@ -24,15 +24,16 @@ import { describePrinter, listPrinters } from '../../services/native/printing.js
  * Looks for the printers of this computer.
  *
  * @param {boolean} isUsed False where the print window of the system does all of it.
+ * @param {string | null} preferred Name of the printer to begin with, or null for the usual one.
  * @returns {Printers} The printers.
  */
-export function usePrinters(isUsed) {
+export function usePrinters(isUsed, preferred) {
   const [round, setRound] = useState(0);
   const [found, setFound] = useState(
     /** @type {{ round: number, list: Printer[], problem: string | null } | null} */ (null),
   );
   const [wish, setWish] = useState(
-    /** @type {{ name: string | null, paper: number | null }} */ ({ name: null, paper: null }),
+    /** @type {{ name: string | null, paper: number | null }} */ ({ name: preferred, paper: null }),
   );
   const [answer, setAnswer] = useState(
     /** @type {{ name: string, key: string, abilities: Abilities | null, problem: string | null } | null} */ (

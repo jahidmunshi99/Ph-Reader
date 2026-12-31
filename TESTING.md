@@ -13,6 +13,7 @@ performance, accessibility, and security.
 | Browser, with axe | `tests/e2e/` | Main window, Settings and design parts, in Chromium and WebKit |
 | Rust | in `src-tauri/src/` | Settings, damaged and newer databases, two copies at once, log, permissions |
 | Marks and saving | `src-tauri/tests/marks.rs`, with the real helper program | Every kind of mark, new objects and pictures on shared and turned pages, marks of other programs, protected, signed, changed and read-only files; a failure leaves the file as it was |
+| Words of a page | `src-tauri/tests/words.rs`, with the real helper program; `src/services/marks/old-words.test.js`; `tests/e2e/edit-words.spec.js` | Old letters are gone from the new file and the rest of the page is as before; the font of the file and a similar one; scans, words that cannot be taken out and scripts that cannot be written; undo, saving, keyboard |
 | Pages and new files | `src-tauri/tests/pages.rs`, with the real helper program | Moving, turning, removing, adding, copying and cropping pages, with marks and bookmarks; headers, numbers and watermarks added, changed and removed; combining, splitting by parts and by size; protected files; nothing is replaced |
 | Forms | `src-tauri/tests/forms.rs`, with the real helper program | Every kind of field, what it holds and how it looks; turned fields, several places of one field, protected files, pages that were moved, copied or taken into new files; a field that is not there |
 | Passwords | `src-tauri/tests/protection.rs`, with the real helper program | Setting, changing and removing; permissions and who may change them; old encryption; wishes that would not protect |
@@ -21,7 +22,7 @@ performance, accessibility, and security.
 | Text recognition | `src-tauri/tests/recognition.rs`, with the real programs | Shaded, skew and grainy scans in English and Bengali with at most 10 and 20 wrong signs; an empty page; a page that takes too long; unseen text on a page, also in a protected file; wrong wishes |
 | Export and conversion | `src-tauri/tests/conversion.rs`, with the real helper program and, where it is installed, the real LibreOffice; `src/services/export/exports.test.js`; `tests/e2e/export.spec.js` | New documents from images and words; smaller copies that look the same; names and folders; an office file whose link must not be loaded, one that is stopped and one that is broken. CI installs LibreOffice on Windows and Apple Silicon and sets `PH_OFFICE_TESTS`, so that these tests cannot be left out there |
 | Printing | `src-tauri/tests/printing.rs` on Windows with "Microsoft Print to PDF"; `src-tauri/src/printing/`; `src/services/print/print.test.js`; `tests/e2e/print.spec.js` | A real job with upright and turned sheets on A4 and A5, one that is stopped; what the printer gets for every choice; no printer, one that fails; the paper of the macOS print window. CI sets `PH_PRINT_TESTS`, so that the real job cannot be left out there |
-| Real app | `.github/workflows/ci.yml` | Starts on Windows and macOS and draws three documents; also with a damaged database; menu keys and the print window on Windows |
+| Real app | `.github/workflows/ci.yml` | Starts on Windows and macOS and draws three documents; four files opened at once on Windows share one window; also with a damaged database; menu keys and the print window on Windows |
 | Properties | `src-tauri/tests/properties.rs`, with the real helper program; `src/services/pdf/packet.test.js`; `tests/e2e/properties.spec.js` | Fonts and their kinds; a description changed in both places, removed, and in protected files; the rest of the packet stays; the panel, its words, copying and saving |
 | Recovery | `src-tauri/tests/recovery.rs`; `src/services/recovery/work.test.js`; `tests/e2e/recovery.spec.js` | Work of a copy that is gone and of one that still runs; added pictures and pages; damaged and later work; a file that was changed since; protected files and the switch; what is left after saving, undoing and giving up; a failed saving and a full disk |
 | Updates | `src-tauri/tests/updates.rs` with a server on this computer; `scripts/make-update.test.js`; `tests/e2e/updates.spec.js` | A changed file, another key, another version number, files that do not belong together, no answer, a download that breaks off or is stopped; no check without agreement; every dialog; unsaved changes before the restart. On Windows and Macs CI lets a test build of version 0.0.1 update itself to the new build (`scripts/try-update.js`), with a key made for that run |
@@ -247,6 +248,8 @@ Not done yet.
 | 3 | Add a rectangle with a fill and an ellipse, move them, press Send back | The order changes; Ctrl+Z (Cmd+Z) takes each step back |
 | 4 | Type numbers for X, Y and Width | The object is there and has that size |
 | 5 | Press Overlay and drag over a line | A warning says that it is not secure |
+| 5a | With Select, click a line of a letter made with Word, change a date and a name, click beside it | The new words stand where the old ones were, in the same font and colour |
+| 5b | Save a copy, open it in PhReader and Acrobat Reader, search the old and the new words | Only the new ones are found; the rest of the page is as before |
 | 6 | Save a copy and open it in Acrobat Reader, Edge or Preview | Everything is in the same place and looks the same |
 
 Not done yet.
@@ -393,6 +396,7 @@ attachments, and a Mac are not tested. A file of 6,093 bytes was shown as
 | 7 | Press Use the Windows print dialog | It opens and shows the same pages |
 | 8 | Mac: press Cmd+P, choose A4 or Letter, Landscape, Print | The print window opens with this paper; every sheet has one page and none is empty |
 | 9 | Mac: Actual size, print or save as PDF, and measure | It has its real length |
+| 10 | Settings, Print: choose A4 and both sides, then press Ctrl+P (Cmd+P) in a document | The dialog starts with A4; on Windows also with both sides |
 
 Not done yet.
 

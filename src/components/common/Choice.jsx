@@ -105,7 +105,7 @@ export function Checkbox({ isChecked, onChange, children }) {
  * @param {string} props.name Name of the group.
  * @param {boolean} [props.isNameHidden] Only speak the name, when a heading already shows it.
  * @param {Option<Value>[]} props.options The choices.
- * @param {Value} props.value The chosen one.
+ * @param {Value | null} props.value The chosen one, or null when what is chosen is not one of them.
  * @param {(value: Value) => void} props.onChange Called with the new choice.
  * @param {(value: Value) => import('react').ReactNode} [props.renderPicture] Picture above a label.
  * @param {string} [props.className] Classes for the row or column of choices.

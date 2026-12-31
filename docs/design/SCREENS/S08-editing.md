@@ -12,7 +12,7 @@ Edit toolbar only: the tools (select, text, image, shape, overlay), then what be
 
 - Arrow keys move an object by 1 pt, Shift with arrows by 10 pt. Position and size can be typed.
 - Overlay only covers content; it is labelled not secure and points to Redact.
-- Existing text cannot be edited in 1.0, and the app says so.
+- Words that the page already has can be changed (since 2026-12-31, see below). Pictures that a file already has cannot.
 - Saving a signed file always makes a copy.
 
 ## Changed since the batch review
@@ -27,6 +27,16 @@ Edit toolbar only: the tools (select, text, image, shape, overlay), then what be
 - Objects can be changed until the document is closed. After that they are part of the page like everything else.
 - What an overlay does not do is said over the lower edge of the pages while one is made or chosen. A file that cannot be changed says so above the pages.
 - Images that a file already has cannot be moved or removed ([ADR 0008](../../decisions/0008-marks-with-qpdf.md)).
+
+## Words of the page (2026-12-31)
+
+Asked for by the owner ([ADR 0020](../../decisions/0020-words-of-a-page.md)). It uses the parts that Edit already had.
+
+- With Select, every line that can be changed has a faint outline. A click, or Enter with the focus on it, opens the line where it stands, with its size and colour. While it is written it shows in a similar font, and afterwards in its own. The arrow keys go from line to line.
+- The line then is a text box like any other: it can be moved, get another look, and be undone. The list of fonts has "As in the file". Delete takes the words off the page.
+- A letter that the font of the file lacks gives a similar font for the whole line, and a notice names the letter.
+- A page without such lines says so at its lower edge. Words of a scan, words in a script that PhReader cannot write, and words that cannot be taken out safely give a notice with the reason.
+- The text after the line stays where it is.
 
 ## Components
 

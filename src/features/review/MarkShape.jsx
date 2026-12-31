@@ -4,6 +4,7 @@
  */
 import { sizeOf, uprightMatrix } from '../../services/marks/geometry.js';
 import { pictureUrl } from '../../services/marks/pictures.js';
+import { useLetters } from '../edit/words-actions.js';
 import { BASELINE, letterStyle, LINE_HEIGHT, PADDING } from '../../services/marks/text.js';
 
 /** @typedef {import('../../services/native/marks.js').Mark} Mark */
@@ -78,6 +79,18 @@ export function MarkShape({ mark }) {
     case 'cover':
       return <rect x={left} y={bottom} width={right - left} height={top - bottom} fill={color} />;
     case 'textBox':
+      return (
+        <>
+          {mark.replaces && <Paper space={mark.replaces.space} color={mark.replaces.paper} />}
+          <g transform={uprightMatrix(rect, mark.turns)}>
+            {mark.own ? (
+              <OwnWords mark={mark} own={mark.own} />
+            ) : (
+              <Upright mark={mark} {...sizeOf(rect, mark.turns)} />
+            )}
+          </g>
+        </>
+      );
     case 'stamp':
     case 'note':
     case 'image':
@@ -89,6 +102,68 @@ export function MarkShape({ mark }) {
     default:
       return null;
   }
+}
+
+/**
+ * Hides words of the page that others replace, until they are gone from the file.
+ *
+ * @param {object} props
+ * @param {Mark['rect']} props.space Where they are.
+ * @param {string} props.color The colour behind them.
+ * @returns {import('react').JSX.Element} The surface.
+ */
+function Paper({ space: [left, bottom, right, top], color }) {
+  // A little more, because the edges of letters are soft.
+  const more = 0.5;
+  return (
+    <rect
+      x={left - more}
+      y={bottom}
+      width={right - left + 2 * more}
+      height={top - bottom}
+      fill={color}
+    />
+  );
+}
+
+/**
+ * Draws words in a font of the file.
+ *
+ * @param {object} props
+ * @param {Mark} props.mark The words.
+ * @param {NonNullable<Mark['own']>} props.own Their letters.
+ * @returns {import('react').JSX.Element} The words.
+ */
+function OwnWords({ mark, own }) {
+  const letters = useLetters(mark);
+  if (!letters) return <Upright mark={mark} width={0} height={0} />;
+  const byCode = new Map([...letters.known.values()].map((letter) => [letter.code, letter]));
+  const { fontSize } = mark;
+  return (
+    <text
+      fontFamily={`"${letters.family}"`}
+      fontSize={fontSize}
+      fill={mark.color}
+      style={{ fontKerning: 'none', fontVariantLigatures: 'none' }}
+    >
+      {own.lines.map((line, index) => {
+        let x = PADDING;
+        const y = PADDING + (BASELINE + index * LINE_HEIGHT) * fontSize;
+        return line.map((number, at) => {
+          const letter = number < 0 ? undefined : byCode.get(number);
+          const place = x;
+          x += ((number < 0 ? -number : (letter?.width ?? 0)) / 1000) * fontSize;
+          return (
+            letter?.sign.trim() && (
+              <tspan key={`${index} ${at}`} x={place} y={y}>
+                {letter.sign}
+              </tspan>
+            )
+          );
+        });
+      })}
+    </text>
+  );
 }
 
 /**

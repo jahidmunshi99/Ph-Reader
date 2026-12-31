@@ -14,6 +14,7 @@ use super::content::{Item, Reader, Step, decimal, write_text};
 use super::images;
 use super::layers::Layers;
 use super::letters::Letters;
+use super::replacing::Old;
 use super::shapes::{Area, Matrix, Path, Point, around, meet};
 use super::{Removed, Trouble};
 
@@ -32,6 +33,8 @@ const UNSEEN: f64 = 3.0;
 const LISTS: [&str; 4] = ["/XObject", "/Pattern", "/ExtGState", "/Properties"];
 /// Words for people who cannot see the page. They can repeat what was taken out.
 const SAID: [&str; 4] = ["/ActualText", "/Alt", "/E", "/T"];
+/// Those that say how words are spelled.
+const SPELLED: [&str; 2] = ["/ActualText", "/E"];
 
 /// What is taken out of pages.
 pub(super) struct Walk<'a> {
@@ -48,6 +51,9 @@ pub(super) struct Walk<'a> {
     pub cleaned: HashSet<ObjectId>,
     /// Pictures that stay as they are on this page.
     pub kept: HashSet<ObjectId>,
+    /// For words that are replaced, what was found in each area. Everything but letters stays then,
+    /// also when it cannot be read.
+    pub words: Option<Vec<Old>>,
     fonts: HashMap<ObjectId, Option<Rc<Letters>>>,
     letter_uses: HashMap<ObjectId, HashSet<(usize, String)>>,
     steps: usize,
@@ -66,6 +72,8 @@ pub(super) struct Rewritten {
 struct State {
     matrix: Matrix,
     font: Option<Rc<Letters>>,
+    /// The font as the file has it.
+    about: Option<QPdfObject>,
     size: f64,
     letter_space: f64,
     word_space: f64,
@@ -82,6 +90,7 @@ impl State {
         Self {
             matrix,
             font: None,
+            about: None,
             size: 0.0,
             letter_space: 0.0,
             word_space: 0.0,
@@ -112,8 +121,8 @@ impl Used {
     }
 
     /// Something that is named nowhere any more would still be in the file, so only what is used
-    /// stays in the lists.
-    fn write(self, pdf: &QPdf) -> QPdfDictionary {
+    /// stays in the lists. With `keeps_all` nothing goes.
+    fn write(mut self, pdf: &QPdf, keeps_all: bool) -> QPdfDictionary {
         let to = pdf.new_dictionary();
         for key in self.old.keys() {
             if let Some(value) = self.old.get(&key) {
@@ -123,6 +132,10 @@ impl Used {
         for (at, key) in LISTS.iter().enumerate() {
             let list = pdf.new_dictionary();
             let old = dictionary(&self.old, key);
+            if keeps_all {
+                let all = old.iter().flat_map(|old| old.keys());
+                self.names.extend(all.map(|name| (at, name)));
+            }
             for (_, name) in self.names.iter().filter(|(list, _)| *list == at) {
                 if let Some(value) = old.as_ref().and_then(|old| old.get(name)) {
                     list.set(name, value);
@@ -170,7 +183,7 @@ fn uses_of_letters(font: &QPdfDictionary) -> Result<HashSet<(usize, String)>, Tr
     Ok(names)
 }
 
-fn data_of(stream: &QPdfStream) -> Result<Vec<u8>, Trouble> {
+pub(super) fn data_of(stream: &QPdfStream) -> Result<Vec<u8>, Trouble> {
     let data = stream
         .get_data(StreamDecodeLevel::Generalized)
         .map_err(|_| Trouble)?;
@@ -192,6 +205,7 @@ impl<'a> Walk<'a> {
             removed: Removed::default(),
             cleaned: HashSet::new(),
             kept: HashSet::new(),
+            words: None,
             fonts: HashMap::new(),
             letter_uses: HashMap::new(),
             steps: 0,
@@ -221,7 +235,11 @@ impl<'a> Walk<'a> {
         if depth > DEEPEST {
             return Err(Trouble);
         }
-        let names = self.names_of_fonts(&resources)?;
+        let names = if self.words.is_some() {
+            HashSet::new()
+        } else {
+            self.names_of_fonts(&resources)?
+        };
         let mut part = Part {
             content,
             out: Vec::with_capacity(content.len() + 64),
@@ -230,6 +248,7 @@ impl<'a> Walk<'a> {
             kept: Vec::new(),
             matrix: Matrix::SAME,
             line: Matrix::SAME,
+            is_lost: false,
             before: None,
             path: Path::default(),
             waiting: Vec::new(),
@@ -255,7 +274,7 @@ impl<'a> Walk<'a> {
         }
         Ok(Rewritten {
             content: part.out,
-            resources: part.used.write(self.pdf),
+            resources: part.used.write(self.pdf, self.words.is_some()),
             is_changed: part.is_changed,
         })
     }
@@ -286,6 +305,22 @@ impl<'a> Walk<'a> {
 
     fn meets(&self, shape: &[Point; 4]) -> bool {
         self.areas.iter().any(|area| meet(shape, *area))
+    }
+
+    /// Remembers a letter that is replaced, with its font.
+    fn note(&mut self, shape: &[Point; 4], state: &State) {
+        let Some(words) = &mut self.words else { return };
+        for (old, _) in words
+            .iter_mut()
+            .zip(&self.areas)
+            .filter(|(_, area)| meet(shape, **area))
+        {
+            old.letters += 1;
+            old.is_seen |= state.mode != UNSEEN;
+            if old.font.is_none() {
+                old.font = state.about.clone().zip(state.font.clone());
+            }
+        }
     }
 
     #[allow(clippy::too_many_lines)] // One entry for each operator.
@@ -324,6 +359,7 @@ impl<'a> Walk<'a> {
             b"BT" => {
                 part.matrix = Matrix::SAME;
                 part.line = Matrix::SAME;
+                part.is_lost = false;
                 part.before = None;
             }
             b"Tf" => {
@@ -334,7 +370,8 @@ impl<'a> Walk<'a> {
                 if !self.areas.is_empty() || self.hidden.is_some() {
                     let fonts = dictionary(&part.used.old, "/Font");
                     let font = fonts.and_then(|fonts| dictionary(&fonts, name));
-                    part.state.font = font.and_then(|font| self.font(&font));
+                    part.state.font = font.as_ref().and_then(|font| self.font(font));
+                    part.state.about = font.map(Into::into);
                 }
             }
             b"Tc" => part.state.letter_space = one.ok_or(Trouble)?[0],
@@ -354,6 +391,7 @@ impl<'a> Walk<'a> {
             b"Tm" => {
                 part.line = Matrix(step.numbers().ok_or(Trouble)?);
                 part.matrix = part.line;
+                part.is_lost = false;
             }
             b"Tj" | b"TJ" | b"'" | b"\"" => return self.show(part, step),
 
@@ -425,7 +463,13 @@ impl<'a> Walk<'a> {
         } else {
             single
         };
-        let font = part.state.font.clone().ok_or(Trouble)?;
+        let font = part.state.font.clone().filter(|_| !part.is_lost);
+        let Some(font) = font else {
+            // Nobody knows where the letters are, nor those that follow them.
+            part.is_lost = true;
+            part.copy(step);
+            return self.words.as_ref().map(|_| ()).ok_or(Trouble);
+        };
         let State {
             size,
             letter_space,
@@ -464,13 +508,17 @@ impl<'a> Walk<'a> {
                     (1.0 - EDGE) * width,
                     top - edge,
                 ];
+                let shape = to_page.corners(sides);
                 let is_out = hides
                     || match part.before {
                         Some((is_out, end)) if is_narrow && near(end, to_page.at([0.0, 0.0])) => {
                             is_out
                         }
-                        _ => self.meets(&to_page.corners(sides)),
+                        _ => self.meets(&shape),
                     };
+                if is_out && !letter.is_space {
+                    self.note(&shape, &part.state);
+                }
                 part.before = Some((is_out, to_page.at([width, 0.0])));
                 let space = if letter.is_space { word_space } else { 0.0 };
                 let way = (width * size + letter_space + space) * stretch;
@@ -517,7 +565,7 @@ impl<'a> Walk<'a> {
     fn draw(&mut self, part: &mut Part, step: &Step) -> Result<(), Trouble> {
         part.waiting.push(b'\n');
         part.waiting.extend(&part.content[step.place.clone()]);
-        if self.areas.is_empty() {
+        if self.areas.is_empty() || self.words.is_some() {
             return Ok(());
         }
         let matrix = part.state.matrix;
@@ -653,13 +701,15 @@ impl<'a> Walk<'a> {
             let about = font
                 .get(0)
                 .filter(|font| font.get_type() == QPdfObjectType::Dictionary);
-            part.state.font = about.and_then(|font| self.font(&font.into()));
+            part.state.font = about.clone().and_then(|font| self.font(&font.into()));
+            part.state.about = about;
             part.state.size = font
                 .get(1)
                 .map(qpdf::QPdfScalar::from)
                 .map_or(0.0, |size| size.as_f64());
         }
         let mask = dictionary(&state, "/SMask").filter(|_| !self.areas.is_empty());
+        let mask = mask.filter(|_| self.words.is_none());
         let group = mask.as_ref().and_then(|mask| mask.get("/G"));
         if let (Some(mask), Some(group)) = (mask, group) {
             if group.get_type() != QPdfObjectType::Stream {
@@ -724,7 +774,7 @@ impl<'a> Walk<'a> {
         let kind = super::super::reading::name(&about, "/Subtype");
         if kind == "/Image" {
             let id = id_of(&object);
-            if !self.is_picture_in_areas(part) {
+            if self.words.is_some() || !self.is_picture_in_areas(part) {
                 self.kept.insert(id);
                 part.used.keep(0, name);
                 part.copy(step);
@@ -751,7 +801,7 @@ impl<'a> Walk<'a> {
         }
         if kind != "/Form" {
             // Commands for printers, which nothing else draws.
-            if self.areas.is_empty() {
+            if self.areas.is_empty() || self.words.is_some() {
                 part.used.keep(0, name);
                 part.copy(step);
             } else {
@@ -760,7 +810,12 @@ impl<'a> Walk<'a> {
             return Ok(());
         }
         let state = part.state.clone();
-        if let Some(form) = self.form(&object, part, state)? {
+        let form = match self.form(&object, part, state) {
+            // One that cannot be read holds nothing that can be replaced.
+            Err(Trouble) if self.words.is_some() => None,
+            form => form?,
+        };
+        if let Some(form) = form {
             self.insert(part, 0, form, b" Do");
         } else {
             part.used.keep(0, name);
@@ -790,6 +845,9 @@ impl<'a> Walk<'a> {
         let data = data_of(form)?;
         let new = self.content(&data, resources, state, part.depth + 1)?;
         if !new.is_changed {
+            if self.words.is_some() {
+                return Ok(None);
+            }
             if has_own {
                 // Without what it does not use.
                 about.set("/Resources", &new.resources);
@@ -833,7 +891,7 @@ impl<'a> Walk<'a> {
             part.is_changed = true;
             return Ok(());
         }
-        if !self.is_picture_in_areas(part) {
+        if self.words.is_some() || !self.is_picture_in_areas(part) {
             part.copy(step);
             return Ok(());
         }
@@ -914,10 +972,15 @@ impl<'a> Walk<'a> {
             part.copy(step);
             return Ok(());
         }
+        let said = if self.words.is_some() {
+            &SPELLED[..]
+        } else {
+            &SAID[..]
+        };
         if let Item::Table(entries) = about {
             let kept: Vec<_> = entries
                 .iter()
-                .filter(|(key, _)| !SAID.contains(&key.as_str()))
+                .filter(|(key, _)| !said.contains(&key.as_str()))
                 .cloned()
                 .collect();
             if kept.len() < entries.len() {
@@ -935,9 +998,9 @@ impl<'a> Walk<'a> {
                 named.filter(|named| named.get_type() == QPdfObjectType::Dictionary)
         {
             let named = QPdfDictionary::from(named);
-            if tag != "/OC" && SAID.iter().any(|key| named.has(key)) {
+            if tag != "/OC" && said.iter().any(|key| named.has(key)) {
                 let copy = self.copy(&named);
-                for key in SAID {
+                for key in said {
                     copy.remove(key);
                 }
                 part.out.push(b'\n');
@@ -964,6 +1027,8 @@ struct Part<'c> {
     matrix: Matrix,
     /// Where the line of words began.
     line: Matrix,
+    /// Whether it is not known where the next letter is.
+    is_lost: bool,
     /// Whether the last letter was taken out, and where the next one would be.
     before: Option<(bool, Point)>,
     path: Path,
@@ -990,6 +1055,7 @@ impl Part<'_> {
     fn next_line(&mut self, x: f64, y: f64) {
         self.line = Matrix([1.0, 0.0, 0.0, 1.0, x, y]).then(self.line);
         self.matrix = self.line;
+        self.is_lost = false;
     }
 }
 

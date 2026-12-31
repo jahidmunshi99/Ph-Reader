@@ -16,6 +16,9 @@ Decision: ADR 0016.
 -   macOS: the print window of the system follows, with printer, copies and
     sides. It begins with the paper that was chosen.
 
+-   Starts with the choices of Settings, Print (setting `print`). A printer or
+    paper that is not there gives way to the usual one.
+
 ## Where it is
 
 | Part | File |

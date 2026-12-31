@@ -37,7 +37,7 @@ The app starts whatever state the file is in
 Two copies of the app can start together and share the file.
 
 A setting that is missing or not understood gets its default; the others
-are kept.
+are kept. What the print dialog starts with is one setting, `print`.
 
 Unsaved work is not in the database. It is in the folder `unsaved-work`
 of the app's local data folder (ADR 0017); only the setting `keepUnsaved` is

@@ -41,8 +41,8 @@ What each screen must cover, the 18 workflows and what is left for after 1.0 are
 | S04 | Pages, toolbar, focus column, progress line, go to page | Full screen reading |
 | S05 | Navigator, attachments, layers | Own bookmarks |
 | S07 | Tools, marks, floating toolbar, comments with answers, filters and order, read-only annotations | |
-| S08 | New text, images, shapes and overlays, look, place and order in the toolbar | Images that a file already has |
-| S09 | Thumbnail pane, moving, turning, deleting, inserting, replacing, extracting, duplicate, crop, header and footer, page numbers, watermark | |
+| S08 | Words of the page, new text, images, shapes and overlays, look, place and order in the toolbar | Images that a file already has |
+| S09 | Thumbnail pane, moving, turning, deleting, inserting, replacing, extracting, duplicate, crop, header and footer, page numbers, watermark, menu on a page | |
 | S10 | Combine and split dialogs | |
 | S11 | Search in one or all open documents and in comments | |
 | S12 | Recognizing text on scans, languages, quality, results by page | |
@@ -54,7 +54,7 @@ What each screen must cover, the 18 workflows and what is left for after 1.0 are
 | S18 | Export of images and text, PDF from images, text and office files, smaller copies | |
 | S19 | The whole dialog; on macOS printer, copies and sides are in the print window of the system | |
 | S20 | All sections but Language, because 1.0 has only one | Space for previews |
-| S21 | All dialogs, the mark on Settings, the row in the Help menu | |
+| S21 | All dialogs, the message about a new version, the mark on Settings, the row in the Help menu | |
 | S22 | Help (F1), about, licences, shortcut list and privacy (in Settings) | |
 | S23 | Running and finished jobs, with Open and Show in folder | More than one job of a kind at a time |
 | S24 | Banners for settings, native problems and XFA forms, files that cannot be opened, crash screen, questions before saving and closing, failed saving, unsaved work on Home, signed files | |

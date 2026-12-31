@@ -6,6 +6,41 @@ The project follows Semantic Versioning.
 
 ## \[Unreleased\]
 
+## \[0.4.0\] --- 2026-12-31 (Preview)
+
+Notes for users: `docs/releases/0.4.0.md`.
+
+### Added
+
+-   Edit changes words that a page already has. The lines that can be
+    changed have a faint outline; a click opens one, and the new words stand
+    in its place in the same font, size and colour. Saving takes the old
+    letters out of the page and leaves the rest as it was. When the font of
+    the file lacks a letter, a similar font is used and a notice says so.
+-   A menu on the pages in Organize, with the right mouse button or the
+    menu key: Insert, Duplicate, Rotate and Delete.
+-   Settings have a section Print: the printer, copies, sides, paper,
+    orientation, size, comments, pages per sheet and black and white that
+    the print dialog starts with.
+-   A message in the window when an automatic check finds a new version,
+    with a button that shows what is new. Until now only Settings and the
+    Help menu were marked.
+
+### Changed
+
+-   Inserting pages from a file asks whether they come before or after the
+    page.
+-   The print dialog has a box for the page range that can always be typed
+    in, and a plain choice between one side and both sides.
+-   Settings show only the section that was chosen, not all in one long
+    page. The search still finds settings of all sections.
+
+### Fixed
+
+-   Several PDFs opened together on Windows could come up in windows of
+    their own. A copy that gets no answer now asks the running one again,
+    up to four times, before it opens a window (ADR 0019).
+
 ## \[0.3.0\] --- 2026-12-31 (Preview)
 
 Notes for users: `docs/releases/0.3.0.md`.

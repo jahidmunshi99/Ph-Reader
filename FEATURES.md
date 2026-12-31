@@ -33,7 +33,8 @@ Items marked **(post-1.0)** are outside the proposed 1.0 scope (see
 -   [ ] Links and attachment listing (Testing)
 -   [ ] Metadata and document properties (Testing; title, author, subject
     and keywords can be changed in a new file)
--   [ ] Print and print preview (Testing; not tried on paper. On a Mac the
+-   [ ] Print and print preview, with settings to start with (Testing; not
+    tried on paper. On a Mac the
     print window of the system has printer, copies and sides)
 
 ## Editing
@@ -41,7 +42,8 @@ Items marked **(post-1.0)** are outside the proposed 1.0 scope (see
 -   [ ] Add text (Testing; Western letters, three fonts; until the file is
     closed it can be changed)
 -   [ ] Add shaped Bengali text **(post-1.0)**
--   [ ] Edit existing text objects where supported **(post-1.0)**
+-   [ ] Change words that a page already has (Testing; line by line,
+    Western letters; not in scans, sideways text and some fonts)
 -   [ ] Insert and resize new images (Testing)
 -   [ ] Replace, crop, and remove images that a file already has
 -   [ ] Select and manipulate supported objects
@@ -55,8 +57,7 @@ Items marked **(post-1.0)** are outside the proposed 1.0 scope (see
 
 ## Annotation
 
--   [ ] Highlight, underline, strikethrough (Testing; words must be chosen
-    with the mouse)
+-   [ ] Highlight, underline, strikethrough (Testing)
 -   [ ] Sticky notes and comments (Testing)
 -   [ ] Freehand drawing and shapes (Testing)
 -   [ ] Text boxes (Testing; Western letters only)

@@ -17,6 +17,8 @@ import { toPage } from '../../services/pdf/mark-layers.js';
 import { changeMark, edit, useEditsStore } from '../../stores/edits-store.js';
 import { selectMark, useReviewStore } from '../../stores/review-store.js';
 import { objectBetween } from '../edit/edit-actions.js';
+import { PageWords } from '../edit/PageWords.jsx';
+import { withWords } from '../edit/words-actions.js';
 import { MarkFrame } from './MarkFrame.jsx';
 import { MarkShape, polyline } from './MarkShape.jsx';
 import { placeStyle, useDrag } from './on-page.js';
@@ -51,7 +53,10 @@ export function PageMarks({ id, layer, marks, drawn, workspace, tool, mayChange,
   // How a mark looks while it is moved, before that is a change of the document.
   const [draft, setDraft] = useState(/** @type {Mark | null} */ (null));
   const isEdit = workspace === 'edit';
-  const targets = workspace ? marks.filter((mark) => isObject(mark) === isEdit) : [];
+  const targets = workspace
+    ? // Words that were taken away have nothing to choose.
+      marks.filter((mark) => isObject(mark) === isEdit && !(mark.replaces && mark.text === ''))
+    : [];
   const chosen = targets.find((mark) => mark.id === selectedId);
   const selected = draft && draft.id === chosen?.id ? draft : chosen;
   const mayEdit = Boolean(selected && mayChange && isOwn(selected) && !selected.isLocked);
@@ -62,6 +67,8 @@ export function PageMarks({ id, layer, marks, drawn, workspace, tool, mayChange,
     .filter((mark) => drawn.has(mark.id) || mark.id === draft?.id)
     .map((mark) => (mark.id === draft?.id ? draft : mark))
     .filter((mark) => mark.id !== box?.id);
+  // The old words must not be seen through the field.
+  if (box?.replaces) shown.push(withWords(box, '', null));
   const svg = {
     viewBox: `0 0 ${layer.width} ${layer.height}`,
     preserveAspectRatio: 'none',
@@ -86,6 +93,7 @@ export function PageMarks({ id, layer, marks, drawn, workspace, tool, mayChange,
       <svg {...svg}>{shapes(comments.filter(({ kind }) => kind !== 'highlight'))}</svg>
       {workspace && !tool && (
         <>
+          {isEdit && mayChange && <PageWords id={id} layer={layer} marks={[...marks, box]} />}
           <svg {...svg}>
             <g transform={transform}>
               {targets.map((mark) => (

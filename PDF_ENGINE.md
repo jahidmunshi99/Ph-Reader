@@ -70,7 +70,7 @@ See `docs/modules/conversion/overview.md`.
 
 ### Not supported in 1.0
 
--   Editing existing text objects (post-1.0).
+-   Moving the text of a page along when words are changed (ADR 0020).
 -   Digital signature creation (post-1.0); verification is in scope.
 -   XFA forms (detected and reported as unsupported).
 
@@ -126,8 +126,9 @@ Maintain a tested matrix:
   images and                      5 shapes,      letters; fixed `tests/marks.rs`
   shapes                          pictures       after closing
 
-  Existing text  PDFium           Post-1.0       Fonts/layout   Not planned
-  edit                                           are difficult  for 1.0
+  Words of a     qpdf             Line by line,  Western        Tested, see
+  page           PDF.js finds     in the font    letters; not   `tests/words.rs`
+  changed        the lines        of the file    in scans       
 
   Password and   qpdf             AES-256; older No other      Tested, see
   permissions                     kinds are read algorithms    `tests/

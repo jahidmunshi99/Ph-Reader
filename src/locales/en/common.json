@@ -284,8 +284,7 @@
     "pages": "Pages",
     "all": "All {{count}}",
     "current": "Current ({{page}})",
-    "range": "Range",
-    "rangeLabel": "Which pages",
+    "range": "Page range",
     "rangeExample": "1-5, 8",
     "rangeWrong": "Use 1 to {{count}}",
     "noPages": "Choose the pages first",
@@ -295,10 +294,16 @@
     "sides": "Sides",
     "sidesOf": {
       "one": "One side",
-      "longEdge": "Both sides, long edge",
-      "shortEdge": "Both sides, short edge"
+      "both": "Both sides",
+      "longEdge": "Both sides, flipped on the long edge",
+      "shortEdge": "Both sides, flipped on the short edge"
     },
-    "oneSideOnly": "One side (all it can do)",
+    "flip": "Flip on",
+    "flipOf": {
+      "longEdge": "Long edge, like a book",
+      "shortEdge": "Short edge, like a wall calendar"
+    },
+    "oneSideOnly": "This printer prints one side only",
     "paper": "Paper",
     "otherPaper": "Paper of this computer",
     "direction": "Orientation",
@@ -471,6 +476,7 @@
     "shape": "Shape",
     "font": "Font",
     "fonts": {
+      "own": "As in the file",
       "sans": "Helvetica",
       "serif": "Times",
       "mono": "Courier"
@@ -482,7 +488,19 @@
     "coverShort": "Only covers, not secure",
     "coverTitle": "An overlay only covers",
     "coverText": "What is below stays in the file, and others can copy or uncover it. Never hide secrets with it. To remove content for good, redact it in Protect.",
-    "limitTitle": "Text in the file stays as it is",
+    "selectDetail": "Click words on the page to change them",
+    "addTextDetail": "New words on a free place",
+    "words": "Words on page {{page}}",
+    "noWords": "No words on this page can be changed. A picture of words, such as a scan, stays as it is.",
+    "changeWords": "Change “{{words}}”",
+    "oldWords": "Words of the page",
+    "otherFont": "“{{sign}}” is not in the font of this file, so a similar font is used.",
+    "wordsFailed": "These words cannot be changed",
+    "wordsProblem": {
+      "SCRIPT": "PhReader cannot write this script on a page yet. You can cover the words and add a comment.",
+      "UNSEEN": "They are part of a scanned picture. The letters over it are only for searching and copying.",
+      "NOT_FOUND": "PhReader cannot take them out of this page without a risk for the rest of it. You can cover them with an overlay and add new text."
+    },
     "forbidden": "This file does not allow changes",
     "failed": "This file cannot be changed",
     "place": {
@@ -522,6 +540,11 @@
     "blank": "Blank page",
     "fromFile": "From a file…",
     "delete": "Delete",
+    "rotate": "Rotate",
+    "rotateRight": "Right",
+    "rotateLeft": "Left",
+    "menuOf_one": "Page {{pages}}",
+    "menuOf_other": "Pages {{pages}}",
     "extract": "Extract",
     "replace": "Replace",
     "combine": "Combine…",
@@ -570,7 +593,10 @@
     "source": {
       "insert": "Insert pages from {{name}}",
       "replace": "Replace pages with {{name}}",
-      "insertText": "They come after page {{page}}.",
+      "place": "Place in this document",
+      "before": "Before page {{page}}",
+      "after": "After page {{page}}",
+      "pages": "Pages to take from the file",
       "replaceText_one": "They take the place of page {{pages}}.",
       "replaceText_other": "They take the place of pages {{pages}}.",
       "opening": "Opening the file…",
@@ -676,11 +702,6 @@
       "watermark": "Remove watermark"
     },
     "pagesOf": {
-      "pages": "Pages",
-      "all_one": "The only page",
-      "all_other": "All {{count}} pages",
-      "range": "Some pages",
-      "rangeLabel": "Which pages",
       "rangeHelp": "For example 1-5, 8",
       "rangeWrong": "Type pages from 1 to {{count}}, for example 1-5, 8",
       "noPages": "Choose the pages first"
@@ -1613,6 +1634,7 @@
       "reading": "Reading",
       "editing": "Editing",
       "ocr": "OCR languages",
+      "print": "Print",
       "privacy": "Privacy and network",
       "storage": "Storage and history",
       "updates": "Updates",
@@ -1672,6 +1694,54 @@
       "bengali": "With its digits",
       "included": "Included"
     },
+    "print": {
+      "about": "The print dialog starts with these choices. You can change them there each time.",
+      "printer": {
+        "name": "Printer",
+        "text": "Which printer is chosen first",
+        "usual": "Usual printer of Windows",
+        "gone": "{{name}} (not found)"
+      },
+      "system": {
+        "name": "Printer, copies and sides",
+        "text": "macOS asks for them in its own print window, after the print dialog",
+        "value": "In the print window of macOS"
+      },
+      "copies": {
+        "name": "Copies",
+        "text": "How many are printed"
+      },
+      "sides": {
+        "name": "One side or both sides",
+        "text": "A printer that can print only one side does that",
+        "printer": "As the printer is set"
+      },
+      "paper": {
+        "name": "Paper",
+        "text": "Used when the printer has it",
+        "printer": "As the printer is set"
+      },
+      "direction": {
+        "name": "Orientation",
+        "text": "Automatic follows the pages"
+      },
+      "size": {
+        "name": "Size",
+        "text": "How large the pages are on the paper"
+      },
+      "content": {
+        "name": "Comments",
+        "text": "Whether comments are printed with the document"
+      },
+      "perSheet": {
+        "name": "Pages per sheet",
+        "text": "How many pages come on each side of the paper"
+      },
+      "isGray": {
+        "name": "Black and white",
+        "text": "Prints without colours"
+      }
+    },
     "commentName": {
       "name": "Your name in comments",
       "text": "It is written into the PDF with every comment you make, so everyone who gets the file can read it. Empty uses {{name}}, the name of your account on this computer",
@@ -1716,7 +1786,7 @@
     },
     "checkUpdates": {
       "name": "Check automatically",
-      "text": "Contacts github.com at most once a day. A new version is only marked on Settings and in the Help menu"
+      "text": "Contacts github.com at most once a day. PhReader tells you when there is a new version"
     },
     "betaUpdates": {
       "name": "Include beta versions",
@@ -1867,7 +1937,7 @@
     "newest": "PhReader is up to date",
     "newestText": "Version {{version}} is the newest. Checked just now.",
     "automatic": "Check automatically, at most once a day",
-    "automaticText": "Contacts github.com. A new version is only marked on Settings and in the Help menu.",
+    "automaticText": "Contacts github.com. PhReader tells you when there is a new version.",
     "name": "PhReader {{version}}",
     "about": "You have {{current}} · {{size}} · released {{date}}",
     "aboutNoDate": "You have {{current}} · {{size}}",
@@ -1889,6 +1959,7 @@
     },
     "steps": "Steps of the update",
     "progress": "{{received}} of {{size}}",
+    "noticeText": "You have {{version}}. See what is new, and install it from here.",
     "keepReading": "You can keep reading. PhReader asks before it restarts.",
     "verifying": "Checking the signature…",
     "hide": "Hide",

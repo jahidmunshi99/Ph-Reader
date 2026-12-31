@@ -2,7 +2,22 @@
  * @file Reads and saves the settings, which the native side keeps in SQLite.
  */
 import * as v from 'valibot';
+import { PER_SHEET } from '../print/layout.js';
 import { callNative } from './call.js';
+
+/** What the print dialog starts with. */
+const printSchema = v.object({
+  // Null is the usual printer of the system.
+  printer: v.nullable(v.string()),
+  copies: v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(999)),
+  sides: v.picklist(['printer', 'one', 'longEdge', 'shortEdge']),
+  paper: v.picklist(['printer', 'A4', 'A3', 'A5', 'B5', 'Letter', 'Legal', 'Tabloid']),
+  direction: v.picklist(['auto', 'portrait', 'landscape']),
+  size: v.picklist(['fit', 'actual']),
+  content: v.picklist(['comments', 'document']),
+  perSheet: v.picklist(PER_SHEET),
+  isGray: v.boolean(),
+});
 
 /** In step with `Settings` in `src-tauri/src/database/settings.rs`. */
 const settingsSchema = v.object({
@@ -24,6 +39,7 @@ const settingsSchema = v.object({
   betaUpdates: v.boolean(),
   skippedUpdate: v.nullable(v.string()),
   commentName: v.string(),
+  print: printSchema,
 });
 
 const startSchema = v.object({
@@ -35,6 +51,7 @@ const startSchema = v.object({
 });
 
 /** @typedef {v.InferOutput<typeof settingsSchema>} Settings */
+/** @typedef {Settings['print']} PrintSettings */
 /** @typedef {v.InferOutput<typeof startSchema>} SettingsStart */
 
 /**

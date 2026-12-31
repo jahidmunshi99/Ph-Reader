@@ -7,6 +7,7 @@ import {
   Clock3,
   Keyboard,
   Pencil,
+  Printer,
   RefreshCw,
   ScanText,
   Settings,
@@ -16,7 +17,7 @@ import {
 } from 'lucide-react';
 
 /**
- * @typedef {'general' | 'appearance' | 'reading' | 'editing' | 'ocr' | 'privacy' | 'storage' | 'updates' | 'shortcuts' | 'advanced'} SectionId
+ * @typedef {'general' | 'appearance' | 'reading' | 'editing' | 'ocr' | 'print' | 'privacy' | 'storage' | 'updates' | 'shortcuts' | 'advanced'} SectionId
  */
 
 /** @type {{ id: SectionId, icon: import('lucide-react').LucideIcon }[]} */
@@ -26,6 +27,7 @@ export const SECTIONS = [
   { id: 'reading', icon: BookOpen },
   { id: 'editing', icon: Pencil },
   { id: 'ocr', icon: ScanText },
+  { id: 'print', icon: Printer },
   { id: 'privacy', icon: Shield },
   { id: 'storage', icon: Clock3 },
   { id: 'updates', icon: RefreshCw },

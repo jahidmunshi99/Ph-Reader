@@ -22,6 +22,7 @@ import { Home } from '../features/home/Home.jsx';
 import { useIsFirstRun, WelcomeCard } from '../features/home/WelcomeCard.jsx';
 import { JobsPanel } from '../features/jobs/JobsPanel.jsx';
 import { RecoveredWork } from '../features/problems/RecoveredWork.jsx';
+import { UpdateNotice } from '../features/updates/UpdateNotice.jsx';
 import { SettingsProblem } from '../features/problems/SettingsProblem.jsx';
 import { OrganizeDialogs } from '../features/organize/OrganizeDialogs.jsx';
 import { RecogniseDialog } from '../features/recognise/RecogniseDialog.jsx';
@@ -102,6 +103,7 @@ export function App() {
           <Banner tone="danger" title={t('window.nativeProblem')} text={t(`error.${errorCode}`)} />
         )}
         <SettingsProblem />
+        <UpdateNotice />
         <FailedFiles />
         <ExportNote />
         <RecoveredWork isHome={tab === 'workspace' && workspace === 'home'} />

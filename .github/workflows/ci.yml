@@ -151,7 +151,8 @@ jobs:
           else
             helper="src-tauri/target/release/bundle/macos/PhReader.app/Contents/MacOS/ph-reader-helper"
           fi
-          ask() { echo "{\"version\":10,\"work\":$1}" | "$helper"; }
+          version="$(sed -n 's/^pub const VERSION: u32 = \([0-9]*\);.*/\1/p' src-tauri/src/helper/mod.rs)"
+          ask() { echo "{\"version\":$version,\"work\":$1}" | "$helper"; }
           ask '{"type":"write","input":{"path":"tests/fixtures/form.pdf"},"target":"written.pdf","changes":{"operations":[]}}' | grep '"type":"written"'
           ask '{"type":"read","input":{"path":"written.pdf"}}' | grep '"type":"read"'
           rm written.pdf
@@ -217,6 +218,25 @@ jobs:
           else
             kill "$pid"
           fi
+      - name: Open four files at once and see that they share one window
+        if: runner.os == 'Windows'
+        run: |
+          app="src-tauri/target/release/ph-reader.exe"
+          log="$(cygpath "$LOCALAPPDATA")/io.github.jahidmunshi99.phreader/logs/ph-reader.log"
+          copies() { tasklist //FI "IMAGENAME eq ph-reader.exe" //NH | grep -c ph-reader.exe; }
+          opened() { grep -c "A document was opened: " "$log"; }
+          before="$(opened)"
+          # Explorer also starts the app once for each file.
+          for name in scan japanese bengali form; do "$app" "tests/fixtures/$name.pdf" & done
+          for _ in {1..40}; do
+            sleep 2
+            if [ "$(($(opened) - before))" = 4 ] && [ "$(copies)" = 1 ]; then break; fi
+          done
+          echo "Copies: $(copies), documents: $(($(opened) - before))"
+          tail -n 20 "$log"
+          test "$(($(opened) - before))" = 4
+          test "$(copies)" = 1
+          taskkill //F //T //IM ph-reader.exe
       - name: Use the menus with the real keyboard
         if: runner.os == 'Windows'
         shell: pwsh

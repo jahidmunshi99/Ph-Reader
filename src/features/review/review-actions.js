@@ -18,6 +18,7 @@ import { selectMark, takeTool, useReviewStore } from '../../stores/review-store.
 import { commentName, useSettingsStore } from '../../stores/settings-store.js';
 import { openWorkspace } from '../../stores/window-store.js';
 import { shownDocument } from '../reader/reader-actions.js';
+import { emptyWords } from '../edit/words-actions.js';
 import { chosenWords } from './chosen-words.js';
 
 /**
@@ -253,7 +254,9 @@ export function fit(mark, { box }) {
 export function removeMark(id, markId) {
   const mark = useEditsStore.getState()[id]?.now.marks.find((item) => item.id === markId);
   if (!mark || mark.isLocked) return;
-  edit(id, { type: 'remove', id: markId });
+  // Otherwise the words that it replaced would come back.
+  if (mark.replaces) emptyWords(id, mark);
+  else edit(id, { type: 'remove', id: markId });
   selectMark(null);
 }
 

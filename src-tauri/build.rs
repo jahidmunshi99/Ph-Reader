@@ -15,6 +15,7 @@ fn main() {
         "save_attachment",
         "read_marks",
         "read_signatures",
+        "find_words",
         "preview_document",
         "save_document",
         "pick_sources",

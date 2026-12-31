@@ -15,6 +15,7 @@ import { classNames } from '../../utils/class-names.js';
 import { withViewer } from '../reader/reader-actions.js';
 import { Thumbnail } from '../reader/Thumbnail.jsx';
 import { dropPages } from './organize-actions.js';
+import { PageMenu } from './PageMenu.jsx';
 import { usePagesInUse } from './use-pages-in-use.js';
 
 /** Pixels from the edge of the list where dragging scrolls it. */
@@ -84,6 +85,25 @@ export function PagesPane({ document }) {
     choosePages(id, { pages });
   };
 
+  const [menu, setMenu] = useState(/** @type {{ x: number, y: number } | null} */ (null));
+  const openMenu = (/** @type {import('react').MouseEvent} */ event) => {
+    event.preventDefault();
+    const option = event.target instanceof Element && event.target.closest('[data-position]');
+    if (!(option instanceof HTMLElement)) return;
+    const position = Number(option.dataset.position);
+    option.focus({ preventScroll: true });
+    if (!chosen.has(position)) chooseOne(position);
+    setMenu({ x: event.clientX, y: event.clientY });
+  };
+  const openMenuWithKeys = () => {
+    const option = find(activeAt);
+    if (!option) return;
+    if (!chosen.has(activeAt)) chooseOne(activeAt);
+    option.scrollIntoView({ block: 'nearest' });
+    const { left, top, width, height } = option.getBoundingClientRect();
+    setMenu({ x: left + width / 2, y: top + height / 2 });
+  };
+
   const { target, ...drag } = useDragging({
     list,
     isOff: !mayOrganize,
@@ -111,7 +131,9 @@ export function PagesPane({ document }) {
       Home: 1,
       End: order.length,
     }[key];
-    if (event.altKey) {
+    if (key === 'ContextMenu' || (key === 'F10' && event.shiftKey)) {
+      action = openMenuWithKeys;
+    } else if (event.altKey) {
       if (key === 'ArrowUp') action = () => runCommand('movePagesUp');
       if (key === 'ArrowDown') action = () => runCommand('movePagesDown');
     } else if (next !== undefined) {
@@ -159,6 +181,7 @@ export function PagesPane({ document }) {
     <aside
       data-region
       aria-label={t('organize.pages')}
+      onContextMenu={openMenu}
       className="flex w-45 shrink-0 flex-col border-r border-line-divider bg-surface-panel compact:w-55"
     >
       <header className="flex items-start gap-2 pt-3 pr-2 pl-3.5">
@@ -245,6 +268,7 @@ export function PagesPane({ document }) {
           />
         ))}
       </div>
+      <PageMenu place={menu} positions={positions} onClose={() => setMenu(null)} />
       <p
         id="organize-hint"
         className="border-t border-line-divider px-3.5 py-2.5 text-caption text-secondary"

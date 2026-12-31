@@ -14,6 +14,10 @@ On Windows every double-click on a PDF starts the program again. Until 0.2.0 tha
 3. On macOS the app says in its description that it opens PDFs, as an alternative: the default program stays the one the person has. The files come with the event of the system.
 4. Both ways put the files on one list. The interface gets an event without content and asks for the list, so files that come before it listens are not lost. It gets numbers, never paths.
 
+## Changed on 2026-12-31
+
+Several files that are opened at once start several copies at once, and a slow computer could take longer than five seconds until the first one listens. A copy without an answer now starts again and asks the running one again, up to four times, and only then opens a window of its own.
+
 ## Alternatives
 
 - **One window for each file:** the design has tabs, and unsaved work and Jobs belong to one window.

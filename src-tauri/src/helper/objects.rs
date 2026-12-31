@@ -1,12 +1,13 @@
 //! Puts new words, pictures and shapes into the content of pages. Unlike marks they are part of the
-//! page afterwards, and nothing else on it changes.
+//! page afterwards. New words can stand for old ones, which are taken out; nothing else changes.
 
 use std::fs;
 
 use qpdf::{QPdf, QPdfArray, QPdfDictionary, QPdfObjectLike, QPdfObjectType, QPdfStream};
 
-use super::appearance::draw;
+use super::appearance::{OWN_FONT, draw, draw_own};
 use super::marks::{Kind, Mark};
+use super::redaction::{Old, take_out};
 use super::writing::{form_of, wrong};
 use super::{Failure, Picture, Problem};
 
@@ -28,10 +29,17 @@ pub(super) fn add(pdf: &QPdf, objects: &[Mark], pictures: &[Picture]) -> Result<
     for number in pages {
         let page = number.checked_sub(1).and_then(|index| pdf.get_page(index));
         let page = page.ok_or_else(|| wrong("the page is not in the file"))?;
+        let objects: Vec<_> = objects.iter().filter(|it| it.page == number).collect();
+        let areas = objects.iter().filter_map(|object| object.replaces.as_ref());
+        let mut old = take_out(pdf, &page, areas.map(|old| old.area).collect())?.into_iter();
         let list = own_resources(pdf, &page);
         let mut content = String::from("\n");
-        for object in objects.iter().filter(|object| object.page == number) {
-            let form = make(pdf, object, pictures)?;
+        for object in objects {
+            let old = object.replaces.as_ref().and_then(|_| old.next());
+            if old.is_some() && object.text.is_empty() {
+                continue;
+            }
+            let form = make(pdf, object, old, pictures)?;
             let name = free_name(&list);
             list.set(&name, &form);
             let [x, y] = place(object);
@@ -46,14 +54,30 @@ pub(super) fn add(pdf: &QPdf, objects: &[Mark], pictures: &[Picture]) -> Result<
 }
 
 /// Draws one object.
-fn make(pdf: &QPdf, object: &Mark, pictures: &[Picture]) -> Result<QPdfStream, Failure> {
+fn make(
+    pdf: &QPdf,
+    object: &Mark,
+    old: Option<Old>,
+    pictures: &[Picture],
+) -> Result<QPdfStream, Failure> {
     if let Some(fault) = object.fault() {
         return Err(wrong(fault));
     }
     if !is_content(object.kind) {
         return Err(wrong("this kind is not part of a page"));
     }
-    let drawing = draw(object, object.turns).map_err(|_| wrong("a sign is not in the fonts"))?;
+    let no_sign = |_| wrong("a sign is not in the fonts");
+    if let (Some(own), Some((font, letters))) = (&object.own, old.and_then(|old| old.font)) {
+        let drawing = draw_own(object, own, |code| letters.write(code)).map_err(no_sign)?;
+        let form = form_of(pdf, &drawing);
+        let fonts = pdf.new_dictionary();
+        fonts.set(OWN_FONT, &font);
+        let resources = pdf.new_dictionary();
+        resources.set("/Font", &fonts);
+        form.get_dictionary().set("/Resources", &resources);
+        return Ok(form);
+    }
+    let drawing = draw(object, object.turns).map_err(no_sign)?;
     let form = form_of(pdf, &drawing);
     if object.kind == Kind::Image {
         let picture = pictures

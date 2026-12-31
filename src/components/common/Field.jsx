@@ -289,6 +289,7 @@ export function NumberField({ label, unit, value, onChange, least, most, isInlin
  *
  * @param {object} props
  * @param {string} props.label Name above the field.
+ * @param {boolean} [props.isLabelHidden] Only speak the name, when a heading already shows it.
  * @param {string} props.lessName Spoken name of the button for one less.
  * @param {string} props.moreName Spoken name of the button for one more.
  * @param {number} props.value The number.
@@ -297,7 +298,16 @@ export function NumberField({ label, unit, value, onChange, least, most, isInlin
  * @param {number} props.most The largest number.
  * @returns {import('react').JSX.Element} The field.
  */
-export function Stepper({ label, lessName, moreName, value, onChange, least, most }) {
+export function Stepper({
+  label,
+  isLabelHidden,
+  lessName,
+  moreName,
+  value,
+  onChange,
+  least,
+  most,
+}) {
   const button =
     'grid w-8 shrink-0 place-content-center outline-none data-disabled:text-tertiary data-hovered:bg-surface-hover';
   return (
@@ -311,7 +321,9 @@ export function Stepper({ label, lessName, moreName, value, onChange, least, mos
       }}
       className="flex flex-col gap-1.5"
     >
-      <Label className="text-small font-semibold text-secondary">{label}</Label>
+      <Label className={isLabelHidden ? 'sr-only' : 'text-small font-semibold text-secondary'}>
+        {label}
+      </Label>
       <span
         className={classNames(
           BOX,

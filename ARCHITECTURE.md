@@ -4,7 +4,8 @@ Status on 2026-12-23: the foundation exists (window, menus, commands,
 settings, database, log), reading PDF files with PDF.js, and marks and
 comments written by a helper program with qpdf. Tesseract recognizes text
 (ADR 0014), and a LibreOffice that the person installed converts office
-files (ADR 0015). Editing of existing content with PDFium is planned. Sections 6 and 7 list what exists. Binding decisions
+files (ADR 0015). Words that a page already has are
+replaced with qpdf as well (ADR 0020). Sections 6 and 7 list what exists. Binding decisions
 are recorded in `docs/decisions/` (see `0000-phase-0-decision-record.md`);
 this document must stay consistent with them.
 
@@ -210,7 +211,7 @@ Windows a copy of the app that hangs keeps the folder of its web view
 locked, so after a few tries the app uses a spare folder.
 
 The app keeps to one window (ADR 0019). On Windows `one_window.rs` gives the
-files of a second start to the running copy; on macOS the system sends them.
+files of a second start to the running copy, and asks up to four times; on macOS the system sends them.
 Both end in `hand_over()` in `commands/documents.rs`. Two copies can still
 run when one hangs, and share the database.
 

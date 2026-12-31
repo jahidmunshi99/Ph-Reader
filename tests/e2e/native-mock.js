@@ -114,6 +114,17 @@ export async function pretendNative(page, system, start = {}, recent = []) {
           betaUpdates: false,
           skippedUpdate: null,
           commentName: '',
+          print: {
+            printer: null,
+            copies: 1,
+            sides: 'printer',
+            paper: 'printer',
+            direction: 'auto',
+            size: 'fit',
+            content: 'comments',
+            perSheet: 1,
+            isGray: false,
+          },
         },
         notice: null,
         dataFolder: '/data',
@@ -349,6 +360,8 @@ export async function pretendNative(page, system, start = {}, recent = []) {
         labels: [],
         ...(readings[files.get(id)?.name ?? ''] ?? {}),
       }),
+      // A test can give another answer.
+      find_words: () => 'seen',
       preview_document: ({ id }) => {
         const file = files.get(id);
         if (!file) throw { code: 'INTERNAL', message: 'not open' };
@@ -517,4 +530,18 @@ export async function openApp(page) {
  */
 export function nativeCalls(page) {
   return page.evaluate(() => /** @type {any} */ (window).nativeCalls);
+}
+
+/**
+ * Opens a section of Settings with the keyboard and the list at the left.
+ *
+ * @param {import('@playwright/test').Page} page The page.
+ * @param {string} name The name of the section.
+ */
+export async function openSettings(page, name) {
+  await page.keyboard.press('Control+,');
+  await page
+    .getByRole('navigation', { name: 'Sections of Settings' })
+    .getByRole('button', { name })
+    .click();
 }

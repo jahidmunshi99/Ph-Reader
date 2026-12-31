@@ -28,7 +28,7 @@ pub(super) struct Letter {
 
 /// What must be known about a font.
 #[derive(Debug, Clone)]
-pub(super) struct Letters {
+pub(in super::super) struct Letters {
     kind: Kind,
     /// Bottom and top, for each unit of the size.
     pub reach: [f64; 2],
@@ -145,8 +145,19 @@ impl Letters {
         })
     }
 
+    /// Writes the code of a letter as the texts of this font have it, when it can be in one.
+    pub fn write(&self, code: u32) -> Option<Vec<u8>> {
+        let Kind::Many { codes, .. } = &self.kind else {
+            return u8::try_from(code).ok().map(|code| vec![code]);
+        };
+        (1..=4).find_map(|length| {
+            let bytes = &code.to_be_bytes()[4 - length..];
+            (codes.next(bytes) == (length, code)).then(|| bytes.to_vec())
+        })
+    }
+
     /// Takes a text apart.
-    pub fn split(&self, text: &[u8]) -> Vec<Letter> {
+    pub(super) fn split(&self, text: &[u8]) -> Vec<Letter> {
         match &self.kind {
             Kind::Simple(widths) => (0..)
                 .zip(text)
@@ -344,6 +355,17 @@ mod tests {
         assert_eq!(codes.letter(1, 0x41), 34);
         assert_eq!(codes.next(b"\x81\x45A"), (2, 0x8145));
         assert_eq!(codes.letter(2, 0x8145), 700);
+        let letters = Letters {
+            kind: Kind::Many {
+                codes: codes.clone(),
+                widths: HashMap::new(),
+                other: 1.0,
+            },
+            reach: USUAL,
+        };
+        assert_eq!(letters.write(0x41), Some(b"A".to_vec()));
+        assert_eq!(letters.write(0x8145), Some(b"\x81\x45".to_vec()));
+        assert_eq!(letters.write(0xff), None);
         // Not a code, so it is skipped.
         assert_eq!(codes.next(b"\xff"), (1, 0));
         assert!(

@@ -27,6 +27,7 @@ const KINDS = /** @type {const} */ ([
 
 const count = v.pipe(v.number(), v.integer(), v.minValue(0));
 const numbers = v.array(v.number());
+const rectSchema = v.tuple([v.number(), v.number(), v.number(), v.number()]);
 export const replySchema = v.object({
   id: v.string(),
   author: v.string(),
@@ -43,7 +44,7 @@ export const markSchema = v.object({
   page: count,
   turns: count,
   kind: v.picklist(KINDS),
-  rect: v.tuple([v.number(), v.number(), v.number(), v.number()]),
+  rect: rectSchema,
   quads: v.array(numbers),
   strokes: v.array(numbers),
   line: v.nullable(numbers),
@@ -65,6 +66,20 @@ export const markSchema = v.object({
   isLocked: v.boolean(),
 });
 
+/**
+ * The parts of a mark that only an object has: new content of a page, which does not come from a file.
+ * In step with `Replaced` and `OwnWords` in `src-tauri/src/helper/marks.rs`; the rest is for showing it.
+ */
+export const objectEntries = {
+  box: v.exactOptional(rectSchema),
+  replaces: v.exactOptional(
+    v.object({ area: rectSchema, space: rectSchema, paper: colorSchema, hasFont: v.boolean() }),
+  ),
+  own: v.exactOptional(
+    v.object({ lines: v.array(v.array(v.pipe(v.number(), v.integer()))), width: v.number() }),
+  ),
+};
+
 const readingSchema = v.object({
   marks: v.array(markSchema),
   isSigned: v.boolean(),
@@ -79,16 +94,17 @@ const readingSchema = v.object({
   // Words for fields of forms that their places on the pages do not have.
   labels: v.array(v.object({ object: v.string(), text: v.string() })),
   // The whole space of pages of which only a part is shown.
-  wider: v.array(
-    v.object({ page: count, rect: v.tuple([v.number(), v.number(), v.number(), v.number()]) }),
-  ),
+  wider: v.array(v.object({ page: count, rect: rectSchema })),
 });
 const documentSchema = v.object({ id: count, name: v.string(), size: count });
 
 /**
- * @typedef {v.InferOutput<typeof markSchema> & { box?: [number, number, number, number] }} Mark A
- *   mark, or a new object on a page. Only an object has `box`, the space of its page; it becomes a
- *   part of the page when the document is saved.
+ * @typedef {v.InferOutput<typeof markSchema> & v.InferOutput<v.ObjectSchema<typeof objectEntries, undefined>>} Mark A mark, or a new
+ *   object on a page. Only an object has `box`, the space of its page; it becomes a part of the page
+ *   when the document is saved. `replaces` tells which words of the page a text box stands for: a band
+ *   through their letters, their space and the colour behind them, and whether their font can be used.
+ *   `own` has the numbers of the letters in that font when it is used, and the width of the longest line
+ *   for each unit of the size.
  * @typedef {v.InferOutput<typeof replySchema>} Reply
  * @typedef {Mark['kind']} Kind
  * @typedef {v.InferOutput<typeof readingSchema>} Reading
@@ -167,6 +183,22 @@ const documentSchema = v.object({ id: count, name: v.string(), size: count });
  */
 export function readMarks(id, password) {
   return callNative('read_marks', { id, password }, readingSchema);
+}
+
+/**
+ * Finds out if words of a page can be replaced by others.
+ *
+ * @param {{ id: number, password: string | null, changes: Pick<Source['changes'], 'added' | 'files'> &
+ *   { operations: [] } }} source The document, with the pages that were added.
+ * @param {number} page The lasting number of the page.
+ * @param {Mark['rect']} area A band through the letters.
+ * @returns {Promise<'seen' | 'unseen' | 'none'>} Whether they are seen, lie unseen over a picture of
+ *   them, or cannot be taken out.
+ * @throws {import('./call.js').NativeError} `PDF_NOT_EDITABLE` or `ENGINE_FAILED`.
+ */
+export function findWords(source, page, area) {
+  const args = { source, page, area };
+  return callNative('find_words', args, v.picklist(['seen', 'unseen', 'none']));
 }
 
 /**

@@ -26,6 +26,10 @@ import { useWindowStore } from './window-store.js';
  * @property {ObjectStyle} objectStyle How new objects look.
  * @property {import('../services/native/call.js').ErrorCode | 'NOT_A_PICTURE' | null} pictureProblem
  *   Why the last picture was not added.
+ * @property {WordsProblem | null} wordsProblem Why words of a page could not be changed.
+ *
+ * @typedef {import('../services/native/call.js').ErrorCode | 'SCRIPT' | 'UNSEEN' | 'NOT_FOUND'} WordsProblem
+ *   Their script is not possible yet, they are only a picture, or they cannot be taken out.
  *
  * @typedef {object} ObjectStyle
  * @property {'sans' | 'serif' | 'mono'} font Font of words.
@@ -80,6 +84,7 @@ export const INITIAL_REVIEW = {
     cover: '#ffffff',
   },
   pictureProblem: null,
+  wordsProblem: null,
 };
 
 export const useReviewStore = create(() => INITIAL_REVIEW);
@@ -99,7 +104,14 @@ useWindowStore.subscribe((state, before) => {
 function putAway() {
   const field = document.activeElement;
   if (field instanceof HTMLTextAreaElement) field.blur();
-  set({ selectedId: null, isWriting: false, newTextBox: null, tool: null, pictureProblem: null });
+  set({
+    selectedId: null,
+    isWriting: false,
+    newTextBox: null,
+    tool: null,
+    pictureProblem: null,
+    wordsProblem: null,
+  });
 }
 
 /**

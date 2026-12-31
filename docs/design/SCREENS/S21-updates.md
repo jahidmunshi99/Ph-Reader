@@ -10,7 +10,7 @@ Dialogs from Help: update found, downloading, up to date, not installed.
 
 ## Behaviour
 
-- An automatic check only adds a mark on Settings and a row in the Help menu. It never opens a dialog.
+- An automatic check adds a mark on Settings, a row in the Help menu and, since 2026-12-31, a banner with a button that shows what is new. It never opens a dialog. A closed banner comes back at the next start, unless the version is installed or skipped.
 - The download is checked against PhReader's signature before installing. If the check fails the file is deleted and the old version keeps working.
 - The app asks before it restarts.
 

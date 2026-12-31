@@ -8,11 +8,11 @@ use std::thread;
 use std::time::Duration;
 
 use super::creating::NewPage;
-use super::marks::Mark;
+use super::marks::{Mark, Rect};
 use super::properties::{Description, Font};
 use super::protection::{Protection, Wanted};
 use super::recognized::PageText;
-use super::redaction::{Redaction, Removed};
+use super::redaction::{Redaction, Removed, Words};
 use super::signatures::Signatures;
 use super::{
     Answer, Changes, Input, Output, Part, Picture, Problem, Reading, Request, VERSION, Work,
@@ -237,6 +237,28 @@ impl Helper {
             changes,
             description,
         })
+    }
+
+    /// Finds out if words of a page can be replaced.
+    ///
+    /// # Errors
+    ///
+    /// As [`Helper::read`], and `INTERNAL` when the page is not there.
+    pub fn find_words(
+        &self,
+        Part { input, changes }: Part,
+        page: u32,
+        area: Rect,
+    ) -> Result<Words, AppError> {
+        match self.ask(Work::FindWords {
+            input,
+            changes,
+            page,
+            area,
+        })? {
+            Answer::Words { words } => Ok(words),
+            answer => Err(unexpected(answer)),
+        }
     }
 
     /// Lists the fonts of a file.

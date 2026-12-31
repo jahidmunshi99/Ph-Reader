@@ -25,9 +25,30 @@ const background = (/** @type {import('@playwright/test').Locator} */ part) =>
 const switchOf = (/** @type {Page} */ page, /** @type {string} */ name) =>
   page.locator('label').filter({ has: page.getByRole('switch', { name }) });
 
-async function openSettings(/** @type {Page} */ page) {
+const sectionsOf = (/** @type {Page} */ page) =>
+  page.getByRole('navigation', { name: 'Sections of Settings' });
+
+/**
+ * Opens Settings.
+ *
+ * @param {Page} page The page.
+ * @param {string} [section] The section to go to.
+ */
+async function openSettings(page, section) {
   await page.keyboard.press('Control+,');
   await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
+  if (section) await goTo(page, section);
+}
+
+/**
+ * Goes to a section of Settings.
+ *
+ * @param {Page} page The page.
+ * @param {string} section Its name.
+ */
+async function goTo(page, section) {
+  await sectionsOf(page).getByRole('button', { name: section }).click();
+  await expect(page.getByRole('heading', { name: section, level: 2 })).toBeFocused();
 }
 
 /**
@@ -47,19 +68,32 @@ test.beforeEach(async ({ page }) => {
   await openApp(page);
 });
 
-test('every section has settings', async ({ page }) => {
+test('shows one section at a time', async ({ page }) => {
   await openSettings(page);
   await expect(page.getByRole('button', { name: 'Open Windows Settings' })).toBeVisible();
+  const names = await sectionsOf(page).getByRole('button').allTextContents();
+  expect(names).toHaveLength(11);
+  const headings = page.getByRole('heading', { level: 2 });
+  for (const name of names) {
+    await goTo(page, name);
+    await expect(headings).toHaveCount(1);
+    await expect(sectionsOf(page).locator('[aria-current]')).toHaveText(name);
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    expect(violations).toEqual([]);
+  }
+
+  // The search finds settings of every section, and a section ends it.
+  await page.getByRole('searchbox', { name: 'Search all settings' }).fill('comments');
+  await expect(headings).toHaveText(['Editing', 'Print']);
+  await expect(sectionsOf(page).locator('[aria-current]')).toHaveCount(0);
+  await goTo(page, 'OCR languages');
   await expect(page.getByText('Included', { exact: true })).toHaveCount(2);
-  const { violations } = await new AxeBuilder({ page }).analyze();
-  expect(violations).toEqual([]);
+  await expect(headings).toHaveCount(1);
 });
 
 test('compact spacing makes rows lower at once', async ({ page }) => {
-  await openSettings(page);
-  const row = page
-    .getByRole('navigation', { name: 'Sections of Settings' })
-    .getByRole('button', { name: 'Reading' });
+  await openSettings(page, 'Appearance');
+  const row = sectionsOf(page).getByRole('button', { name: 'Reading' });
   const height = async () => (await row.boundingBox())?.height;
   expect(await height()).toBe(36);
   await page.getByRole('radio', { name: 'Compact' }).click();
@@ -67,9 +101,10 @@ test('compact spacing makes rows lower at once', async ({ page }) => {
 });
 
 test('new documents open with the chosen zoom, page view and surroundings', async ({ page }) => {
-  await openSettings(page);
+  await openSettings(page, 'Reading');
   await choose(page, 'Open documents at', 'Actual size');
   await choose(page, 'Page view', 'Single page');
+  await goTo(page, 'Appearance');
   await choose(page, 'Area around pages', 'Dark');
   await openFiles(page, report);
   await expect(page.getByText('Page 1 of the report')).toBeVisible();
@@ -107,7 +142,7 @@ test('a file that has fewer pages now opens at its last one', async ({ page }) =
 });
 
 test('nothing is remembered when that is switched off', async ({ page }) => {
-  await openSettings(page);
+  await openSettings(page, 'Reading');
   await switchOf(page, 'Continue where I stopped').click();
   await openFiles(page, report);
   await expect(page.getByText('Page 1 of the report')).toBeVisible();
@@ -120,8 +155,9 @@ test('nothing is remembered when that is switched off', async ({ page }) => {
 });
 
 test('a switch further down comes into view when the keyboard reaches it', async ({ page }) => {
-  await openSettings(page);
-  const name = 'Ask before opening web links';
+  await page.setViewportSize({ width: 1024, height: 480 });
+  await openSettings(page, 'Print');
+  const name = 'Black and white';
   await expect(switchOf(page, name)).not.toBeInViewport();
   await page.getByRole('switch', { name }).focus();
   await expect(switchOf(page, name)).toBeInViewport();
@@ -140,8 +176,9 @@ test('links are marked, and open without a question when the person wants that',
   await dialog.getByRole('button', { name: 'Cancel' }).click();
   expect(await callsOf(page, 'open_link')).toEqual([]);
 
-  await openSettings(page);
+  await openSettings(page, 'Reading');
   await switchOf(page, 'Highlight links').click();
+  await goTo(page, 'Privacy and network');
   await switchOf(page, 'Ask before opening web links').click();
   await page.keyboard.press('Control+Tab');
   await expect(link).toBeVisible();

@@ -26,6 +26,14 @@ Preview on the left, printer, pages, copies, sides, paper, size and comments on 
 - The states of a printer are Ready, Offline, Paused and Needs attention.
 - While it prints, the dialog shows how many sides were sent, and Cancel stops it.
 
+## Changed on 2026-12-31
+
+Asked for by the owner.
+
+- The box for the page range is always there; typing in it chooses it.
+- One side or both sides is a choice of its own. With both sides a second one says on which edge the paper is flipped.
+- The dialog starts with the choices of Settings, Print.
+
 ## Components
 
 Dialog, list, stepper, radio, segmented choice, notice. Rules: [COMPONENTS.md](../COMPONENTS.md).

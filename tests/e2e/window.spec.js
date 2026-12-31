@@ -4,7 +4,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { fadedIn } from './fade.js';
-import { nativeCalls, openApp, pretendNative } from './native-mock.js';
+import { nativeCalls, openApp, pretendNative, openSettings } from './native-mock.js';
 
 const windows = /** @type {const} */ ({ os: 'windows', arch: 'x86_64' });
 const mac = /** @type {const} */ ({ os: 'macos', arch: 'aarch64' });
@@ -205,6 +205,7 @@ test.describe('on Windows', () => {
 
   test('Settings changes the theme at once, saves it and can be searched', async ({ page }) => {
     await page.keyboard.press('Control+,');
+    await page.getByRole('button', { name: 'Appearance' }).click();
     const themes = page.getByRole('radiogroup', { name: 'Theme' });
     await themes.getByText('Dark', { exact: true }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
@@ -318,7 +319,7 @@ test.describe('on Windows', () => {
       await page.getByRole('button', { name: 'Tools', exact: true }).click();
       await expect(page.getByRole('heading', { name: 'Tools' })).toBeVisible();
       await check();
-      await page.keyboard.press('Control+,');
+      await openSettings(page, 'Appearance');
       await expect(page.getByRole('heading', { name: 'Appearance' })).toBeVisible();
       await check();
       await page.keyboard.press('Control+3');
@@ -370,6 +371,17 @@ test('starts with the saved settings and says that the old ones were damaged', a
       betaUpdates: false,
       skippedUpdate: null,
       commentName: '',
+      print: {
+        printer: null,
+        copies: 1,
+        sides: 'printer',
+        paper: 'printer',
+        direction: 'auto',
+        size: 'fit',
+        content: 'comments',
+        perSheet: 1,
+        isGray: false,
+      },
       theme: 'dark',
       reduceMotion: false,
       rememberFiles: true,
