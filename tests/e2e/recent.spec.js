@@ -82,7 +82,9 @@ test('a document can get a star after the list was cleared, but not when it is o
   await expect(star).toHaveAttribute('aria-pressed', 'true');
 
   await openSettings(page, 'Privacy and network');
-  await page.getByRole('switch', { name: 'Remember recent files' }).press('Space');
+  const remember = page.getByRole('switch', { name: 'Remember recent files' });
+  await remember.press('Space');
+  await expect(remember).not.toBeChecked();
   await page.getByRole('button', { name: 'Clear…' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Clear', exact: true }).click();
   await page.keyboard.press('Control+Tab');
@@ -128,7 +130,9 @@ test('the list can be cleared and switched off', async ({ page }) => {
   await dialog.getByRole('button', { name: 'Clear', exact: true }).click();
   await expect(dialog).toBeHidden();
   await page.getByText('Remember recent files').scrollIntoViewIfNeeded();
-  await page.getByRole('switch', { name: 'Remember recent files' }).press('Space');
+  const remember = page.getByRole('switch', { name: 'Remember recent files' });
+  await remember.press('Space');
+  await expect(remember).not.toBeChecked();
   // The hidden parts of the switches do not make the window itself scroll.
   expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBe(0);
   await page.keyboard.press('Control+1');
