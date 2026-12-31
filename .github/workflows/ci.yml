@@ -114,7 +114,12 @@ jobs:
         if: matrix.file != 'mac-intel-preview'
         run: |
           if [ "$RUNNER_OS" = Windows ]; then
-            choco install libreoffice-fresh --yes --no-progress
+            # The download can hang. It takes a minute or two, but Chocolatey waits for 45.
+            for attempt in 1 2 3; do
+              choco install libreoffice-fresh --yes --no-progress --execution-timeout 480 && break
+              if [ "$attempt" = 3 ]; then exit 1; fi
+              choco uninstall libreoffice-fresh --yes --skip-powershell || true
+            done
           else
             brew install --cask libreoffice
           fi
