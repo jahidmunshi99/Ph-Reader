@@ -102,10 +102,20 @@ test('nothing is asked until the person agrees or asks', async ({ page }) => {
   await expect(page.getByText(/^You have 0\.1\.0\. Last check: Today/)).toBeVisible();
 });
 
-test('a daily check only leaves a mark', async ({ page }) => {
+test('a daily check tells about a new version and leaves a mark', async ({ page }) => {
   await start(page, { settings: { checkUpdates: true } });
   await expect(page.getByRole('button', { name: 'Settings, Update to 0.4.0' })).toBeVisible();
   await expect(page.getByRole('dialog')).toHaveCount(0);
+  const notice = page.getByRole('status').filter({ hasText: 'PhReader 0.4.0 is available' });
+  await expect(notice).toContainText('You have 0.1.0.');
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations).toEqual([]);
+  await notice.getByRole('button', { name: 'See what is new' }).click();
+  await expect(page.getByText('Large scans open faster')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await notice.getByRole('button', { name: 'Close' }).click();
+  await expect(notice).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Settings, Update to 0.4.0' })).toBeVisible();
 
   await askInHelp(page, 'Update to 0.4.0…');
   const dialog = page.getByRole('dialog', { name: 'Update available' });
@@ -124,6 +134,7 @@ test('a daily check without an answer says nothing', async ({ page }) => {
     };
   });
   await page.getByRole('button', { name: /^Settings/ }).click();
+  await page.getByRole('button', { name: 'Updates' }).click();
   const toggle = page.getByRole('switch', { name: 'Check automatically' });
   await toggle.click({ force: true });
   await toggle.click({ force: true });

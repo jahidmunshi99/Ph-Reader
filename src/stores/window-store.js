@@ -18,6 +18,8 @@ import { create } from 'zustand';
  * @property {boolean} isSettingsOpen Whether the Settings tab exists.
  * @property {import('../features/settings/sections.js').SectionId | 'search' | null} settingsTarget
  *   Where Settings should go next; the page sets it back to null.
+ * @property {import('../features/settings/sections.js').SectionId} settingsSection The section that
+ *   Settings shows, also after another tab was used.
  * @property {WorkspaceId} workspace The workspace, also while Tools or Settings is shown.
  * @property {boolean} isForms Whether Read shows the tools for filling in a form.
  * @property {'jobs' | 'search' | 'properties' | null} panel The one right panel.
@@ -37,6 +39,7 @@ export const INITIAL_WINDOW = {
   tab: 'workspace',
   isSettingsOpen: false,
   settingsTarget: null,
+  settingsSection: 'general',
   workspace: 'home',
   isForms: false,
   panel: null,

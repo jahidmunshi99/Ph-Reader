@@ -28,25 +28,25 @@ import { PrinterState } from './PrinterState.jsx';
  * @property {boolean} isGray Whether only black is used.
  */
 
-/** @type {Readonly<Options>} */
-export const FIRST_OPTIONS = Object.freeze({
-  kind: 'all',
-  range: '',
-  copies: 1,
-  sides: null,
-  direction: 'auto',
-  size: 'fit',
-  percent: 100,
-  content: 'comments',
-  perSheet: 1,
-  isGray: false,
-});
+/**
+ * Gives what the dialog begins with.
+ *
+ * @param {import('../../services/native/settings.js').PrintSettings} wishes What is chosen in Settings.
+ * @returns {Options} The choices.
+ */
+export function firstOptions({ copies, sides, direction, size, content, perSheet, isGray }) {
+  return {
+    ...{ kind: 'all', range: '', percent: 100 },
+    ...{ copies, direction, size, content, perSheet, isGray },
+    sides: sides === 'printer' ? null : sides,
+  };
+}
 
-const MOST_COPIES = 999;
-const SIDES = /** @type {const} */ (['one', 'longEdge', 'shortEdge']);
-const DIRECTIONS = /** @type {const} */ (['auto', 'portrait', 'landscape']);
+export const MOST_COPIES = 999;
+const FLIPS = /** @type {const} */ (['longEdge', 'shortEdge']);
+export const DIRECTIONS = /** @type {const} */ (['auto', 'portrait', 'landscape']);
 const SIZES = /** @type {const} */ (['fit', 'actual', 'custom']);
-const CONTENTS = /** @type {const} */ (['comments', 'document']);
+export const CONTENTS = /** @type {const} */ (['comments', 'document']);
 
 /**
  * Draws the choices.
@@ -67,37 +67,36 @@ export function PrintOptions({ document, options, onChange, isRangeWrong, printe
   const { kind, range, copies, direction, size, percent, content, perSheet, isGray } = options;
   const abilities = printers?.abilities;
   const canBoth = abilities?.hasBothSides ?? false;
+  const sides = canBoth ? (options.sides ?? abilities?.sides ?? 'one') : 'one';
   return (
     <>
-      {printers && <PrinterChoice printers={printers} onChoose={() => onChange({ sides: null })} />}
-      <div className="flex min-h-14 flex-wrap items-end justify-between gap-x-4">
+      {printers && <PrinterChoice printers={printers} />}
+      <div className="flex items-start justify-between gap-x-4">
         <Labelled label={t('print.pages')}>
           <RadioGroup
             name={t('print.pages')}
             isNameHidden
-            value={kind}
-            onChange={(kind) => onChange({ kind })}
+            value={kind === 'range' ? null : kind}
+            onChange={(kind) => onChange({ kind, range: '' })}
             className="flex min-h-8 flex-wrap items-center gap-x-6"
             options={[
               { value: 'all', label: t('print.all', { count: pageCount }) },
               { value: 'current', label: t('print.current', { page: view.page }) },
-              { value: 'range', label: t('print.range') },
             ]}
           />
         </Labelled>
-        {kind === 'range' && (
-          <div className="w-30">
+        <div className="w-40 shrink-0">
+          <Labelled label={t('print.range')}>
             <TextField
-              label={t('print.rangeLabel')}
+              label={t('print.range')}
               isLabelHidden
               value={range}
               placeholder={t('print.rangeExample')}
-              onChange={(range) => onChange({ range })}
-              hasFocus
+              onChange={(range) => onChange({ range, kind: range.trim() ? 'range' : 'all' })}
               error={isRangeWrong ? t('print.rangeWrong', { count: pageCount }) : undefined}
             />
-          </div>
-        )}
+          </Labelled>
+        </div>
       </div>
       {printers && (
         <div className="grid grid-cols-[6.5rem_1fr] gap-4">
@@ -111,21 +110,38 @@ export function PrintOptions({ document, options, onChange, isRangeWrong, printe
             most={MOST_COPIES}
           />
           <Labelled label={t('print.sides')}>
-            <Select
-              name={t('print.sides')}
-              className="w-full"
-              value={canBoth ? (options.sides ?? abilities?.sides ?? 'one') : 'one'}
-              onChange={(sides) => onChange({ sides })}
-              options={
-                canBoth || !abilities
-                  ? (canBoth ? SIDES : SIDES.slice(0, 1)).map((value) => ({
-                      value,
-                      label: t(`print.sidesOf.${value}`),
-                    }))
-                  : [{ value: 'one', label: t('print.oneSideOnly') }]
-              }
-            />
+            {abilities && !canBoth ? (
+              <p className="flex min-h-8 items-center text-secondary">{t('print.oneSideOnly')}</p>
+            ) : (
+              <SegmentedChoice
+                name={t('print.sides')}
+                isWide
+                value={sides === 'one' ? 'one' : 'both'}
+                onChange={(value) => {
+                  // The printer knows best how its paper is turned, unless it prints one side.
+                  const usual = abilities?.sides === 'shortEdge' ? 'shortEdge' : 'longEdge';
+                  onChange({ sides: value === 'one' ? 'one' : usual });
+                }}
+                options={[
+                  { value: 'one', label: t('print.sidesOf.one') },
+                  { value: 'both', label: t('print.sidesOf.both') },
+                ]}
+              />
+            )}
           </Labelled>
+          {sides !== 'one' && (
+            <div className="col-start-2">
+              <Labelled label={t('print.flip')}>
+                <Select
+                  name={t('print.flip')}
+                  className="w-full"
+                  value={sides}
+                  onChange={(sides) => onChange({ sides })}
+                  options={FLIPS.map((value) => ({ value, label: t(`print.flipOf.${value}`) }))}
+                />
+              </Labelled>
+            </div>
+          )}
         </div>
       )}
       <div className="grid grid-cols-2 gap-4">
@@ -229,10 +245,9 @@ function Labelled({ label, children }) {
  *
  * @param {object} props
  * @param {import('./use-printers.js').Printers} props.printers The printers.
- * @param {() => void} props.onChoose Called when another one is chosen.
  * @returns {import('react').JSX.Element} The list.
  */
-function PrinterChoice({ printers, onChoose }) {
+function PrinterChoice({ printers }) {
   const { t } = useTranslation();
   const [hasNoSettings, setHasNoSettings] = useState(false);
   const { list, printer, problem, choosePrinter, lookAgain } = printers;
@@ -257,10 +272,7 @@ function PrinterChoice({ printers, onChoose }) {
           className="w-full"
           icon={Printer}
           value={printer.name}
-          onChange={(name) => {
-            choosePrinter(name);
-            onChoose();
-          }}
+          onChange={choosePrinter}
           options={list.map(({ name }) => ({ value: name, label: name }))}
           renderState={(name) => (
             <PrinterState state={list.find((item) => item.name === name)?.state ?? 'ready'} />

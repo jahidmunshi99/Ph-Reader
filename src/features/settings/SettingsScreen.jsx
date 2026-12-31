@@ -1,6 +1,6 @@
 /**
- * @file The Settings tab (S20): the sections on the left, all settings on one page, and a search
- * over them. Changes save by themselves.
+ * @file The Settings tab (S20): the sections on the left, the settings of the chosen one, and a
+ * search over all of them. Changes save by themselves.
  */
 import { Check } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -19,9 +19,6 @@ import { useSettingRows } from './use-setting-rows.jsx';
 
 /** @typedef {import('./sections.js').SectionId} SectionId */
 
-/** How far below the top edge a heading still counts as the section being read, in pixels. */
-const READING_LINE = 80;
-
 /**
  * Draws the Settings page.
  *
@@ -33,7 +30,7 @@ export function SettingsScreen() {
   const target = useWindowStore((state) => state.settingsTarget);
   const findKeys = useCommandView()('find').keys;
   const [query, setQuery] = useState('');
-  const [current, setCurrent] = useState(/** @type {SectionId} */ ('general'));
+  const current = useWindowStore((state) => state.settingsSection);
   const page = useRef(/** @type {HTMLDivElement | null} */ (null));
   const search = useRef(/** @type {HTMLInputElement | null} */ (null));
 
@@ -41,19 +38,20 @@ export function SettingsScreen() {
   const found = rows.filter(({ name, text }) =>
     `${name} ${text ?? ''}`.toLowerCase().includes(wanted),
   );
-  const sections = SECTIONS.filter(
-    ({ id }) => !wanted || found.some(({ section }) => section === id),
+  const sections = SECTIONS.filter(({ id }) =>
+    wanted ? found.some(({ section }) => section === id) : id === current,
   );
 
   const goTo = (/** @type {SectionId} */ id) => {
-    // The section may only be drawn again after the search is cleared.
+    // The section must be drawn before its heading can take the focus.
     requestAnimationFrame(() => {
-      flushSync(() => setQuery(''));
+      flushSync(() => {
+        setQuery('');
+        useWindowStore.setState({ settingsSection: id });
+      });
+      page.current?.scrollTo({ top: 0 });
       const heading = page.current?.querySelector(`#settings-${id}`);
-      if (!(heading instanceof HTMLElement)) return;
-      heading.scrollIntoView({ block: 'start' });
-      heading.focus({ preventScroll: true });
-      setCurrent(id);
+      if (heading instanceof HTMLElement) heading.focus({ preventScroll: true });
     });
   };
 
@@ -63,15 +61,6 @@ export function SettingsScreen() {
     // Used once, so that opening the tab again does not jump.
     if (target) useWindowStore.setState({ settingsTarget: null });
   }, [target]);
-
-  const followScroll = () => {
-    const top = page.current?.getBoundingClientRect().top ?? 0;
-    const above = SECTIONS.filter(({ id }) => {
-      const heading = page.current?.querySelector(`#settings-${id}`);
-      return heading && heading.getBoundingClientRect().top <= top + READING_LINE;
-    });
-    setCurrent(above.at(-1)?.id ?? 'general');
-  };
 
   return (
     <div className="flex h-full bg-surface-raised">
@@ -107,11 +96,7 @@ export function SettingsScreen() {
           {t('settings.savesItself')}
         </p>
       </nav>
-      <div
-        ref={page}
-        onScroll={followScroll}
-        className="relative min-w-0 flex-1 overflow-y-auto px-8"
-      >
+      <div ref={page} className="relative min-w-0 flex-1 overflow-y-auto px-8">
         <div className="mx-auto max-w-180 py-5">
           <SearchField
             label={t('settings.search')}
@@ -133,8 +118,6 @@ export function SettingsScreen() {
               rows={found.filter(({ section }) => section === id)}
             />
           ))}
-          {/* Room to scroll the last sections to the top, so that the list on the left is right. */}
-          {!wanted && <div className="h-80" />}
         </div>
       </div>
     </div>
@@ -158,7 +141,7 @@ function Section({ id, isResult, rows }) {
         id={`settings-${id}`}
         tabIndex={-1}
         className={classNames(
-          'scroll-mt-5 font-bold outline-none',
+          'font-bold outline-none',
           isResult ? 'text-body text-accent-base' : 'text-title-m',
         )}
       >
@@ -172,6 +155,9 @@ function Section({ id, isResult, rows }) {
             text={t('settings.staysHereText')}
           />
         </div>
+      )}
+      {id === 'print' && !isResult && (
+        <p className="mt-1 text-secondary">{t('settings.print.about')}</p>
       )}
       {id === 'updates' && !isResult && <UpdateStatus />}
       {rows.map(({ id: rowId, name, text, control, isWide }) => (

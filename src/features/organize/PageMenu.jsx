@@ -13,7 +13,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useRef } from 'react';
-import { Menu, MenuItem, Popover, Separator, SubmenuTrigger } from 'react-aria-components';
+import { Menu, MenuItem, Popover, SubmenuTrigger } from 'react-aria-components';
 import { useTranslation } from 'react-i18next';
 import { runCommand } from '../../app/commands/registry.js';
 import { useCommandView } from '../../app/commands/use-command.js';
@@ -114,6 +114,7 @@ export function PageMenu({ place, positions, onClose }) {
             </>,
           )}
           {item('duplicatePages', CopyPlus, t('organize.duplicate'))}
+          {item('deletePages', Trash2, t('organize.delete'))}
           {group(
             'rotate',
             RotateCw,
@@ -123,8 +124,6 @@ export function PageMenu({ place, positions, onClose }) {
               {item('rotateLeft', RotateCcw, t('organize.rotateLeft'))}
             </>,
           )}
-          <Separator className="my-1 h-px bg-line-divider" />
-          {item('deletePages', Trash2, t('organize.delete'))}
         </Menu>
       </Popover>
     </>

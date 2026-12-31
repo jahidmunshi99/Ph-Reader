@@ -86,7 +86,8 @@ test('prints all pages on the usual printer', async ({ page }) => {
   const dialog = dialogOf(page);
   await expect(dialog.getByRole('radio', { name: 'All 4' })).toBeChecked();
   await expect(dialog.getByRole('button', { name: /^Office Laser 2F/ })).toBeVisible();
-  await expect(dialog.getByRole('button', { name: /^Both sides, long edge/ })).toBeVisible();
+  await expect(dialog.getByRole('radio', { name: 'Both sides' })).toBeChecked();
+  await expect(dialog.getByRole('button', { name: /^Long edge, like a book/ })).toBeVisible();
   await expect(dialog.getByRole('img', { name: 'Preview of page 1 on paper' })).toBeVisible();
   await fadedIn(dialog);
   const { violations } = await new AxeBuilder({ page }).include('[role=dialog]').analyze();
@@ -131,9 +132,8 @@ test('prints a range and keeps the focus where one types', async ({ page }) => {
   await start(page, 'windows');
   await page.keyboard.press('Control+p');
   const dialog = dialogOf(page);
-  await dialog.getByText('Range', { exact: true }).click();
-  const field = dialog.getByRole('textbox', { name: 'Which pages' });
-  await expect(field).toBeFocused();
+  const field = dialog.getByRole('textbox', { name: 'Page range' });
+  await field.click();
   await page.keyboard.type('2-9');
   await expect(dialog.getByText('Use 1 to 4')).toBeVisible();
   await expect(dialog.getByRole('button', { name: 'Print', exact: true })).toHaveAttribute(
@@ -143,6 +143,7 @@ test('prints a range and keeps the focus where one types', async ({ page }) => {
   await page.keyboard.press('Backspace');
   await page.keyboard.type('3, 4');
   await expect(field).toHaveValue('2-3, 4');
+  await expect(dialog.getByRole('radio', { name: 'All 4' })).not.toBeChecked();
   await expect(field).toBeFocused();
   await expect(dialog.getByText('Page 1 / 3')).toBeVisible();
   await dialog.getByRole('button', { name: 'Next' }).click();
@@ -161,7 +162,8 @@ test('uses the choices for paper, size and copies', async ({ page }) => {
   await expect(dialog.getByText('Several pages on a sheet are always fitted.')).toBeVisible();
   await expect(dialog.getByText('Sheet 1 / 2')).toBeVisible();
   await expect(dialog.getByRole('img', { name: 'Preview of pages 1–2 on paper' })).toBeVisible();
-  await choose(page, 'Sides', 'One side');
+  await dialog.getByRole('radio', { name: 'One side' }).click();
+  await expect(dialog.getByRole('button', { name: /Flip on$/ })).toHaveCount(0);
   await dialog.getByRole('button', { name: 'One copy more' }).click();
   await dialog.getByText('Print in black and white').click();
   await dialog.getByRole('button', { name: 'Print 4 pages' }).click();
@@ -170,6 +172,71 @@ test('uses the choices for paper, size and copies', async ({ page }) => {
   expect(ticket).toMatchObject({ paper: 11, copies: 2, sides: 'one', isGray: true });
   // The printer makes the copies.
   expect(await sheets(page)).toHaveLength(2);
+});
+
+test('an empty range is all pages again, and paper can be turned over the short edge', async ({
+  page,
+}) => {
+  await start(page, 'windows');
+  await page.keyboard.press('Control+p');
+  const dialog = dialogOf(page);
+  const field = dialog.getByRole('textbox', { name: 'Page range' });
+  await field.fill('2');
+  await expect(dialog.getByRole('button', { name: 'Print 1 page' })).toBeVisible();
+  await field.fill('');
+  await expect(dialog.getByRole('radio', { name: 'All 4' })).toBeChecked();
+  await field.fill('3');
+  await dialog.getByText('Current (1)').click();
+  await expect(field).toHaveValue('');
+  await choose(page, 'Flip on', 'Short edge, like a wall calendar');
+  await dialog.getByRole('button', { name: 'Print 1 page' }).click();
+  await expect(dialog).toBeHidden();
+  expect((await callsOf(page, 'start_printing'))[0].ticket.sides).toBe('shortEdge');
+});
+
+test('begins with the choices of Settings', async ({ page }) => {
+  await start(page, 'windows');
+  await page.keyboard.press('Control+,');
+  await page
+    .getByRole('navigation', { name: 'Sections of Settings' })
+    .getByRole('button', { name: 'Print' })
+    .click();
+  await expect(page.getByRole('heading', { name: 'Print' })).toBeFocused();
+  const pick = async (/** @type {string} */ name, /** @type {string} */ option) => {
+    await page.getByRole('button', { name: new RegExp(`${name}$`) }).click();
+    await page.getByRole('option', { name: option }).click();
+  };
+  await pick('One side or both sides', 'One side');
+  await pick('Paper', 'A5 · 148 × 210 mm');
+  await pick('Pages per sheet', '4');
+  await pick('Comments', 'Document only');
+  await page.getByRole('button', { name: 'One copy more' }).click();
+  await page.locator('label').filter({ hasText: /^Off$/ }).click();
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations).toEqual([]);
+
+  await page.keyboard.press('Control+Tab');
+  await page.keyboard.press('Control+p');
+  const dialog = dialogOf(page);
+  await expect(dialog.getByRole('radio', { name: 'One side' })).toBeChecked();
+  await expect(dialog.getByRole('button', { name: /^A5/ })).toBeVisible();
+  await dialog.getByRole('button', { name: 'Print 4 pages' }).click();
+  await expect(dialog).toBeHidden();
+  const [{ ticket }] = await callsOf(page, 'start_printing');
+  expect(ticket).toMatchObject({ paper: 11, copies: 2, sides: 'one', isGray: true });
+  expect(await sheets(page)).toHaveLength(1);
+
+  // Another printer that is chosen in Settings, and one side is all that it can do.
+  await page.keyboard.press('Control+,');
+  await pick('Printer', 'Old Inkjet');
+  await pick('One side or both sides', 'Both sides, flipped on the long edge');
+  await page.keyboard.press('Control+Tab');
+  await page.keyboard.press('Control+p');
+  await expect(dialog.getByRole('button', { name: /^Old Inkjet/ })).toBeVisible();
+  await dialog.getByRole('button', { name: 'Print 4 pages' }).click();
+  await expect(dialog).toBeHidden();
+  const last = (await callsOf(page, 'start_printing')).at(-1).ticket;
+  expect(last).toMatchObject({ printer: 'Old Inkjet', sides: 'one' });
 });
 
 test('makes copies itself for a printer that cannot', async ({ page }) => {
@@ -246,7 +313,7 @@ test('helps when there is no printer', async ({ page }) => {
   await dialog.getByRole('button', { name: 'Check again' }).click();
   await expect(dialog.getByRole('button', { name: /^New one/ })).toBeVisible();
   await expect(dialog.getByText('Needs attention')).toBeVisible();
-  await expect(dialog.getByRole('button', { name: /^One side \(all it can do\)/ })).toBeVisible();
+  await expect(dialog.getByText('This printer prints one side only')).toBeVisible();
   await expect(dialog.getByRole('button', { name: 'Print 4 pages' })).not.toHaveAttribute(
     'aria-disabled',
   );

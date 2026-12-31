@@ -461,7 +461,15 @@ export const MENUS = [
           run: closeCurrentTab,
           unavailable: () => (currentTab() === null ? 'noTabHere' : null),
         },
-        { id: 'settings', shortcut: 'Mod+,', run: () => openSettings() },
+        {
+          id: 'settings',
+          shortcut: 'Mod+,',
+          // Its button in the tab bar carries the mark of a new version.
+          run: () => {
+            const isNews = waitingVersion() !== null && !useWindowStore.getState().isSettingsOpen;
+            openSettings(isNews ? 'updates' : null);
+          },
+        },
       ],
       [{ id: 'exit', run: () => controlWindow('close') }],
     ],

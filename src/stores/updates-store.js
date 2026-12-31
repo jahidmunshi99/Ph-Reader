@@ -1,6 +1,6 @@
 /**
  * @file Updates of the app: what is known, what is new, and how far a download is. A check that nobody
- * asked for only leaves a mark; it never opens a dialog.
+ * asked for shows a message over the page and leaves a mark; it never opens a dialog.
  */
 import { create } from 'zustand';
 import { NativeError } from '../services/native/call.js';
@@ -31,6 +31,7 @@ import { showDialog } from './window-store.js';
  * @property {ErrorCode | null} problem What went wrong. With `ready` it can be tried again.
  * @property {'check' | 'download' | 'install'} failedAt What was being done then.
  * @property {string | null} checkedAt When GitHub last answered.
+ * @property {string | null} closedNotice The version whose message was closed since the app started.
  * @property {import('../services/native/updates.js').KnownUpdates['history']} history The versions
  *   that ran on this computer, the newest first.
  */
@@ -47,6 +48,7 @@ export const INITIAL_UPDATES = {
   problem: null,
   failedAt: 'check',
   checkedAt: null,
+  closedNotice: null,
   history: [],
 };
 
@@ -190,6 +192,11 @@ export async function setBeta(isOn) {
   if (['idle', 'upToDate', 'available', 'failed'].includes(get().step)) {
     set({ step: 'idle', news: null, found: null, problem: null });
   }
+}
+
+/** Closes the message about the version that was found, until the app starts again. */
+export function closeNotice() {
+  set({ closedNotice: get().found });
 }
 
 /**

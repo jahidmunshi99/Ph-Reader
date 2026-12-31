@@ -12,6 +12,7 @@ import { Shortcut } from '../../components/common/Shortcut.jsx';
 import { CommentName } from './CommentName.jsx';
 import { ClearHistory } from './ClearHistory.jsx';
 import { DefaultAppButton } from './DefaultAppButton.jsx';
+import { PrintControl, printChoices } from './PrintSettings.jsx';
 import { ThemeChoice } from './ThemePicture.jsx';
 import { LANGUAGES } from '../../services/native/recognition.js';
 import { changeSettings, useSettingsStore } from '../../stores/settings-store.js';
@@ -148,6 +149,24 @@ export function useSettingRows() {
       name: t(`recognise.language.${language}`),
       text: t(`settings.ocr.${language}`),
       control: <Value>{t('settings.ocr.included')}</Value>,
+    })),
+    ...(os === 'windows'
+      ? []
+      : [
+          {
+            id: 'print-system',
+            section: /** @type {const} */ ('print'),
+            name: t('settings.print.system.name'),
+            text: t('settings.print.system.text'),
+            control: <Value>{t('settings.print.system.value')}</Value>,
+          },
+        ]),
+    ...printChoices(os === 'windows').map((id) => ({
+      id: `print-${id}`,
+      section: /** @type {const} */ ('print'),
+      name: t(`settings.print.${id}.name`),
+      text: t(`settings.print.${id}.text`),
+      control: <PrintControl id={id} />,
     })),
     {
       id: 'network',

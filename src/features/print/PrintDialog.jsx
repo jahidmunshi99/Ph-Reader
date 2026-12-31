@@ -18,9 +18,10 @@ import { allowedDpi } from '../../services/print/allowed.js';
 import { dividePages } from '../../services/print/layout.js';
 import { roundsOf, sendToPrinter } from '../../services/print/send.js';
 import { preparePrint } from '../../services/print/system-window.js';
+import { useSettingsStore } from '../../stores/settings-store.js';
 import { useChanged } from '../convert/use-changed.js';
 import { useLoaded } from '../reader/use-loaded.js';
-import { FIRST_OPTIONS, PrintOptions } from './PrintOptions.jsx';
+import { firstOptions, PrintOptions } from './PrintOptions.jsx';
 import { Preview } from './Preview.jsx';
 import { usePaper } from './use-paper.js';
 import { usePrinters } from './use-printers.js';
@@ -42,9 +43,11 @@ export function PrintDialog({ document, onClose }) {
   const { id, name, pageCount, view } = document;
   const dpi = useLoaded(id, allowedDpi, USUAL_DPI) ?? USUAL_DPI;
   const { pdf, problem: documentProblem } = useChanged(id);
-  const printers = usePrinters(isDirect);
-  const paper = usePaper(printers, !isDirect, t('print.otherPaper'));
-  const [options, setOptions] = useState(FIRST_OPTIONS);
+  // Changes in the dialog are for this time only.
+  const [wishes] = useState(() => useSettingsStore.getState().settings.print);
+  const printers = usePrinters(isDirect, wishes.printer);
+  const paper = usePaper(printers, !isDirect, t('print.otherPaper'), wishes.paper);
+  const [options, setOptions] = useState(() => firstOptions(wishes));
   const [isUntouched, setIsUntouched] = useState(true);
   const [progress, setProgress] = useState(
     /** @type {{ drawn: number, count: number, isDirect: boolean } | null} */ (null),
@@ -100,7 +103,7 @@ export function PrintDialog({ document, onClose }) {
   const direct = async ({ signal, onStep }) => {
     if (!pdf || !printer || !abilities) return;
     const { copies, isGray } = options;
-    const sides = options.sides ?? abilities.sides;
+    const sides = abilities.hasBothSides ? (options.sides ?? abilities.sides) : 'one';
     const ticket = {
       ...{ printer: printer.name, paper: abilities.paper, copies, sides, isGray },
       title: name,
