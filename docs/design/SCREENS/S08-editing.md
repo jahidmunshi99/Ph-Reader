@@ -32,7 +32,7 @@ Edit toolbar only: the tools (select, text, image, shape, overlay), then what be
 
 Asked for by the owner ([ADR 0020](../../decisions/0020-words-of-a-page.md)). It uses the parts that Edit already had.
 
-- With Select, every line that can be changed has a faint outline. A click, or Enter with the focus on it, opens the line where it stands, with its own font, size and colour. The arrow keys go from line to line.
+- With Select, every line that can be changed has a faint outline. A click, or Enter with the focus on it, opens the line where it stands, with its size and colour. While it is written it shows in a similar font, and afterwards in its own. The arrow keys go from line to line.
 - The line then is a text box like any other: it can be moved, get another look, and be undone. The list of fonts has "As in the file". Delete takes the words off the page.
 - A letter that the font of the file lacks gives a similar font for the whole line, and a notice names the letter.
 - A page without such lines says so at its lower edge. Words of a scan, words in a script that PhReader cannot write, and words that cannot be taken out safely give a notice with the reason.
