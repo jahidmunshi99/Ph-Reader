@@ -2,13 +2,17 @@
  * @file A document below its toolbar: the left side, pages, what lies over them, and the right
  * panel. It is loaded together with PDF.js, when the first document is opened.
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Banner } from '../../components/common/Message.jsx';
+import { openLink } from '../../services/native/documents.js';
 import { hasXfaForm } from '../../services/pdf/extras.js';
 import { flatten, readHeadings, toSections } from '../../services/pdf/outline.js';
+import { isOnPage } from '../../services/pdf/text-search.js';
 import { useDocumentsStore } from '../../stores/documents-store.js';
+import { markOf } from '../../stores/edits-store.js';
 import { useSearchStore } from '../../stores/search-store.js';
+import { useSettingsStore } from '../../stores/settings-store.js';
 import { showDialog, useWindowStore } from '../../stores/window-store.js';
 import { CoverNotice, EditNotices } from '../edit/EditNotices.jsx';
 import { FieldsPanel, useIsFieldListShown } from '../forms/FieldsPanel.jsx';
@@ -23,7 +27,7 @@ import { useIsStreamShown } from '../review/ReviewToolbar.jsx';
 import { LeftSide } from './LeftSide.jsx';
 import { LinkDialog } from './LinkDialog.jsx';
 import { PageArea } from './PageArea.jsx';
-import { PrintDialog } from './PrintDialog.jsx';
+import { PrintDialog } from '../print/PrintDialog.jsx';
 import { ProgressLine } from './ProgressLine.jsx';
 import { QuickJump } from './QuickJump.jsx';
 import { withViewer } from './reader-actions.js';
@@ -45,6 +49,11 @@ export default function DocumentArea({ document }) {
   const isQuickJumpOpen = useDocumentsStore((state) => state.isQuickJumpOpen);
   const panel = useWindowStore((state) => state.panel);
   const [link, setLink] = useState(/** @type {string | null} */ (null));
+  const followLink = useCallback((/** @type {string} */ url) => {
+    if (useSettingsStore.getState().settings.askLinks) setLink(url);
+    // The dialog shows the address and says why it does not open.
+    else openLink(url).catch(() => setLink(url));
+  }, []);
 
   const headings = useLoaded(id, readHeadings, []);
   const sections = useMemo(
@@ -59,10 +68,12 @@ export default function DocumentArea({ document }) {
     state.current?.id === id ? matches?.[state.current.index] : undefined,
   );
   // The pages below have made their viewer by now, because their effects run first.
-  useEffect(
-    () => withViewer((viewer) => viewer.showMatches(matches ?? [], match ?? null)),
-    [matches, match],
-  );
+  useEffect(() => {
+    const mark = match?.mark && markOf(id, match.mark);
+    const inText = match && !match.mark ? match : null;
+    const all = matches?.filter(isOnPage) ?? [];
+    withViewer((viewer) => viewer.showMatches(all, inText, mark || null));
+  }, [id, matches, match]);
   const isStreamShown = useIsStreamShown();
   const isRedactListShown = useIsRedactListShown();
   const isSignaturesShown = useIsSignaturesShown();
@@ -79,7 +90,7 @@ export default function DocumentArea({ document }) {
       <div className="relative flex min-h-0 flex-1">
         <LeftSide document={document} sections={sections} all={all} />
         <div className="relative min-w-0 flex-1">
-          <PageArea document={document} isFocusColumn={isFocusColumn} onLink={setLink} />
+          <PageArea document={document} isFocusColumn={isFocusColumn} onLink={followLink} />
           {isFocusColumn && (
             <ProgressLine document={document} sections={sections ?? []} all={all} />
           )}

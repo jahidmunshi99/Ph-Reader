@@ -20,8 +20,11 @@ performance, accessibility, and security.
 | Signatures | `src-tauri/src/helper/signatures/tests.rs` and `src-tauri/tests/signatures.rs` | Files signed by another program: RSA, PSS, ECDSA, time stamps, several signatures, certification, a password; changed bytes, left out bytes, other purposes, expired certificates, later comments and content |
 | Text recognition | `src-tauri/tests/recognition.rs`, with the real programs | Shaded, skew and grainy scans in English and Bengali with at most 10 and 20 wrong signs; an empty page; a page that takes too long; unseen text on a page, also in a protected file; wrong wishes |
 | Export and conversion | `src-tauri/tests/conversion.rs`, with the real helper program and, where it is installed, the real LibreOffice; `src/services/export/exports.test.js`; `tests/e2e/export.spec.js` | New documents from images and words; smaller copies that look the same; names and folders; an office file whose link must not be loaded, one that is stopped and one that is broken. CI installs LibreOffice on Windows and Apple Silicon and sets `PH_OFFICE_TESTS`, so that these tests cannot be left out there |
+| Printing | `src-tauri/tests/printing.rs` on Windows with "Microsoft Print to PDF"; `src-tauri/src/printing/`; `src/services/print/print.test.js`; `tests/e2e/print.spec.js` | A real job with upright and turned sheets on A4 and A5, one that is stopped; what the printer gets for every choice; no printer, one that fails; the paper of the macOS print window. CI sets `PH_PRINT_TESTS`, so that the real job cannot be left out there |
 | Real app | `.github/workflows/ci.yml` | Starts on Windows and macOS and draws three documents; also with a damaged database; menu keys and the print window on Windows |
 | Properties | `src-tauri/tests/properties.rs`, with the real helper program; `src/services/pdf/packet.test.js`; `tests/e2e/properties.spec.js` | Fonts and their kinds; a description changed in both places, removed, and in protected files; the rest of the packet stays; the panel, its words, copying and saving |
+| Recovery | `src-tauri/tests/recovery.rs`; `src/services/recovery/work.test.js`; `tests/e2e/recovery.spec.js` | Work of a copy that is gone and of one that still runs; added pictures and pages; damaged and later work; a file that was changed since; protected files and the switch; what is left after saving, undoing and giving up; a failed saving and a full disk |
+| Updates | `src-tauri/tests/updates.rs` with a server on this computer; `scripts/make-update.test.js`; `tests/e2e/updates.spec.js` | A changed file, another key, another version number, files that do not belong together, no answer, a download that breaks off or is stopped; no check without agreement; every dialog; unsaved changes before the restart. On Windows and Macs CI lets a test build of version 0.0.1 update itself to the new build (`scripts/try-update.js`), with a key made for that run |
 | Compatibility | `tests/e2e/corpus.spec.js` | The kinds of PDF in `docs/modules/reader/overview.md` |
 
 ## 2. Test Layers
@@ -144,7 +147,7 @@ happened instead.
 |---|---|---|
 | 1 | Install and open the app | The Home page appears; the first-launch warning is the documented one |
 | 2 | Move, resize, maximize, minimize and restore the window | It behaves like other apps; nothing is cut off at the smallest size |
-| 3 | Open every menu with the mouse, then with the keyboard only | Every item can be reached; "Not built yet" items do nothing |
+| 3 | Open every menu with the mouse, then with the keyboard only | Every item can be reached; items that cannot be used now say why and do nothing |
 | 4 | Press Ctrl+K (Cmd+K), type `settings`, press Enter | Settings opens |
 | 5 | Choose Dark, close the app, open it again | It is still dark |
 | 6 | Choose the system's theme and change the theme of the system | The app follows at once |
@@ -211,6 +214,16 @@ Claude tested the build of CI run 51271019536 on the owner's MacBook Air
 Numbers 8 and 10 are not tested on the owner's Windows PC yet; CI checks
 that the print window opens and that the installer sets the icon. Numbers 6 and 9 were not reported
 separately.
+
+### Hand test of opening from the file manager
+
+| # | Step | Expected |
+|---|---|---|
+| 1 | Windows: with PhReader open and minimized, double-click a PDF in Explorer | It opens in a new tab of the same window, which comes to the front |
+| 2 | Windows: choose three PDFs in Explorer and press Enter, with PhReader closed | One window with three tabs |
+| 3 | Mac: with PhReader closed, right-click a PDF in Finder, Open With > PhReader | The app starts with the PDF |
+| 4 | Mac: the same with PhReader open, then drop another PDF on its icon in the Dock | Each opens in a new tab; Preview is still the default app |
+| 5 | Mac: Get Info of a PDF, Open with PhReader, Change All, then double-click it | It opens in PhReader |
 
 ### Hand test of the Review workspace (Phase 3)
 
@@ -366,6 +379,65 @@ Done on 2026-12-25 on Windows 11 with the build of CI run 51744741305 and
 with this file, and test 5 without pasting. A file with a password, one with
 attachments, and a Mac are not tested. A file of 6,093 bytes was shown as
 7 kB; it is 6.1 kB now.
+
+### Hand test of printing (Phase 5)
+
+| No. | Do | Expected |
+|---|---|---|
+| 1 | Windows: open a PDF, press Ctrl+P | Your usual printer with its state, its paper, and a preview |
+| 2 | Print two pages on both sides | One sheet; the back stands the right way up when it is turned like a book |
+| 3 | Print a page in Actual size and measure something on it with a ruler | It has its real length |
+| 4 | Print a wide page, then two pages on a sheet | The paper is used across; nothing is cut off |
+| 5 | Choose Microsoft Print to PDF, two copies, and cancel the question for the file; then do it again and save | After cancelling the dialog is still there; the saved file has all pages twice |
+| 6 | A PDF with comments: Document only | The comments are not on paper |
+| 7 | Press Use the Windows print dialog | It opens and shows the same pages |
+| 8 | Mac: press Cmd+P, choose A4 or Letter, Landscape, Print | The print window opens with this paper; every sheet has one page and none is empty |
+| 9 | Mac: Actual size, print or save as PDF, and measure | It has its real length |
+
+Not done yet.
+
+### Hand test of recovery (Phase 8)
+
+| No. | Do | Expected |
+|---|---|---|
+| 1 | Open a PDF, add a comment and a picture, delete a page, wait two seconds, and end PhReader in the Task Manager (Mac: Force Quit) | The PDF itself is unchanged |
+| 2 | Start PhReader | Home lists the file with what was changed and the time |
+| 3 | Press Restore, then Ctrl+Z (Cmd+Z), then save a copy | Everything is there, undo works, and the copy is right in another program |
+| 4 | Close and start PhReader again | Nothing is offered |
+| 5 | Do test 1 with a file that has a password | Nothing is offered |
+| 6 | Save a copy to a full USB stick | The message says how much space is free and needed |
+
+Done on 2026-12-25 on Linux with the real app, ended with `kill -9`: tests 1
+to 3 with one comment and Replace the original in place of a copy. Windows
+and a Mac are not tested.
+
+### Hand test of the first start and settings
+
+| No. | Do | Expected |
+|---|---|---|
+| 1 | Start the app with an empty data folder | The welcome card, with the update box not ticked |
+| 2 | Windows: press Open Windows Settings | The page Default apps opens |
+| 3 | Mac: follow the words about Finder | PDF files open in PhReader |
+| 4 | Open a PDF, go to a later page, wait two seconds, close the app, open the PDF again | It opens at that page |
+| 5 | Settings: Compact spacing, Area around pages Dark | Both change at once |
+
+### Hand test of updates (Phase 9)
+
+Needs two published versions with an updater, so it is possible from the
+second one on.
+
+| No. | Do | Expected |
+|---|---|---|
+| 1 | Help > Check for updates in the older version, Download and install, Restart and install | The new version opens. Windows shows only the progress of the installer; a Mac shows no Gatekeeper warning |
+| 2 | Settings > Updates | Both versions are in the history |
+| 3 | Mac: start the older version from the disk image and update | It says that the app must be moved to Applications |
+| 4 | Do test 1 with an unsaved change in a document | The question about unsaved changes comes first; Cancel keeps all as it was |
+| 5 | Do test 1 with a second window of PhReader open | It asks to close the other window |
+| 6 | Switch off the network and check | It says that there is no answer, and Try again works |
+
+Done on 2026-12-25 with test builds, from 0.0.1 to 0.2.0, by a program and not
+by hand: test 1 on Linux, on Windows Server and on an Intel Mac of GitHub.
+GitHub's Macs do not show Gatekeeper problems, so a real Mac is still needed.
 
 ### Hand test of a release draft
 

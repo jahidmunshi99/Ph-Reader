@@ -8,9 +8,21 @@ import { callNative } from './call.js';
 const settingsSchema = v.object({
   theme: v.picklist(['system', 'light', 'dark']),
   reduceMotion: v.boolean(),
+  spacing: v.picklist(['comfortable', 'compact']),
+  pageArea: v.picklist(['theme', 'light', 'dark']),
+  firstZoom: v.picklist(['auto', 'page-width', 'page-fit', 'actual']),
+  firstLayout: v.picklist(['single', 'continuous', 'two']),
+  continueReading: v.boolean(),
+  showLinks: v.boolean(),
+  askLinks: v.boolean(),
   rememberFiles: v.boolean(),
   showPreviews: v.boolean(),
   recentAsList: v.boolean(),
+  keepUnsaved: v.boolean(),
+  // Null until the person has answered whether to look for updates.
+  checkUpdates: v.nullable(v.boolean()),
+  betaUpdates: v.boolean(),
+  skippedUpdate: v.nullable(v.string()),
   commentName: v.string(),
 });
 
@@ -44,4 +56,14 @@ export function loadSettings() {
  */
 export function saveSettings(settings) {
   return callNative('save_settings', { settings }, v.null());
+}
+
+/**
+ * Opens the place in the settings of Windows where the person chooses the app for PDF files.
+ *
+ * @returns {Promise<null>} Resolves when it opens.
+ * @throws {import('./call.js').NativeError} When it does not, and always on other systems.
+ */
+export function openDefaultApps() {
+  return callNative('open_default_apps', {}, v.null());
 }

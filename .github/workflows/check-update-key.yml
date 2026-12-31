@@ -1,0 +1,35 @@
+# Shows that the key for updates in the environment `release` and its password belong to the public
+# key in the app, long before a release depends on it. Signs a text file, keeps nothing and publishes
+# nothing. Started by hand, on main, after the secrets were stored or changed.
+name: Check the update key
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  check:
+    name: Check the update key
+    runs-on: ubuntu-24.04
+    environment: release
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: pnpm/action-setup@9bbca1e9dc2902adb87e8780fe5c98796985a62d # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version-file: .nvmrc }
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Sign a text file
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: node node_modules/@tauri-apps/cli/tauri.js signer sign --app-version 0.0.0 LICENSE > /dev/null
+      - name: Compare it with the public key in the app
+        run: node scripts/make-update.js --check LICENSE 0.0.0

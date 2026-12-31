@@ -8,7 +8,7 @@ import { expect, test } from '@playwright/test';
 import { numberedPdf } from '../pdf-builder.js';
 import { fadedIn } from './fade.js';
 import { nativeCalls, openApp, openFiles, pretendNative } from './native-mock.js';
-import { inkOfImage, inkOn } from './page-ink.js';
+import { inkOn } from './page-ink.js';
 
 /** @typedef {import('@playwright/test').Page} Page */
 
@@ -206,10 +206,6 @@ test('shows on the page what was filled in when Forms is closed', async ({ page 
 test('shows what a file holds without a picture of it, on the page and on paper', async ({
   page,
 }) => {
-  await page.addInitScript(() => {
-    window.print = () => {};
-  });
-  await page.reload();
   // The same file without the words "Half an inch" and "Office" in its fields.
   const text = application.bytes.toString('latin1');
   const empty = text.replace('/V (h)', '      ').replace('/V (Office)', '           ');
@@ -229,12 +225,12 @@ test('shows what a file holds without a picture of it, on the page and on paper'
     };
     await expect.poll(isSteady, { intervals: [500] }).toBe(true);
     await page.keyboard.press('Control+p');
-    await page.getByRole('button', { name: /^Print \d/ }).click();
-    const sheet = page.locator('#print-pages img').first();
-    await expect(sheet).toBeAttached();
-    const paper = await sheet.evaluate(inkOfImage);
+    const dialog = page.getByRole('dialog', { name: 'Print' });
+    await dialog.getByRole('button', { name: /^Print \d/ }).click();
+    await expect(dialog).toBeHidden();
+    // The first of two pages.
+    const paper = await page.evaluate(() => /** @type {any} */ (window).nativeSheets.at(-2).dark);
     ink.push({ shown, paper });
-    await page.keyboard.press('Escape');
   }
   expect(ink[1]?.shown).toBeGreaterThan((ink[0]?.shown ?? 0) + 100);
   expect(ink[1]?.paper).toBeGreaterThan((ink[0]?.paper ?? 0) + 500);

@@ -107,6 +107,10 @@ All 24 screens are described in [docs/design](docs/design/README.md).
 | Text recognition (OCR) | ✅ Done |
 | Export and conversion | ✅ Done |
 | Document properties | ✅ Done |
+| Printing with preview, printer and paper | ✅ Done, in the next version |
+| Unsaved work comes back after a crash | ✅ Done, in the next version |
+| Updates from inside the app | ✅ Done, in the next version |
+| Welcome card, all settings and the help window | ✅ Done, in the next version |
 | First public release (Preview 0.1.0) | ✅ Done |
 | Second release (Preview 0.2.0) | ✅ Done |
 

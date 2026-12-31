@@ -13,6 +13,7 @@ import { Notice } from '../../components/common/Message.jsx';
 import { Shortcut } from '../../components/common/Shortcut.jsx';
 import { useWindowStore } from '../../stores/window-store.js';
 import { classNames } from '../../utils/class-names.js';
+import { UpdateHistory, UpdateStatus } from '../updates/UpdateSettings.jsx';
 import { SECTIONS } from './sections.js';
 import { useSettingRows } from './use-setting-rows.jsx';
 
@@ -87,7 +88,7 @@ export function SettingsScreen() {
               aria-current={isCurrent || undefined}
               onPress={() => goTo(id)}
               className={classNames(
-                'focus-ring relative mb-1 flex min-h-9 shrink-0 items-center gap-2.5 rounded-control px-3.5 text-left outline-offset-[-2px]',
+                'focus-ring relative mb-1 flex row-9 shrink-0 items-center gap-2.5 rounded-control px-3.5 text-left outline-offset-[-2px]',
                 isCurrent
                   ? 'bg-accent-soft font-semibold text-primary'
                   : 'data-hovered:bg-surface-hover',
@@ -172,12 +173,12 @@ function Section({ id, isResult, rows }) {
           />
         </div>
       )}
-      {rows.length === 0 && <p className="mt-1 text-secondary">{t('settings.notBuilt')}</p>}
+      {id === 'updates' && !isResult && <UpdateStatus />}
       {rows.map(({ id: rowId, name, text, control, isWide }) => (
         <div
           key={rowId}
           className={classNames(
-            'flex border-b border-line-divider py-2.5',
+            'flex border-b border-line-divider py-[calc(--spacing(2.5)-var(--row-trim,0px)/2)]',
             isWide ? 'flex-col gap-2' : 'items-center gap-6',
           )}
         >
@@ -192,6 +193,7 @@ function Section({ id, isResult, rows }) {
           {control}
         </div>
       ))}
+      {id === 'updates' && !isResult && <UpdateHistory />}
     </section>
   );
 }

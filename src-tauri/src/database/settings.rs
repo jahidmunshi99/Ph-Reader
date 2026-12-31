@@ -7,6 +7,8 @@ use rusqlite::{Connection, OptionalExtension, params};
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 
+use crate::updates::Record;
+
 /// Which colours the app uses.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -20,6 +22,58 @@ pub enum Theme {
     Dark,
 }
 
+/// How much room rows in lists and menus have.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Spacing {
+    /// As designed.
+    #[default]
+    Comfortable,
+    /// Rows are a little lower.
+    Compact,
+}
+
+/// The colour around the pages of a document.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum PageArea {
+    /// That of the theme.
+    #[default]
+    Theme,
+    /// Always light.
+    Light,
+    /// Always dark.
+    Dark,
+}
+
+/// The zoom of a document that was just opened.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum FirstZoom {
+    /// The width of the window, up to 125 %.
+    #[default]
+    Auto,
+    /// The width of the window.
+    PageWidth,
+    /// A whole page.
+    PageFit,
+    /// 100 %.
+    Actual,
+}
+
+/// How the pages of a document that was just opened are placed.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum FirstLayout {
+    /// One page at a time.
+    Single,
+    /// One below the other.
+    #[default]
+    Continuous,
+    /// Two side by side.
+    Two,
+}
+
 /// Everything the person can set. In step with `settingsSchema` in
 /// `src/services/native/settings.js`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -29,12 +83,34 @@ pub struct Settings {
     pub theme: Theme,
     /// Turns off sliding and fading, also when the system does not ask for it.
     pub reduce_motion: bool,
+    /// How much room rows have.
+    pub spacing: Spacing,
+    /// The colour around the pages.
+    pub page_area: PageArea,
+    /// The zoom of a document that was just opened.
+    pub first_zoom: FirstZoom,
+    /// How its pages are placed.
+    pub first_layout: FirstLayout,
+    /// Opens a recent file at the page where it was left.
+    pub continue_reading: bool,
+    /// Marks the links on the pages.
+    pub show_links: bool,
+    /// Shows the address of a link in a document and asks before it is opened.
+    pub ask_links: bool,
     /// Lists the files that were opened on Home.
     pub remember_files: bool,
     /// Keeps small pictures of the first pages of those files.
     pub show_previews: bool,
     /// Shows the recent files as a list instead of cards.
     pub recent_as_list: bool,
+    /// Keeps unsaved work on the disk, so that it is there after a crash.
+    pub keep_unsaved: bool,
+    /// Whether to look for updates once a day; nothing until the person has answered that question.
+    pub check_updates: Option<bool>,
+    /// Offers beta versions too.
+    pub beta_updates: bool,
+    /// The version that the person does not want to be told about.
+    pub skipped_update: Option<String>,
     /// The name that is written into comments; empty for that of the account.
     pub comment_name: String,
 }
@@ -44,9 +120,20 @@ impl Default for Settings {
         Self {
             theme: Theme::System,
             reduce_motion: false,
+            spacing: Spacing::Comfortable,
+            page_area: PageArea::Theme,
+            first_zoom: FirstZoom::Auto,
+            first_layout: FirstLayout::Continuous,
+            continue_reading: true,
+            show_links: false,
+            ask_links: true,
             remember_files: true,
             show_previews: true,
             recent_as_list: false,
+            keep_unsaved: true,
+            check_updates: None,
+            beta_updates: false,
+            skipped_update: None,
             comment_name: String::new(),
         }
     }
@@ -62,9 +149,20 @@ pub fn load(connection: &Connection) -> rusqlite::Result<Settings> {
     Ok(Settings {
         theme: read(connection, "theme", default.theme)?,
         reduce_motion: read(connection, "reduceMotion", default.reduce_motion)?,
+        spacing: read(connection, "spacing", default.spacing)?,
+        page_area: read(connection, "pageArea", default.page_area)?,
+        first_zoom: read(connection, "firstZoom", default.first_zoom)?,
+        first_layout: read(connection, "firstLayout", default.first_layout)?,
+        continue_reading: read(connection, "continueReading", default.continue_reading)?,
+        show_links: read(connection, "showLinks", default.show_links)?,
+        ask_links: read(connection, "askLinks", default.ask_links)?,
         remember_files: read(connection, "rememberFiles", default.remember_files)?,
         show_previews: read(connection, "showPreviews", default.show_previews)?,
         recent_as_list: read(connection, "recentAsList", default.recent_as_list)?,
+        keep_unsaved: read(connection, "keepUnsaved", default.keep_unsaved)?,
+        check_updates: read(connection, "checkUpdates", default.check_updates)?,
+        beta_updates: read(connection, "betaUpdates", default.beta_updates)?,
+        skipped_update: read(connection, "skippedUpdate", default.skipped_update)?,
         comment_name: read(connection, "commentName", default.comment_name)?,
     })
 }
@@ -78,9 +176,20 @@ pub fn save(connection: &mut Connection, settings: &Settings) -> rusqlite::Resul
     let transaction = connection.transaction()?;
     write(&transaction, "theme", &settings.theme)?;
     write(&transaction, "reduceMotion", &settings.reduce_motion)?;
+    write(&transaction, "spacing", &settings.spacing)?;
+    write(&transaction, "pageArea", &settings.page_area)?;
+    write(&transaction, "firstZoom", &settings.first_zoom)?;
+    write(&transaction, "firstLayout", &settings.first_layout)?;
+    write(&transaction, "continueReading", &settings.continue_reading)?;
+    write(&transaction, "showLinks", &settings.show_links)?;
+    write(&transaction, "askLinks", &settings.ask_links)?;
     write(&transaction, "rememberFiles", &settings.remember_files)?;
     write(&transaction, "showPreviews", &settings.show_previews)?;
     write(&transaction, "recentAsList", &settings.recent_as_list)?;
+    write(&transaction, "keepUnsaved", &settings.keep_unsaved)?;
+    write(&transaction, "checkUpdates", &settings.check_updates)?;
+    write(&transaction, "betaUpdates", &settings.beta_updates)?;
+    write(&transaction, "skippedUpdate", &settings.skipped_update)?;
     write(&transaction, "commentName", &settings.comment_name)?;
     transaction.commit()
 }
@@ -105,6 +214,27 @@ pub fn load_office(connection: &Connection) -> rusqlite::Result<Option<PathBuf>>
 /// Returns the SQLite error, for example when the disk is full.
 pub fn save_office(connection: &Connection, program: &Path) -> rusqlite::Result<()> {
     write(connection, OFFICE, &program)
+}
+
+/// Name of the row that [`save_updates`] writes.
+const UPDATES: &str = "updates";
+
+/// Reads what is known about updates.
+///
+/// # Errors
+///
+/// Returns the SQLite error when the table cannot be read.
+pub fn load_updates(connection: &Connection) -> rusqlite::Result<Record> {
+    read(connection, UPDATES, Record::default())
+}
+
+/// Remembers what is known about updates.
+///
+/// # Errors
+///
+/// Returns the SQLite error, for example when the disk is full.
+pub fn save_updates(connection: &Connection, record: &Record) -> rusqlite::Result<()> {
+    write(connection, UPDATES, record)
 }
 
 fn read<T: DeserializeOwned>(
@@ -155,9 +285,20 @@ mod tests {
         let changed = Settings {
             theme: Theme::Dark,
             reduce_motion: true,
+            spacing: Spacing::Compact,
+            page_area: PageArea::Dark,
+            first_zoom: FirstZoom::PageWidth,
+            first_layout: FirstLayout::Two,
+            continue_reading: false,
+            show_links: true,
+            ask_links: false,
             remember_files: false,
             show_previews: false,
             recent_as_list: true,
+            keep_unsaved: false,
+            check_updates: Some(true),
+            beta_updates: true,
+            skipped_update: Some("1.2.0".into()),
             comment_name: "Ana".into(),
         };
         save(&mut database.connection, &changed).unwrap();
@@ -199,9 +340,20 @@ mod tests {
         let changed = Settings {
             theme: Theme::Dark,
             reduce_motion: true,
+            spacing: Spacing::Compact,
+            page_area: PageArea::Dark,
+            first_zoom: FirstZoom::PageWidth,
+            first_layout: FirstLayout::Two,
+            continue_reading: false,
+            show_links: true,
+            ask_links: false,
             remember_files: false,
             show_previews: false,
             recent_as_list: true,
+            keep_unsaved: false,
+            check_updates: Some(true),
+            beta_updates: true,
+            skipped_update: Some("1.2.0".into()),
             comment_name: "Ana".into(),
         };
         save(&mut database.connection, &changed).unwrap_err();

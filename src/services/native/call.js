@@ -14,15 +14,26 @@ const NATIVE_CODES = /** @type {const} */ ([
   'FILE_UNREADABLE',
   'FILE_NOT_SAVED',
   'LINK_NOT_ALLOWED',
+  'DISK_FULL',
   'FILE_CHANGED',
   'PDF_NOT_EDITABLE',
   'ENGINE_FAILED',
   'OUTPUT_NOT_VALID',
   'OFFICE_NOT_FOUND',
   'OFFICE_FAILED',
+  'PRINTER_FAILED',
+  'UPDATE_UNREACHABLE',
+  'UPDATE_NOT_VERIFIED',
+  'UPDATE_NOT_INSTALLED',
+  'APP_NOT_INSTALLED',
+  'OTHER_COPY_RUNNING',
 ]);
 
-const nativeErrorSchema = v.object({ code: v.picklist(NATIVE_CODES), message: v.string() });
+const nativeErrorSchema = v.object({
+  code: v.picklist(NATIVE_CODES),
+  message: v.string(),
+  space: v.optional(v.tuple([v.number(), v.number()])),
+});
 
 /**
  * @typedef {(typeof NATIVE_CODES)[number] | 'NATIVE_UNAVAILABLE' | 'INVALID_RESPONSE'} ErrorCode
@@ -34,11 +45,13 @@ export class NativeError extends Error {
    * @param {ErrorCode} code Stable code, also the key of the text in `locales`.
    * @param {string} message Technical detail in English. Never shown to the user.
    * @param {ErrorOptions} [options] The original error, if there is one.
+   * @param {[free: number, needed: number]} [space] Bytes on the disk, for `DISK_FULL`.
    */
-  constructor(code, message, options) {
+  constructor(code, message, options, space) {
     super(message, options);
     this.name = 'NativeError';
     this.code = code;
+    this.space = space ?? null;
   }
 }
 
@@ -63,7 +76,8 @@ export async function callNative(command, args, schema, headers) {
   } catch (cause) {
     const known = v.safeParse(nativeErrorSchema, cause);
     if (known.success) {
-      throw new NativeError(known.output.code, `${command}: ${known.output.message}`, { cause });
+      const { code, message, space } = known.output;
+      throw new NativeError(code, `${command}: ${message}`, { cause }, space);
     }
     throw new NativeError('INTERNAL', `${command}: ${String(cause)}`, { cause });
   }

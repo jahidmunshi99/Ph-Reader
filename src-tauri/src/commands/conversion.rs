@@ -30,7 +30,7 @@ const ABOUT_HEADER: &str = "about";
 pub struct Made(Mutex<Vec<PathBuf>>);
 
 impl Made {
-    fn add(&self, path: PathBuf) -> usize {
+    pub(super) fn add(&self, path: PathBuf) -> usize {
         let mut list = self.0.lock().unwrap_or_else(PoisonError::into_inner);
         list.push(path);
         list.len()
@@ -60,6 +60,36 @@ pub struct Saved {
     file: usize,
 }
 
+impl Saved {
+    /// Remembers a file that was just written.
+    pub(super) fn new(path: PathBuf, made: &Made) -> Self {
+        let name = path.file_name().unwrap_or(path.as_os_str());
+        Self {
+            name: name.to_string_lossy().into_owned(),
+            file: made.add(path),
+        }
+    }
+}
+
+/// A new document that is open now.
+#[derive(Debug, Default, Serialize)]
+pub struct Written {
+    #[serde(flatten)]
+    opened: Opened,
+    /// Its number for [`show_file`] and [`open_file`]; none when the person cancelled.
+    file: Option<usize>,
+}
+
+impl Written {
+    /// Opens a document that was just written, and remembers where it is.
+    pub(super) fn open(target: PathBuf, documents: &Documents, made: &Made) -> Self {
+        Self {
+            opened: documents.open(std::slice::from_ref(&target)),
+            file: Some(made.add(target)),
+        }
+    }
+}
+
 /// Writes a picture, which is the body of the request, into the folder that `parts_folder` gives. No
 /// file is replaced.
 ///
@@ -82,14 +112,27 @@ pub fn save_picture(
     let path = documents
         .save_picture(about.document, &about.name, content)
         .inspect_err(|error| log::error!("A picture was not saved: {error}"))?;
-    let name = path.file_name().unwrap_or(path.as_os_str());
-    Ok(Saved {
-        name: name.to_string_lossy().into_owned(),
-        file: made.add(path),
-    })
+    Ok(Saved::new(path, &made))
 }
 
-/// Shows a file that [`save_picture`] made in the file manager of the system.
+/// Opens a document that was made while the app runs, also when it was closed since.
+///
+/// # Errors
+///
+/// Never fails as a whole, like `pick_documents`; `INTERNAL` when there is no such number.
+#[tauri::command(async)]
+pub fn open_file(
+    documents: State<'_, Documents>,
+    made: State<'_, Made>,
+    file: usize,
+) -> Result<Opened, AppError> {
+    let path = made
+        .get(file)
+        .ok_or_else(|| AppError::Internal("no such file was made".into()))?;
+    Ok(documents.open(&[path]))
+}
+
+/// Shows a file that was made while the app runs in the file manager of the system.
 ///
 /// # Errors
 ///
@@ -270,11 +313,11 @@ pub fn convert_office<R: Runtime>(
     office: State<'_, Office>,
     id: u32,
     name: String,
-) -> Result<Opened, AppError> {
+) -> Result<Written, AppError> {
     let (path, _) = documents.file_of(id)?;
     let program = program(window.app_handle(), &store).ok_or(AppError::OfficeNotFound)?;
     let Some(target) = choose_target(&window, path.parent(), &name) else {
-        return Ok(Opened::default());
+        return Ok(Written::default());
     };
     let work = || -> Result<bool, AppError> {
         let Some(converted) = office.convert(&program, &path)? else {
@@ -289,9 +332,9 @@ pub fn convert_office<R: Runtime>(
     let is_done =
         work().inspect_err(|error| log::error!("An office file was not converted: {error}"))?;
     if is_done {
-        Ok(documents.open(&[target]))
+        Ok(Written::open(target, &documents, &window.state::<Made>()))
     } else {
-        Ok(Opened::default())
+        Ok(Written::default())
     }
 }
 

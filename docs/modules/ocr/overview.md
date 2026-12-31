@@ -46,7 +46,7 @@ and a picture.
     confidence is the estimate of the program and no promise.
 -   Digital signatures do not verify in the new file; the dialog says so.
 -   Recognized words cannot be corrected in the app.
--   Only one job runs at a time. "Show in folder" of the design is not built.
+-   Only one job runs at a time.
 -   Other languages come after 1.0.
 
 ## Tests

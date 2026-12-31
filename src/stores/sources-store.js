@@ -34,15 +34,34 @@ function patch(id, change) {
  */
 export async function openSources(isSeveral) {
   const { documents, failures } = await pickSources(isSeveral);
-  for (const file of documents) {
-    set({ [file.id]: { ...NOT_LOADED, ...file } });
-    void loadFile(
-      file,
-      (change) => patch(file.id, change),
-      () => file.id in get(),
-    );
-  }
+  for (const file of documents) void load(file);
   return { ids: documents.map(({ id }) => id), failures };
+}
+
+/**
+ * Reads a file until its pages can be taken.
+ *
+ * @param {{ id: number, name: string, size: number }} file The open file.
+ * @returns {Promise<void>} Resolves when it is ready or failed.
+ */
+function load(file) {
+  set({ [file.id]: { ...NOT_LOADED, ...file } });
+  return loadFile(
+    file,
+    (change) => patch(file.id, change),
+    () => file.id in get(),
+  );
+}
+
+/**
+ * Takes files that the native side has opened again.
+ *
+ * @param {{ id: number, name: string, size: number }[]} files The files.
+ * @returns {Promise<boolean>} Whether all of them can be used.
+ */
+export async function takeSources(files) {
+  await Promise.all(files.map(load));
+  return files.every(({ id }) => get()[id]?.state === 'ready');
 }
 
 /**

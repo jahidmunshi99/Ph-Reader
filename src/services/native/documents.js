@@ -112,3 +112,21 @@ export function watchDroppedDocuments(onDrop) {
   stop.catch((error) => logProblem('drop', error));
   return () => void stop.then((unlisten) => unlisten()).catch(() => {});
 }
+
+/**
+ * Calls back when the person opens files in the file manager while the app runs. Files that came
+ * before anybody listened are given first.
+ *
+ * @param {(opened: Opened) => void} onOpen What to do.
+ * @returns {() => void} Stops listening.
+ */
+export function watchHandedDocuments(onOpen) {
+  if (!isTauri()) return () => {};
+  const take = () =>
+    callNative('handed_documents', {}, openedSchema).then(onOpen, (error) =>
+      logProblem('open', error),
+    );
+  const stop = listen('documents-handed', take);
+  stop.then(take, (error) => logProblem('open', error));
+  return () => void stop.then((unlisten) => unlisten()).catch(() => {});
+}

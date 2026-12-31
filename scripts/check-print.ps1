@@ -1,6 +1,7 @@
 <#
 .SYNOPSIS
-  Opens a document on Windows, prints it with the keyboard, and checks that the print window opens.
+  Opens a document on Windows and the print dialog with the keyboard, checks that it knows a printer,
+  and that the print window of Windows opens from it.
 .DESCRIPTION
   The browser tests cannot see the print window of the web view. Nothing is printed. Used in CI.
 .PARAMETER App
@@ -33,15 +34,27 @@ function Wait-Control([string]$Pattern) {
   throw "'$Pattern' did not appear"
 }
 
+function Invoke-Control([string]$Start) {
+  $isButton = New-Object System.Windows.Automation.PropertyCondition ([System.Windows.Automation.AutomationElement]::ControlTypeProperty), ([System.Windows.Automation.ControlType]::Button)
+  $found = [System.Windows.Automation.AutomationElement]::FromHandle($process.MainWindowHandle).FindAll('Descendants', $isButton)
+  $control = $found | Where-Object { $_.Current.Name.StartsWith($Start) } | Select-Object -First 1
+  if (-not $control) { throw "There is no '$Start'" }
+  $control.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+}
+
 $process = Start-Process $App -ArgumentList "`"$Document`"" -PassThru
 try {
-  for ($i = 0; $i -lt 60 -and -not $process.MainWindowTitle; $i++) { Start-Sleep -Milliseconds 500; $process.Refresh() }
+  # One without that name can come first: it takes files from a second copy of the app.
+  for ($i = 0; $i -lt 60 -and $process.MainWindowTitle -notmatch 'PhReader$'; $i++) { Start-Sleep -Milliseconds 500; $process.Refresh() }
   $null = [Native.Window]::SetForegroundWindow($process.MainWindowHandle)
   Wait-Control '^Button: Print'
   [System.Windows.Forms.SendKeys]::SendWait('^p')
   Wait-Control '^Button: Print \d+ page'
+  # The name of the list begins with the printer and its state.
+  Wait-Control '^\w+: .+ (Ready|Offline|Paused|Needs attention) Printer$'
   $before = @(Get-Controls)
-  [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+  'The print dialog has:'; $before
+  Invoke-Control 'Use the Windows print dialog'
   Wait-Control '^(ComboBox|Button|Edit|Spinner|RadioButton): (Printer|Copies|Layout|More settings|Destination)'
   'The print window has:'; Get-Controls | Where-Object { $_ -notin $before }
 } finally {
@@ -52,3 +65,6 @@ try {
   $bitmap.Save([IO.Path]::GetFullPath($Picture, $PWD.Path))
   taskkill /F /T /PID $process.Id | Out-Null
 }
+# A helper of Windows that is ending already cannot be stopped, which is no fault. PhReader must be gone.
+if (-not $process.WaitForExit(10000)) { throw 'PhReader did not end' }
+$global:LASTEXITCODE = 0

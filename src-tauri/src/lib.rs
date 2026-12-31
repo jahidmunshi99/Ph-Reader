@@ -8,7 +8,12 @@ pub mod errors;
 pub mod helper;
 pub mod logging;
 pub mod office;
+#[cfg(windows)]
+pub mod one_window;
+pub mod printing;
 pub mod recognition;
+pub mod recovery;
+pub mod updates;
 
 use tauri::Manager;
 use tauri::webview::NewWindowResponse;
@@ -19,7 +24,10 @@ use tauri::webview::NewWindowResponse;
 ///
 /// Returns the Tauri error when the window or the web view cannot be created.
 pub fn run() -> tauri::Result<()> {
-    with_commands(tauri::Builder::default())
+    let builder = tauri::Builder::default();
+    #[cfg(windows)]
+    let builder = one_window::use_one_window(builder);
+    let app = with_commands(builder)
         .setup(|app| {
             // Without a log the app still works, so a problem here must not stop the start.
             if let Err(error) =
@@ -29,17 +37,22 @@ pub fn run() -> tauri::Result<()> {
             }
             let resources = app.path().resource_dir()?;
             app.manage(recognition::Recognizer::new(&resources));
-            log::info!("Started version {}", env!("CARGO_PKG_VERSION"));
+            log::info!("Started version {}", app.package_info().version);
             open_window(app.handle())?;
             Ok(())
         })
         .on_window_event(commands::documents::open_dropped)
-        .build(context())?
-        .run(|app, event| {
-            if matches!(event, tauri::RunEvent::Exit) {
-                app.state::<documents::Documents>().close_all();
-            }
-        });
+        .build(context())?;
+    app.run(|app, event| match event {
+        tauri::RunEvent::Exit => app.state::<documents::Documents>().close_all(),
+        // Files that were opened in Finder or dropped on the icon, also those the app is started with.
+        #[cfg(target_os = "macos")]
+        tauri::RunEvent::Opened { urls } => {
+            let files = urls.iter().filter_map(|url| url.to_file_path().ok());
+            commands::documents::hand_over(app, files.collect());
+        }
+        _ => {}
+    });
     Ok(())
 }
 
@@ -101,15 +114,21 @@ fn context<R: tauri::Runtime>() -> tauri::Context<R> {
 fn with_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Builder<R> {
     builder
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(commands::settings::Store::default())
         .manage(documents::Documents::default())
+        .manage(commands::documents::Handed::default())
         .manage(helper::Helper::default())
+        .manage(recovery::Recovery::default())
         .manage(office::Office::default())
         .manage(commands::conversion::Made::default())
+        .manage(printing::Press::default())
+        .manage(updates::Updates::default())
         .invoke_handler(tauri::generate_handler![
             commands::app_info::app_info,
             commands::documents::pick_documents,
             commands::documents::start_documents,
+            commands::documents::handed_documents,
             commands::documents::read_document,
             commands::documents::close_document,
             commands::attachments::save_attachment,
@@ -132,6 +151,7 @@ fn with_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Builde
             commands::recognition::save_text,
             commands::conversion::save_picture,
             commands::conversion::show_file,
+            commands::conversion::open_file,
             commands::conversion::pick_material,
             commands::conversion::create_document,
             commands::conversion::shrink_document,
@@ -140,7 +160,20 @@ fn with_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Builde
             commands::conversion::stop_office,
             commands::pictures::pick_picture,
             commands::pictures::add_picture,
+            commands::recovery::keep_work,
+            commands::recovery::forget_work,
+            commands::recovery::list_work,
+            commands::recovery::restore_work,
+            commands::recovery::discard_work,
+            commands::recovery::read_picture,
             commands::links::open_link,
+            commands::printing::list_printers,
+            commands::printing::describe_printer,
+            commands::printing::start_printing,
+            commands::printing::print_sheet,
+            commands::printing::end_printing,
+            commands::printing::open_printer_settings,
+            commands::printing::window_paper,
             commands::log_problem::log_problem,
             commands::recent::recent_documents,
             commands::recent::remember_document,
@@ -148,8 +181,16 @@ fn with_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Builde
             commands::recent::star_recent,
             commands::recent::locate_recent,
             commands::recent::clear_recent,
+            commands::recent::last_page,
+            commands::recent::leave_page,
             commands::settings::load_settings,
             commands::settings::save_settings,
+            commands::settings::open_default_apps,
+            commands::updates::load_updates,
+            commands::updates::check_update,
+            commands::updates::download_update,
+            commands::updates::stop_update,
+            commands::updates::install_update,
         ])
 }
 
@@ -210,6 +251,7 @@ mod tests {
     #[test]
     fn the_window_can_close_and_read_documents() {
         call("start_documents").unwrap();
+        call("handed_documents").unwrap();
         let commands = [
             "read_document",
             "close_document",
@@ -220,6 +262,8 @@ mod tests {
             "parts_folder",
             "inspect_protection",
             "read_fonts",
+            "keep_work",
+            "forget_work",
         ];
         for command in commands {
             let error = format!("{:?}", call(command));
@@ -240,6 +284,14 @@ mod tests {
             ("shrink_document", "source"),
             ("find_office", "isChoosing"),
             ("convert_office", "id"),
+            ("describe_printer", "printer"),
+            ("start_printing", "ticket"),
+            ("end_printing", "job"),
+            ("restore_work", "number"),
+            ("discard_work", "numbers"),
+            ("read_picture", "document"),
+            ("check_update", "isAutomatic"),
+            ("download_update", "onProgress"),
         ] {
             let error = format!("{:?}", call(command));
             let expected = format!("missing required key {key}");
@@ -250,7 +302,10 @@ mod tests {
             let error = format!("{:?}", call(command));
             assert!(error.contains("the picture is not complete"), "{error}");
         }
+        let error = format!("{:?}", call("print_sheet"));
+        assert!(error.contains("the sheet is not complete"), "{error}");
         call("stop_office").unwrap();
+        call("stop_update").unwrap();
     }
 
     #[test]
@@ -267,6 +322,7 @@ mod tests {
         assert!(call("plugin:app|version").is_err());
         assert!(call("plugin:dialog|open").is_err());
         assert!(call("plugin:opener|open_url").is_err());
+        assert!(call("plugin:updater|check").is_err());
         assert!(call("plugin:window|set_size").is_err());
         assert!(call("plugin:webview|create_webview_window").is_err());
         assert!(call("no_such_command").is_err());

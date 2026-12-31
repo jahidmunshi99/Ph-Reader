@@ -79,6 +79,7 @@ a licence is not on the approved list.
 | rusqlite_migration | Apache-2.0 | Changes of the tables |
 | pdfjs-dist | Apache-2.0 | Reading and drawing PDF files; see below |
 | tauri-plugin-dialog, tauri-plugin-opener, tempfile, percent-encoding | MIT or Apache-2.0 | File dialog, links, saving attachments |
+| fs4 | MIT or Apache-2.0 | Free space of a disk |
 | qpdf, qpdf-sys | MIT or Apache-2.0 | Marks and comments; build in qpdf (Apache-2.0), zlib (Zlib) and the JPEG library of the Independent JPEG Group (IJG) |
 | Tesseract 5.5.6 | Apache-2.0 | Text recognition, a program of its own; its font without shapes is in `src-tauri/assets` |
 | Leptonica 1.87.0 | BSD-2-Clause | Pictures, built into Tesseract |
@@ -89,6 +90,9 @@ a licence is not on the approved list.
 | rustls-native-certs, rustls-pki-types | MIT or Apache-2.0 | The roots that the computer trusts |
 | @fontsource/dancing-script | OFL-1.1 | Letters of typed visual signatures |
 | tailwindcss | MIT | Styles, build time only |
+
+The updater, `tauri-plugin-updater` with `reqwest` and `rustls`, is MIT or
+Apache-2.0 (ADR 0018).
 
 Tauri brings five small MPL-2.0 packages: `cssparser`,
 `cssparser-macros`, `dtoa-short`, `option-ext` and `selectors`. MPL-2.0

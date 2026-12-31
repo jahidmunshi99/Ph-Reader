@@ -14,6 +14,16 @@ A banner under the toolbar; a dialog only when an answer is needed before work c
 - After a crash, Home lists the unsaved work with Restore for each file.
 - Banners stay until solved or closed and can be reached with F6.
 
+## As built (2026-12-25)
+
+- Home lists each file with what was changed and when it was kept. With one file there is one Restore button on top; with two it says Restore both, with more Restore all.
+- A tab with a document shows a line with Show on Home while work still waits.
+- A drawing names the drive that is full. PhReader says "The disk", because a folder can be on a disk without a letter.
+- Nothing is kept of files with a password, of files with pages of one, or of marks for redaction (ADR 0017).
+- "Drop my changes" for a signed file can be taken back with Redo while the file is open, and the dialog says so.
+- The banner about a signature appears when a tool that changes the file is taken. Names and dates of signatures are in the signature panel, which See the signature opens.
+- Settings has the switch Keep unsaved work under Storage and history.
+
 ## Components
 
 Banner, dialog, primary and secondary button, link. Rules: [COMPONENTS.md](../COMPONENTS.md).

@@ -82,7 +82,8 @@ pub fn load_settings<R: Runtime>(
     })
 }
 
-/// Saves all settings at once. Removes the previews of the recent files when they are switched off.
+/// Saves all settings at once. Removes the previews of the recent files, and the pages where they were
+/// left, when these are switched off.
 ///
 /// # Errors
 ///
@@ -99,9 +100,28 @@ pub fn save_settings<R: Runtime>(
             if !settings.show_previews {
                 recent::clear_previews(&database.connection)?;
             }
+            if !settings.continue_reading {
+                recent::clear_pages(&database.connection)?;
+            }
             Ok(())
         })
         .inspect_err(|error| log::error!("The settings were not saved: {error}"))
+}
+
+/// Opens the place in the settings of Windows where the person chooses the app for PDF files. No app
+/// can choose that itself.
+///
+/// # Errors
+///
+/// `INTERNAL` when it does not open, and always on other systems, which have no such place.
+#[tauri::command(async)]
+pub fn open_default_apps() -> Result<(), AppError> {
+    #[cfg(windows)]
+    let result = tauri_plugin_opener::open_url("ms-settings:defaultapps", None::<&str>)
+        .map_err(|_| AppError::Internal("the settings do not open".into()));
+    #[cfg(not(windows))]
+    let result = Err(AppError::Internal("only Windows has these settings".into()));
+    result
 }
 
 fn folder(path: tauri::Result<std::path::PathBuf>) -> Result<std::path::PathBuf, AppError> {

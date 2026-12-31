@@ -16,7 +16,7 @@ Left navigator: a tree of headings with page thumbnails inside, and a filter. At
 
 ## Notes from building (2026-12-23)
 
-- The panel beside the navigator has only attachments and layers. The sizes of attachments are not shown.
+- The panel beside the navigator has only attachments and layers. The sizes of attachments are shown since 2026-12-26, in documents up to 50 MB, because PDF.js has to read a file to measure it.
 - 2026-12-24, by the owner: icons on the left open the navigator or the attachments, and a strip hides all of it ([pictures](../changes/2026-12-24-side-panels/README.md)).
 
 ## Components

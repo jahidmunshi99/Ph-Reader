@@ -59,6 +59,7 @@ import {
   toggleSide,
   useWindowStore,
 } from '../../stores/window-store.js';
+import { openUpdates, useUpdatesStore, waitingVersion } from '../../stores/updates-store.js';
 import { controlWindow } from '../../services/native/window.js';
 import { WORKSPACES } from '../workspaces.js';
 
@@ -71,8 +72,10 @@ import { WORKSPACES } from '../workspaces.js';
  * @property {string} [shortcut] Keys, for example `Mod+K`.
  * @property {string} [macShortcut] Keys on macOS when they differ.
  * @property {WorkspaceId} [workspace] The workspace it belongs to; none for the whole app.
- * @property {() => unknown} [run] What it does. Missing while it is not built.
+ * @property {() => unknown} run What it does.
  * @property {() => string | null} [unavailable] Key of the reason in `commands:reason`, or null.
+ * @property {() => { key: string, version: string } | null} [news] Another name while there is news,
+ *   as a key of `commands:news`. It is marked in the menu.
  * @property {() => boolean} [isCurrent] True when it is the chosen one of a group.
  *
  * @typedef {'file' | 'edit' | 'view' | 'comment' | 'pages' | 'forms' | 'protect' | 'tools' | 'window' | 'help'} MenuId
@@ -603,7 +606,18 @@ export const MENUS = [
         markCommand({ id: 'arrow' }, 'arrow'),
         markCommand({ id: 'stamp' }, 'stamp'),
       ],
-      [{ id: 'exportComments', workspace: 'review' }],
+      [
+        {
+          id: 'exportComments',
+          workspace: 'review',
+          run: () => showDialog('exportComments'),
+          unavailable: () => {
+            const document = shownDocument();
+            if (!document) return 'noDocument';
+            return document.mayExtract ? null : 'exportForbidden';
+          },
+        },
+      ],
     ],
   },
   {
@@ -777,12 +791,25 @@ export const MENUS = [
     id: 'help',
     groups: [
       [
-        { id: 'help', shortcut: 'F1' },
+        { id: 'help', shortcut: 'F1', run: () => showDialog('help') },
         { id: 'shortcuts', shortcut: 'Mod+/', run: () => openSettings('shortcuts') },
       ],
-      [{ id: 'checkUpdates' }, { id: 'reportProblem', run: () => showDialog('reportProblem') }],
+      [
+        {
+          id: 'checkUpdates',
+          run: openUpdates,
+          news: () => {
+            const version = waitingVersion();
+            const { step } = useUpdatesStore.getState();
+            const key = step === 'downloading' || step === 'ready' ? step : 'available';
+            return version ? { key, version } : null;
+          },
+        },
+        { id: 'reportProblem', run: () => showDialog('reportProblem') },
+      ],
       [
         { id: 'licences', run: () => showDialog('licences') },
+        { id: 'privacy', run: () => openSettings('privacy') },
         { id: 'about', run: () => showDialog('about') },
       ],
     ],
@@ -825,7 +852,6 @@ export function shortcutOf(command, os) {
  * @returns {string | null} Key of the reason in `commands:reason`, or null when it can be used.
  */
 export function unavailableReason(command) {
-  if (!command.run) return 'notBuilt';
   return command.unavailable?.() ?? null;
 }
 
@@ -837,7 +863,7 @@ export function unavailableReason(command) {
  */
 export function runCommand(id) {
   const command = getCommand(id);
-  if (!command.run || unavailableReason(command)) return false;
+  if (unavailableReason(command)) return false;
   command.run();
   return true;
 }

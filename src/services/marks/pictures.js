@@ -108,6 +108,33 @@ export async function readPicture(bytes) {
 }
 
 /**
+ * Makes a file for showing a picture from what goes into the PDF.
+ *
+ * @param {PictureData} picture The picture.
+ * @returns {Promise<Blob>} The file.
+ * @throws {Error} When the data does not fit the size.
+ */
+export async function drawPicture({ width, height, isJpeg, data, alpha }) {
+  if (isJpeg) return new Blob([data], { type: 'image/jpeg' });
+  const colors = await decompress(data);
+  const seen = alpha.length > 0 ? await decompress(alpha) : null;
+  const pixels = new Uint8ClampedArray(width * height * 4);
+  if (colors.length * 4 !== pixels.length * 3 || (seen && seen.length * 4 !== pixels.length)) {
+    throw new Error('The picture is not complete');
+  }
+  for (let index = 0; index * 4 < pixels.length; index++) {
+    pixels[index * 4] = colors[index * 3] ?? 0;
+    pixels[index * 4 + 1] = colors[index * 3 + 1] ?? 0;
+    pixels[index * 4 + 2] = colors[index * 3 + 2] ?? 0;
+    pixels[index * 4 + 3] = seen?.[index] ?? 255;
+  }
+  const canvas = document.createElement('canvas');
+  Object.assign(canvas, { width, height });
+  canvas.getContext('2d')?.putImageData(new ImageData(pixels, width, height), 0, 0);
+  return toBlob(canvas, 'image/png');
+}
+
+/**
  * Stores what is on a canvas as a file.
  *
  * @param {HTMLCanvasElement} canvas The canvas.
@@ -154,6 +181,17 @@ export function split(pixels) {
  */
 async function compress(bytes) {
   const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate'));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+
+/**
+ * Undoes {@link compress}.
+ *
+ * @param {Uint8Array<ArrayBuffer>} bytes The compressed bytes.
+ * @returns {Promise<Uint8Array<ArrayBuffer>>} The bytes as they were.
+ */
+async function decompress(bytes) {
+  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'));
   return new Uint8Array(await new Response(stream).arrayBuffer());
 }
 

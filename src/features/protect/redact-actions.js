@@ -5,6 +5,7 @@
 import { addPicture } from '../../services/native/pictures.js';
 import { redactDocument } from '../../services/native/redaction.js';
 import { newId } from '../../services/marks/replay.js';
+import { isOnPage } from '../../services/pdf/text-search.js';
 import { rectAround } from '../../services/marks/geometry.js';
 import { addDocuments, setTool } from '../../stores/documents-store.js';
 import { sourceOf, startEdits, useEditsStore } from '../../stores/edits-store.js';
@@ -62,7 +63,8 @@ export function searchToMark() {
 }
 
 /**
- * Marks everything that the search has found in the document on the screen.
+ * Marks everything that the search has found on the pages of the document on the screen. Comments are
+ * not on the pages; the window for redaction offers to remove all of them.
  *
  * @returns {Promise<void>} Resolves when it is marked. Shows the list of marks then.
  */
@@ -74,7 +76,7 @@ export async function markMatches() {
   const pdf = getPdf(document.id);
   if (!pdf) return;
   useSignaturesStore.setState({ isOpen: false });
-  addMarks(document.id, await placesOfMatches(pdf, matches));
+  addMarks(document.id, await placesOfMatches(pdf, matches.filter(isOnPage)));
   openPanel(null);
 }
 

@@ -100,15 +100,15 @@ test.describe('on Windows', () => {
     await expect(page.getByRole('menu', { name: 'Edit' })).toBeVisible();
   });
 
-  test('a command that is not built can be reached in the menu and does nothing', async ({
+  test('a command that cannot be used can be reached in the menu and does nothing', async ({
     page,
   }) => {
-    await page.getByRole('menuitem', { name: 'Comment' }).click();
-    const item = page.getByRole('menu').getByRole('menuitem', { name: /^Export comments/ });
-    await page.keyboard.press('End');
+    await page.getByRole('menuitem', { name: 'Edit' }).click();
+    const item = page.getByRole('menu').getByRole('menuitem').first();
+    await page.keyboard.press('Home');
     await expect(item).toBeFocused();
     await expect(item).toHaveAttribute('aria-disabled', 'true');
-    await expect(item).toContainText('Not built yet');
+    await expect(item).toContainText('Nothing to undo');
     await page.keyboard.press('Enter');
     await expect(page.getByRole('menu')).toBeVisible();
     await page.keyboard.press('Escape');
@@ -205,7 +205,8 @@ test.describe('on Windows', () => {
 
   test('Settings changes the theme at once, saves it and can be searched', async ({ page }) => {
     await page.keyboard.press('Control+,');
-    await page.getByText('Dark', { exact: true }).click();
+    const themes = page.getByRole('radiogroup', { name: 'Theme' });
+    await themes.getByText('Dark', { exact: true }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await page.keyboard.press('Control+f');
     const field = page.getByRole('searchbox', { name: 'Search all settings' });
@@ -357,6 +358,17 @@ test.describe('on macOS', () => {
 test('starts with the saved settings and says that the old ones were damaged', async ({ page }) => {
   await pretendNative(page, windows, {
     settings: {
+      spacing: 'comfortable',
+      pageArea: 'theme',
+      firstZoom: 'auto',
+      firstLayout: 'continuous',
+      continueReading: true,
+      showLinks: false,
+      askLinks: true,
+      keepUnsaved: true,
+      checkUpdates: false,
+      betaUpdates: false,
+      skippedUpdate: null,
       commentName: '',
       theme: 'dark',
       reduceMotion: false,

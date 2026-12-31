@@ -14,13 +14,23 @@ One card on the empty Home page: language, appearance, privacy with the update c
 - The update box is never ticked in advance. "What is sent?" lists the site contacted, what is sent and what is never sent.
 - Closing the card equals Start with the choices shown. A PDF can be dropped without finishing the card.
 
+## Built
+
+2026-12-26, as drawn, with these differences:
+
+- No language choice, because 1.0 has only English and no language picker.
+- The card is there until the question about updates is answered, so people who update from a version without that question see it once.
+- "Sends" names what is really sent: only the name of the app. The drawing also named the version and the system.
+- On a Mac the words tell the way in Finder; there is no button, because macOS has no such page.
+- In a low window the line about dropping a file is left out.
+
 ## Components
 
 Card, radio, checkbox, primary and secondary button, link. Rules: [COMPONENTS.md](../COMPONENTS.md).
 
 ## Smallest window (960 × 600)
 
-The card scrolls inside the window; Start stays visible. Not drawn.
+The card scrolls inside the window; the title and Start stay visible.
 
 ## States and pictures
 

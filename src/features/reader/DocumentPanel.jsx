@@ -14,13 +14,22 @@ import {
   getLayerConfig,
   listAttachments,
   listLayers,
+  measureAttachments,
   readAttachment,
 } from '../../services/pdf/extras.js';
+import { useDocumentsStore } from '../../stores/documents-store.js';
 import { toggleLeftPanel } from '../../stores/window-store.js';
+import { formatSize } from '../../utils/format-size.js';
 import { withViewer } from './reader-actions.js';
 import { useLoaded } from './use-loaded.js';
 
 /** @typedef {import('../../services/pdf/extras.js').Attachment} Attachment */
+
+/** @type {Map<string, number>} */
+const NO_SIZES = new Map();
+/** Attached files are measured in documents up to this many bytes, because each is read for it. */
+const LARGEST_TO_MEASURE = 50_000_000;
+const measureNothing = () => Promise.resolve(NO_SIZES);
 
 /**
  * Draws the panel. Use the document's number as the key.
@@ -66,6 +75,10 @@ export function DocumentPanel({ id }) {
  */
 function Attachments({ id, attachments }) {
   const { t } = useTranslation();
+  const isLarge = useDocumentsStore((state) =>
+    state.documents.some((item) => item.id === id && item.size > LARGEST_TO_MEASURE),
+  );
+  const sizes = useLoaded(id, isLarge ? measureNothing : measureAttachments, NO_SIZES);
   const [result, setResult] = useState(
     /** @type {{ name: string, code: string | null } | null} */ (null),
   );
@@ -99,6 +112,11 @@ function Attachments({ id, attachments }) {
               <p className="break-words">
                 <bdi>{attachment.name}</bdi>
               </p>
+              {sizes?.has(attachment.id) && (
+                <p className="text-small text-secondary">
+                  {formatSize(sizes.get(attachment.id) ?? 0, t('app.dateLocale'))}
+                </p>
+              )}
               {attachment.description && (
                 <p className="text-small break-words text-secondary">{attachment.description}</p>
               )}
@@ -166,7 +184,7 @@ function Layers({ config, layers }) {
                     setTurns((turns) => turns + 1);
                     withViewer((viewer) => void viewer.updateLayers());
                   }}
-                  className="flex min-h-7 w-full items-center gap-2.5 rounded-control px-1 text-left outline-2 outline-transparent hover:bg-surface-hover focus-visible:outline-accent-base"
+                  className="flex row-7 w-full items-center gap-2.5 rounded-control px-1 text-left outline-2 outline-transparent hover:bg-surface-hover focus-visible:outline-accent-base"
                 >
                   <Sign
                     size={16}

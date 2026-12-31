@@ -87,7 +87,7 @@ jobs:
           - { name: Mac Apple Silicon, os: macos-15, bundle: app, file: mac-apple-silicon }
           - { name: Mac Intel preview, os: macos-15-intel, bundle: app, file: mac-intel-preview }
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
+    timeout-minutes: 60 # The Intel machines need more than 40.
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
@@ -114,11 +114,27 @@ jobs:
         if: matrix.file != 'mac-intel-preview'
         run: |
           if [ "$RUNNER_OS" = Windows ]; then
-            choco install libreoffice-fresh --yes --no-progress
+            # The download can hang. It takes a minute or two, but Chocolatey waits for 45.
+            for attempt in 1 2 3; do
+              choco install libreoffice-fresh --yes --no-progress --execution-timeout 480 && break
+              if [ "$attempt" = 3 ]; then exit 1; fi
+              choco uninstall libreoffice-fresh --yes --skip-powershell || true
+            done
           else
             brew install --cask libreoffice
           fi
           echo "PH_OFFICE_TESTS=1" >> "$GITHUB_ENV"
+      - name: See that Windows can print into a PDF file
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Start-Service Spooler
+          if (-not (Get-Printer | Where-Object Name -eq 'Microsoft Print to PDF')) {
+            Enable-WindowsOptionalFeature -Online -NoRestart -FeatureName Printing-PrintToPDFServices-Features
+          }
+          Get-Printer | Format-Table Name, DriverName, PortName
+          "PH_PRINT_TESTS=1" >> $env:GITHUB_ENV
+          "PH_PRINT_KEEP=$PWD/out" >> $env:GITHUB_ENV
       - run: cargo test --locked
         working-directory: src-tauri
       - run: pnpm tauri build --bundles ${{ matrix.bundle }} -- --locked
@@ -169,6 +185,20 @@ jobs:
           done
           test "$(drawn)" = 3
           sleep 5
+          kill -0 "$pid"
+          echo "Open one more, like a double-click in the file manager while the app runs."
+          if [ "$RUNNER_OS" = Windows ]; then
+            timeout 30 "$app" tests/fixtures/form.pdf # Hands the file over and ends.
+            test "$(tasklist //FI "IMAGENAME eq ph-reader.exe" //NH | grep -c ph-reader.exe)" = 1
+          else
+            open -a "$PWD/src-tauri/target/release/bundle/macos/PhReader.app" tests/fixtures/form.pdf
+          fi
+          opened() { grep -c "A document was opened: " "$log"; }
+          for _ in {1..15}; do
+            sleep 2
+            if [ "$(opened)" = 4 ]; then break; fi
+          done
+          test "$(opened)" = 4
           kill -0 "$pid"
           mkdir -p out
           if [ "$RUNNER_OS" = Windows ]; then
@@ -239,10 +269,39 @@ jobs:
           if [ "$RUNNER_OS" = Windows ]; then
             cp src-tauri/target/release/bundle/nsis/*-setup.exe "out/$name.exe"
           else
-            mkdir dmg
-            ditto "src-tauri/target/release/bundle/macos/PhReader.app" "dmg/PhReader.app"
-            ln -s /Applications dmg/Applications
-            hdiutil create -volname "PhReader ${VERSION:-TEST BUILD}" -srcfolder dmg -format UDZO "out/$name.dmg"
+            # Not in the project: Tailwind reads all its folders, and would follow the link.
+            dmg="$RUNNER_TEMP/dmg"
+            mkdir "$dmg"
+            ditto "src-tauri/target/release/bundle/macos/PhReader.app" "$dmg/PhReader.app"
+            ln -s /Applications "$dmg/Applications"
+            # Another program of the Mac can hold the new volume for a moment ("Resource busy"), so try again.
+            for attempt in 1 2 3 4 5; do
+              hdiutil create -ov -volname "PhReader ${VERSION:-TEST BUILD}" -srcfolder "$dmg" -format UDZO "out/$name.dmg" && break
+              if [ "$attempt" = 5 ]; then exit 1; fi
+              sleep $((attempt * 5))
+            done
+            # What the app downloads to update itself. The signature must live through the packing.
+            COPYFILE_DISABLE=1 tar -czf "out/$name.app.tar.gz" -C src-tauri/target/release/bundle/macos PhReader.app
+            mkdir "$RUNNER_TEMP/unpacked"
+            tar -xzf "out/$name.app.tar.gz" -C "$RUNNER_TEMP/unpacked"
+            codesign --verify --deep --strict --verbose=2 "$RUNNER_TEMP/unpacked/PhReader.app"
+          fi
+      # With a key that is made here and thrown away; the key of the releases is only in release.yml.
+      - name: Let an old version update itself to this build
+        run: |
+          try="$RUNNER_TEMP/try"
+          node scripts/try-update.js prepare "$try"
+          version="$(node -p 'require("./package.json").version')"
+          if [ "$RUNNER_OS" = Windows ]; then
+            pnpm tauri build --debug --no-bundle --config "$try/old.json" -- --locked
+            cp out/*.exe "$try/"
+            pwsh -NoProfile -File scripts/check-update.ps1 -App src-tauri/target/debug/ph-reader.exe \
+              -Folder "$try" -Installer "$(ls "$try"/*.exe)" -Version "$version" -Picture out/update.png
+          else
+            pnpm tauri build --debug --bundles app --config "$try/old.json" -- --locked
+            cp out/*.app.tar.gz "$try/"
+            ditto src-tauri/target/debug/bundle/macos/PhReader.app "$try/PhReader.app"
+            scripts/check-update-mac.sh "$try/PhReader.app" "$try" "$(ls "$try"/*.tar.gz)" "$version" out/update.png
           fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -250,3 +309,11 @@ jobs:
           path: out/
           retention-days: 14
           if-no-files-found: error
+      # Pictures of the screen, to see why a check failed.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ failure() }}
+        with:
+          name: failed-${{ matrix.file }}
+          path: out/*.png
+          retention-days: 14
+          if-no-files-found: ignore

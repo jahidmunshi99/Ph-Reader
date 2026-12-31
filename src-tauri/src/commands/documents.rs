@@ -1,7 +1,8 @@
-//! Opens documents that the person chose in the file dialog, dropped on the window or gave when the
-//! app was started, and reads and closes them.
+//! Opens documents that the person chose in the file dialog, dropped on the window, gave when the
+//! app was started or opened in the file manager while it runs, and reads and closes them.
 
 use std::path::PathBuf;
+use std::sync::{Mutex, PoisonError};
 
 use tauri::ipc::Response;
 use tauri::{AppHandle, DragDropEvent, Emitter, Manager, Runtime, State, Window, WindowEvent};
@@ -12,6 +13,55 @@ use crate::errors::AppError;
 
 /// Event with an [`Opened`] after files were dropped on the window.
 pub const DROPPED_EVENT: &str = "documents-dropped";
+
+/// Event without content when [`handed_documents`] has files.
+pub const HANDED_EVENT: &str = "documents-handed";
+
+/// Files that the system gave to the running app, until the interface asks for them. They can come
+/// before the interface listens, as when several files are opened at once.
+#[derive(Debug, Default)]
+pub struct Handed(Mutex<Vec<PathBuf>>);
+
+impl Handed {
+    fn add(&self, paths: Vec<PathBuf>) {
+        let mut waiting = self.0.lock().unwrap_or_else(PoisonError::into_inner);
+        waiting.extend(paths);
+    }
+
+    fn take(&self) -> Vec<PathBuf> {
+        std::mem::take(&mut *self.0.lock().unwrap_or_else(PoisonError::into_inner))
+    }
+}
+
+/// Takes files that the person opened in the file manager while the app runs, tells the interface and
+/// brings the window to the front. Without files it only does the last.
+pub fn hand_over<R: Runtime>(app: &AppHandle<R>, paths: Vec<PathBuf>) {
+    let has_files = !paths.is_empty();
+    app.state::<Handed>().add(paths);
+    if has_files && let Err(error) = app.emit(HANDED_EVENT, ()) {
+        log::error!("The interface was not told about files from outside: {error}");
+    }
+    // While the app starts there is no window yet.
+    if let Some(window) = app.get_webview_window("main") {
+        let shown = window.unminimize().and_then(|()| window.set_focus());
+        if let Err(error) = shown {
+            log::warn!("The window did not come to the front: {error}");
+        }
+    }
+}
+
+/// Opens the files that came while the app runs. Each is given once.
+///
+/// # Errors
+///
+/// Never fails as a whole, like [`pick_documents`].
+#[tauri::command(async)]
+pub fn handed_documents(
+    documents: State<'_, Documents>,
+    handed: State<'_, Handed>,
+) -> Result<Opened, AppError> {
+    Ok(documents.open(&handed.take()))
+}
 
 /// Shows the file dialog and opens what the person chooses. Nothing is opened when they cancel.
 ///
@@ -69,7 +119,7 @@ pub fn start_documents(documents: State<'_, Documents>) -> Result<Opened, AppErr
 }
 
 /// Leaves out options such as `--flag`, which are not files.
-fn files_in(arguments: impl Iterator<Item = std::ffi::OsString>) -> Vec<PathBuf> {
+pub(crate) fn files_in(arguments: impl Iterator<Item = std::ffi::OsString>) -> Vec<PathBuf> {
     arguments
         .filter(|argument| !argument.to_string_lossy().starts_with('-'))
         .map(PathBuf::from)
@@ -132,5 +182,17 @@ mod tests {
             files_in(given.into_iter()),
             [PathBuf::from("a.pdf"), PathBuf::from("b c.pdf")]
         );
+    }
+
+    #[test]
+    fn gives_files_from_outside_once() {
+        let handed = Handed::default();
+        handed.add(vec!["a.pdf".into()]);
+        handed.add(vec!["b.pdf".into()]);
+        assert_eq!(
+            handed.take(),
+            [PathBuf::from("a.pdf"), PathBuf::from("b.pdf")]
+        );
+        assert!(handed.take().is_empty());
     }
 }

@@ -46,6 +46,24 @@
     outline-offset: 1px;
   }
 
+  /* A comment is not on the page, so only its mark gets a frame. */
+  .pdfViewer .comment-matches {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .pdfViewer .comment-matches span {
+    position: absolute;
+    border-radius: 2px;
+    outline: 2px dashed var(--accent-on-page);
+    outline-offset: 2px;
+  }
+
+  .pdfViewer .comment-matches .current {
+    outline: 3px solid var(--accent-on-page);
+  }
+
   /* Marks over the pages. Only what can be used takes the pointer. */
   .pdfViewer .mark-layer {
     position: absolute;
@@ -423,6 +441,22 @@
   .hand-tool .textLayer {
     user-select: none;
     cursor: inherit;
+  }
+
+  /* The person can choose the colour around the pages. A contrast theme always keeps its own. */
+  @media (forced-colors: none) {
+    :root:not([data-theme='high-contrast']) [data-page-area='light'] {
+      --surface-canvas: var(--around-light);
+    }
+    :root:not([data-theme='high-contrast']) [data-page-area='dark'] {
+      --surface-canvas: var(--around-dark);
+    }
+  }
+
+  /* Links are marked when the person chose that. The colours are for paper, in every theme. */
+  .show-links .linkAnnotation > a {
+    background-color: color-mix(in srgb, var(--accent-on-page), transparent 88%);
+    outline: 1px solid var(--accent-on-page);
   }
 
   /* The focus column: the pages on a light strip, everything beside it darker. */

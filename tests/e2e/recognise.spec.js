@@ -244,6 +244,7 @@ test('a result that was not saved waits', async ({ page }) => {
     /** @type {any} */ (window).nativeCommands.save_recognized = () => ({
       documents: [],
       failures: [],
+      file: null,
     });
   });
   await page.getByRole('button', { name: 'Save…' }).click();

@@ -23,6 +23,8 @@ Review toolbar, page, and on the right a stream of comment threads joined to the
 
 - The order (by page, newest first) is an icon button, so that the four filters fit in one row.
 - The chosen mark has a frame with handles. Arrow keys move it, Ctrl and arrow keys change its size, Delete removes it.
+- Export comments (2026-12-26) shows the list as it will be written and saves it as a text file, page by page. The window follows Export text ([S18](S18-export.md)).
+- Words can be chosen with the keyboard ([rules](../ACCESSIBILITY.md)); Ctrl+. goes to the toolbar beside them.
 - The first Save of an original asks: Save a copy (suggested) or Replace the original. Closing with changes asks: Save, Don't save or Cancel. Both use the standard dialog.
 
 ## Components

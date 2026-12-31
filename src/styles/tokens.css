@@ -47,6 +47,9 @@
   --person-3: #a8447c;
   --person-4: #8a5a00;
   --person-5: #6a4bb5;
+  /* What the person can choose around the pages: the canvas of the light and of the dark theme. */
+  --around-light: #d9dce1;
+  --around-dark: #0e1013;
 }
 
 [data-theme='dark'] {

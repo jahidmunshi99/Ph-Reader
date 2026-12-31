@@ -14,7 +14,7 @@ import { classNames } from '../../utils/class-names.js';
  * @returns {import('react').JSX.Element} The item.
  */
 export function CommandItem({ command, onRun }) {
-  const { name, keys, reason, isCurrent } = command;
+  const { name, keys, note, reason, isCurrent } = command;
   return (
     <MenuItem
       id={command.id}
@@ -35,13 +35,13 @@ export function CommandItem({ command, onRun }) {
           />
         );
       }}
-      className="flex min-h-7.5 items-center gap-2.5 rounded-control px-2 text-primary outline-none data-focused:bg-accent-soft"
+      className="flex row-7.5 items-center gap-2.5 rounded-control px-2 text-primary outline-none data-focused:bg-accent-soft"
     >
       <span className="grid size-4 shrink-0 place-content-center">
         {isCurrent && <Check size={16} aria-hidden="true" />}
       </span>
       <span className={classNames('flex-1', reason && 'text-tertiary')}>{name}</span>
-      <span className="text-small text-secondary">{reason ?? keys}</span>
+      <span className="text-small text-secondary">{reason ?? note ?? keys}</span>
     </MenuItem>
   );
 }

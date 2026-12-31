@@ -21,7 +21,7 @@ Right panel opened from Jobs in the tab row: needs attention, now, finished.
 ## Built differently
 
 - Text recognition and exports are jobs, one of each at a time. Recognised text that is not saved waits under Now.
-- Show in folder is there for exported images. A failed text recognition is shown in the message over the pages of its document, a failed export in the banner.
+- Show in folder is there for every new file, Open for every new document, also when its tab was closed since (2026-12-26). A failed text recognition is shown in the message over the pages of its document, a failed export in the banner.
 
 ## Components
 

@@ -6,6 +6,8 @@ import { NativeError } from '../services/native/call.js';
 import { logProblem } from '../services/native/log.js';
 import {
   clearRecentFiles,
+  lastPageOf,
+  leaveAtPage,
   listRecent,
   locateRecentFile,
   openRecentFile,
@@ -81,6 +83,33 @@ export async function rememberDocument({ id, pageCount, isProtected }) {
     }
     await rememberRecent(id, { pageCount, isProtected, previews });
   });
+}
+
+/**
+ * Finds the page at which an open document was left the last time.
+ *
+ * @param {number} id The open document.
+ * @returns {Promise<number | null>} The page, from 1, or null to begin at the first one.
+ */
+export async function findLastPage(id) {
+  if (!useSettingsStore.getState().settings.continueReading) return null;
+  try {
+    return await lastPageOf(id);
+  } catch (error) {
+    await logProblem('recent', error);
+    return null;
+  }
+}
+
+/**
+ * Writes down the page of an open document. Never fails; a problem is in the log.
+ *
+ * @param {number} id The open document.
+ * @param {number} page The page, from 1.
+ */
+export async function leaveDocument(id, page) {
+  if (!useSettingsStore.getState().settings.continueReading) return;
+  await leaveAtPage(id, page).catch((error) => logProblem('recent', error));
 }
 
 /**

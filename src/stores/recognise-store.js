@@ -41,6 +41,7 @@ import { expectPassword } from './loading.js';
  * @property {number | null} finishedAt When it was over.
  * @property {string | null} problem Code of the error of the last saving.
  * @property {{ id: number | null, name: string } | null} made The new file; plain text has no number.
+ * @property {number | null} file Number of the new file for `showFile`.
  *
  * @typedef {object} RecogniseState
  * @property {Job[]} jobs All jobs since the app was started, the newest first.
@@ -176,6 +177,7 @@ export async function startJob({ id: documentId, name }, { pages, ...wishes }) {
     finishedAt: null,
     problem: null,
     made: null,
+    file: null,
   };
   set(({ jobs }) => ({ jobs: [job, ...jobs], isListOpen: true, wishedPages: null }));
   try {
@@ -299,11 +301,16 @@ export async function saveJob(id) {
   try {
     /** @type {Job['made']} */
     let made = null;
+    /** @type {number | null} */
+    let file = null;
     if (wishes.result === 'text') {
       const { toPlainText } = await import('../services/pdf/recognized-lines.js');
       const pages = job.pages.map(({ position }) => work.lines.get(position) ?? []);
-      const name = `${stem}.txt`;
-      if (await saveText(documentId, name, toPlainText(pages))) made = { id: null, name };
+      const saved = await saveText(documentId, `${stem}.txt`, toPlainText(pages));
+      if (saved) {
+        made = { id: null, name: saved.name };
+        file = saved.file;
+      }
     } else {
       const texts = [...work.lines]
         .filter(([, lines]) => lines.length > 0)
@@ -318,15 +325,16 @@ export async function saveJob(id) {
         }));
       const password = work.source.password;
       const opened = await saveRecognized(work.source, texts, `${stem} (searchable).pdf`);
-      const file = opened.documents[0];
-      if (file) {
-        made = { id: file.id, name: file.name };
-        if (password !== null) expectPassword(file.id, password);
+      const document = opened.documents[0];
+      if (document) {
+        made = { id: document.id, name: document.name };
+        file = opened.file;
+        if (password !== null) expectPassword(document.id, password);
         addDocuments(opened);
       }
     }
     if (made) works.delete(id);
-    patch(id, made ? { state: 'saved', made } : { state: 'ready' });
+    patch(id, made ? { state: 'saved', made, file } : { state: 'ready' });
   } catch (error) {
     patch(id, { state: 'ready', problem: codeOf(error) });
     void logProblem('recognition', error);

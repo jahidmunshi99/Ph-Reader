@@ -46,12 +46,15 @@ pub fn preview_document(
 }
 
 /// Saves a changed document, in place of its file or where the person says. Returns the document,
-/// which has another name then, or nothing when they cancel.
+/// which has another name then, or nothing when they cancel. With `is_again` it goes where the last
+/// saving failed, without asking.
 ///
 /// # Errors
 ///
 /// As [`Documents::save`].
 #[tauri::command(async)]
+// Every argument is a key that the interface sends.
+#[allow(clippy::too_many_arguments)]
 pub fn save_document<R: Runtime>(
     window: Window<R>,
     documents: State<'_, Documents>,
@@ -60,9 +63,13 @@ pub fn save_document<R: Runtime>(
     password: Option<String>,
     changes: Changes,
     is_copy: bool,
+    is_again: bool,
 ) -> Result<Option<Document>, AppError> {
     let (path, name) = documents.file_of(id)?;
-    let target = if is_copy {
+    let failed = documents.failed_target(id).filter(|_| is_again);
+    let target = if failed.is_some() {
+        failed
+    } else if is_copy {
         choose_target(&window, path.parent(), &copy_name(&name))
     } else {
         Some(path)

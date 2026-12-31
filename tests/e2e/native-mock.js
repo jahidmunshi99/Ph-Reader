@@ -33,14 +33,46 @@ export async function pretendNative(page, system, start = {}, recent = []) {
     let nextId = 1;
     /** What `save_picture` got. @type {{ name: string, content: Uint8Array }[]} */
     const pictures = [];
+    /** What `print_sheet` got, with how many pixels are dark and whether any has a colour. */
+    /** @type {{ job: number, width: number, height: number, isTurned: boolean, dark: number, isGray: boolean }[]} */
+    const sheets = [];
+    const PAPERS = [
+      { id: 9, name: 'A4', width: 595.3, height: 841.9 },
+      { id: 11, name: 'A5', width: 419.5, height: 595.3 },
+      { id: 1, name: 'Letter', width: 612, height: 792 },
+    ];
     /** What `pick_material` gives. */
     let material = { documents: /** @type {object[]} */ ([]), failures: [] };
     /** The file that new documents show. */
     let newFile = /** @type {Uint8Array} */ (new Uint8Array());
+    /** Every file that was made, as `openNew` made it. @type {Map<number, { name: string, bytes: Uint8Array }>} */
+    const made = new Map();
     const openNew = (/** @type {string} */ name, bytes = newFile) => {
       files.set(nextId, { name, bytes });
+      made.set(nextId, { name, bytes });
       return { documents: [{ id: nextId++, name, size: bytes.length }], failures: [] };
     };
+    /**
+     * Unsaved work, by its number. It is still there when the page is loaded again, as after a crash.
+     *
+     * @type {Record<string, any>}
+     */
+    const work = JSON.parse(sessionStorage.getItem('work') ?? '{}');
+    /** The number of the work on each document. @type {Map<number, string>} */
+    const workOf = new Map();
+    const storeWork = () => sessionStorage.setItem('work', JSON.stringify(work));
+    const pack = (/** @type {Uint8Array} */ bytes) =>
+      btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(''));
+    const unpack = (/** @type {string} */ text) =>
+      Uint8Array.from(atob(text), (char) => char.charCodeAt(0));
+    const packFile = (/** @type {number} */ id) => {
+      const file = files.get(id);
+      return { name: file?.name ?? '', bytes: pack(file?.bytes ?? new Uint8Array()) };
+    };
+    const openPacked = (/** @type {{ name: string, bytes: string }} */ { name, bytes }) =>
+      /** @type {any} */ (openNew(name, unpack(bytes)).documents[0]);
+    /** What `add_picture` got. @type {{ document: number, id: string, bytes: Uint8Array }[]} */
+    const added = [];
     /** What `read_marks` finds in each file. */
     /** @type {Record<string, object>} */
     const readings = {};
@@ -66,9 +98,21 @@ export async function pretendNative(page, system, start = {}, recent = []) {
         settings: {
           theme: 'system',
           reduceMotion: false,
+          spacing: 'comfortable',
+          pageArea: 'theme',
+          firstZoom: 'auto',
+          firstLayout: 'continuous',
+          continueReading: true,
+          showLinks: false,
+          askLinks: true,
           rememberFiles: true,
           showPreviews: true,
           recentAsList: false,
+          keepUnsaved: true,
+          // The question at the first start is answered; a test for it says null.
+          checkUpdates: false,
+          betaUpdates: false,
+          skippedUpdate: null,
           commentName: '',
         },
         notice: null,
@@ -77,7 +121,9 @@ export async function pretendNative(page, system, start = {}, recent = []) {
         accountName: 'Test Person',
         ...start,
       },
+      load_updates: { checkedAt: null, found: null, history: [] },
       start_documents: { documents: [], failures: [] },
+      handed_documents: { documents: [], failures: [] },
       // No picture is chosen.
       pick_picture: new ArrayBuffer(0),
       'plugin:menu|new': [1, 'menu'],
@@ -88,6 +134,57 @@ export async function pretendNative(page, system, start = {}, recent = []) {
       recent_documents: () => {
         const open = new Map([...files].map(([id, { name }]) => [name, id]));
         return listed.map((item) => ({ ...item, documentId: open.get(item.name) ?? null }));
+      },
+      add_picture: (bytes, { picture }) => {
+        added.push({ ...JSON.parse(picture), bytes });
+        return null;
+      },
+      read_picture: ({ document, picture }) =>
+        added.find((item) => item.document === document && item.id === picture)?.bytes.slice()
+          .buffer,
+      keep_work: ({ id, files: sources, edits, summary }) => {
+        const number = workOf.get(id) ?? String(Object.keys(work).length + 1);
+        workOf.set(id, number);
+        const pictures = added
+          .filter(({ document }) => document === id)
+          .map((item) => ({ ...item, bytes: pack(item.bytes) }));
+        const keptAt = new Date().toISOString();
+        const about = { ...packFile(id), sources: sources.map(packFile), pictures };
+        work[number] = { ...about, edits, summary, keptAt };
+        storeWork();
+        return null;
+      },
+      forget_work: ({ id }) => {
+        delete work[workOf.get(id) ?? ''];
+        workOf.delete(id);
+        storeWork();
+        return null;
+      },
+      list_work: () =>
+        Object.entries(work)
+          .map(([number, { name, keptAt, summary }]) => ({
+            number: Number(number),
+            name,
+            keptAt,
+            summary,
+          }))
+          .sort((a, b) => b.keptAt.localeCompare(a.keptAt)),
+      restore_work: ({ number }) => {
+        const { sources, pictures, edits, ...file } = work[number];
+        const other = [...files].find(([, { name }]) => name === file.name)?.[0] ?? null;
+        const document = openPacked(file);
+        const { id } = document;
+        workOf.set(id, String(number));
+        const about = pictures.map((/** @type {any} */ item) => {
+          added.push({ ...item, document: id, bytes: unpack(item.bytes) });
+          return item;
+        });
+        return { document, sources: sources.map(openPacked), pictures: about, edits, other };
+      },
+      discard_work: ({ numbers }) => {
+        for (const number of numbers) delete work[number];
+        storeWork();
+        return null;
       },
       star_recent: ({ id, isStarred }) => {
         listed = listed.map((item) => (item.id === id ? { ...item, isStarred } : item));
@@ -182,9 +279,10 @@ export async function pretendNative(page, system, start = {}, recent = []) {
         const file = files.get(source.id);
         if (!file) throw { code: 'INTERNAL', message: 'not open' };
         files.set(nextId, { ...file, name });
-        return { documents: [{ id: nextId++, name, size: file.bytes.length }], failures: [] };
+        const document = { id: nextId++, name, size: file.bytes.length };
+        return { documents: [document], failures: [], file: document.id };
       },
-      save_text: () => true,
+      save_text: ({ name }) => ({ name, file: 1 }),
       save_picture: (content, { about }) => {
         const { name } = JSON.parse(about);
         pictures.push({ name, content });
@@ -192,6 +290,43 @@ export async function pretendNative(page, system, start = {}, recent = []) {
         return { name: `${name}.${ending}`, file: pictures.length };
       },
       show_file: () => null,
+      // The numbers of new documents and of new files are the same here.
+      open_file: ({ file }) => {
+        const { name, bytes } = made.get(file) ?? {};
+        return openNew(name ?? '', bytes);
+      },
+      list_printers: () => [
+        { name: 'Office Laser 2F', isDefault: true, state: 'ready' },
+        { name: 'Old Inkjet', isDefault: false, state: 'offline' },
+      ],
+      describe_printer: ({ printer, paper }) => {
+        const isOffice = printer === 'Office Laser 2F';
+        return {
+          papers: PAPERS,
+          paper: paper ?? 9,
+          margins: { left: 12, top: 12, right: 12, bottom: 12 },
+          hasBothSides: isOffice,
+          sides: isOffice ? 'longEdge' : 'one',
+          mostCopies: isOffice ? 99 : 1,
+        };
+      },
+      start_printing: () => 1,
+      print_sheet: (pixels, { sheet }) => {
+        let dark = 0;
+        let isGray = true;
+        for (let at = 0; at < pixels.length; at += 4) {
+          if (pixels[at] < 128) dark++;
+          if (pixels[at] !== pixels[at + 1] || pixels[at] !== pixels[at + 2]) isGray = false;
+        }
+        const about = JSON.parse(sheet);
+        if (pixels.length !== about.width * about.height * 4) {
+          throw { code: 'INTERNAL', message: 'not complete' };
+        }
+        sheets.push({ ...about, dark, isGray });
+        return null;
+      },
+      end_printing: () => null,
+      open_printer_settings: () => null,
       // A test adds what was chosen with `setMaterial`.
       pick_material: () => material,
       create_document: ({ name }) => openNew(name),
@@ -201,7 +336,10 @@ export async function pretendNative(page, system, start = {}, recent = []) {
         after: 2_100_000,
       }),
       find_office: () => true,
-      convert_office: ({ name }) => openNew(name),
+      convert_office: ({ name }) => {
+        const opened = openNew(name);
+        return { ...opened, file: opened.documents[0]?.id ?? null };
+      },
       stop_office: () => null,
       read_marks: ({ id }) => ({
         marks: [],
@@ -274,6 +412,7 @@ export async function pretendNative(page, system, start = {}, recent = []) {
       // Lets a test answer in another way.
       nativeCommands: commands,
       nativePictures: pictures,
+      nativeSheets: sheets,
       // Sets what the file dialog for a new document gives, and what that document shows.
       setMaterial: (
         /** @type {{ name: string, bytes: Uint8Array }[]} */ given,
@@ -317,7 +456,7 @@ export async function pretendNative(page, system, start = {}, recent = []) {
           /** @type {{ headers?: Record<string, string> } | undefined} */ options,
         ) => {
           // A picture of a page is large, and nobody looks at it here.
-          const isPicture = command === 'recognize_page' || command === 'save_picture';
+          const isPicture = ['recognize_page', 'save_picture', 'print_sheet'].includes(command);
           calls.push({ command, args: isPicture ? options?.headers : args });
           return commands[command]?.(args, options?.headers) ?? answers[command] ?? null;
         },

@@ -1,6 +1,6 @@
 /**
- * @file Messages of the Organize workspace, below its toolbar: the file is signed, it cannot be
- * changed, or a tool failed.
+ * @file Messages of the Organize workspace, below its toolbar: the file cannot be changed, or a
+ * tool failed.
  */
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -18,7 +18,6 @@ import { useOrganizeStore } from '../../stores/organize-store.js';
  */
 export function OrganizeNotices({ document: { id, mayOrganize, mayExtract, isProtected } }) {
   const { t } = useTranslation();
-  const isSigned = useEditsStore((state) => state[id]?.isSigned);
   const isFailed = useEditsStore((state) => state[id]?.state === 'failed');
   const reason = useEditsStore((state) => state[id]?.problem);
   const { problem, isMaking, said } = useOrganizeStore();
@@ -30,9 +29,6 @@ export function OrganizeNotices({ document: { id, mayOrganize, mayExtract, isPro
       )}
       {isProtected && mayExtract && (
         <Banner tone="info" title={t('organize.protected')} text={t('organize.protectedText')} />
-      )}
-      {isSigned && (
-        <Banner tone="warning" title={t('saving.signedTitle')} text={t('saving.signedText')} />
       )}
       {isFailed && (
         <Banner

@@ -18,6 +18,14 @@ Preview on the left, printer, pages, copies, sides, paper, size and comments on 
 
 - Built early at the owner's request: only the choice of pages. Printer, copies, sides, paper and preview are in the print window of the system, which opens next. The rest comes in Phase 5.
 
+## Notes from building (2026-12-25)
+
+- The whole dialog is built. The field for pages is there only when Range is chosen, and the field for the percent when Custom % is.
+- macOS: the dialog has everything but printer, copies and sides. The print window of macOS follows, as the drawing `S19-3-light-standard-state-macos-handoff` says, and begins with the chosen paper. The button ends with "…" there.
+- With several pages on a sheet, Size is replaced by a line that says that they are always fitted, and the preview counts sheets.
+- The states of a printer are Ready, Offline, Paused and Needs attention.
+- While it prints, the dialog shows how many sides were sent, and Cancel stops it.
+
 ## Components
 
 Dialog, list, stepper, radio, segmented choice, notice. Rules: [COMPONENTS.md](../COMPONENTS.md).

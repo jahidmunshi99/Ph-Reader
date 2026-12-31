@@ -37,7 +37,8 @@ function Assert-Focus([string]$Step, [string]$Expected) {
 
 $process = Start-Process $App -PassThru
 try {
-  for ($i = 0; $i -lt 60 -and -not $process.MainWindowTitle; $i++) { Start-Sleep -Milliseconds 500; $process.Refresh() }
+  # One without that name can come first: it takes files from a second copy of the app.
+  for ($i = 0; $i -lt 60 -and $process.MainWindowTitle -notmatch 'PhReader$'; $i++) { Start-Sleep -Milliseconds 500; $process.Refresh() }
   Start-Sleep 5
   $null = [Native.Input]::SetForegroundWindow($process.MainWindowHandle)
   $window = [System.Windows.Automation.AutomationElement]::FromHandle($process.MainWindowHandle).Current.BoundingRectangle
@@ -61,4 +62,7 @@ try {
   $bitmap.Save([IO.Path]::GetFullPath($Picture, $PWD.Path))
   taskkill /F /T /PID $process.Id | Out-Null
 }
+# A helper of Windows that is ending already cannot be stopped, which is no fault. PhReader must be gone.
+if (-not $process.WaitForExit(10000)) { throw 'PhReader did not end' }
+$global:LASTEXITCODE = 0
 if ($script:failed) { throw "$($script:failed) steps failed" }

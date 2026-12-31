@@ -7,8 +7,8 @@ remains in user-selected filesystem locations by default. SQLite is
 accessed only from Rust, never directly from the webview.
 
 Annotation rule (decision D13): the saved PDF is the source of truth for
-saved annotations. The `annotations` table holds only unsaved drafts and
-search-index data, never the authoritative copy.
+saved annotations. Unsaved work is kept in files beside the database, never
+as the authoritative copy.
 
 ## Implemented
 
@@ -17,7 +17,8 @@ the plan. `recent_files` (migration 0002) has other columns than the plan:
 `id`, `file_path`, `file_name`, `page_count`, `is_protected`,
 `previews_json` (small pictures of the first pages; none for a file with
 a password, or when previews are off), `opened_at` and
-`is_starred` (migration 0003). It keeps the last 24 files and every file
+`is_starred` (migration 0003) and `last_page` (migration 0004; the page
+where the file was left, empty when that is switched off). It keeps the last 24 files and every file
 with a star. Clearing the history also removes the old data from the file. The
 file is `ph-reader.db` in the app's data folder. The version of the tables
 is `PRAGMA user_version`, and the changes are in `src-tauri/migrations/`.
@@ -37,6 +38,10 @@ Two copies of the app can start together and share the file.
 
 A setting that is missing or not understood gets its default; the others
 are kept.
+
+Unsaved work is not in the database. It is in the folder `unsaved-work`
+of the app's local data folder (ADR 0017); only the setting `keepUnsaved` is
+here.
 
 ## 2. Core Tables
 
@@ -71,6 +76,8 @@ Built; see above.
 
 ### reading_progress
 
+Not built as a table. The page is `last_page` in `recent_files`.
+
 -   `document_id` TEXT PRIMARY KEY
 -   `page_index` INTEGER NOT NULL
 -   `scroll_position` REAL
@@ -102,6 +109,8 @@ Built; see above.
 
 ### annotations
 
+Not built. Unsaved work is kept in files instead (ADR 0017).
+
 -   `id` TEXT PRIMARY KEY
 -   `document_id` TEXT NOT NULL
 -   `page_index` INTEGER NOT NULL
@@ -111,6 +120,8 @@ Built; see above.
 -   `updated_at` TEXT NOT NULL
 
 ### editing_sessions
+
+Not built, for the same reason.
 
 -   `id` TEXT PRIMARY KEY
 -   `document_id` TEXT NOT NULL
@@ -150,11 +161,9 @@ showed it. It is not a part of the settings that the interface gets.
 
 ### update_history
 
--   `id` TEXT PRIMARY KEY
--   `from_version` TEXT
--   `to_version` TEXT
--   `status` TEXT NOT NULL
--   `installed_at` TEXT
+Not built as a table. The row `updates` in the settings holds, as JSON, when
+GitHub was asked, what was found, and the last 20 versions that ran on this
+computer with the time of their first start.
 
 ## 3. SQL Example
 

@@ -33,9 +33,8 @@ Items marked **(post-1.0)** are outside the proposed 1.0 scope (see
 -   [ ] Links and attachment listing (Testing)
 -   [ ] Metadata and document properties (Testing; title, author, subject
     and keywords can be changed in a new file)
--   [ ] Print and print preview (Testing; on a Mac saved as a PDF file,
-    not tried on paper;
-    the print window of the system shows the preview)
+-   [ ] Print and print preview (Testing; not tried on paper. On a Mac the
+    print window of the system has printer, copies and sides)
 
 ## Editing
 
@@ -50,7 +49,8 @@ Items marked **(post-1.0)** are outside the proposed 1.0 scope (see
 -   [ ] Overlays that only cover, with a warning (Testing)
 -   [ ] Undo and redo (Testing; for marks, comments, new objects and pages)
 -   [ ] Save and Save As (Testing; for marks, comments and new objects)
--   [ ] Autosave and recovery
+-   [ ] Autosave and recovery (Testing; not for files with a password and
+    not for marks for redaction)
 -   [ ] Explicit warnings for unsupported edits
 
 ## Annotation
@@ -148,15 +148,17 @@ Items marked **(post-1.0)** are outside the proposed 1.0 scope (see
 -   [ ] Main window with menus, tabs, workspaces and command palette
     (Testing)
 -   [ ] Keyboard shortcuts (Testing; list in Settings)
--   [ ] Settings page and local error log (Testing; most sections wait for
-    their features)
+-   [ ] Settings page and local error log (Testing; every section has
+    its settings)
 -   [ ] Light, dark, and system theme (Testing)
 -   [ ] English interface with all text in language files (Testing)
 -   [ ] Bengali interface **(post-1.0)**
 -   [ ] GitHub Releases (Testing; a workflow makes a draft)
--   [ ] Signed update artifacts
--   [ ] First-launch consent for automatic update checks
--   [ ] Update verification and failure recovery
+-   [ ] Signed update artifacts (Testing; not used in a release yet)
+-   [ ] First-launch consent for automatic update checks (Testing; on the
+    welcome card, never ticked in advance)
+-   [ ] Continue a recent file at the page where it was left (Testing)
+-   [ ] Update verification and failure recovery (Testing)
 -   [ ] Dependency license inventory (Testing; checked for every pull
     request, full texts in the app)
 -   [ ] Automated CI and release tests (In Progress; CI works, release

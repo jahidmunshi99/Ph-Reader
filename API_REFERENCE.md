@@ -28,8 +28,12 @@ answer against a schema. A command must also be listed in
 -   **Input:** none.
 -   **Output:** `{ settings, notice, dataFolder, logFile, accountName }`.
     `settings` is `{ theme: "system" | "light" | "dark", reduceMotion,
-    rememberFiles, showPreviews, recentAsList, commentName }`; the last is
-    a text, the others `boolean`. `accountName` is the name of the person's
+    spacing: "comfortable" | "compact", pageArea: "theme" | "light" | "dark",
+    firstZoom: "auto" | "page-width" | "page-fit" | "actual",
+    firstLayout: "single" | "continuous" | "two", continueReading,
+    showLinks, askLinks,
+    rememberFiles, showPreviews, recentAsList, keepUnsaved, commentName }`;
+    the last is a text, the others `boolean`. `accountName` is the name of the person's
     account on this computer, used when `commentName` is empty.
     `notice` is `null`, `DATABASE_REPLACED`, `DATABASE_NEWER` or
     `DATABASE_UNAVAILABLE` (see `DATABASE.md`).
@@ -46,6 +50,15 @@ answer against a schema. A command must also be listed in
     settings stay.
 -   **Permission:** `allow-save-settings`. **JavaScript:**
     `saveSettings()` in `src/services/native/settings.js`.
+
+### `open_default_apps`
+
+-   **Purpose:** opens the page of Windows Settings where the person chooses
+    the app for PDF files.
+-   **Input:** none. **Output:** `null`. **Errors:** `INTERNAL`, always on
+    other systems.
+-   **Permission:** `allow-open-default-apps`. **JavaScript:**
+    `openDefaultApps()` in `src/services/native/settings.js`.
 
 ### `log_problem`
 
@@ -67,10 +80,13 @@ a file that is already open keeps its `id`.
 |---|---|---|---|
 | `pick_documents` | none | `Opened` | Shows the system's file dialog |
 | `start_documents` | none | `Opened` | Files the app was started with |
+| `handed_documents` | none | `Opened` | Files the person opened in the file manager while the app runs. Each is given once |
 | `read_document` | `{ id, begin, end }` | Raw bytes | A part of the file |
 | `close_document` | `{ id }` | `null` | Lets go of the file |
 
-Dropped files arrive as an event with an `Opened`.
+Dropped files arrive as the event `documents-dropped` with an `Opened`. The
+event `documents-handed` has no content; it says that `handed_documents` has
+files.
 
 ### Marks and saving
 
@@ -94,7 +110,7 @@ place, or whether a button is on. The types `Mark` (also used for objects) and
 |---|---|---|---|
 | `read_marks` | `{ id, password }` | `{ marks, stamps, wider, labels, isSigned }` | `labels` has the names of fields that only the group above them has; `stamps` has the settings and the layer of what PhReader added; `wider` has the whole space of cropped pages |
 | `preview_document` | `{ id, password, changes }` | `{ id, name, size }` | A changed copy to print; closed like a document |
-| `save_document` | `{ id, password, changes, isCopy }` | The document, or `null` when cancelled | With `isCopy` the save dialog is shown and the document becomes the copy; otherwise its file is replaced |
+| `save_document` | `{ id, password, changes, isCopy, isAgain }` | The document, or `null` when cancelled | With `isCopy` the save dialog is shown and the document becomes the copy; otherwise its file is replaced. With `isAgain` a copy goes where the last one failed, without the dialog |
 | `pick_picture` | none | Raw bytes, empty when cancelled | Shows the file dialog for pictures; at most 100 MB |
 | `add_picture` | Raw bytes: the data, then the alpha channel; the header `picture` holds `{ document, id, width, height, isJpeg, isGray, alpha }` as JSON | `null` | Keeps the picture as temporary files until the document is closed; `alpha` is the number of bytes at the end |
 
@@ -105,6 +121,46 @@ compressed with Deflate, made in `src/services/marks/pictures.js`.
 Tests: `src-tauri/tests/marks.rs`, `tests/e2e/review.spec.js`,
 `tests/e2e/edit.spec.js`; for fields `src-tauri/tests/forms.rs`,
 `tests/e2e/forms.spec.js`.
+
+### Unsaved work
+
+JavaScript: `src/services/native/recovery.js`. Rust:
+`src-tauri/src/commands/recovery.rs`. `edits` and `summary` are texts that
+only the interface understands (`src/services/recovery/work.js`).
+
+| Command | Input | Output | Notes |
+|---|---|---|---|
+| `keep_work` | `{ id, files, edits, summary }` | `null` | Writes down the work on a document, in place of what was kept before; `files` are the open documents that its added pages come from |
+| `forget_work` | `{ id }` | `null` | Removes what is kept of a document |
+| `list_work` | none | `[{ number, name, keptAt, summary }]` | The newest first. Only for the start: it closes all documents |
+| `restore_work` | `{ number }` | `{ document, sources, pictures, edits, other }` | Opens the document as it was opened then. The work stays kept. `other` is another open document with the same file |
+| `discard_work` | `{ numbers }` | `null` | Removes work that is not wanted |
+| `read_picture` | `{ document, picture }` | Raw bytes: the data, then the alpha channel | A picture that was added to an open document |
+
+Errors: `FILE_NOT_SAVED` when something cannot be written or removed; for
+`restore_work` also those of reading a file. Tests:
+`src-tauri/tests/recovery.rs`, `tests/e2e/recovery.spec.js`.
+
+### Updates
+
+JavaScript: `src/services/native/updates.js`. Rust:
+`src-tauri/src/commands/updates.rs`. The settings `checkUpdates` (`null`
+until the person was asked), `betaUpdates` and `skippedUpdate` are saved
+with the others.
+
+| Command | Input | Output | Notes |
+|---|---|---|---|
+| `load_updates` | none | `{ checkedAt, found, history }` | What is known already. Uses no network. Notes the running version in the history |
+| `check_update` | `{ isAutomatic }` | `{ wasAsked, checkedAt, news }` | Asks GitHub. An automatic check is left out (`wasAsked` is false) without agreement or within a day of the last one. `news` is `{ version, size, publishedAt, changes }` or `null` |
+| `download_update` | `{ onProgress }`, a channel for the number of bytes | `true`, or `false` when it was stopped | Downloads what was found and checks the signature |
+| `stop_update` | none | `null` | Stops the download |
+| `install_update` | none | `null` | Checks the signature again, installs and restarts. The interface asks about unsaved changes first |
+
+Errors: `UPDATE_UNREACHABLE` without a useful answer, `UPDATE_NOT_VERIFIED`
+for a wrong signature or files that contradict each other,
+`UPDATE_NOT_INSTALLED`, `APP_NOT_INSTALLED` when a Mac runs the app from a
+place that cannot be changed, `OTHER_COPY_RUNNING`. Tests:
+`src-tauri/tests/updates.rs`, `tests/e2e/updates.spec.js`.
 
 ### New files from pages
 
@@ -167,8 +223,8 @@ away the answer for those that are being read.
 | Command | Input | Output | Notes |
 |---|---|---|---|
 | `recognize_page` | Raw bytes: one for each pixel; the header `page` holds `{ width, height, dpi, languages, data }` as JSON | `[{ start, end, height, isFirst, words: [{ text, from, to, confidence }] }]` | `languages` has `english` and `bengali`; `data` is `fast` or `best`. Places are pixels from the upper left corner; `from` and `to` are parts of the line. Fails with `ENGINE_FAILED` after three minutes |
-| `save_recognized` | `{ source, texts: [{ page, lines }], name }` | `Opened`, empty when cancelled | Lines in the units of the page, without `isFirst` and `confidence`. Shows the save dialog, writes a new file and opens it |
-| `save_text` | `{ id, name, text }` | `false` when cancelled | Shows the save dialog in the folder of the document; refuses an open document |
+| `save_recognized` | `{ source, texts: [{ page, lines }], name }` | `Opened` and `file`, its number for `show_file`; empty and `null` when cancelled | Lines in the units of the page, without `isFirst` and `confidence`. Shows the save dialog, writes a new file and opens it |
+| `save_text` | `{ id, name, text }` | `{ name, file }`, or `null` when cancelled | Shows the save dialog in the folder of the document; refuses an open document |
 
 Tests: `src-tauri/tests/recognition.rs`, `tests/e2e/recognise.spec.js`.
 
@@ -183,11 +239,12 @@ text in the interface; text is saved with `save_text`.
 |---|---|---|---|
 | `save_picture` | Raw bytes: a PNG or JPEG file; the header `about` holds `{ document, name }` as JSON with everything but ASCII escaped | `{ name, file }` | Writes into the folder of `parts_folder`. Never replaces a file; the name can become another one. `file` is a number for `show_file` |
 | `show_file` | `{ file }` | `null` | Shows the file in the file manager. `FILE_NOT_FOUND` when it is gone |
+| `open_file` | `{ file }` | `Opened` | Opens a document that was made since the start, also when it was closed since |
 | `pick_material` | `{ material }` | `Opened` | `pictures`, `text` or `office`. The files are closed like documents |
 | `create_document` | `{ id, pages, objects, name }` | `Opened`, empty when cancelled | `pages` are `{ width, height }` in points, `objects` are marks of the kinds `image` (from `add_picture`) and `textBox`. `id` is a file that it is made from. Shows the save dialog, writes a new file and opens it |
 | `shrink_document` | `{ source, name }` | `{ opened, before, after }` | Asks where to save only when the copy is smaller; sizes are in bytes |
 | `find_office` | `{ isChoosing }` | `true` when LibreOffice is there | Can let the person show it first; that place is remembered |
-| `convert_office` | `{ id, name }` | `Opened`, empty when cancelled or stopped | Shows the save dialog first. `OFFICE_NOT_FOUND`, or `OFFICE_FAILED`, also after ten minutes |
+| `convert_office` | `{ id, name }` | `Opened` and `file`, as `save_recognized` | Shows the save dialog first. `OFFICE_NOT_FOUND`, or `OFFICE_FAILED`, also after ten minutes |
 | `stop_office` | none | `null` | Ends LibreOffice; `convert_office` answers then |
 
 Tests: `src-tauri/tests/conversion.rs`, `tests/e2e/export.spec.js`.
@@ -218,6 +275,8 @@ ids.
 | `star_recent` | `{ id, isStarred }` | `null` | Files with a star are never pushed off the list |
 | `locate_recent` | `{ id }` | `Opened` | Asks where a moved file is |
 | `clear_recent` | none | `null` | Forgets all files |
+| `last_page` | `{ id }` of an open document | number or `null` | The page where it was left; `null` when that is switched off |
+| `leave_page` | `{ id, page }` | `null` | Writes the page down, only for a file on the list |
 
 ### Links and attachments
 
@@ -225,6 +284,26 @@ ids.
 |---|---|---|---|
 | `open_link` | `{ url }` | `null` | Only `https`, `http` and `mailto`; the interface asks first |
 | `save_attachment` | Raw bytes, name in the header `file-name` | `false` when cancelled | Shows the save dialog; refuses an open document |
+
+### Printing
+
+JavaScript: `src/services/native/printing.js`. Rust:
+`src-tauri/src/commands/printing.rs`; the types `Printer`, `Abilities` and
+`Ticket` are in `src-tauri/src/printing/mod.rs`. Sizes are in points of
+1/72 inch and for upright paper. Only Windows prints this way.
+
+| Command | Input | Output | Notes |
+|---|---|---|---|
+| `list_printers` | none | `[{ name, isDefault, state }]` | `state` is `ready`, `offline`, `paused` or `needsHelp`. `PRINTER_FAILED` on other systems |
+| `describe_printer` | `{ printer, paper }` | `{ papers, paper, margins, hasBothSides, sides, mostCopies }` | `paper` is a number from `papers`, or `null` for the usual one. Can take some seconds in a network |
+| `start_printing` | `{ ticket: { printer, paper, copies, sides, isGray, title } }` | Number of the job, or `null` when the person cancels a question of the printer | Throws away a job that has not ended |
+| `print_sheet` | Raw bytes, four for each pixel; the header `sheet` holds `{ job, width, height, isTurned }` as JSON | `null` | One side of paper from edge to edge; at most 100 million pixels |
+| `end_printing` | `{ job, isStopped }` | `null` | Gives the job to the printer, or throws it away |
+| `open_printer_settings` | none | `null` | Opens the printers in Windows Settings |
+| `window_paper` | `{ paper: { width, height } \| null }` | `{ width, height } \| null` | macOS only, else `null`: chooses the paper that the print window begins with, and tells which it has |
+
+Tests: `src-tauri/tests/printing.rs`, `tests/e2e/print.spec.js`,
+`src/services/print/print.test.js`.
 
 ### Window and menu
 
@@ -235,8 +314,8 @@ check that others, such as `set_size`, are refused.
     title, and move the window by its title bar. **JavaScript:**
     `controlWindow()` and `setWindowTitle()` in
     `src/services/native/window.js`.
--   `core:webview`: open the print window; only macOS needs it, where
-    Tauri answers `window.print()` with it.
+-   `core:webview`: open the print window of the system; only macOS needs
+    it, where Tauri answers `window.print()` with it.
 -   `core:menu`: create a menu and make it the app menu, used only on
     macOS. **JavaScript:** `setSystemMenu()` in
     `src/services/native/menu.js`.
@@ -255,10 +334,12 @@ not contain document text or personal paths.
 | `PERMISSION_DENIED` | Native side | The system does not let the app read the file |
 | `FILE_UNREADABLE` | Native side | The file cannot be read for another reason |
 | `FILE_NOT_SAVED` | Native side | A new file could not be written |
+| `DISK_FULL` | Native side | The disk has too little space; `space` has the free and the needed bytes |
 | `FILE_CHANGED` | Native side | Another program changed the file since it was opened |
 | `PDF_NOT_EDITABLE` | Native side | The engine cannot read this file |
 | `ENGINE_FAILED` | Native side | The helper program is missing, crashed or took too long |
 | `OUTPUT_NOT_VALID` | Native side | The new file was not right, so it was thrown away |
+| `PRINTER_FAILED` | Native side | The printer is gone, or it or its driver did not do what it should |
 | `LINK_NOT_ALLOWED` | Native side | This kind of link is never opened |
 | `NATIVE_UNAVAILABLE` | Interface | The native side is not there |
 | `INVALID_RESPONSE` | Interface | The answer did not match its schema |
@@ -314,13 +395,6 @@ not contain document text or personal paths.
 
 -   A PDFium helper will use the same kind of protocol as the one above.
 
-### Updates
-
--   Read and change automatic update-check consent
--   Check for updates
--   Retrieve release information
--   Install verified update
-
 ## 4. Command Documentation Template
 
 For every implemented command document:
@@ -343,7 +417,7 @@ For every implemented command document:
 Use stable categories such as: - `INVALID_INPUT` - `PERMISSION_DENIED` -
 `FILE_NOT_FOUND` - `UNSUPPORTED_PDF_FEATURE` - `PASSWORD_REQUIRED` -
 `ENGINE_ERROR` - `OUTPUT_VALIDATION_FAILED` - `DISK_FULL` -
-`CANCELLED` - `UPDATE_SIGNATURE_INVALID`
+`CANCELLED` - `UPDATE_NOT_VERIFIED`
 
 Do not expose stack traces or sensitive paths in user-facing messages.
 Keep detailed diagnostics in privacy-safe local logs.

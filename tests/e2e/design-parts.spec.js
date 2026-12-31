@@ -4,6 +4,7 @@
  */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { fadedIn } from './fade.js';
 
 const GALLERY = 'http://localhost:1420/tests/gallery/';
 
@@ -16,7 +17,7 @@ for (const theme of ['light', 'dark', 'high-contrast']) {
 
     await page.getByRole('button', { name: 'Save copy…' }).click();
     await expect(page.getByRole('dialog', { name: 'Save as a copy?' })).toBeVisible();
-    await page.waitForTimeout(250);
+    await fadedIn(page.getByRole('dialog', { name: 'Save as a copy?' }));
     const open = await new AxeBuilder({ page }).analyze();
     expect(open.violations).toEqual([]);
   });

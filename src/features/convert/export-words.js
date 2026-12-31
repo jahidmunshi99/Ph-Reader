@@ -63,9 +63,9 @@ export function writeResult(t, { kind, state, count, folder, problem, unread, na
 }
 
 /**
- * Shows the last new image in the file manager.
+ * Shows a new file in the file manager.
  *
- * @param {ExportJob} job The export.
+ * @param {Pick<ExportJob, 'file'>} job What made it.
  * @returns {Promise<string | null>} Code of the error when it is not there any more, or null.
  */
 export async function showInFolder({ file }) {

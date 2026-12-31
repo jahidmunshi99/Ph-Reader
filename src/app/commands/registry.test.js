@@ -40,9 +40,8 @@ it('has no id and no shortcut twice', () => {
   }
 });
 
-it('never runs a command that is not built or not possible', () => {
-  expect(runCommand('exportComments')).toBe(false);
-  expect(unavailableReason(getCommand('exportComments'))).toBe('notBuilt');
+it('never runs a command that is not possible', () => {
+  expect(unavailableReason(getCommand('exportComments'))).toBe('noDocument');
   expect(runCommand('save')).toBe(false);
   expect(unavailableReason(getCommand('save'))).toBe('nothingToSave');
   expect(runCommand('zoomIn')).toBe(false);

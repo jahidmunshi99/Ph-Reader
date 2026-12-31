@@ -27,7 +27,7 @@
     "FILE_NOT_FOUND": "The file is not there any more. It may have been moved, renamed or deleted.",
     "PERMISSION_DENIED": "This computer does not let PhReader read the file. Check its permissions.",
     "FILE_UNREADABLE": "The file could not be read. Check that its disk is connected and that it was not changed, then open it again.",
-    "FILE_NOT_SAVED": "The file was not saved. Check that the disk is not full and that you may write to the folder, then try again.",
+    "FILE_NOT_SAVED": "The file was not saved. Check that the disk is not full, that no other program is using the file and that you may write to the folder, then try again.",
     "LINK_NOT_ALLOWED": "PhReader opens only web and mail addresses.",
     "NOT_A_PDF": "It is not a PDF, or it is too damaged to be read. The file was not changed.",
     "PDF_UNREADABLE": "It uses something that PhReader cannot read, or it is damaged. The file was not changed.",
@@ -36,7 +36,14 @@
     "ENGINE_FAILED": "The part of PhReader that changes PDFs did not answer. The file was not changed. Try again.",
     "OUTPUT_NOT_VALID": "The new file was not as it should be, so PhReader threw it away. Your file was not changed.",
     "OFFICE_NOT_FOUND": "LibreOffice is not on this computer any more, or it was moved. Choose “PDF from an office file…” again to find it.",
-    "OFFICE_FAILED": "LibreOffice could not convert the file. Open the file in LibreOffice to see if it is damaged or needs a password."
+    "OFFICE_FAILED": "LibreOffice could not convert the file. Open the file in LibreOffice to see if it is damaged or needs a password.",
+    "PRINTER_FAILED": "The printer did not take the document. Check that it is switched on and connected, then try again.",
+    "DISK_FULL": "There is not enough space on the disk. Make some space, or use another disk.",
+    "UPDATE_UNREACHABLE": "PhReader got no answer from github.com. Check the internet connection, then try again. Everything else works without it.",
+    "UPDATE_NOT_VERIFIED": "The downloaded file does not carry PhReader's signature for this version, so it was deleted. Nothing was installed.",
+    "UPDATE_NOT_INSTALLED": "The new version could not be put in place. Check that the disk is not full, then try again.",
+    "APP_NOT_INSTALLED": "macOS runs PhReader from a place that cannot be changed. Quit PhReader, move it to the Applications folder in Finder, open it from there and look for updates again.",
+    "OTHER_COPY_RUNNING": "Another PhReader window is open, and the update would close it. Close that window, then try again."
   },
   "window": {
     "goHome": "Go to Home",
@@ -91,6 +98,28 @@
     "noPreview": "No preview",
     "locate": "Locate…"
   },
+  "welcome": {
+    "intro": "These choices are ready to use. Change any of them, or just start.",
+    "staysHere": "Your documents stay on this computer. PhReader has no account and no tracking.",
+    "updates": "Check for updates automatically",
+    "updatesText": "At most once a day. Nothing is installed without asking you.",
+    "whatIsSent": "What is sent?",
+    "contacts": {
+      "name": "Contacts",
+      "text": "github.com, where PhReader is published"
+    },
+    "sends": {
+      "name": "Sends",
+      "text": "Only the name of the app. GitHub also sees your internet address, as every website does, and which file you download."
+    },
+    "neverSends": {
+      "name": "Never sends",
+      "text": "Your documents, file names or anything you type"
+    },
+    "later": "You can change all of this later in Settings.",
+    "start": "Start",
+    "drop": "Or drop a PDF here to open it straight away"
+  },
   "tool": {
     "comment": "Comment",
     "edit": "Edit",
@@ -125,6 +154,7 @@
   },
   "reader": {
     "pages": "Pages of {{name}}",
+    "wordKeys": "Enter chooses the first word on the screen. The arrow keys go to another word or line, with Shift they choose more, Escape ends.",
     "toolbar": "Document tools",
     "more": "More tools",
     "opening": "Opening {{name}}…",
@@ -194,6 +224,9 @@
       "exactSign": "Aa",
       "exact": "Match capital letters and accents",
       "wholeWord": "Whole word",
+      "comments": "Comments",
+      "commentsToo": "Search comments too",
+      "inComment": "In a comment:",
       "running": "Searching…",
       "nothing": "No matches",
       "matches_one": "1 match",
@@ -209,27 +242,6 @@
       "maybeScansOn": "They may be scanned images, which search cannot read (p. {{pages}}).",
       "recognise_one": "Recognise text on 1 page…",
       "recognise_other": "Recognise text on {{count}} pages…"
-    },
-    "print": {
-      "title": "Print",
-      "pages": "Pages",
-      "all_one": "The only page",
-      "all_other": "All {{count}} pages",
-      "current": "Current page ({{page}})",
-      "range": "Some pages",
-      "rangeLabel": "Which pages",
-      "rangeHelp": "For example 1-5, 8",
-      "rangeWrong": "Type pages from 1 to {{count}}, for example 1-5, 8",
-      "noPages": "Choose the pages first",
-      "next": "You choose the printer, copies and paper in the next window.",
-      "print_zero": "Print",
-      "print_one": "Print 1 page",
-      "print_other": "Print {{count}} pages",
-      "drawing": "Preparing page {{drawn}} of {{count}}",
-      "forbidden": "This file does not allow printing",
-      "forbiddenText": "Its author has switched printing off.",
-      "failed": "The pages were not printed",
-      "failedText": "Try fewer pages, or start PhReader again."
     },
     "xfa": {
       "title": "This form was made with XFA, which PhReader cannot show",
@@ -249,6 +261,92 @@
       "notKept": "PhReader forgets this password when you close the file.",
       "open": "Open"
     }
+  },
+  "print": {
+    "title": "Print",
+    "printer": "Printer",
+    "state": {
+      "ready": "Ready",
+      "offline": "Offline",
+      "paused": "Paused",
+      "needsHelp": "Needs attention"
+    },
+    "looking": "Looking for printers",
+    "asking": "The printer is asked what it can do",
+    "noPrinter": "No printer found",
+    "noPrinterTitle": "Windows has no printer set up",
+    "noPrinterText": "Add one in Windows Settings, then check again.",
+    "settings": "Open Windows Settings",
+    "settingsFailed": "Windows Settings did not open. Open it from the Start menu.",
+    "again": "Check again",
+    "printerFailed": "The printer does not answer",
+    "setUpFirst": "Set up a printer first",
+    "pages": "Pages",
+    "all": "All {{count}}",
+    "current": "Current ({{page}})",
+    "range": "Range",
+    "rangeLabel": "Which pages",
+    "rangeExample": "1-5, 8",
+    "rangeWrong": "Use 1 to {{count}}",
+    "noPages": "Choose the pages first",
+    "copies": "Copies",
+    "oneLess": "One copy less",
+    "oneMore": "One copy more",
+    "sides": "Sides",
+    "sidesOf": {
+      "one": "One side",
+      "longEdge": "Both sides, long edge",
+      "shortEdge": "Both sides, short edge"
+    },
+    "oneSideOnly": "One side (all it can do)",
+    "paper": "Paper",
+    "otherPaper": "Paper of this computer",
+    "direction": "Orientation",
+    "directionOf": {
+      "auto": "Automatic",
+      "portrait": "Portrait",
+      "landscape": "Landscape"
+    },
+    "size": "Size",
+    "sizeOf": {
+      "fit": "Fit to paper",
+      "actual": "Actual size",
+      "custom": "Custom %"
+    },
+    "percent": "Percent of the actual size",
+    "sizeFitted": "Several pages on a sheet are always fitted.",
+    "content": "Print",
+    "contentOf": {
+      "comments": "Document + comments",
+      "document": "Document only"
+    },
+    "perSheet": "Pages per sheet",
+    "gray": "Print in black and white",
+    "preview_one": "Preview of page {{pages}} on paper",
+    "preview_other": "Preview of pages {{pages}} on paper",
+    "noPreview": "This page cannot be shown",
+    "pageOf": "Page {{number}} / {{count}}",
+    "sheetOf": "Sheet {{number}} / {{count}}",
+    "previous": "Previous",
+    "next": "Next",
+    "isFirst": "This is the first one",
+    "isLast": "This is the last one",
+    "useWindows": "Use the Windows print dialog…",
+    "nextWindow": "Next: the print window of the system",
+    "nextWindowText": "Choose the printer, copies and sides there. Keep the paper that you choose here.",
+    "print_zero": "Print",
+    "print_one": "Print 1 page",
+    "print_other": "Print {{count}} pages",
+    "continue_zero": "Print…",
+    "continue_one": "Print 1 page…",
+    "continue_other": "Print {{count}} pages…",
+    "opening": "The document is opened",
+    "drawing": "Preparing {{drawn}} of {{count}}",
+    "sending": "Sending {{drawn}} of {{count}} to the printer",
+    "forbidden": "This file does not allow printing",
+    "forbiddenText": "Its author has switched printing off.",
+    "failed": "The pages were not printed",
+    "failedText": "Try fewer pages, or start PhReader again."
   },
   "review": {
     "toolbar": "Review tools",
@@ -576,6 +674,16 @@
       "header": "Remove header & footer",
       "numbers": "Remove page numbers",
       "watermark": "Remove watermark"
+    },
+    "pagesOf": {
+      "pages": "Pages",
+      "all_one": "The only page",
+      "all_other": "All {{count}} pages",
+      "range": "Some pages",
+      "rangeLabel": "Which pages",
+      "rangeHelp": "For example 1-5, 8",
+      "rangeWrong": "Type pages from 1 to {{count}}, for example 1-5, 8",
+      "noPages": "Choose the pages first"
     }
   },
   "combine": {
@@ -1189,7 +1297,37 @@
     "closeTitle": "Save the changes to {{name}}?",
     "closeText": "They are lost if you do not save them.",
     "discard": "Don’t save",
-    "save": "Save"
+    "save": "Save",
+    "copyFailed": "The copy was not saved",
+    "again": "Try again",
+    "elsewhere": "Save somewhere else…",
+    "stillHere": "{{reason}} Your original file has not changed, and your edits are still open here.",
+    "disk": "The disk has {{free}} free and about {{needed}} is needed.",
+    "stillOpen": "{{reason}} Your edits are still open here.",
+    "helper": {
+      "title": "PhReader recovered from a problem",
+      "text": "A helper program stopped and was restarted. Your work is safe, but {{name}} was not saved.",
+      "again": "Save again"
+    },
+    "signature": {
+      "title": "What should happen to the signature?",
+      "keep": "Keep it",
+      "keepText": "PhReader drops your changes: {{changes}}. The signed file stays as it is. Redo brings them back while the file is open.",
+      "drop": "Drop my changes",
+      "save": "Save my changes",
+      "saveText": "A new file is made with your changes. Its signature is no longer valid; the signed original stays.",
+      "copy": "Save as new file…"
+    },
+    "signed": {
+      "title_one": "This file has {{count}} digital signature",
+      "title_other": "This file has {{count}} digital signatures",
+      "by": "Signed by {{names}} on {{day}}.",
+      "byNoDay": "Signed by {{names}}.",
+      "text_other": "Changing the file makes them invalid.",
+      "see_one": "See the signature",
+      "see_other": "See the signatures",
+      "text_one": "Changing the file makes the signature invalid."
+    }
   },
   "recognise": {
     "toolbar": "Process tools",
@@ -1353,6 +1491,15 @@
       "without_one": "1 page had no text.",
       "without_other": "{{count}} pages had no text."
     },
+    "comments": {
+      "title": "Export comments",
+      "about": "Saves all comments and answers as a plain text file, page by page. Sorting and filters beside the pages do not matter.",
+      "reply": "Reply by",
+      "file": "{{name}} comments",
+      "preview": "Preview of the list",
+      "saved": "The comments are saved",
+      "failed": "The comments were not exported"
+    },
     "fromPictures": {
       "title": "PDF from images",
       "add": "Add images…",
@@ -1459,7 +1606,6 @@
     "savesItself": "Changes save by themselves",
     "found_one": "1 setting matches “{{query}}”",
     "found_other": "{{count}} settings match “{{query}}”",
-    "notBuilt": "Not built yet",
     "unknown": "Unknown",
     "section": {
       "general": "General",
@@ -1473,6 +1619,14 @@
       "shortcuts": "Keyboard shortcuts",
       "advanced": "Advanced"
     },
+    "defaultApp": {
+      "name": "Default PDF app",
+      "windows": "Windows lets only you choose it. Look for .pdf there and pick PhReader",
+      "macos": "In Finder, choose a PDF and press ⌘I. Pick PhReader under “Open with”, then press “Change All…”",
+      "linux": "Choose it in the settings of your system",
+      "open": "Open Windows Settings",
+      "failed": "Windows Settings did not open. Open it from the Start menu."
+    },
     "theme": {
       "name": "Theme",
       "text": "A contrast theme of the system is always used",
@@ -1484,31 +1638,63 @@
       "name": "Reduce motion",
       "text": "Turns off sliding and fading"
     },
+    "spacing": {
+      "name": "Spacing",
+      "text": "How close together the rows of lists and menus are",
+      "comfortable": "Comfortable",
+      "compact": "Compact"
+    },
+    "pageArea": {
+      "name": "Area around pages",
+      "text": "The page itself always stays white. A contrast theme keeps its own colour",
+      "theme": "Match theme"
+    },
+    "firstZoom": {
+      "name": "Open documents at",
+      "text": "Zoom of a file that you open",
+      "auto": "Automatic"
+    },
+    "firstLayout": {
+      "name": "Page view",
+      "text": "How the pages of a file that you open are placed"
+    },
+    "continueReading": {
+      "name": "Continue where I stopped",
+      "text": "Remembers the last page of each recent file, on this computer. Switching this off forgets them",
+      "needsFiles": "Works only for recent files, and “Remember recent files” is off"
+    },
+    "showLinks": {
+      "name": "Highlight links",
+      "text": "Marks every link on the pages. The file does not change"
+    },
+    "ocr": {
+      "english": "Also good for numbers and signs",
+      "bengali": "With its digits",
+      "included": "Included"
+    },
     "commentName": {
       "name": "Your name in comments",
       "text": "It is written into the PDF with every comment you make, so everyone who gets the file can read it. Empty uses {{name}}, the name of your account on this computer",
       "textNobody": "It is written into the PDF with every comment you make, so everyone who gets the file can read it"
     },
-    "staysHere": "Everything stays on this computer",
-    "staysHereText": "This test build does not use the network.",
+    "staysHere": "Your documents stay on this computer",
+    "staysHereText": "PhReader sends nothing about you or your files.",
     "network": {
-      "name": "Features that use the network",
-      "text": "Each one will be listed here with its own switch",
-      "value": "None"
+      "name": "Check for updates",
+      "text": "The only feature that uses the network. Once a day, or only when you ask, it asks github.com which versions there are and downloads one when you want it. As with every website, GitHub sees the internet address of your computer"
+    },
+    "askLinks": {
+      "name": "Ask before opening web links",
+      "text": "PhReader shows the address of a link in a document first. Links open in your browser"
     },
     "log": {
       "name": "Error log",
       "text": "Keeps times, versions and error messages, no document text",
       "value": "Never sent"
     },
-    "links": {
-      "name": "Web links in documents",
-      "text": "PhReader shows the address and asks before your browser opens it",
-      "value": "Always asks"
-    },
     "rememberFiles": {
       "name": "Remember recent files",
-      "text": "Names and locations only, on this computer"
+      "text": "Names, locations and the page where you stopped, only on this computer"
     },
     "history": {
       "name": "History and previews",
@@ -1520,9 +1706,21 @@
       "confirm": "Clear",
       "failed": "The list was not cleared. Check that the disk is not full, then try again."
     },
+    "keepUnsaved": {
+      "name": "Keep unsaved work",
+      "text": "After a crash, Home offers your changes again. They stay on this computer until you save or close the file, and are never kept for files with a password"
+    },
     "showPreviews": {
       "name": "Page previews",
       "text": "Pictures of the first pages on Home, never of protected files. Switching this off removes them"
+    },
+    "checkUpdates": {
+      "name": "Check automatically",
+      "text": "Contacts github.com at most once a day. A new version is only marked on Settings and in the Help menu"
+    },
+    "betaUpdates": {
+      "name": "Include beta versions",
+      "text": "Newer, but less tested"
     },
     "dataFolder": "Folder of the settings",
     "logFile": "Error log file"
@@ -1614,6 +1812,112 @@
   "crash": {
     "title": "PhReader stopped working",
     "text": "The problem was written to the error log on this computer.",
-    "reload": "Start again"
+    "reload": "Start again",
+    "kept": "Your unsaved changes were kept. Home offers them when PhReader starts again."
+  },
+  "recovery": {
+    "title": "Unsaved work was kept",
+    "text": "PhReader closed unexpectedly. These changes are still on this computer.",
+    "elsewhere": "PhReader closed unexpectedly. Home has your changes from before.",
+    "show": "Show on Home",
+    "list": "Files with unsaved work",
+    "restore": "Restore",
+    "restoreBoth": "Restore both",
+    "restoreAll": "Restore all",
+    "discard": "Discard…",
+    "discardAll": "Discard all…",
+    "busy": "PhReader is still working on it",
+    "keptAt": "kept at {{time}}",
+    "keptOn": "kept on {{day}}, {{time}}",
+    "failed": "{{names}} could not be restored. The changes are still kept, so you can try again.",
+    "discardTitle": "Discard the unsaved changes?",
+    "discardText": "The changes to {{names}} are removed from this computer and cannot be brought back. The files themselves stay as they are.",
+    "discardFailed": "They were not removed. Try again.",
+    "confirm": "Discard",
+    "notKept": "Your unsaved changes are not being kept",
+    "notKeptText": "PhReader cannot write its safety copy, perhaps because the disk is full. Your files are not affected. Save your work often until this is solved.",
+    "count": {
+      "comments_one": "{{count}} comment",
+      "comments_other": "{{count}} comments",
+      "textBoxes_one": "{{count}} text box",
+      "textBoxes_other": "{{count}} text boxes",
+      "objects_one": "{{count}} object",
+      "objects_other": "{{count}} objects",
+      "pages_one": "{{count}} change of the pages",
+      "pages_other": "{{count}} changes of the pages",
+      "fields_one": "{{count}} form field",
+      "fields_other": "{{count}} form fields",
+      "stamps_one": "{{count}} header, page number or watermark",
+      "stamps_other": "{{count}} headers, page numbers or watermarks",
+      "none": "unsaved changes"
+    }
+  },
+  "updates": {
+    "title": {
+      "checking": "Check for updates",
+      "upToDate": "Check for updates",
+      "available": "Update available",
+      "downloading": "Downloading PhReader {{version}}",
+      "ready": "PhReader {{version}} is ready",
+      "installing": "Installing PhReader {{version}}",
+      "failedCheck": "Could not check for updates",
+      "failed": "The update was not installed"
+    },
+    "looking": "Asking github.com for a new version…",
+    "newest": "PhReader is up to date",
+    "newestText": "Version {{version}} is the newest. Checked just now.",
+    "automatic": "Check automatically, at most once a day",
+    "automaticText": "Contacts github.com. A new version is only marked on Settings and in the Help menu.",
+    "name": "PhReader {{version}}",
+    "about": "You have {{current}} · {{size}} · released {{date}}",
+    "aboutNoDate": "You have {{current}} · {{size}}",
+    "new": "New",
+    "fixed": "Fixed",
+    "noChanges": "What changed is on the page of this version.",
+    "changes": "What changed in version {{version}}",
+    "signature": "PhReader checks the signature before installing anything.",
+    "mac": "Like the version you have, it is not notarized by Apple. macOS may ask you to approve it in System Settings, under Privacy & Security.",
+    "skip": "Skip this version",
+    "later": "Later",
+    "download": "Download and install",
+    "step": {
+      "download": "Download",
+      "verify": "Check signature",
+      "install": "Install",
+      "done": "done",
+      "failed": "failed"
+    },
+    "steps": "Steps of the update",
+    "progress": "{{received}} of {{size}}",
+    "keepReading": "You can keep reading. PhReader asks before it restarts.",
+    "verifying": "Checking the signature…",
+    "hide": "Hide",
+    "readyText": "It is downloaded, and its signature is correct. PhReader closes, installs it and opens again. It asks about unsaved changes first.",
+    "restart": "Restart and install",
+    "busy": "PhReader is still making files. Wait until they are finished",
+    "installing": "PhReader opens again by itself.",
+    "stillWorks": "Version {{version}} still works.",
+    "again": "If a download was damaged, trying again helps. If it happens again, report it.",
+    "report": "Report a problem…",
+    "tryAgain": "Try again",
+    "downloadAgain": "Download again",
+    "status": {
+      "on": "PhReader checks once a day",
+      "off": "Automatic checks are off",
+      "available": "PhReader {{version}} is available",
+      "downloading": "PhReader {{version}} is being downloaded",
+      "ready": "PhReader {{version}} is ready to install"
+    },
+    "have": "You have {{version}}. {{checked}}",
+    "checkedAt": "Last check: {{time}}.",
+    "neverChecked": "Not checked yet.",
+    "checkNow": "Check now",
+    "show": "Show",
+    "seeNew": "See what is new",
+    "history": "Update history",
+    "installed": "Installed",
+    "whatChanged": "What changed",
+    "whatChangedIn": "in version {{version}}",
+    "pageText": "This page on GitHub says what changed in version {{version}}. Your browser opens it."
   }
 }

@@ -12,12 +12,13 @@ import { Button } from '../../components/common/Button.jsx';
 import { CommandButton } from '../../components/common/CommandButton.jsx';
 import { Banner } from '../../components/common/Message.jsx';
 import { ToolList } from '../../components/layout/ToolList.jsx';
-import { closeSaveProblem, useEditsStore, writeDocument } from '../../stores/edits-store.js';
 import { useIsForms } from '../../stores/form-store.js';
 import { useOrganizeStore } from '../../stores/organize-store.js';
 import { EditToolbar } from '../edit/EditToolbar.jsx';
 import { FormToolbar } from '../forms/FormToolbar.jsx';
 import { OrganizeNotices } from '../organize/OrganizeNotices.jsx';
+import { NotSaved } from '../problems/NotSaved.jsx';
+import { SignedNotice } from '../problems/SignedNotice.jsx';
 import { OrganizeToolbar } from '../organize/OrganizeToolbar.jsx';
 import { ToolBar } from '../organize/ToolBar.jsx';
 import { ProtectToolbar } from '../protect/ProtectToolbar.jsx';
@@ -63,6 +64,7 @@ export function Reader({ document, workspace }) {
         )}
       </div>
       <NotSaved id={id} name={name} />
+      {isReady && <SignedNotice id={id} />}
       {workspace === 'organize' && isReady && <OrganizeNotices document={document} />}
       {state === 'failed' && (
         <Banner
@@ -130,33 +132,6 @@ function WorkspaceBar({ document, workspace }) {
         <span className="sr-only">{name}</span>
       </Button>
     </>
-  );
-}
-
-/**
- * Says that the last saving failed.
- *
- * @param {object} props
- * @param {number} props.id The document.
- * @param {string} props.name File name.
- * @returns {import('react').JSX.Element | null} The message.
- */
-function NotSaved({ id, name }) {
-  const { t } = useTranslation();
-  const edits = useEditsStore((state) => state[id]);
-  if (edits?.state !== 'ready' || !edits.problem) return null;
-  return (
-    <Banner
-      tone="danger"
-      title={t('saving.failed', { name })}
-      text={t(`error.${edits.problem}`)}
-      onClose={() => closeSaveProblem(id)}
-      actions={
-        <Button look="primary" icon={Save} onPress={() => void writeDocument(id, true)}>
-          {t('saving.copy')}
-        </Button>
-      }
-    />
   );
 }
 

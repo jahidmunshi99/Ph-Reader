@@ -1,6 +1,7 @@
 //! The documents that are open. The interface never names a file: it gets a number for each document
 //! the person chose and can read only those.
 
+mod kept;
 mod new_files;
 
 use std::collections::HashMap;
@@ -18,6 +19,7 @@ use crate::helper::properties::Font;
 use crate::helper::signatures::Signatures;
 use crate::helper::{Changes, Helper, Picture, Reading};
 
+pub use kept::Snapshot;
 pub use new_files::{NewFile, Shrunk, Source, SourcePages};
 
 /// The most bytes that one call of [`Documents::read`] returns.
@@ -71,6 +73,8 @@ struct Entry {
     is_source: bool,
     /// Where the person wants the parts of the document when it is split.
     parts_folder: Option<PathBuf>,
+    /// Where the person wanted a copy that could not be saved.
+    failed_copy: Option<PathBuf>,
 }
 
 /// A picture in files for temporary data, which are deleted with it.
@@ -87,7 +91,7 @@ struct List {
 }
 
 /// Size and time of a file, to notice that another program changed it.
-type Stamp = (u64, Option<SystemTime>);
+pub type Stamp = (u64, Option<SystemTime>);
 
 impl List {
     fn entry(&self, id: u32) -> Result<&Entry, AppError> {
@@ -122,6 +126,7 @@ impl List {
             _preview: preview,
             is_source: false,
             parts_folder: None,
+            failed_copy: None,
         };
         self.entries.insert(document.id, entry);
         document
@@ -295,8 +300,38 @@ impl Documents {
     ///
     /// As [`Helper::write`], and `FILE_CHANGED` when `target` is the file of the document and
     /// another program changed it, or `FILE_NOT_SAVED` when it is that of another open document.
-    /// Whatever happens, the old file is still there.
+    /// `DISK_FULL` comes in place of it when there is less space than the document had. Whatever
+    /// happens, the old file is still there.
     pub fn save(
+        &self,
+        helper: &Helper,
+        id: u32,
+        password: Option<String>,
+        changes: Changes,
+        target: &Path,
+    ) -> Result<Document, AppError> {
+        let result = self.write_to(helper, id, password, changes, target);
+        let failed_copy = result.is_err().then(|| target.to_owned());
+        let mut list = self.list();
+        // It can have been closed meanwhile.
+        let Ok(entry) = list.entry_mut(id) else {
+            return result;
+        };
+        entry.failed_copy = failed_copy;
+        let needed = entry.document.size;
+        drop(list);
+        result.map_err(|error| match error {
+            AppError::FileNotSaved(_) => find_full(target, needed).unwrap_or(error),
+            other => other,
+        })
+    }
+
+    /// Gives the place where the last saving failed, to try it again.
+    pub fn failed_target(&self, id: u32) -> Option<PathBuf> {
+        self.list().entry(id).ok()?.failed_copy.clone()
+    }
+
+    fn write_to(
         &self,
         helper: &Helper,
         id: u32,
@@ -484,6 +519,12 @@ impl Documents {
     }
 }
 
+/// Finds out if a file could not be written because the disk is full.
+fn find_full(target: &Path, needed: u64) -> Option<AppError> {
+    let free = fs4::available_space(target.parent()?).ok()?;
+    (free < needed).then_some(AppError::DiskFull { free, needed })
+}
+
 fn not_open() -> AppError {
     AppError::Internal("the document is not open".into())
 }
@@ -582,6 +623,21 @@ mod tests {
         let codes: Vec<_> = opened.failures.iter().map(|failure| failure.code).collect();
         assert_eq!(codes, ["FILE_NOT_FOUND", "FILE_UNREADABLE"]);
         assert_eq!(opened.failures[0].name, "gone.pdf");
+    }
+
+    #[test]
+    fn says_when_the_disk_is_full() {
+        let folder = tempfile::tempdir().unwrap();
+        let target = folder.path().join("new.pdf");
+        let full = find_full(&target, u64::MAX).unwrap();
+        assert!(matches!(
+            full,
+            AppError::DiskFull {
+                needed: u64::MAX,
+                ..
+            }
+        ));
+        assert!(find_full(&target, 0).is_none());
     }
 
     #[test]

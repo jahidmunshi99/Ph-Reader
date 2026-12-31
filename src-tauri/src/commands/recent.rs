@@ -96,6 +96,51 @@ pub fn remember_document<R: Runtime>(
     })
 }
 
+/// Tells at which page an open document was left the last time, or nothing when that is not known or
+/// the person switched it off.
+///
+/// # Errors
+///
+/// `INTERNAL` when the document is not open, `STORAGE` when the list cannot be read.
+#[tauri::command(async)]
+pub fn last_page<R: Runtime>(
+    app: AppHandle<R>,
+    store: State<'_, Store>,
+    documents: State<'_, Documents>,
+    id: u32,
+) -> Result<Option<u32>, AppError> {
+    let (path, _) = documents.file_of(id)?;
+    store.open(&app, |database| {
+        if !settings::load(&database.connection)?.continue_reading {
+            return Ok(None);
+        }
+        recent::last_page(&database.connection, &path)
+    })
+}
+
+/// Writes down the page of an open document, unless the person switched that off. A document that is
+/// not on the list is left out.
+///
+/// # Errors
+///
+/// `INTERNAL` when the document is not open, `STORAGE` when it cannot be written.
+#[tauri::command(async)]
+pub fn leave_page<R: Runtime>(
+    app: AppHandle<R>,
+    store: State<'_, Store>,
+    documents: State<'_, Documents>,
+    id: u32,
+    page: u32,
+) -> Result<(), AppError> {
+    let (path, _) = documents.file_of(id)?;
+    store.open(&app, |database| {
+        if !settings::load(&database.connection)?.continue_reading {
+            return Ok(());
+        }
+        recent::leave_at(&database.connection, &path, page)
+    })
+}
+
 fn is_preview(text: &str) -> bool {
     text.len() <= LONGEST_PREVIEW
         && text.strip_prefix(PREVIEW_START).is_some_and(|data| {

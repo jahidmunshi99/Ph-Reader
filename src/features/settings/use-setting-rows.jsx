@@ -6,11 +6,16 @@ import { useTranslation } from 'react-i18next';
 import { COMMANDS } from '../../app/commands/registry.js';
 import { useCommandView } from '../../app/commands/use-command.js';
 import { usePlatform } from '../../app/platform.js';
-import { RadioGroup, Switch } from '../../components/common/Choice.jsx';
+import { SegmentedChoice, Switch } from '../../components/common/Choice.jsx';
+import { Select } from '../../components/common/Field.jsx';
 import { Shortcut } from '../../components/common/Shortcut.jsx';
 import { CommentName } from './CommentName.jsx';
 import { ClearHistory } from './ClearHistory.jsx';
+import { DefaultAppButton } from './DefaultAppButton.jsx';
+import { ThemeChoice } from './ThemePicture.jsx';
+import { LANGUAGES } from '../../services/native/recognition.js';
 import { changeSettings, useSettingsStore } from '../../stores/settings-store.js';
+import { setAutomatic, setBeta } from '../../stores/updates-store.js';
 
 /**
  * @typedef {object} SettingRow
@@ -32,17 +37,40 @@ export function useSettingRows() {
   const { os } = usePlatform();
   const view = useCommandView();
   const { settings, dataFolder, logFile, accountName } = useSettingsStore();
-  const themes = /** @type {const} */ (['system', 'light', 'dark']).map((value) => ({
-    value,
-    label: t(`settings.theme.${value}`, { os: t(`os.${os}`) }),
-  }));
 
   /**
-   * @param {'reduceMotion' | 'rememberFiles' | 'showPreviews'} id The setting.
+   * @param {'spacing' | 'pageArea' | 'firstZoom' | 'firstLayout'} id The setting.
    * @param {SettingRow['section']} section Where it is.
+   * @param {Record<string, string>} words What each choice is called, in the order of the list.
+   * @param {boolean} [isSegmented] Whether the choices stand side by side.
+   * @returns {SettingRow} A row with a choice.
+   */
+  const choiceRow = (id, section, words, isSegmented) => {
+    const Control = isSegmented ? SegmentedChoice : Select;
+    return {
+      id,
+      section,
+      name: t(`settings.${id}.name`),
+      text: t(`settings.${id}.text`),
+      control: (
+        <Control
+          name={t(`settings.${id}.name`)}
+          descriptionId={`${id}-text`}
+          options={Object.entries(words).map(([value, label]) => ({ value, label }))}
+          value={settings[id]}
+          onChange={(value) => void changeSettings({ [id]: value })}
+        />
+      ),
+    };
+  };
+
+  /**
+   * @param {'reduceMotion' | 'continueReading' | 'showLinks' | 'askLinks' | 'rememberFiles' | 'showPreviews' | 'keepUnsaved' | 'checkUpdates' | 'betaUpdates'} id The setting.
+   * @param {SettingRow['section']} section Where it is.
+   * @param {(isOn: boolean) => unknown} [onChange] What it does. Without it: saves the setting.
    * @returns {SettingRow} A row with a switch.
    */
-  const switchRow = (id, section) => ({
+  const switchRow = (id, section, onChange = (isOn) => changeSettings({ [id]: isOn })) => ({
     id,
     section,
     name: t(`settings.${id}.name`),
@@ -51,8 +79,8 @@ export function useSettingRows() {
       <Switch
         name={t(`settings.${id}.name`)}
         descriptionId={`${id}-text`}
-        isOn={settings[id]}
-        onChange={(isOn) => void changeSettings({ [id]: isOn })}
+        isOn={settings[id] === true}
+        onChange={(isOn) => void onChange(isOn)}
       />
     ),
   });
@@ -60,24 +88,51 @@ export function useSettingRows() {
   /** @type {SettingRow[]} */
   const rows = [
     {
+      id: 'defaultApp',
+      section: 'general',
+      name: t('settings.defaultApp.name'),
+      text: t(`settings.defaultApp.${os}`),
+      control: os === 'windows' && <DefaultAppButton />,
+    },
+    {
       id: 'theme',
       section: 'appearance',
       name: t('settings.theme.name'),
       text: t('settings.theme.text'),
       isWide: true,
-      control: (
-        <RadioGroup
-          name={t('settings.theme.name')}
-          isNameHidden
-          options={themes}
-          value={settings.theme}
-          onChange={(theme) => void changeSettings({ theme })}
-          renderPicture={(theme) => <ThemePicture theme={theme} />}
-          className="flex flex-wrap gap-3"
-        />
-      ),
+      control: <ThemeChoice />,
     },
+    choiceRow(
+      'spacing',
+      'appearance',
+      {
+        comfortable: t('settings.spacing.comfortable'),
+        compact: t('settings.spacing.compact'),
+      },
+      true,
+    ),
+    choiceRow('pageArea', 'appearance', {
+      theme: t('settings.pageArea.theme'),
+      light: t('settings.theme.light'),
+      dark: t('settings.theme.dark'),
+    }),
     switchRow('reduceMotion', 'appearance'),
+    choiceRow('firstZoom', 'reading', {
+      auto: t('settings.firstZoom.auto'),
+      'page-width': view('fitWidth').name,
+      'page-fit': view('fitPage').name,
+      actual: view('actualSize').name,
+    }),
+    choiceRow('firstLayout', 'reading', {
+      single: view('singlePage').name,
+      continuous: view('continuous').name,
+      two: view('twoPages').name,
+    }),
+    {
+      ...switchRow('continueReading', 'reading'),
+      text: t(`settings.continueReading.${settings.rememberFiles ? 'text' : 'needsFiles'}`),
+    },
+    switchRow('showLinks', 'reading'),
     {
       id: 'commentName',
       section: 'editing',
@@ -87,12 +142,26 @@ export function useSettingRows() {
       }),
       control: <CommentName />,
     },
+    ...LANGUAGES.map((language) => ({
+      id: `ocr-${language}`,
+      section: /** @type {const} */ ('ocr'),
+      name: t(`recognise.language.${language}`),
+      text: t(`settings.ocr.${language}`),
+      control: <Value>{t('settings.ocr.included')}</Value>,
+    })),
     {
       id: 'network',
       section: 'privacy',
       name: t('settings.network.name'),
       text: t('settings.network.text'),
-      control: <Value>{t('settings.network.value')}</Value>,
+      control: (
+        <Switch
+          name={t('settings.network.name')}
+          descriptionId="network-text"
+          isOn={settings.checkUpdates === true}
+          onChange={(isOn) => void setAutomatic(isOn)}
+        />
+      ),
     },
     {
       id: 'log',
@@ -101,13 +170,7 @@ export function useSettingRows() {
       text: t('settings.log.text'),
       control: <Value>{t('settings.log.value')}</Value>,
     },
-    {
-      id: 'links',
-      section: 'privacy',
-      name: t('settings.links.name'),
-      text: t('settings.links.text'),
-      control: <Value>{t('settings.links.value')}</Value>,
-    },
+    switchRow('askLinks', 'privacy'),
     switchRow('rememberFiles', 'privacy'),
     {
       id: 'history',
@@ -116,17 +179,18 @@ export function useSettingRows() {
       text: t('settings.history.text'),
       control: <ClearHistory />,
     },
+    switchRow('keepUnsaved', 'storage'),
     switchRow('showPreviews', 'storage'),
+    switchRow('checkUpdates', 'updates', setAutomatic),
+    switchRow('betaUpdates', 'updates', setBeta),
   ];
   for (const { id } of COMMANDS) {
-    const { name, keys, reason } = view(id);
-    const isBuilt = Boolean(COMMANDS.find((command) => command.id === id)?.run);
+    const { name, keys } = view(id);
     if (keys) {
       rows.push({
         id: `shortcut-${id}`,
         section: 'shortcuts',
         name,
-        text: isBuilt ? undefined : reason,
         control: <Shortcut keys={keys} />,
       });
     }
@@ -163,29 +227,4 @@ function Value({ children }) {
  */
 function Path({ children }) {
   return <span className="text-small break-all text-secondary select-text">{children}</span>;
-}
-
-/**
- * A small window in a theme, drawn with that theme's own colours.
- *
- * @param {object} props
- * @param {'system' | 'light' | 'dark'} props.theme Which theme; `system` shows both.
- * @returns {import('react').JSX.Element} The picture.
- */
-function ThemePicture({ theme }) {
-  const halves = theme === 'system' ? /** @type {const} */ (['light', 'dark']) : [theme];
-  return (
-    <span className="flex h-23 w-44">
-      {halves.map((half) => (
-        <span key={half} data-theme={half} className="flex flex-1 flex-col bg-surface-canvas">
-          <span className="h-2.5 bg-surface-raised" />
-          <span className="mx-auto mt-2 flex w-1/2 flex-1 flex-col gap-1 bg-page-paper p-2">
-            <span className="h-0.5 bg-line-control" />
-            <span className="h-0.5 bg-line-control" />
-            <span className="h-0.5 w-2/3 bg-line-control" />
-          </span>
-        </span>
-      ))}
-    </span>
-  );
 }

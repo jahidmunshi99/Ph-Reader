@@ -13,6 +13,7 @@ import { useRecogniseStore } from '../../stores/recognise-store.js';
 import { useRedactStore } from '../../stores/redact-store.js';
 import { useRecentStore } from '../../stores/recent-store.js';
 import { useSignaturesStore } from '../../stores/signatures-store.js';
+import { useUpdatesStore } from '../../stores/updates-store.js';
 import { useSettingsStore } from '../../stores/settings-store.js';
 import { useWindowStore } from '../../stores/window-store.js';
 import { usePlatform } from '../platform.js';
@@ -23,6 +24,7 @@ import { formatShortcut } from './shortcuts.js';
  * @typedef {object} CommandView
  * @property {string} id The command id.
  * @property {string} name Its name.
+ * @property {string} [note] A word that marks news.
  * @property {string | undefined} keys Its shortcut as the system writes it.
  * @property {string | undefined} reason Why it cannot be used now.
  * @property {boolean | undefined} isCurrent Whether it is the chosen one; undefined if not a choice.
@@ -49,18 +51,21 @@ export function useCommandView() {
   const signatures = useSignaturesStore((state) => state.isOpen);
   const recent = useRecentStore();
   const settings = useSettingsStore();
+  const updates = useUpdatesStore();
   return useMemo(() => {
     // Commands read the stores themselves; a new state means new answers.
     void state;
     void [documents, edits, tool, organize, redact, recognise, exports, form, signatures];
-    void [recent, settings];
+    void [recent, settings, updates];
     return (id) => {
       const command = getCommand(id);
       const shortcut = shortcutOf(command, os);
       const reason = unavailableReason(command);
+      const news = command.news?.();
       return {
         id,
-        name: t(`name.${id}`),
+        name: news ? t(`news.${news.key}`, news) : t(`name.${id}`),
+        note: news ? t('news.mark') : undefined,
         keys: shortcut && formatShortcut(shortcut, os),
         reason: reason ? t(`reason.${reason}`) : undefined,
         isCurrent: command.isCurrent?.(),
@@ -82,5 +87,6 @@ export function useCommandView() {
     signatures,
     recent,
     settings,
+    updates,
   ]);
 }

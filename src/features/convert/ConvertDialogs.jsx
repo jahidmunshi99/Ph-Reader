@@ -12,6 +12,7 @@ const DIALOGS = /** @type {const} */ ([
   'exportImages',
   'exportText',
   'exportPictures',
+  'exportComments',
   'imagesToPdf',
   'textToPdf',
   'officeToPdf',

@@ -159,9 +159,11 @@ watermarks. Not built: batch operations.
 
 ## Phase 5 --- Printing
 
--   Built early, in Phase 2, at the owner's request: a choice of pages,
-    then the print window of the system.
--   Native print module for Windows and macOS.
+-   A choice of pages, then the print window of the system, was built
+    early, in Phase 2, at the owner's request. The full dialog followed on
+    2026-12-25 and is merged. Paper and real printers were not tried yet.
+-   Native print module for Windows; on macOS the print window of the
+    system (ADR 0016).
 -   Print preview, scaling, page ranges, annotations on/off.
 
 **Exit criteria:** print output verified on physical and PDF printers on
@@ -199,6 +201,11 @@ other parts have not been started.
 
 ## Phase 8 --- Productivity and Recovery
 
+Recovery of unsaved work was started on 2026-12-25, as the next of the
+remaining approved screens, and is merged. Reading progress (the last
+page of recent files) and the rest of Settings (S20) followed on
+2026-12-26 and are merged. The queue is not started.
+
 -   Reading progress.
 -   Crash recovery and autosave.
 -   Batch queue management.
@@ -208,7 +215,9 @@ other parts have not been started.
 
 The parts that the first Preview needs were built early, after Phase 2,
 at the owner's request: checksums, licence texts, and a workflow that
-makes a draft of a release (`BUILD_AND_RELEASE.md`).
+makes a draft of a release (`BUILD_AND_RELEASE.md`). Updates from inside
+the app (S21) were started on 2026-12-25 and are merged; the question
+at the first start (S02) followed on 2026-12-26 and is merged.
 
 -   GitHub Actions build matrix (Windows 11 x64, macOS).
 -   Windows packaging (NSIS per-user installer). Unsigned Preview/Beta

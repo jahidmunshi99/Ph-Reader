@@ -6,6 +6,63 @@ The project follows Semantic Versioning.
 
 ## \[Unreleased\]
 
+## \[0.3.0\] --- 2026-12-31 (Preview)
+
+Notes for users: `docs/releases/0.3.0.md`.
+
+### Added
+
+-   A full print dialog with a preview: paper, orientation, size, several
+    pages on a sheet, with or without comments, and black and white. On
+    Windows also printer, copies and both sides, without a second window;
+    the print dialog of Windows can still be used. On a Mac the print
+    window of the system follows, with the chosen paper.
+-   Unsaved work is kept on this computer. After a crash, Home lists it with
+    what was changed and when, and brings it back with Restore. Nothing is
+    kept of files with a password or of marks for redaction, and it can be
+    switched off in Settings.
+-   Updates from inside the app: it shows what is new, downloads it, checks
+    its signature, asks about unsaved changes and starts the new version.
+    Settings has automatic checks, once a day and off at first, beta
+    versions, and the versions that ran on this computer.
+-   A welcome card at the first start: the theme, whether to look for
+    updates once a day (never ticked in advance, with what is sent), and the
+    way to become the default app for PDF files. Files open without it.
+-   A recent file opens at the page where it was left. Settings can switch
+    that off, which also forgets the pages.
+-   More settings: spacing of rows, the colour around the pages, zoom and
+    page view of files that are opened, marking links, and opening web
+    links without a question.
+-   A failed saving can be tried again or done somewhere else from its
+    message, and a full disk is named with the space that is needed.
+-   On Windows a PDF that is opened in Explorer while PhReader runs opens in
+    a new tab of the same window. Before, a second window started.
+-   On a Mac, PDFs can be opened with PhReader from Finder: with "Open
+    With", by dropping them on the icon, or with a double-click when it is
+    chosen for all PDFs.
+-   Search can also look into comments and their answers.
+-   All comments can be saved as a text file, page by page, with Comment >
+    Export comments.
+-   Words can be chosen with the keyboard alone: Enter on the pages, then
+    the arrow keys, with Shift for more words. Everything for chosen words
+    works with them, such as highlighting and copying.
+-   Jobs offers Open and Show in folder for recognised text and converted
+    office files, also when the tab was closed.
+-   The size of attached files is shown, and Help has the item Privacy.
+-   Help (F1) explains in ten topics what to do, step by step, and can be
+    searched. It opens with the topic of the current work.
+
+### Changed
+
+-   Pages are printed on the chosen paper. Before, Windows was asked for
+    paper of the size of each page.
+-   Saving a signed file asks whether to keep the signature or the changes.
+
+### Fixed
+
+-   Pages that are dragged quickly to another place land there. Before, a
+    slow computer could leave them where they were.
+
 ## \[0.2.0\] --- 2026-12-25 (Preview)
 
 Notes for users: `docs/releases/0.2.0.md`.

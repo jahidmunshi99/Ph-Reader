@@ -16,6 +16,16 @@ Help menu with separate windows for shortcuts, licences and about.
 - About shows the [logo](../LOGO.md) beside the first lines (2026-12-22; the pictures show an earlier version).
 - On macOS, About says ad-hoc signed, not notarized by Apple.
 
+## Notes from building (2026-12-26)
+
+- Privacy opens that section of Settings.
+- The help itself (F1) was never drawn in Phase 0.5. The owner chose a window over a panel beside the
+  page and a tab of its own on 2026-12-26. Topics and a search field are at the left, what to do at
+  the right, and a way to the shortcut list below.
+- It begins with the topic of the workspace that is shown. Arrow keys go through the topics.
+- Its texts are in `src/locales/en/help.json`. They name commands and keys by their ids, so they always
+  say what the app shows, with the keys of the system. A test checks every id.
+
 ## Components
 
 Menu, dialog, search field, list row, shortcut key. Rules: [COMPONENTS.md](../COMPONENTS.md).

@@ -37,7 +37,8 @@ today:
 -   PhReader asks before it replaces an original. A signed file is only
     saved as a copy.
 -   Files are opened only by the system's dialog, by dropping them, at the
-    start of the app, or from the recent files. The interface gets a
+    start of the app, from the file manager while it runs, from Jobs when
+    the app made them, or from the recent files. The interface gets a
     number, never a path. It can only read, and ask to save a document in
     its place or where the person chooses.
 -   PDF.js runs in a worker without scripts and without `eval`. The policy
@@ -55,6 +56,13 @@ today:
 -   While a document is open, its state at opening is kept in a file of
     the system's temporary folder. It is removed when the document is
     closed; after a crash it stays until the system cleans the folder.
+-   Unsaved work is kept in the app's local data folder, which belongs to the
+    person's account: the changes, the file as it was opened, and what was
+    added to it. It is not encrypted. It is removed when the work is saved,
+    undone, given up or discarded. Nothing is kept of a file that needs a
+    password or has pages of one, and marks for redaction are not kept. The
+    person can switch it off. The kept text is checked before it is used
+    (ADR 0017).
 -   A picture for a page is known by its first bytes, not by its name, and
     decoded only by the web view. Its copy is a temporary file that is
     removed when the document is closed.
@@ -80,7 +88,11 @@ today:
     the same content can be on other pages or in earlier copies.
 -   An overlay only covers. The app says so when the tool is taken and
     whenever an overlay is chosen.
--   The user can switch off recent files and previews, and clear them.
+-   The user can switch off recent files, previews and the last page of
+    each file, and clear them.
+-   A web link in a document opens only after a question that shows its
+    address, unless the user switched that off. Only web and mail addresses
+    are opened in either case.
 
 -   Signatures are checked in the helper program without the internet, with
     the roots that the computer trusts. Damaged messages are refused, and a
@@ -108,7 +120,18 @@ today:
     and can only ask to show that file in its folder. No file is replaced by
     exported images.
 
-Updates are not built yet.
+Updates (ADR 0018):
+
+-   PhReader asks `api.github.com` for new versions only when the person
+    asks, or once a day after they agreed. It sends nothing about them or
+    their documents.
+-   A version is installed only with a signature of the project's private
+    key for this file and this version number. It is checked after the
+    download and again before installing; otherwise nothing is written to the
+    disk. An older version cannot be passed off as a new one.
+-   The list of releases and `update.json` are not signed. Someone who can
+    change them can hide an update, but not add a false one.
+-   The interface cannot reach the updater itself, only five commands.
 
 ## 3. Required Controls
 
