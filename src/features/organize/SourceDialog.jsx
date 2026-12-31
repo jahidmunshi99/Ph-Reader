@@ -1,5 +1,6 @@
 /**
- * @file Asks which pages of another file to insert, or to take in place of the chosen ones.
+ * @file Asks which pages of another file to insert, before or after the chosen ones, or to take in their
+ * place.
  */
 import { FileInput } from 'lucide-react';
 import { useState } from 'react';
@@ -29,15 +30,17 @@ export default function SourceDialog({ document }) {
   const source = useOrganizeStore((state) => state.source);
   const file = useSourcesStore((state) => state[source?.id ?? 0]);
   const { positions } = usePagesInUse(document);
-  const [choice, setChoice] = useState(/** @type {'all' | 'range'} */ ('all'));
-  const [range, setRange] = useState('');
+  const [side, setSide] = useState(/** @type {'before' | 'after'} */ ('after'));
+  // All pages of the file, until the person writes something else.
+  const [typed, setTyped] = useState(/** @type {string | null} */ (null));
   const [password, setPassword] = useState('');
   if (!source || !file) return null;
 
   const { id, name, state, pageCount, problem, mayExtract, isPasswordWrong } = file;
   const { use } = source;
-  const pages =
-    choice === 'all' ? pagesBetween(1, pageCount) : (readPageRanges(range, pageCount) ?? []);
+  const all = pagesBetween(1, pageCount);
+  const range = typed ?? writePageRanges(all);
+  const pages = readPageRanges(range, pageCount) ?? [];
   const isReady = state === 'ready' && mayExtract;
   const unlock = () => {
     if (password) unlockSource(id, password);
@@ -61,7 +64,7 @@ export default function SourceDialog({ document }) {
             <Button
               look="primary"
               autoFocus
-              onPress={() => void takeSourcePages(pages)}
+              onPress={() => void takeSourcePages(pages, side)}
               unavailableReason={pages.length > 0 ? undefined : t('organize.pagesOf.noPages')}
             >
               {t(`organize.source.${use}Button`, { count: pages.length })}
@@ -118,28 +121,35 @@ export default function SourceDialog({ document }) {
             className="h-34 w-24 shrink-0"
           />
           <div className="flex min-w-0 flex-1 flex-col gap-3">
-            <p className="text-secondary">
-              {use === 'insert'
-                ? t('organize.source.insertText', { page: positions.at(-1) })
-                : t('organize.source.replaceText', {
-                    count: positions.length,
-                    pages: writePageRanges(positions),
-                  })}
-            </p>
-            <RadioGroup
-              name={t('organize.pagesOf.pages')}
-              value={choice}
-              onChange={setChoice}
-              options={[
-                { value: 'all', label: t('organize.pagesOf.all', { count: pageCount }) },
-                { value: 'range', label: t('organize.pagesOf.range') },
-              ]}
-            />
-            {choice === 'range' && (
+            {use === 'insert' ? (
+              <RadioGroup
+                name={t('organize.source.place')}
+                value={side}
+                onChange={setSide}
+                options={[
+                  {
+                    value: 'before',
+                    label: t('organize.source.before', { page: positions[0] }),
+                  },
+                  {
+                    value: 'after',
+                    label: t('organize.source.after', { page: positions.at(-1) }),
+                  },
+                ]}
+              />
+            ) : (
+              <p className="text-secondary">
+                {t('organize.source.replaceText', {
+                  count: positions.length,
+                  pages: writePageRanges(positions),
+                })}
+              </p>
+            )}
+            {pageCount > 1 && (
               <TextField
-                label={t('organize.pagesOf.rangeLabel')}
+                label={t('organize.source.pages')}
                 value={range}
-                onChange={setRange}
+                onChange={setTyped}
                 help={t('organize.pagesOf.rangeHelp')}
                 error={
                   range && pages.length === 0

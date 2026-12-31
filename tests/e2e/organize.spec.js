@@ -210,10 +210,12 @@ test('inserts empty pages and pages of another file', async ({ page }) => {
   await tool(page, 'Insert').click();
   await page.getByRole('menuitem', { name: 'From a file…' }).click();
   const dialog = page.getByRole('dialog', { name: 'Insert pages from Letter.pdf' });
-  await expect(dialog).toContainText('They come after page 2.');
-  await dialog.getByText('Some pages', { exact: true }).click();
-  await expect(dialog.getByRole('radio', { name: 'Some pages' })).toBeChecked();
-  await dialog.getByRole('textbox', { name: 'Which pages' }).fill('2-3');
+  await expect(dialog.getByRole('radio', { name: 'After page 2' })).toBeChecked();
+  const range = dialog.getByRole('textbox', { name: 'Pages to take from the file' });
+  await expect(range).toHaveValue('1–3');
+  await range.fill('9');
+  await expect(dialog).toContainText('Type pages from 1 to 3');
+  await range.fill('2-3');
   await dialog.getByRole('button', { name: 'Insert 2 pages' }).click();
   await expect(header(page)).toContainText('2 selected · pages 3–4');
   await expectPages(page, 'Report 1', '', 'Letter 2', 'Letter 3', 'Report 2', 'Report 3', 'Report 4', 'Report 5'); // prettier-ignore
@@ -226,6 +228,62 @@ test('inserts empty pages and pages of another file', async ({ page }) => {
     { type: 'page', file: 0, page: 3 },
   ]);
   expect(files).toEqual([{ document: expect.any(Number), password: null }]);
+});
+
+test('inserts pages of a file before the chosen ones', async ({ page }) => {
+  await chooseFiles(page, [letter]);
+  await option(page, 2).click();
+  await option(page, 3).click({ modifiers: ['Shift'] });
+  await tool(page, 'Insert').click();
+  await page.getByRole('menuitem', { name: 'From a file…' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Insert pages from Letter.pdf' });
+  await expect(dialog.getByRole('radio', { name: 'After page 3' })).toBeChecked();
+  await dialog.getByText('Before page 2', { exact: true }).click();
+  await dialog.getByRole('button', { name: 'Insert 3 pages' }).click();
+  await expectPages(page, 'Report 1', 'Letter 1', 'Letter 2', 'Letter 3', 'Report 2', 'Report 3', 'Report 4', 'Report 5'); // prettier-ignore
+});
+
+test('has a menu for the right mouse button on a page', async ({ page }) => {
+  const item = (/** @type {string} */ name) => page.getByRole('menuitem', { name });
+  await option(page, 1).click();
+  await option(page, 3).click({ button: 'right' });
+  await expect(page.getByRole('menu', { name: 'Page 3' })).toBeVisible();
+  await expect(header(page)).toContainText('1 selected · page 3');
+  await item('Duplicate').click();
+  await expectPages(page, 'Report 1', 'Report 2', 'Report 3', 'Report 3', 'Report 4', 'Report 5');
+
+  await option(page, 1).click({ button: 'right' });
+  await item('Insert').click();
+  await item('Blank page').click();
+  await expect(header(page)).toContainText('1 selected · page 2');
+  await option(page, 2).click({ button: 'right' });
+  await item('Delete').click();
+  await expect(pane(page).getByRole('option')).toHaveCount(6);
+
+  // A menu on a page that is chosen keeps the others that are chosen.
+  await option(page, 5).click();
+  await option(page, 6).click({ modifiers: ['Shift'] });
+  await option(page, 6).click({ button: 'right' });
+  await expect(page.getByRole('menu', { name: 'Pages 5–6' })).toBeVisible();
+  await item('Rotate').click();
+  await item('Right').click();
+  const { order } = await savedChanges(page);
+  expect(order.map((/** @type {any} */ { turns }) => turns)).toEqual([0, 0, 0, 0, 1, 1]);
+
+  // With the keyboard, and what cannot be done says why.
+  await pane(page).press('Control+a');
+  await page.keyboard.press('Shift+F10');
+  await expect(item('Delete')).toContainText('A document needs at least one page');
+  await expect(item('Delete')).toHaveAttribute('aria-disabled', 'true');
+  await expect(item('Insert')).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await expect(item('From a file…')).toBeFocused();
+  await fadedIn(page.getByRole('menu').last());
+  const { violations } = await new AxeBuilder({ page }).include('[role="menu"]').analyze();
+  expect(violations).toEqual([]);
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('menu')).toHaveCount(0);
 });
 
 test('replaces pages, and lets go of a file that is not used', async ({ page }) => {

@@ -305,9 +305,10 @@ export function leaveSource() {
  * Puts the pages of the chosen file into the document.
  *
  * @param {number[]} pages Which pages of the file, from 1.
+ * @param {'before' | 'after'} side On which side of the chosen pages they come when they are inserted.
  * @returns {Promise<void>} Resolves when it is done.
  */
-export function takeSourcePages(pages) {
+export function takeSourcePages(pages, side) {
   const { source } = useOrganizeStore.getState();
   showDialog(null);
   useOrganizeStore.setState({ source: null });
@@ -320,8 +321,9 @@ export function takeSourcePages(pages) {
     }));
     const added = keepPages(id, from);
     const { positions } = inUse;
-    if (source.use === 'insert') addPages(id, order, [], positions.at(-1) ?? 0, added);
-    else addPages(id, order, inUse.pages, (positions[0] ?? 1) - 1, added);
+    const before = (positions[0] ?? 1) - 1;
+    if (source.use === 'replace') addPages(id, order, inUse.pages, before, added);
+    else addPages(id, order, [], side === 'before' ? before : (positions.at(-1) ?? 0), added);
   });
 }
 

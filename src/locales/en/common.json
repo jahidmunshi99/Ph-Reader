@@ -522,6 +522,11 @@
     "blank": "Blank page",
     "fromFile": "From a file…",
     "delete": "Delete",
+    "rotate": "Rotate",
+    "rotateRight": "Right",
+    "rotateLeft": "Left",
+    "menuOf_one": "Page {{pages}}",
+    "menuOf_other": "Pages {{pages}}",
     "extract": "Extract",
     "replace": "Replace",
     "combine": "Combine…",
@@ -570,7 +575,10 @@
     "source": {
       "insert": "Insert pages from {{name}}",
       "replace": "Replace pages with {{name}}",
-      "insertText": "They come after page {{page}}.",
+      "place": "Place in this document",
+      "before": "Before page {{page}}",
+      "after": "After page {{page}}",
+      "pages": "Pages to take from the file",
       "replaceText_one": "They take the place of page {{pages}}.",
       "replaceText_other": "They take the place of pages {{pages}}.",
       "opening": "Opening the file…",
@@ -676,11 +684,6 @@
       "watermark": "Remove watermark"
     },
     "pagesOf": {
-      "pages": "Pages",
-      "all_one": "The only page",
-      "all_other": "All {{count}} pages",
-      "range": "Some pages",
-      "rangeLabel": "Which pages",
       "rangeHelp": "For example 1-5, 8",
       "rangeWrong": "Type pages from 1 to {{count}}, for example 1-5, 8",
       "noPages": "Choose the pages first"
