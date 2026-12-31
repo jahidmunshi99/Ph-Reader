@@ -6,6 +6,10 @@ The project follows Semantic Versioning.
 
 ## \[Unreleased\]
 
+## \[0.3.0\] --- 2026-12-31 (Preview)
+
+Notes for users: `docs/releases/0.3.0.md`.
+
 ### Added
 
 -   A full print dialog with a preview: paper, orientation, size, several
@@ -31,7 +35,6 @@ The project follows Semantic Versioning.
     links without a question.
 -   A failed saving can be tried again or done somewhere else from its
     message, and a full disk is named with the space that is needed.
-
 -   On Windows a PDF that is opened in Explorer while PhReader runs opens in
     a new tab of the same window. Before, a second window started.
 -   On a Mac, PDFs can be opened with PhReader from Finder: with "Open

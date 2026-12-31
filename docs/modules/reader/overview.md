@@ -60,8 +60,7 @@ See `docs/modules/printing/overview.md`.
 -   XFA forms show only their plain pages, with a notice.
 -   Scanned pages have no text until it was recognized (Recognise text); the
     search says how many pages have none.
--   Reading progress and the size of the window are not kept between two
-    starts of the app.
+-   The size of the window is not kept between two starts of the app.
 
 ## Tests
 
