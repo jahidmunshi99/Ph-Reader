@@ -292,22 +292,6 @@ jobs:
             cp out/*.exe "$try/"
             pwsh -NoProfile -File scripts/check-update.ps1 -App src-tauri/target/debug/ph-reader.exe \
               -Folder "$try" -Installer "$(ls "$try"/*.exe)" -Version "$version" -Picture out/update.png
-            # TEMPORARY, to find a rare fault: many times more. Never to be merged.
-            failed=0
-            for n in {1..20}; do
-              echo "=== Round $n"
-              for _ in {1..30}; do if [ ! -e "$(cygpath "$LOCALAPPDATA")/PhReader/ph-reader.exe" ]; then break; fi; sleep 1; done
-              pwsh -NoProfile -File scripts/check-update.ps1 -App src-tauri/target/debug/ph-reader.exe \
-                -Folder "$try" -Installer "$(ls "$try"/*.exe)" -Version "$version" -Picture "out/update-$n.png" || {
-                failed=$((failed + 1))
-                taskkill //F //T //IM "PhReader*" || true
-                taskkill //F //T //IM ph-reader.exe || true
-                "$(cygpath "$LOCALAPPDATA")/PhReader/uninstall.exe" //S || true
-              }
-              if [ "$failed" = 3 ]; then break; fi
-            done
-            echo "Failed rounds: $failed"
-            test "$failed" = 0
           else
             pnpm tauri build --debug --bundles app --config "$try/old.json" -- --locked
             cp out/*.app.tar.gz "$try/"
