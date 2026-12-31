@@ -45,6 +45,22 @@ function Invoke-Button([string]$Start) {
   $button.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
 }
 
+# What the installer is doing, and what it says, when the new version does not come.
+function Show-State {
+  $ErrorActionPreference = 'Continue' # Windows can go away meanwhile.
+  "Installed: $(Test-Path $installed)"
+  Get-ChildItem (Split-Path $installed) -ErrorAction Ignore | Format-Table Name, Length, LastWriteTime | Out-String
+  $all = Get-CimInstance Win32_Process
+  $all | Where-Object { $_.Name -match 'phreader|ph-reader|setup|uninst|Un_|WerFault' } | ForEach-Object { "$($_.ProcessId) (of $($_.ParentProcessId)) $($_.CommandLine)" }
+  $ids = @(Get-Process | Where-Object { $_.ProcessName -match 'phreader|ph-reader|setup|uninst|Un_|WerFault' } | ForEach-Object Id)
+  $root = [System.Windows.Automation.AutomationElement]::RootElement
+  foreach ($window in $root.FindAll('Children', [System.Windows.Automation.Condition]::TrueCondition)) {
+    if ($window.Current.ProcessId -notin $ids) { continue }
+    "Window: $($window.Current.Name)"
+    foreach ($part in $window.FindAll('Descendants', [System.Windows.Automation.Condition]::TrueCondition)) { "  $($part.Current.Name)" }
+  }
+}
+
 if (Test-Path $installed) { throw 'PhReader is installed already' }
 $server = Start-Process node -ArgumentList 'scripts/try-update.js', 'serve', $Folder, $Installer -NoNewWindow -PassThru
 # In a window of its own the console would be taken for the window of the app.
@@ -65,6 +81,9 @@ try {
   $null = Wait-For 'its log' 60 { (Get-Content $log)[-1..-5] -match "Started version $([regex]::Escape($Version))$" }
   Start-Sleep 5
   "Version $Version runs from $($new.Path)"
+} catch {
+  Show-State
+  throw
 } finally {
   'The log:'; Get-Content $log -Tail 12
   $area = [System.Windows.Forms.SystemInformation]::VirtualScreen

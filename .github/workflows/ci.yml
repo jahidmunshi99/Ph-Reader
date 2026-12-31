@@ -304,3 +304,11 @@ jobs:
           path: out/
           retention-days: 14
           if-no-files-found: error
+      # Pictures of the screen, to see why a check failed.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ failure() }}
+        with:
+          name: failed-${{ matrix.file }}
+          path: out/*.png
+          retention-days: 14
+          if-no-files-found: ignore
