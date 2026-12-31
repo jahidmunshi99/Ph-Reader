@@ -39,13 +39,13 @@ use pages::{Added, Placed};
 use properties::{Description, Font};
 use protection::{Protection, Wanted};
 use recognized::PageText;
-use redaction::{Outcome, Redaction, Removed};
+use redaction::{Outcome, Redaction, Removed, Words};
 use signatures::Signatures;
 use stamps::{Stamp, Stored};
 
 /// Version of the request and the answer. The app and the helper are always installed together, so
 /// another version means a broken installation.
-pub const VERSION: u32 = 10;
+pub const VERSION: u32 = 11;
 
 /// A task for the helper.
 #[derive(Debug, Serialize, Deserialize)]
@@ -208,6 +208,17 @@ pub enum Work {
         /// What it says.
         description: Description,
     },
+    /// Finds out if words of a page can be replaced.
+    FindWords {
+        /// The document.
+        input: Input,
+        /// What is different. Only the pages that were added count.
+        changes: Changes,
+        /// The page, as in [`Mark::page`].
+        page: u32,
+        /// Where they are, as in [`marks::Replaced::area`].
+        area: Rect,
+    },
     /// Lists the fonts.
     Fonts {
         /// The document.
@@ -279,6 +290,11 @@ pub enum Answer {
     },
     /// For [`Work::Inspect`].
     Protection(Protection),
+    /// For [`Work::FindWords`].
+    Words {
+        /// What is there.
+        words: Words,
+    },
     /// For [`Work::Fonts`].
     Fonts {
         /// The fonts by their names.
@@ -462,6 +478,19 @@ fn work(request: &Request) -> Result<Answer, Failure> {
             let written = write_same(&pdf, target, input.password.clone(), false)?;
             properties::check(&written, description)?;
             Ok(Answer::Written)
+        }
+        Work::FindWords {
+            input,
+            changes,
+            page,
+            area,
+        } => {
+            let pdf = open(input)?;
+            pages::add(&pdf, input, changes)?;
+            let page = page.checked_sub(1).and_then(|at| pdf.get_page(at));
+            let page = page.ok_or_else(|| writing::wrong("the page is not in the file"))?;
+            let words = redaction::find(&pdf, &page, *area)?;
+            Ok(Answer::Words { words })
         }
         Work::Fonts { input } => {
             let fonts = properties::fonts(&open(input)?)?;

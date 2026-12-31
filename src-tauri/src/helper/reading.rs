@@ -239,6 +239,8 @@ fn to_mark(entry: &Entry, answers: &[&Entry]) -> Mark {
         created: created(from),
         replies,
         is_resolved: state.is_some_and(|state| state == "Completed"),
+        replaces: None,
+        own: None,
         is_locked: flags & LOCKED != 0,
     }
     .with_stamp(from)

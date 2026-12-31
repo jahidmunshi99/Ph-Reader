@@ -1,5 +1,5 @@
 /**
- * @file The toolbar of the Edit workspace (S08): new text, images, shapes and overlays, then the look,
+ * @file The toolbar of the Edit workspace (S08): choosing what is there, new text, images, shapes and overlays, then the look,
  * order and place of the chosen object.
  */
 import {
@@ -39,6 +39,7 @@ import { withViewer } from '../reader/reader-actions.js';
 import { removeMark } from '../review/review-actions.js';
 import { SHAPES } from '../review/ReviewToolbar.jsx';
 import { arrange, changeLook, startObjectTool, useChosenObject } from './edit-actions.js';
+import { takeFileFont } from './words-actions.js';
 
 /** @typedef {import('../../services/native/marks.js').Mark} Mark */
 
@@ -68,6 +69,7 @@ export function EditToolbar({ document: { id } }) {
         name={t('edit.select')}
         words={t('edit.select')}
         isRoomy
+        detail={t('edit.selectDetail')}
         icon={MousePointer2}
         isOn={tool === null}
         onChange={() => takeTool(null)}
@@ -76,7 +78,7 @@ export function EditToolbar({ document: { id } }) {
         name={view('editText').name}
         words={view('editText').name}
         isRoomy
-        detail={t('edit.limitTitle')}
+        detail={t('edit.addTextDetail')}
         icon={Type}
         reason={reason}
         isOn={tool === 'textBox'}
@@ -140,7 +142,11 @@ function Look({ id, object, kind }) {
     return (
       <>
         <Line />
-        <FontSelect value={words.font} onChange={(font) => change({ font })} />
+        <FontSelect
+          value={object?.own ? 'own' : words.font}
+          onChange={(font) => change({ font })}
+          onOwn={object?.replaces?.hasFont ? () => void takeFileFont(id, object) : undefined}
+        />
         <SizeSelect value={words.fontSize} onChange={(fontSize) => change({ fontSize })} />
         <IconToggle
           name={t('edit.bold')}
@@ -300,9 +306,10 @@ function Place({ id, object }) {
           unit={t('edit.point')}
           value={place[name]}
           least={name === 'x' || name === 'y' ? 0 : 1}
-          // The height of a text box follows from its words.
+          // The height of a text box follows from its words, and the width too when they replace others.
           onChange={
-            object.kind === 'textBox' && name === 'height'
+            object.kind === 'textBox' &&
+            (name === 'height' || (name === 'width' && object.replaces))
               ? undefined
               : (value) => changeMark(id, placeAt(object, { [name]: value }))
           }

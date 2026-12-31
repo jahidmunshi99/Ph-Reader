@@ -360,6 +360,8 @@ export async function pretendNative(page, system, start = {}, recent = []) {
         labels: [],
         ...(readings[files.get(id)?.name ?? ''] ?? {}),
       }),
+      // A test can give another answer.
+      find_words: () => 'seen',
       preview_document: ({ id }) => {
         const file = files.get(id);
         if (!file) throw { code: 'INTERNAL', message: 'not open' };

@@ -476,6 +476,7 @@
     "shape": "Shape",
     "font": "Font",
     "fonts": {
+      "own": "As in the file",
       "sans": "Helvetica",
       "serif": "Times",
       "mono": "Courier"
@@ -487,7 +488,19 @@
     "coverShort": "Only covers, not secure",
     "coverTitle": "An overlay only covers",
     "coverText": "What is below stays in the file, and others can copy or uncover it. Never hide secrets with it. To remove content for good, redact it in Protect.",
-    "limitTitle": "Text in the file stays as it is",
+    "selectDetail": "Click words on the page to change them",
+    "addTextDetail": "New words on a free place",
+    "words": "Words on page {{page}}",
+    "noWords": "No words on this page can be changed. A picture of words, such as a scan, stays as it is.",
+    "changeWords": "Change “{{words}}”",
+    "oldWords": "Words of the page",
+    "otherFont": "“{{sign}}” is not in the font of this file, so a similar font is used.",
+    "wordsFailed": "These words cannot be changed",
+    "wordsProblem": {
+      "SCRIPT": "PhReader cannot write this script on a page yet. You can cover the words and add a comment.",
+      "UNSEEN": "They are part of a scanned picture. The letters over it are only for searching and copying.",
+      "NOT_FOUND": "PhReader cannot take them out of this page without a risk for the rest of it. You can cover them with an overlay and add new text."
+    },
     "forbidden": "This file does not allow changes",
     "failed": "This file cannot be changed",
     "place": {

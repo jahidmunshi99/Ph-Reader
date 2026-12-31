@@ -6,8 +6,10 @@ use std::path::{Path, PathBuf};
 use tauri::{Runtime, State, Window};
 use tauri_plugin_dialog::DialogExt;
 
-use crate::documents::{Document, Documents};
+use crate::documents::{Document, Documents, Source};
 use crate::errors::AppError;
+use crate::helper::marks::Rect;
+use crate::helper::redaction::Words;
 use crate::helper::{Changes, Helper, Reading};
 
 /// Lists the marks and comments. The password is needed for a protected document and not kept.
@@ -25,6 +27,24 @@ pub fn read_marks(
     documents
         .read_marks(&helper, id, password)
         .inspect_err(|error| log::error!("The marks cannot be read: {error}"))
+}
+
+/// Finds out if words of a page can be replaced by others.
+///
+/// # Errors
+///
+/// As [`Documents::find_words`].
+#[tauri::command(async)]
+pub fn find_words(
+    documents: State<'_, Documents>,
+    helper: State<'_, Helper>,
+    source: Source,
+    page: u32,
+    area: Rect,
+) -> Result<Words, AppError> {
+    documents
+        .find_words(&helper, source, page, area)
+        .inspect_err(|error| log::error!("The words of a page cannot be read: {error}"))
 }
 
 /// Opens a changed version of a document for looking at. Close it like any document.

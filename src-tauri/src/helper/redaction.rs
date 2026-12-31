@@ -9,6 +9,7 @@ mod content;
 mod images;
 mod layers;
 mod letters;
+mod replacing;
 mod shapes;
 mod walking;
 mod widths;
@@ -25,6 +26,9 @@ use super::{Failure, Picture, Problem, fields, objects, pages, writing};
 use layers::Layers;
 use shapes::{Area, Matrix, meet};
 use walking::Walk;
+
+pub use replacing::Words;
+pub(super) use replacing::{Old, find, take_out};
 
 /// The most areas in one document.
 const MOST_AREAS: usize = 10_000;

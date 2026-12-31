@@ -133,6 +133,7 @@ fn with_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Builde
             commands::documents::close_document,
             commands::attachments::save_attachment,
             commands::marks::read_marks,
+            commands::marks::find_words,
             commands::signatures::read_signatures,
             commands::marks::preview_document,
             commands::marks::save_document,
@@ -270,6 +271,7 @@ mod tests {
             assert!(error.contains("missing required key id"), "{error}");
         }
         for (command, key) in [
+            ("find_words", "source"),
             ("collect_pages", "sources"),
             ("divide_document", "source"),
             ("split_document", "source"),

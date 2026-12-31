@@ -341,6 +341,8 @@ fn added_pages_keep_their_numbers_for_marks() {
         replies: vec![],
         is_resolved: false,
         is_locked: false,
+        replaces: None,
+        own: None,
     };
     let page = |page| Added::Page { file: 0, page };
     let changes = Changes {

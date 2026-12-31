@@ -1,6 +1,6 @@
 /**
- * @file What Edit has to say about a document: that it cannot be changed, that a picture was not added,
- * and that an overlay is not secure.
+ * @file What Edit has to say about a document: that it or some of its words cannot be changed, that a
+ * picture was not added, and that an overlay is not secure.
  */
 import { useTranslation } from 'react-i18next';
 import { Button } from '../../components/common/Button.jsx';
@@ -23,6 +23,7 @@ export function EditNotices({ document: { id, mayEdit } }) {
   const state = useEditsStore((state) => state[id]?.state);
   const problem = useEditsStore((state) => state[id]?.problem);
   const pictureProblem = useReviewStore((state) => state.pictureProblem);
+  const wordsProblem = useReviewStore((state) => state.wordsProblem);
   return (
     <>
       {isEdit && !mayEdit && (
@@ -34,6 +35,14 @@ export function EditNotices({ document: { id, mayEdit } }) {
           title={t('edit.failed')}
           text={t(`error.${problem ?? 'INTERNAL'}`)}
           actions={<Button onPress={() => void startEdits(id)}>{t('review.again')}</Button>}
+        />
+      )}
+      {wordsProblem && (
+        <Banner
+          tone="warning"
+          title={t('edit.wordsFailed')}
+          text={t([`edit.wordsProblem.${wordsProblem}`, `error.${wordsProblem}`])}
+          onClose={() => useReviewStore.setState({ wordsProblem: null })}
         />
       )}
       {pictureProblem && (

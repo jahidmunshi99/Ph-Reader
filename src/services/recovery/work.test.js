@@ -55,6 +55,15 @@ const every = [
   { type: 'removeReply', id: 'a', replyId: 'r' },
   { type: 'setResolved', id: 'a', isResolved: true, author: '', at, stateId: 's' },
   { type: 'add', mark: mark('t', { kind: 'textBox', box }) },
+  {
+    type: 'add',
+    mark: mark('w', {
+      kind: 'textBox',
+      box,
+      replaces: { area: [1, 2, 3, 4], space: [1, 0, 3, 9], paper: '#ffffff', hasFont: true },
+      own: { lines: [[3, -250, 1]], width: 1.4 },
+    }),
+  },
   { type: 'add', mark: mark('i', { kind: 'image', image: 'p', box }) },
   { type: 'arrange', id: 'i', step: -1 },
   { type: 'remove', id: 'other' },
@@ -109,7 +118,7 @@ it('counts what would be lost', () => {
   const all = { operations: every, cursor: every.length, saved: null, fileMarks };
   expect(summarize(all)).toEqual({
     comments: 4,
-    textBoxes: 1,
+    textBoxes: 2,
     objects: 1,
     pages: 1,
     fields: 1,

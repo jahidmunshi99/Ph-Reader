@@ -12,10 +12,11 @@ use super::{Documents, lasting, name_of, new_file};
 use crate::errors::AppError;
 use crate::helper::creating::NewPage;
 use crate::helper::marks::Mark;
+use crate::helper::marks::Rect;
 use crate::helper::properties::Description;
 use crate::helper::protection::{Protection, Wanted};
 use crate::helper::recognized::PageText;
-use crate::helper::redaction::{Redaction, Removed};
+use crate::helper::redaction::{Redaction, Removed, Words};
 use crate::helper::{Changes, Helper, Input, Output, Part, Take};
 
 /// The longest name of a new file, without its ending. File systems allow a little more.
@@ -332,6 +333,24 @@ impl Documents {
         }
         let own = entry.path.parent().map(Path::to_path_buf);
         Ok(entry.parts_folder.clone().or(own).unwrap_or_default())
+    }
+
+    /// Finds out if words of a page can be replaced. Of the changes only the pages that were added
+    /// count.
+    ///
+    /// # Errors
+    ///
+    /// As [`Helper::find_words`], and like [`Documents::read`] when the file cannot be copied.
+    pub fn find_words(
+        &self,
+        helper: &Helper,
+        source: Source,
+        page: u32,
+        area: Rect,
+    ) -> Result<Words, AppError> {
+        let mut files = Vec::new();
+        let part = self.part(source, &mut files)?;
+        helper.find_words(part, page, area)
     }
 
     /// Writes the parts of a document into [`Documents::parts_folder`]. No file is replaced. Gives

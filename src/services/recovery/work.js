@@ -3,7 +3,7 @@
  * disk where other programs can reach it, so nothing in it is trusted.
  */
 import * as v from 'valibot';
-import { markSchema, replySchema } from '../native/marks.js';
+import { markSchema, objectEntries, replySchema } from '../native/marks.js';
 import { stampSchema } from '../stamps/settings.js';
 import { flatten } from '../marks/replay.js';
 import { isObject } from '../marks/geometry.js';
@@ -21,7 +21,7 @@ const text = v.string();
 const page = v.pipe(v.number(), v.integer(), v.minValue(1));
 const rect = v.tuple([v.number(), v.number(), v.number(), v.number()]);
 const step = v.picklist([/** @type {const} */ (1), /** @type {const} */ (-1)]);
-const mark = v.object({ ...markSchema.entries, box: v.exactOptional(rect) });
+const mark = v.object({ ...markSchema.entries, ...objectEntries });
 const placed = v.object({
   page,
   turns: v.pipe(v.number(), v.integer()),

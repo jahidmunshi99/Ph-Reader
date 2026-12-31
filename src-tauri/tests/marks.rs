@@ -168,6 +168,8 @@ fn mark(id: &str, kind: Kind) -> Mark {
         replies: Vec::new(),
         is_resolved: false,
         is_locked: false,
+        replaces: None,
+        own: None,
     }
 }
 

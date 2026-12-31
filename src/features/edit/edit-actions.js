@@ -1,6 +1,6 @@
 /**
  * @file What the tools of Edit do: put new words, pictures, shapes and overlays on a page, and change
- * how they look. What is on the page already never changes.
+ * how they look. `words-actions.js` changes the words that a page has already.
  */
 import {
   complete,
@@ -21,6 +21,7 @@ import {
 import { setObjectStyle, takeTool, useReviewStore } from '../../stores/review-store.js';
 import { openWorkspace } from '../../stores/window-store.js';
 import { shownDocument } from '../reader/reader-actions.js';
+import { withoutOwn } from './words-actions.js';
 import { fit, middleOf, newMark, putMark, spaceBetween } from '../review/review-actions.js';
 
 /**
@@ -176,8 +177,15 @@ export function changeLook(id, object, change) {
         ? cover !== undefined
         : object.kind !== 'image' && !isWord && cover === undefined;
   if (!isFit) return;
-  const after = complete({ ...object, ...rest, ...(cover && { color: cover }) });
-  changeMark(id, object.box ? moveMark(after, [0, 0], object.box) : after);
+  // Only the size does not need another font.
+  const isOtherFont = ['font', 'isBold', 'isItalic'].some((key) => key in change);
+  const look = {
+    ...(isOtherFont ? withoutOwn(object) : object),
+    ...rest,
+    ...(cover && { color: cover }),
+  };
+  const after = complete(look);
+  changeMark(id, object.box && !object.replaces ? moveMark(after, [0, 0], object.box) : after);
 }
 
 /**

@@ -3,7 +3,7 @@
 
 use std::fmt::Write;
 
-use super::marks::{Font, Kind, Mark, Rect, color_parts};
+use super::marks::{Font, Kind, Mark, OwnWords, Rect, color_parts};
 
 /// Every font that a drawing can name, and what it is called in a PDF.
 pub(super) const FONTS: [(&str, &str); 12] = [
@@ -180,10 +180,8 @@ pub(super) fn draw(mark: &Mark, turns: u32) -> Result<Drawing, NoSuchSign> {
         Kind::TextBox => {
             pen.word("BT");
             pen.font(font_of(mark), mark.font_size);
-            let first = height - PADDING - BASELINE * mark.font_size;
-            for (index, line) in (0u32..).zip(&mark.lines) {
-                let y = first - f64::from(index) * LINE_HEIGHT * mark.font_size;
-                pen.words([PADDING, y], line)?;
+            for (at, line) in (0u32..).zip(&mark.lines) {
+                pen.words([PADDING, baseline(mark, height, at)], line)?;
             }
             pen.word("ET");
         }
@@ -214,6 +212,53 @@ pub(super) fn draw(mark: &Mark, turns: u32) -> Result<Drawing, NoSuchSign> {
         turns: if is_upright { turns } else { 0 },
         is_marker: mark.kind == Kind::Highlight,
     })
+}
+
+/// Where a line of a text box stands, from its lower edge.
+fn baseline(mark: &Mark, height: f64, line: u32) -> f64 {
+    let first = height - PADDING - BASELINE * mark.font_size;
+    first - f64::from(line) * LINE_HEIGHT * mark.font_size
+}
+
+/// The name of a font of the file in a drawing.
+pub(super) const OWN_FONT: &str = "/Own";
+
+/// Draws a text box with words in the font [`OWN_FONT`]. `write` gives the bytes of a letter.
+pub(super) fn draw_own(
+    mark: &Mark,
+    OwnWords { lines }: &OwnWords,
+    write: impl Fn(u32) -> Option<Vec<u8>>,
+) -> Result<Drawing, NoSuchSign> {
+    let empty = Mark {
+        lines: Vec::new(),
+        ..mark.clone()
+    };
+    let mut drawing = draw(&empty, mark.turns)?;
+    let height = drawing.space[3];
+    let mut pen = Pen::default();
+    pen.color(color_parts(&mark.color).unwrap_or_default());
+    pen.word("BT");
+    pen.font(OWN_FONT, mark.font_size);
+    for (at, line) in (0u32..).zip(lines) {
+        let place = [1.0, 0.0, 0.0, 1.0, PADDING, baseline(mark, height, at)];
+        pen.put(&place, "Tm");
+        pen.0.push('[');
+        for number in line {
+            if let Ok(code) = u32::try_from(*number) {
+                pen.0.push('<');
+                for byte in write(code).ok_or(NoSuchSign)? {
+                    let _ = write!(pen.0, "{byte:02x}");
+                }
+                pen.0.push('>');
+            } else {
+                let _ = write!(pen.0, "{number}");
+            }
+        }
+        pen.word("] TJ");
+    }
+    pen.word("ET");
+    drawing.content = pen.0;
+    Ok(drawing)
 }
 
 /// The three points of the head of an arrow, with its tip in the middle.

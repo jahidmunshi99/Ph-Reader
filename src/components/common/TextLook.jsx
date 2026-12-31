@@ -8,6 +8,7 @@ import { Select } from './Field.jsx';
 import { Tooltip } from './Tooltip.jsx';
 
 const FONTS = /** @type {const} */ (['sans', 'serif', 'mono']);
+/** @typedef {(typeof FONTS)[number]} Font */
 const SIZES = [8, 9, 10, 11, 12, 14, 16, 18, 24, 32, 48, 72];
 
 /**
@@ -25,7 +26,7 @@ const SIZES = [8, 9, 10, 11, 12, 14, 16, 18, 24, 32, 48, 72];
 export function ColorMenu({ name, colors, value, onChange, isOutline }) {
   const { t } = useTranslation();
   const nameOf = (/** @type {string | null} */ color) =>
-    color === null ? t('edit.noFill') : t(`review.colors.${color}`);
+    color === null ? t('edit.noFill') : t(`review.colors.${color}`, { defaultValue: color });
   return (
     <DialogTrigger>
       <Tooltip text={name} detail={nameOf(value)}>
@@ -69,19 +70,22 @@ export function ColorMenu({ name, colors, value, onChange, isOutline }) {
  * The list of fonts.
  *
  * @param {object} props
- * @param {(typeof FONTS)[number]} props.value The chosen one.
- * @param {(font: (typeof FONTS)[number]) => void} props.onChange Called with the new choice.
+ * @param {Font | 'own'} props.value The chosen one.
+ * @param {(font: Font) => void} props.onChange Called with the new choice.
+ * @param {() => void} [props.onOwn] Called when the font of the file is chosen. Without this it is not
+ *   in the list.
  * @returns {import('react').JSX.Element} The list.
  */
-export function FontSelect({ value, onChange }) {
+export function FontSelect({ value, onChange, onOwn }) {
   const { t } = useTranslation();
-  const options = FONTS.map((font) => ({ value: font, label: t(`edit.fonts.${font}`) }));
+  const fonts = /** @type {(Font | 'own')[]} */ (onOwn ? ['own', ...FONTS] : [...FONTS]);
+  const options = fonts.map((font) => ({ value: font, label: t(`edit.fonts.${font}`) }));
   return (
     <Select
       name={t('edit.font')}
       options={options}
       value={value}
-      onChange={onChange}
+      onChange={(font) => (font === 'own' ? onOwn?.() : onChange(font))}
       className="w-28 compact:w-32"
     />
   );
@@ -97,10 +101,15 @@ export function FontSelect({ value, onChange }) {
  */
 export function SizeSelect({ value, onChange }) {
   const { t } = useTranslation();
+  // Words of a file can have any size.
+  const sizes = SIZES.includes(value) ? SIZES : [...SIZES, value].sort((a, b) => a - b);
   return (
     <Select
       name={t('edit.size')}
-      options={SIZES.map((size) => ({ value: String(size), label: String(size) }))}
+      options={sizes.map((size) => ({
+        value: String(size),
+        label: String(Math.round(size * 10) / 10),
+      }))}
       value={String(value)}
       onChange={(size) => onChange(Number(size))}
       className="w-18"

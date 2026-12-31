@@ -153,6 +153,29 @@ pub struct Mark {
     /// Whether its author does not want it to be changed.
     #[serde(default)]
     pub is_locked: bool,
+    /// For a text box in the content of a page: the words of the page that it stands for.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub replaces: Option<Replaced>,
+    /// The words of such a text box in the font of the old ones. Without this they have [`Self::font`].
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub own: Option<OwnWords>,
+}
+
+/// Words of a page that others stand for.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Replaced {
+    /// A narrow band through all of their letters and no others.
+    pub area: Rect,
+}
+
+/// Words in a font of the file, which can have other numbers for its letters than any other font.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct OwnWords {
+    /// For each line the numbers of its letters. Those below zero are free space, in thousandths of the
+    /// size of the letters.
+    pub lines: Vec<Vec<i32>>,
 }
 
 /// One change. The interface keeps them in a list, where undo takes the last one away again.
@@ -233,9 +256,12 @@ impl Mark {
             .chain(self.quads.iter().flatten())
             .chain(self.strokes.iter().flatten())
             .chain(self.line.iter().flatten())
+            .chain(self.replaces.iter().flat_map(|old| &old.area))
             .chain([&self.width, &self.font_size, &self.text_width]);
         let sizes = [self.quads.len(), self.strokes.len(), self.text.len()];
+        let own = self.own.iter().flat_map(|own| &own.lines);
         let points: usize = self.strokes.iter().map(Vec::len).sum();
+        let points = points + own.map(|line| line.len() + 1).sum::<usize>();
         let is_shape_there = match self.kind {
             Kind::Highlight | Kind::Underline | Kind::StrikeThrough => !self.quads.is_empty(),
             Kind::Drawing => {
@@ -259,6 +285,10 @@ impl Mark {
             Some("it has no space")
         } else if !is_shape_there {
             Some("its shape is missing")
+        } else if (self.replaces.is_some() || self.own.is_some())
+            && (self.kind != Kind::TextBox || self.replaces.is_none())
+        {
+            Some("it cannot stand for words")
         } else if color_parts(&self.color).is_none()
             || (self.fill.as_deref()).is_some_and(|fill| color_parts(fill).is_none())
         {

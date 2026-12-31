@@ -102,6 +102,8 @@ function optionsFor(range, size) {
     wasmUrl: `${ASSETS}wasm/`,
     iccUrl: `${ASSETS}iccs/`,
     enableXfa: false,
+    // The numbers of letters, to write others with the same font.
+    fontExtraProperties: true,
     verbosity: pdfjs.VerbosityLevel.ERRORS,
   };
 }

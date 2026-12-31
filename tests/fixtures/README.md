@@ -6,6 +6,7 @@ All of it was made for this project; nothing comes from someone else's document.
 | File | What it is | Made with |
 |---|---|---|
 | `bengali.pdf` | Bengali and English with embedded fonts, compressed objects, linearized | A web page printed by Chromium with Noto Sans Bengali 5.3.1 (OFL 1.1), then pikepdf |
+| `letter.pdf` | A letter with embedded fonts of which only some letters are there, a paragraph with equally long lines, a table and a coloured surface | A web page printed by Chromium with Carlito (OFL 1.1) and DejaVu Serif (Bitstream Vera licence) |
 | `form.pdf` | A filled form, a highlight, scripts, and a link that would start a program | pikepdf |
 | `japanese.pdf` | Text in the old encoding 90ms-RKSJ with a font that is not embedded | pikepdf |
 | `updates/` | A public key, a file and a small Mac app with good and wrong signatures for version 9.9.9. The private keys were thrown away | `tauri signer` |

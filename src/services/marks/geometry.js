@@ -141,6 +141,15 @@ export function complete(mark) {
   const { width, height } = sizeOf(mark.rect, turns);
   if (mark.kind === 'textBox') {
     const widthOf = (/** @type {string} */ words) => measure(words, mark.fontSize, mark);
+    if (mark.replaces) {
+      // The lines are those of the page, and as long as their words.
+      const lines = mark.text.split('\n');
+      const longest = mark.own ? mark.own.width * mark.fontSize : Math.max(...lines.map(widthOf));
+      const [wide, high] = [longest, lines.length * LINE_HEIGHT * mark.fontSize];
+      const corner = topLeft(mark.rect, turns);
+      const rect = uprightRect(corner, wide + 2 * PADDING, high + 2 * PADDING, turns);
+      return { ...mark, lines, rect };
+    }
     const lines = breakLines(mark.text, width - 2 * PADDING, widthOf);
     const full = lines.length * LINE_HEIGHT * mark.fontSize + 2 * PADDING;
     return { ...mark, lines, rect: uprightRect(topLeft(mark.rect, turns), width, full, turns) };
@@ -284,7 +293,7 @@ export function placeAt(mark, change) {
  * @returns {[-1 | 0 | 1, -1 | 0 | 1][]} The handles.
  */
 export function handlesOf(mark) {
-  if (mark.kind === 'note' || !isMovable(mark)) return [];
+  if (mark.kind === 'note' || mark.replaces || !isMovable(mark)) return [];
   if (mark.line) return [[-1, 0], [1, 0]]; // prettier-ignore
   // The height of a text box follows from its words.
   if (mark.kind === 'textBox') return mark.turns % 2 === 0 ? [[-1, 0], [1, 0]] : [[0, -1], [0, 1]]; // prettier-ignore
