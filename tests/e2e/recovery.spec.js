@@ -8,7 +8,14 @@ import { expect, test } from '@playwright/test';
 import { numberedPdf } from '../pdf-builder.js';
 import { choosePicture } from './choose-picture.js';
 import { fadedIn } from './fade.js';
-import { chooseFiles, nativeCalls, openApp, openFiles, pretendNative } from './native-mock.js';
+import {
+  chooseFiles,
+  nativeCalls,
+  openApp,
+  openFiles,
+  pretendNative,
+  openSettings,
+} from './native-mock.js';
 import { settledBox } from './pointer.js';
 
 /** @typedef {import('@playwright/test').Page} Page */
@@ -205,7 +212,7 @@ test('nothing is kept of protected files, or when it is switched off', async ({ 
   expect(call?.args.edits).toContain('operations');
   expect((await calls(page, 'keep_work')).map(({ args }) => args.id)).not.toContain(1);
 
-  await page.keyboard.press('Control+,');
+  await openSettings(page, 'Storage and history');
   await page.getByRole('switch', { name: 'Keep unsaved work' }).press('Space');
   await untilKept(page, 0);
 });

@@ -5,7 +5,14 @@ import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { numberedPdf } from '../pdf-builder.js';
-import { chooseFiles, nativeCalls, openApp, openFiles, pretendNative } from './native-mock.js';
+import {
+  chooseFiles,
+  nativeCalls,
+  openApp,
+  openFiles,
+  pretendNative,
+  openSettings,
+} from './native-mock.js';
 
 const report = { name: 'Report.pdf', bytes: numberedPdf(12) };
 const windows = /** @type {const} */ ({ os: 'windows', arch: 'x86_64' });
@@ -67,14 +74,14 @@ test('a document can get a star after the list was cleared, but not when it is o
   await openFiles(page, report);
   const star = page.getByRole('button', { name: 'Star this file' });
   await expect(star).toHaveAttribute('aria-pressed', 'false');
-  await page.keyboard.press('Control+,');
+  await openSettings(page, 'Privacy and network');
   await page.getByRole('button', { name: 'Clear…' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Clear', exact: true }).click();
   await page.keyboard.press('Control+Tab');
   await star.click();
   await expect(star).toHaveAttribute('aria-pressed', 'true');
 
-  await page.keyboard.press('Control+,');
+  await openSettings(page, 'Privacy and network');
   await page.getByRole('switch', { name: 'Remember recent files' }).press('Space');
   await page.getByRole('button', { name: 'Clear…' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Clear', exact: true }).click();
@@ -114,7 +121,7 @@ test('the list can be cleared and switched off', async ({ page }) => {
   await pretendNative(page, windows, {}, [old]);
   await openApp(page);
   await expect(page.getByText('File moved or deleted')).toBeVisible();
-  await page.keyboard.press('Control+,');
+  await openSettings(page, 'Privacy and network');
   await page.getByRole('button', { name: 'Clear…' }).click();
   const dialog = page.getByRole('dialog', { name: 'Clear the recent files?' });
   await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeFocused();

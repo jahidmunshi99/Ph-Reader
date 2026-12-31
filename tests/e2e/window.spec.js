@@ -4,7 +4,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { fadedIn } from './fade.js';
-import { nativeCalls, openApp, pretendNative } from './native-mock.js';
+import { nativeCalls, openApp, pretendNative, openSettings } from './native-mock.js';
 
 const windows = /** @type {const} */ ({ os: 'windows', arch: 'x86_64' });
 const mac = /** @type {const} */ ({ os: 'macos', arch: 'aarch64' });
@@ -319,7 +319,7 @@ test.describe('on Windows', () => {
       await page.getByRole('button', { name: 'Tools', exact: true }).click();
       await expect(page.getByRole('heading', { name: 'Tools' })).toBeVisible();
       await check();
-      await page.keyboard.press('Control+,');
+      await openSettings(page, 'Appearance');
       await expect(page.getByRole('heading', { name: 'Appearance' })).toBeVisible();
       await check();
       await page.keyboard.press('Control+3');

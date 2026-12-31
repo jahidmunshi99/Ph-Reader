@@ -531,3 +531,17 @@ export async function openApp(page) {
 export function nativeCalls(page) {
   return page.evaluate(() => /** @type {any} */ (window).nativeCalls);
 }
+
+/**
+ * Opens a section of Settings with the keyboard and the list at the left.
+ *
+ * @param {import('@playwright/test').Page} page The page.
+ * @param {string} name The name of the section.
+ */
+export async function openSettings(page, name) {
+  await page.keyboard.press('Control+,');
+  await page
+    .getByRole('navigation', { name: 'Sections of Settings' })
+    .getByRole('button', { name })
+    .click();
+}
